@@ -261,6 +261,15 @@ export const MIGRATIONS: readonly Migracion[] = [
       CREATE UNIQUE INDEX progreso_curriculo_una_en_curso ON progreso_curriculo (perfil_id) WHERE estado = 'en_curso';
     `,
   },
+  {
+    id: "007_tipo_de_sesion",
+    sql: `
+      -- Tipo de cada sesión (ADR 0014): 'web' (cookie) o 'movil' (la app, con Authorization: Bearer). Una sesión solo
+      -- vale por su vía y caduca con los plazos de su tipo (PLAZOS_SESION en src/auth.ts). Las que ya había son web.
+      ALTER TABLE sesiones_auth ADD COLUMN tipo text NOT NULL DEFAULT 'web' CHECK (tipo IN ('web', 'movil'));
+      ALTER TABLE sesiones_auth ALTER COLUMN tipo DROP DEFAULT;
+    `,
+  },
 ];
 
 /**

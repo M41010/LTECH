@@ -59,7 +59,7 @@ export function crearApp({
   // X-Forwarded-For solo se cree si la conexión llega de una dirección de confianza (en Docker, la web, que pone
   // la IP del socket: web/ip-real.cjs). Nunca `true`: entonces lo podría escribir cualquier cliente.
   app.set("trust proxy", proxiesDeConfianza.length ? [...proxiesDeConfianza] : false);
-  // Nombre de la cookie de sesión (con HTTPS, `__Host-ltech_sesion`); lo lee `tokenDePeticion`.
+  // Nombre de la cookie de sesión (con HTTPS, `__Host-ltech_sesion`); lo lee `credencialDePeticion`.
   app.locals.cookieSesion = nombreCookieSesion(cookieSegura);
 
   // Registro de cada petición al terminar: método, ruta, estado, duración y código de error. Nada más.
@@ -107,7 +107,7 @@ export function crearApp({
     }
   });
 
-  app.use("/api/auth", crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura }));
+  app.use("/api/auth", crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura, origenesPermitidos }));
   app.use("/api/idiomas", crearRutasIdiomas(pool));
   const dependencias: Dependencias = {
     pool,

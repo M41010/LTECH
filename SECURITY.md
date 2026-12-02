@@ -7,6 +7,9 @@
   la API), guardado solo como hash, con caducidad por inactividad y máxima; al entrar se cierra la sesión anterior
   del navegador, y «Salir en todos» cierra las de todos los dispositivos; comprobación de `Origin` en las
   peticiones que cambian datos; límite de intentos al entrar. Ver [ADR 0004](docs/decisiones/0004-sesiones-de-usuario.md).
+- **La app:** el token va en el almacén cifrado del teléfono (Keychain/Keystore, solo en ese dispositivo) y viaja como
+  `Authorization: Bearer`. Cada sesión guarda si es de la web o de la app y solo vale por su vía. Ver «Sesiones de la
+  app» más abajo y el [ADR 0014](docs/decisiones/0014-sesiones-de-la-app.md).
 - **Transcripciones:** son datos personales. Se cifran con AES-256-GCM en la API antes de guardarse
   ([ADR 0003](docs/decisiones/0003-transcripciones-cifradas.md)), atadas a su fila (un valor copiado a otra fila
   no se descifra), y nunca se escriben en los registros. También van cifradas las explicaciones de los errores y
@@ -68,6 +71,23 @@ Va por (IP, correo), por IP y por correo ([ADR 0010](docs/decisiones/0010-ip-rea
 - Detrás de otro proxy inverso (delante de la web), la web ve la IP de ese proxy: todos los clientes comparten
   IP y queda la protección por (IP, correo) y por correo. En Docker Desktop pasa algo parecido con los puertos
   publicados (la web ve la pasarela de Docker); como solo se publican en `127.0.0.1`, da igual.
+
+## Sesiones de la app
+
+- **Sin comprobación de `Origin` cuando no hace falta.** El CSRF aprovecha que el navegador añade solo la cookie a una
+  petición que fabrica otra web. Las peticiones de la app llevan `Authorization: Bearer` y ninguna cookie: nadie añade
+  esa cabecera por su cuenta, y un navegador no puede mandarla a otro origen sin una comprobación de CORS que la API no
+  aprueba (no tiene CORS). Quien la manda ya tiene el token, así que el `Origin` no protege de nada y la app (que no
+  tiene origen) no lo manda. Si la petición trae **cualquier** cookie, hay un navegador de por medio y el `Origin` se
+  exige como siempre.
+- **Entrar desde la app** devuelve el token en el cuerpo y no pone cookie: un inicio de sesión falsificado desde otra
+  web no deja ninguna credencial en el navegador de la víctima (y no puede leer la respuesta).
+- **Una sesión, una vía.** El token de la web (protegido por `HttpOnly`) no vale como `Bearer`, y el de la app no vale
+  como cookie. Con las dos credenciales a la vez, la API responde `400 autenticacion_ambigua` en vez de elegir.
+- **Duración:** como la de la web, 30 días sin uso y 90 como máximo (el razonamiento, en el ADR 0014). «Salir en
+  todos» cierra también las de la app.
+- **La versión web de la app** (`npx expo start --web`) es solo para desarrollar: guarda el token en `localStorage`.
+- Una build para publicar exige `https://` en la dirección de la API (`movil/src/config.ts`).
 
 ## Guarda `CLAVE_CIFRADO`
 
