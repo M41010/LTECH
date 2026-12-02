@@ -30,6 +30,7 @@ movil (Expo, fase 2) ───────────────────�
 | `mcer.ts` | Niveles MCER: orden, comparación, nivel global (mediana de las destrezas evaluadas, hacia abajo), cuánto explicar en español según el nivel |
 | `fsrs.ts` | Algoritmo FSRS-6 (repaso espaciado de las tarjetas; planificación en [ADR 0009](decisiones/0009-planificacion-fsrs.md)) |
 | `curriculo.ts` | Qué unidad del currículo toca según el progreso y qué sesión toca hoy (`recomendarSesion`, [ADR 0012](decisiones/0012-leccion-del-dia.md)) |
+| `progreso.ts` | Tipos del panel de progreso (`Progreso`, `Racha`, `PerfilConRacha`) y sus constantes (90 días, zona por defecto, nota de acierto) |
 | `markdown.ts` | Subconjunto seguro de Markdown de los mensajes del tutor (encabezados, listas, plegables), en bloques; el énfasis lo hace `enfasis.ts` |
 
 En el navegador, `web/src/cliente/` tiene el cliente HTTP (`api.ts`, errores tipados `ErrorApi`) y el lector del
@@ -105,6 +106,39 @@ contador del perfil (`api/src/servicios/tarjetas.ts`).
    cuenta dos veces.
 4. La lógica de la pantalla (fases, atajos 1–4 y espacio, qué hacer con cada error) es un reducer puro en
    `web/src/cliente/repaso.ts`.
+
+## Panel de progreso
+
+`GET /api/perfiles/:id/progreso?zona=&desde=` (`api/src/servicios/progreso.ts`) devuelve en una respuesta la racha,
+la actividad de 90 días, la evolución del nivel, los errores y el vocabulario (contrato en `docs/API.md`, «Progreso»).
+
+- **Solo SQL sobre columnas en claro.** Fechas, estados, recuentos, notas y claves de patrón: nada de lo cifrado
+  (ADR 0003) hace falta para contar, así que no se descifra nada y cada cifra sale de una consulta agregada.
+- **Días en la zona del usuario.** La web manda su zona IANA (`Intl…resolvedOptions().timeZone`); la API la valida
+  (`dominio/zona.ts`: forma IANA y que la conozca Node; si PostgreSQL no la conoce, también `400`) y agrupa con
+  `iniciada_en AT TIME ZONE zona`. Sin zona, `Europe/Dublin`. Así una sesión a las 00:30 cuenta en el día local
+  correcto, que en UTC puede ser el anterior.
+- **Racha** (también en la lista de perfiles y en el detalle): «islas» de días con sesión analizada (`día − número
+  de fila` es constante en una isla); la actual es la que acaba hoy o ayer.
+- **Serie semanal de errores**: con el estado de hoy de cada error (`primera_vez`, `estado`, `superado_en`) se
+  cuenta cuántos estaban activos y superados al final de cada semana. No hay historial de cambios de estado, así que
+  un error que volvió tras superarse cuenta como activo desde el principio: es una aproximación, documentada.
+
+En la web, `/perfiles/[id]/progreso` (`componentes/pantallas/PantallaProgreso.tsx`) pinta gráficos en SVG propio
+(`componentes/progreso/`), sin librerías de gráficos: el mapa de actividad (rampa ordinal de un tono), el nivel en
+escalón A1–C2 (un panel por destreza, mismo eje de tiempo), errores activos y superados (dos líneas, un eje),
+barras ordenadas de categorías y de tarjetas por estado, y columnas de repasos por día. La lógica sin React
+(semanas del calendario, escalas, marcas de los ejes, escalón, periodos y textos) está en `cliente/progreso.ts`,
+con pruebas.
+
+- **Paleta propia de los gráficos** en `globals.css` (`--serie-1`, `--serie-2`, `--calor-0…4`, `--rejilla`), con
+  pasos distintos en modo oscuro, comprobada con el validador de la skill de visualización: luminosidad, croma,
+  separación con daltonismo (protanopía y deuteranopía) y contraste sobre la superficie.
+- **Accesibles**: cada gráfico es un grupo enfocable; las flechas recorren los puntos y enseñan el mismo tooltip
+  que el ratón, que además se anuncia (`aria-live`). Debajo, un resumen en texto o una tabla plegable con los datos.
+  El texto nunca va del color de la serie: las leyendas y los tooltips llevan una marca de color al lado.
+- **Periodo**: un selector (3 meses, 6 meses, 1 año, todo) manda `desde` y cambia el nivel, los errores y la tasa de
+  acierto; mientras llega lo nuevo, lo anterior se queda atenuado (`keepPreviousData`).
 
 ## IA
 

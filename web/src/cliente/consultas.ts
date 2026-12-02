@@ -9,6 +9,7 @@
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { Nota } from "@/lib/fsrs";
+import type { Dia, PerfilConRacha, Progreso, Racha } from "@/lib/progreso";
 import type {
   Analisis,
   ErrorRegistrado,
@@ -26,6 +27,7 @@ import type {
   Usuario,
 } from "@/lib/tipos";
 import { api } from "./api";
+import { zonaDelNavegador } from "./progreso";
 
 // ---- Respuestas ----
 
@@ -39,7 +41,8 @@ export interface RespuestaIdiomas {
   idiomas: Idioma[];
 }
 export interface RespuestaPerfiles {
-  perfiles: Perfil[];
+  /** Con la racha de días en la zona del navegador. */
+  perfiles: PerfilConRacha[];
 }
 export interface RespuestaPerfilCreado {
   perfil: Perfil;
@@ -52,6 +55,8 @@ export interface DetallePerfil {
   vocabularioPendiente: number;
   ultimaSesion: Sesion | null;
   sesionEnCurso: Sesion | null;
+  /** Días seguidos con sesión, en la zona del navegador. */
+  racha: Racha;
 }
 export interface RespuestaSesiones {
   sesiones: Sesion[];
@@ -120,6 +125,7 @@ export const claves = {
   evaluacionesPerfil: (id: string) => ["perfil", id, "evaluaciones"] as const,
   curriculoPerfil: (id: string) => ["perfil", id, "curriculo"] as const,
   tarjetasPerfil: (id: string) => ["perfil", id, "tarjetas"] as const,
+  progresoPerfil: (id: string, desde: Dia | null) => ["perfil", id, "progreso", desde] as const,
   tarjetasPendientes: (id: string) => ["perfil", id, "tarjetas", "pendientes"] as const,
   listaTarjetas: (id: string, busqueda: string, pagina: number) => ["perfil", id, "tarjetas", "lista", busqueda, pagina] as const,
   sesion: (id: string) => ["sesion", id] as const,
@@ -152,13 +158,14 @@ export const useIdiomas = () =>
 export const usePerfiles = () =>
   useQuery({
     queryKey: claves.perfiles,
-    queryFn: ({ signal }) => api.get<RespuestaPerfiles>("/perfiles", signal),
+    queryFn: ({ signal }) => api.get<RespuestaPerfiles>(`/perfiles?zona=${encodeURIComponent(zonaDelNavegador())}`, signal),
     select: (datos) => datos.perfiles,
   });
 
 export const opcionesDetallePerfil = (perfilId: string) => ({
   queryKey: claves.perfil(perfilId),
-  queryFn: ({ signal }: { signal: AbortSignal }) => api.get<DetallePerfil>(`/perfiles/${id(perfilId)}`, signal),
+  queryFn: ({ signal }: { signal: AbortSignal }) =>
+    api.get<DetallePerfil>(`/perfiles/${id(perfilId)}?zona=${encodeURIComponent(zonaDelNavegador())}`, signal),
 });
 
 export const useDetallePerfil = (perfilId: string | undefined) =>
@@ -202,6 +209,21 @@ export const useSesion = (sesionId: string) =>
   useQuery({
     queryKey: claves.sesion(sesionId),
     queryFn: ({ signal }) => api.get<DetalleSesion>(`/sesiones/${id(sesionId)}`, signal),
+  });
+
+/**
+ * El panel de progreso, en la zona del navegador. Al cambiar de periodo, el anterior se queda (atenuado) hasta que
+ * llega el nuevo: sin saltos ni huecos.
+ */
+export const useProgreso = (perfilId: string, desde: Dia | null) =>
+  useQuery({
+    queryKey: claves.progresoPerfil(perfilId, desde),
+    queryFn: ({ signal }) => {
+      const query = new URLSearchParams({ zona: zonaDelNavegador() });
+      if (desde) query.set("desde", desde);
+      return api.get<Progreso>(`/perfiles/${id(perfilId)}/progreso?${query.toString()}`, signal);
+    },
+    placeholderData: keepPreviousData,
   });
 
 /** Cuántas tarjetas trae cada tanda de repaso. */

@@ -1,6 +1,7 @@
 /**
  * `/api/perfiles`: los perfiles de idioma del usuario, su detalle, su currículo (y elegir unidad), sus sesiones,
- * errores, evaluaciones y tarjetas de vocabulario (docs/API.md). Crear un perfil abre también la evaluación inicial.
+ * errores, evaluaciones, tarjetas de vocabulario y su progreso (docs/API.md). Crear un perfil abre también la evaluación
+ * inicial. La lista y el detalle llevan la racha de días, en la zona horaria del usuario (`?zona=`).
  */
 import { ESTADOS_ERROR, MODOS } from "@nucleo/tipos";
 import express, { type Router } from "express";
@@ -20,7 +21,9 @@ import {
   listarPerfiles,
 } from "../servicios/perfiles.js";
 import { abrirSesion, type Dependencias, listarSesiones, sesionesDestacadas } from "../servicios/sesiones.js";
+import { progresoDePerfil, RACHA_VACIA, rachaDePerfil, rachasDePerfiles } from "../servicios/progreso.js";
 import { contarPendientes, listarPendientes, listarTarjetas } from "../servicios/tarjetas.js";
+import { esquemaZona } from "../dominio/zona.js";
 import { idDeRuta, señalDeCierre } from "./comun.js";
 
 const esquemaCrear = z.object({
@@ -53,6 +56,13 @@ const esquemaListaTarjetas = z.object({
   porPagina: enteroQuery("El tamaño de página", 1, 100, 50),
 });
 
+const esquemaConZona = z.object({ zona: esquemaZona });
+
+const esquemaProgreso = z.object({
+  zona: esquemaZona,
+  desde: z.iso.date({ error: "«desde» debe ser una fecha con el formato AAAA-MM-DD." }).optional(),
+});
+
 /** Máximo de errores frecuentes en el detalle del perfil. */
 const ERRORES_FRECUENTES = 5;
 
@@ -64,7 +74,10 @@ export function crearRutasPerfiles(deps: Dependencias): Router {
   const perfilDe = (usuarioId: string, id: unknown) => buscarPerfil(pool, usuarioId, idDeRuta(id, errorPerfilNoEncontrado));
 
   router.get("/", async (req, res) => {
-    res.json({ perfiles: await listarPerfiles(pool, usuarioDe(req).id) });
+    const { zona } = validar(esquemaConZona, req.query);
+    const perfiles = await listarPerfiles(pool, usuarioDe(req).id);
+    const rachas = await rachasDePerfiles(pool, perfiles.map((p) => p.id), zona, new Date());
+    res.json({ perfiles: perfiles.map((p) => ({ ...p, racha: rachas.get(p.id) ?? { ...RACHA_VACIA } })) });
   });
 
   router.post("/", async (req, res) => {
@@ -79,12 +92,21 @@ export function crearRutasPerfiles(deps: Dependencias): Router {
 
   router.get("/:id", async (req, res) => {
     const perfil = await perfilDe(usuarioDe(req).id, req.params.id);
-    const [erroresFrecuentes, vocabularioPendiente, destacadas] = await Promise.all([
+    const { zona } = validar(esquemaConZona, req.query);
+    const ahora = new Date();
+    const [erroresFrecuentes, vocabularioPendiente, destacadas, racha] = await Promise.all([
       listarErrores(pool, perfil.id, "activo", ERRORES_FRECUENTES),
-      contarPendientes(pool, perfil.id, new Date()),
+      contarPendientes(pool, perfil.id, ahora),
       sesionesDestacadas(pool, perfil.id),
+      rachaDePerfil(pool, perfil.id, zona, ahora),
     ]);
-    res.json({ perfil: aPerfil(perfil), erroresFrecuentes, vocabularioPendiente, ...destacadas });
+    res.json({ perfil: aPerfil(perfil), erroresFrecuentes, vocabularioPendiente, ...destacadas, racha });
+  });
+
+  router.get("/:id/progreso", async (req, res) => {
+    const perfil = await perfilDe(usuarioDe(req).id, req.params.id);
+    const { zona, desde } = validar(esquemaProgreso, req.query);
+    res.json(await progresoDePerfil(pool, perfil.id, zona, new Date(), desde ?? null));
   });
 
   router.get("/:id/curriculo", async (req, res) => {
