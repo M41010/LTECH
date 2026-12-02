@@ -1,0 +1,185 @@
+# Imágenes de producción. Por defecto solo se accede desde este equipo (127.0.0.1).
+#   node scripts/preparar-env.mjs     (la primera vez: crea .env con secretos aleatorios)
+#   docker compose up --build
+# Con el modelo local:  docker compose --profile ollama up --build   (e IA_PROVEEDOR=ollama en .env)
+name: ltech
+
+# Registro de cada contenedor con tope: 5 archivos de 10 MB.
+x-registro: &registro
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+# Menos privilegios: los procesos no pueden ganar permisos ni usar capacidades especiales del sistema.
+x-endurecido: &endurecido
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  logging: *registro
+
+# Imagen de PostgreSQL fijada por su huella: un cambio en Docker Hub no entra sin pasar por aquí.
+x-postgres: &postgres postgres:17.12-alpine@sha256:a77aa70e641402a21411b92b721c58d10f23b50ae5fdd2333efd22d166e1e5f7
+
+services:
+  web:
+    <<: *endurecido
+    build:
+      context: ./web
+      target: produccion
+    image: ltech-web
+    init: true
+    restart: unless-stopped
+    # Solo escribe en la caché de Next.js y en /tmp.
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1000,gid=1000,mode=0700
+    mem_limit: 1g
+    pids_limit: 256
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  api:
+    <<: *endurecido
+    # Contexto en la raíz: la API empaqueta el núcleo de web/src/lib (ADR 0002).
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      target: produccion
+    image: ltech-api
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 512m
+    pids_limit: 256
+    environment:
+      PORT: "4000"
+      # Entra con ltech_app, sin privilegios de superusuario (ver db-permisos).
+      DATABASE_URL: postgres://ltech_app:${POSTGRES_APP_PASSWORD:-ltech_app_local}@db:5432/ltech
+      CLAVE_CIFRADO: ${CLAVE_CIFRADO:?Falta CLAVE_CIFRADO en .env. Ejecuta node scripts/preparar-env.mjs}
+      IA_PROVEEDOR: ${IA_PROVEEDOR:-falso}
+      IA_MODELO: ${IA_MODELO:-claude-opus-5-5}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_MODELO: ${OLLAMA_MODELO:-}
+      REGISTRO_ABIERTO: ${REGISTRO_ABIERTO:-0}
+      COOKIE_SEGURA: ${COOKIE_SEGURA:-0}
+      ORIGENES_PERMITIDOS: ${ORIGENES_PERMITIDOS:-http://localhost:3000,http://127.0.0.1:3000}
+      PROXY_DE_CONFIANZA: ${PROXY_DE_CONFIANZA:-0}
+      ERRORES_SESIONES_PARA_SUPERAR: ${ERRORES_SESIONES_PARA_SUPERAR:-5}
+    ports:
+      - "127.0.0.1:${API_PORT:-4000}:4000"
+    # default: la web y la salida a internet (Anthropic). interna: base de datos, Ollama y voz.
+    networks:
+      - default
+      - interna
+    depends_on:
+      db:
+        condition: service_healthy
+      db-permisos:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/salud').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  # Sin puerto publicado y en la red interna: solo la API habla con la base de datos.
+  db:
+    image: *postgres
+    logging: *registro
+    security_opt:
+      - no-new-privileges:true
+    # Lo justo para que el arranque de la imagen ajuste los permisos de los datos y pase al usuario postgres.
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    mem_limit: 512m
+    pids_limit: 256
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ltech
+      # Superusuario: solo para administrar y para db-permisos. La API no lo usa.
+      POSTGRES_USER: ltech
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ltech_local}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    networks:
+      - interna
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ltech -d ltech"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  # Se ejecuta en cada arranque y termina: crea o actualiza la cuenta ltech_app con los permisos justos.
+  db-permisos:
+    image: *postgres
+    <<: *endurecido
+    user: postgres
+    read_only: true
+    entrypoint: ["psql", "--no-psqlrc", "-q", "-f", "/permisos.sql"]
+    restart: "no"
+    environment:
+      PGHOST: db
+      PGDATABASE: ltech
+      PGUSER: ltech
+      PGPASSWORD: ${POSTGRES_PASSWORD:-ltech_local}
+      APP_PASSWORD: ${POSTGRES_APP_PASSWORD:-ltech_app_local}
+    volumes:
+      - ./scripts/db/permisos.sql:/permisos.sql:ro
+    networks:
+      - interna
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Modelo local (opcional): docker compose --profile ollama up. Para descargar un modelo:
+  #   docker compose exec ollama ollama pull <modelo>
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:latest
+    <<: *endurecido
+    restart: unless-stopped
+    mem_limit: ${OLLAMA_MEMORIA:-8g}
+    pids_limit: 512
+    volumes:
+      - ollama:/root/.ollama
+    # default para descargar modelos; interna para que la API lo alcance. Sin puerto publicado.
+    networks:
+      - default
+      - interna
+
+networks:
+  default:
+  # Sin salida a internet ni puertos publicados.
+  interna:
+    internal: true
+
+volumes:
+  postgres:
+  ollama:

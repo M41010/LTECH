@@ -1,0 +1,39 @@
+# Desarrollo: los cambios se aplican al guardar, sin reconstruir.
+#   docker compose -f compose.yaml -f compose.dev.yaml up --build --watch
+services:
+  # En desarrollo el sistema de archivos se puede escribir: «watch» copia ahí los cambios y
+  # next dev y tsx guardan su caché. En producción (compose.yaml) es de solo lectura.
+  web:
+    build:
+      target: desarrollo
+    image: ltech-web:dev
+    read_only: false
+    develop:
+      watch:
+        - action: sync
+          path: ./web/src
+          target: /app/src
+        - action: sync
+          path: ./web/public
+          target: /app/public
+        - action: rebuild
+          path: ./web/package-lock.json
+
+  api:
+    build:
+      target: desarrollo
+    image: ltech-api:dev
+    read_only: false
+    develop:
+      watch:
+        - action: sync
+          path: ./api/src
+          target: /app/api/src
+        - action: sync
+          path: ./api/datos
+          target: /app/api/datos
+        - action: sync
+          path: ./web/src/lib
+          target: /app/web/src/lib
+        - action: rebuild
+          path: ./api/package-lock.json

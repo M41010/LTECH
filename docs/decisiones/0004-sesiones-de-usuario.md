@@ -1,0 +1,15 @@
+# 0004. Contraseñas y sesiones de usuario
+
+- **Fecha:** 2026-12-02
+- **Estado:** aceptada
+
+## Decisión
+
+- Contraseñas con scrypt (N=2^15, r=8, p=3, mínimo de OWASP), guardadas como `scrypt$N$r$p$sal$clave` para
+  poder subir los parámetros. Mínimo 12 caracteres y una lista local de contraseñas filtradas, como en ATIAS.
+- Sesión: token aleatorio de 32 bytes en la cookie `ltech_sesion` (`HttpOnly`, `SameSite=Lax`, `Secure` con
+  HTTPS). En la base de datos solo se guarda su SHA-256 (`sesiones_auth`).
+- Caducan tras 30 días sin uso y, siempre, a los 90 días de entrar. El uso se apunta como mucho una vez por minuto.
+- Las peticiones que cambian datos exigen un `Origin` permitido. Límite de intentos al entrar, por IP y por correo.
+- Registro: abierto si `REGISTRO_ABIERTO=1` o si todavía no hay ningún usuario. Así me creo la cuenta y queda
+  cerrado hasta la fase 4 (varios usuarios).
