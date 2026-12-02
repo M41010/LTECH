@@ -113,7 +113,19 @@ las generales (válidas para cualquier idioma) y después las propias del idioma
 | `GET /api/sesiones/:id` | — | `200 { sesion, mensajes: Mensaje[], analisis: Analisis \| null, evaluacion: Evaluacion \| null }`: `analisis` en una conversación ya analizada; `evaluacion` en una evaluación ya finalizada; si no, `null`. |
 | `POST /api/sesiones/:id/mensajes` | `{ contenido }` (1–4000 caracteres, no solo espacios) | **SSE** (`text/event-stream`), ver abajo. Antes de empezar: `409 sesion_cerrada` si la sesión no está en curso, `409 sesion_ocupada` si el tutor aún responde al mensaje anterior, `409 limite_mensajes` si la sesión llega a 200 mensajes. |
 | `POST /api/sesiones/:id/finalizar` | — | `200 { sesion, analisis: Analisis }` (conversación) o `200 { sesion, evaluacion: Evaluacion }` (evaluación). Tarda: la web muestra un estado de espera. La sesión deja de admitir mensajes en cuanto se pide. Si la IA falla (`502`), queda en `fallida` y se puede volver a pedir: se reintenta el análisis o la evaluación sin duplicar nada (no se guarda nada hasta que la IA responde bien). Si ya estaba `analizada`, devuelve el resultado guardado (`200`, idempotente). `409 sesion_vacia` si el usuario no ha escrito nada; `409 sesion_ocupada` si el tutor está respondiendo. |
-| `DELETE /api/sesiones/:id` | — | `204` (borra la sesión, sus mensajes y su análisis; los contadores de errores no se recalculan) |
+| `DELETE /api/sesiones/:id` | — | `204`. Borra, en una transacción, la sesión y lo que salió de ella (ver abajo). |
+
+### Qué borra `DELETE /api/sesiones/:id`
+
+- La sesión, sus mensajes, su *system prompt*, su resumen y su análisis.
+- Su evaluación, si es una sesión `evaluacion`: los niveles del perfil vuelven a los de la evaluación anterior que
+  quede (y `fechaUltimaEvaluacion` a la suya); si no queda ninguna, a `null` y `evaluacionPendiente: true`.
+- Las apariciones de errores de la sesión. Un error que solo aparecía en ella se borra. Los demás toman como
+  ejemplo (`dicho`, `correccion`, `explicacion`) la última aparición que les quede y recalculan `vecesVisto`,
+  `primeraVez` y `ultimaVez`. (Si esa aparición es anterior a que se guardara su explicación, `explicacion` queda
+  vacía.) El estado (`activo`/`superado`) no cambia.
+- Las tarjetas de vocabulario creadas en la sesión que **no se han repasado nunca**. Las ya repasadas se conservan
+  (son trabajo del alumno, con su historial de repaso) pero dejan de estar enlazadas a la sesión.
 
 ### Streaming de la respuesta del tutor (SSE)
 

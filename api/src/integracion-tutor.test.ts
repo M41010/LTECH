@@ -397,16 +397,60 @@ describe("API del tutor: perfiles, sesiones, análisis y evaluación", { skip: S
     assert.equal((await pool.query("SELECT 1 FROM sesiones")).rowCount, antes);
   });
 
-  it("DELETE borra la sesión, sus mensajes y su análisis, pero no recalcula los contadores", async () => {
-    const vecesAntes = (await pool.query<{ v: number }>("SELECT sum(veces_visto)::int AS v FROM errores")).rows[0]?.v;
-    const r = await pedir(`/api/sesiones/${primeraConversacion.id}`, { metodo: "DELETE" });
+  it("DELETE borra la sesión y lo que salió de ella: apariciones, errores propios y tarjetas sin repasar", async () => {
+    const sesionId = primeraConversacion.id;
+    // Un error que solo aparece en esta sesión, con un ejemplo que la cita.
+    const soloId = randomUUID();
+    const aparicionId = randomUUID();
+    await pool.query(
+      `INSERT INTO errores (id, perfil_id, categoria_id, clave_patron, dicho, correccion, explicacion)
+       SELECT $1, $2, id, 'en.solo-en-esta-sesion', $3, $4, $5 FROM categorias_error WHERE clave = 'gramatica' AND idioma_codigo IS NULL`,
+      [soloId, perfil.id, CIFRADAS.errorDicho.cifrar(soloId, SECRETO), CIFRADAS.errorCorreccion.cifrar(soloId, "x"), CIFRADAS.errorExplicacion.cifrar(soloId, "x")],
+    );
+    await pool.query(
+      "INSERT INTO apariciones_error (id, error_id, sesion_id, dicho, correccion, gravedad) VALUES ($1, $2, $3, $4, $5, 'menor')",
+      [aparicionId, soloId, sesionId, CIFRADAS.aparicionDicho.cifrar(aparicionId, SECRETO), CIFRADAS.aparicionCorreccion.cifrar(aparicionId, "x")],
+    );
+    // Una de sus tarjetas ya se ha repasado: se queda. La otra no: se borra.
+    await pool.query("UPDATE tarjetas_vocabulario SET ultimo_repaso = now(), repeticiones = 1 WHERE expresion = 'to roll out'");
+    const { rows: afectados } = await pool.query<{ error_id: string }>(
+      "SELECT DISTINCT error_id FROM apariciones_error WHERE sesion_id = $1 AND error_id <> $2",
+      [sesionId, soloId],
+    );
+    assert.equal(afectados.length, 2);
+
+    const r = await pedir(`/api/sesiones/${sesionId}`, { metodo: "DELETE" });
     assert.equal(r.status, 204);
-    assert.equal((await pedir(`/api/sesiones/${primeraConversacion.id}`)).status, 404);
-    for (const tabla of ["mensajes_sesion", "analisis_sesion", "apariciones_error"]) {
-      assert.equal((await pool.query(`SELECT 1 FROM ${tabla} WHERE sesion_id = $1`, [primeraConversacion.id])).rowCount, 0, tabla);
+    assert.equal((await pedir(`/api/sesiones/${sesionId}`)).status, 404);
+    for (const tabla of ["mensajes_sesion", "analisis_sesion", "apariciones_error", "evaluaciones"]) {
+      assert.equal((await pool.query(`SELECT 1 FROM ${tabla} WHERE sesion_id = $1`, [sesionId])).rowCount, 0, tabla);
     }
-    assert.equal((await pool.query<{ v: number }>("SELECT sum(veces_visto)::int AS v FROM errores")).rows[0]?.v, vecesAntes);
-    assert.equal((await pedir(`/api/sesiones/${primeraConversacion.id}`, { metodo: "DELETE" })).status, 404);
+    assert.equal((await pool.query("SELECT 1 FROM errores WHERE id = $1", [soloId])).rowCount, 0, "el error que solo venía de ella");
+
+    // Los demás errores recalculan sus contadores con lo que queda.
+    for (const { error_id: id } of afectados) {
+      const { rows: [e] } = await pool.query<{ veces: number; primera: Date; ultima: Date; n: number; min: Date; max: Date }>(
+        `SELECT e.veces_visto AS veces, e.primera_vez AS primera, e.ultima_vez AS ultima,
+           (SELECT count(*)::int FROM apariciones_error a WHERE a.error_id = e.id) AS n,
+           (SELECT min(creada_en) FROM apariciones_error a WHERE a.error_id = e.id) AS min,
+           (SELECT max(creada_en) FROM apariciones_error a WHERE a.error_id = e.id) AS max
+         FROM errores e WHERE e.id = $1`,
+        [id],
+      );
+      assert.ok(e && e.n > 0);
+      assert.equal(e.veces, e.n);
+      assert.equal(e.primera.getTime(), e.min.getTime());
+      assert.equal(e.ultima.getTime(), e.max.getTime());
+    }
+    const { errores } = await json<{ errores: ErrorRegistrado[] }>(await pedir(`/api/perfiles/${perfil.id}/errores`));
+    assert.ok(!errores.some((e) => e.clavePatron === "en.solo-en-esta-sesion"));
+    assert.ok(errores.every((e) => !e.dicho.includes("Zanahoria")));
+
+    const { rows: tarjetas } = await pool.query<{ expresion: string; origen: string | null }>(
+      "SELECT expresion, sesion_origen_id AS origen FROM tarjetas_vocabulario ORDER BY expresion",
+    );
+    assert.deepEqual(tarjetas, [{ expresion: "to roll out", origen: null }]);
+    assert.equal((await pedir(`/api/sesiones/${sesionId}`, { metodo: "DELETE" })).status, 404);
   });
 
   it("aislamiento: otro usuario no ve ni toca nada de Lucía (404)", async () => {
@@ -479,5 +523,36 @@ describe("API del tutor: perfiles, sesiones, análisis y evaluación", { skip: S
       await pool.query("UPDATE mensajes_sesion SET contenido = $2 WHERE id = $1", [segundo.id, segundo.contenido]);
     }
     assert.equal((await pedir(`/api/sesiones/${sesionId}`)).status, 200);
+  });
+
+  it("DELETE de una evaluación devuelve el perfil a la evaluación anterior, o a sin evaluar", async () => {
+    const nivelesDe = async () => (await json<{ perfil: Perfil }>(await pedir(`/api/perfiles/${perfil.id}`))).perfil;
+    const { evaluaciones: [inicial] } = await json<{ evaluaciones: Evaluacion[] }>(await pedir(`/api/perfiles/${perfil.id}/evaluaciones`));
+    assert.ok(inicial);
+    // La inicial, con otros niveles para distinguirla de la reevaluación (el proveedor falso da siempre los mismos).
+    const anteriores = { comprension_oral: null, expresion_oral: null, lectura: "A2", escritura: "A2", gramatica: "A2", vocabulario: "A2" };
+    await pool.query("UPDATE evaluaciones SET niveles = $2 WHERE id = $1", [inicial.id, JSON.stringify(anteriores)]);
+
+    const { sesion } = await json<{ sesion: Sesion }>(await abrir(perfil.id, "evaluacion"), 201);
+    await leerSse(await enviar(sesion.id, "I think I have improved a lot."));
+    const { evaluacion } = await json<{ evaluacion: Evaluacion }>(await finalizar(sesion.id));
+    assert.equal(evaluacion.tipo, "reevaluacion");
+    assert.equal((await nivelesDe()).niveles.lectura, "B2");
+
+    assert.equal((await pedir(`/api/sesiones/${sesion.id}`, { metodo: "DELETE" })).status, 204);
+    assert.equal((await pool.query("SELECT 1 FROM evaluaciones WHERE id = $1", [evaluacion.id])).rowCount, 0);
+    const tras = await nivelesDe();
+    assert.deepEqual(tras.niveles, anteriores);
+    assert.equal(tras.fechaUltimaEvaluacion, inicial.creadaEn);
+    assert.equal(tras.evaluacionPendiente, false);
+
+    // Sin ninguna evaluación, el perfil vuelve a «sin evaluar» y pide la inicial.
+    const { rows: [conInicial] } = await pool.query<{ sesion_id: string }>("SELECT sesion_id FROM evaluaciones WHERE id = $1", [inicial.id]);
+    assert.equal((await pedir(`/api/sesiones/${conInicial?.sesion_id}`, { metodo: "DELETE" })).status, 204);
+    const vacio = await nivelesDe();
+    assert.equal(vacio.nivelGlobal, null);
+    assert.ok(Object.values(vacio.niveles).every((n) => n === null));
+    assert.equal(vacio.fechaUltimaEvaluacion, null);
+    assert.equal(vacio.evaluacionPendiente, true);
   });
 });

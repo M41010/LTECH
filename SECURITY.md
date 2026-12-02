@@ -7,8 +7,13 @@
   por inactividad y máxima; comprobación de `Origin` en las peticiones que cambian datos; límite de intentos al
   entrar. Ver [ADR 0004](docs/decisiones/0004-sesiones-de-usuario.md).
 - **Transcripciones:** son datos personales. Se cifran con AES-256-GCM en la API antes de guardarse
-  ([ADR 0003](docs/decisiones/0003-transcripciones-cifradas.md)), nunca se escriben en los registros y se pueden
-  borrar sesión a sesión.
+  ([ADR 0003](docs/decisiones/0003-transcripciones-cifradas.md)), atadas a su fila (un valor copiado a otra fila
+  no se descifra), y nunca se escriben en los registros. También van cifradas las explicaciones de los errores y
+  los ejemplos de las tarjetas.
+- **Borrar una sesión es borrarla de verdad:** con ella se van sus mensajes, su análisis, su evaluación (el perfil
+  vuelve a los niveles de la anterior), los ejemplos de errores que salieron de ella (un error que solo venía de
+  ella desaparece; el resto toma como ejemplo su aparición anterior) y las tarjetas creadas en ella que aún no has
+  repasado. Las que ya has repasado se quedan, sin enlace a la sesión. Detalle en `docs/API.md`.
 - **Infraestructura:** contenedores sin capacidades (`cap_drop: ALL`), `no-new-privileges`, sistema de archivos de
   solo lectura, base de datos en una red interna sin puertos publicados, la API entra con una cuenta de
   PostgreSQL sin privilegios de superusuario, y los puertos se publican solo en `127.0.0.1`.

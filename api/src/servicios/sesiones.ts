@@ -177,13 +177,94 @@ export async function detalleSesion(db: Consultor, usuarioId: string, sesionId: 
   return { sesion: aSesion(fila), mensajes, analisis, evaluacion };
 }
 
-/** Borra la sesión con sus mensajes, su análisis y sus apariciones de errores (en cascada). */
-export async function borrarSesion(db: Consultor, usuarioId: string, sesionId: string): Promise<void> {
-  const { rowCount } = await db.query(
-    `DELETE FROM sesiones s USING perfiles_idioma p WHERE s.id = $1 AND p.id = s.perfil_id AND p.usuario_id = $2`,
-    [sesionId, usuarioId],
+/**
+ * Borra la sesión y todo lo que salió de ella, en una transacción (docs/API.md):
+ *
+ * - Sus mensajes y su análisis (en cascada).
+ * - Su evaluación, si la tiene; los niveles del perfil vuelven a los de la evaluación anterior que quede (o a
+ *   «sin evaluar» si no queda ninguna).
+ * - Sus apariciones de errores. Un error que solo venía de esta sesión se borra; el resto recupera como ejemplo
+ *   la última aparición que le quede y recalcula `veces_visto`, `primera_vez` y `ultima_vez`.
+ * - Las tarjetas creadas en esta sesión que no se han repasado nunca. Las ya repasadas se quedan (son trabajo del
+ *   alumno, con su historial de repaso), pero sin enlace a la sesión (`sesion_origen_id` pasa a NULL).
+ */
+export async function borrarSesion(pool: Pool, usuarioId: string, sesionId: string): Promise<void> {
+  await enTransaccion(pool, async (cliente) => {
+    const sesion = await buscarSesion(cliente, usuarioId, sesionId, true);
+    // El perfil, bloqueado: un análisis o una evaluación a la vez no pisan el recálculo.
+    await buscarPerfil(cliente, usuarioId, sesion.perfil_id, true);
+
+    const { rowCount: evaluaciones } = await cliente.query("DELETE FROM evaluaciones WHERE sesion_id = $1", [sesionId]);
+    if (evaluaciones) await recalcularNiveles(cliente, sesion.perfil_id);
+
+    const { rows: afectados } = await cliente.query<{ error_id: string }>(
+      "DELETE FROM apariciones_error WHERE sesion_id = $1 RETURNING error_id",
+      [sesionId],
+    );
+    for (const errorId of new Set(afectados.map((a) => a.error_id))) await recalcularError(cliente, errorId);
+
+    await cliente.query(
+      `DELETE FROM tarjetas_vocabulario t
+       WHERE t.sesion_origen_id = $1 AND t.ultimo_repaso IS NULL AND t.repeticiones = 0
+         AND NOT EXISTS (SELECT 1 FROM repasos_tarjeta r WHERE r.tarjeta_id = t.id)`,
+      [sesionId],
+    );
+    await cliente.query("DELETE FROM sesiones WHERE id = $1", [sesionId]);
+  });
+}
+
+/** Niveles del perfil según su evaluación más reciente; sin ninguna, todo sin evaluar (vuelve la inicial). */
+async function recalcularNiveles(db: Consultor, perfilId: string): Promise<void> {
+  const { rows } = await db.query<{ niveles: Partial<Record<string, string | null>>; creada_en: Date }>(
+    "SELECT niveles, creada_en FROM evaluaciones WHERE perfil_id = $1 ORDER BY creada_en DESC, id DESC LIMIT 1",
+    [perfilId],
   );
-  if (!rowCount) throw errorSesionNoEncontrada();
+  const anterior = rows[0];
+  const n = (destreza: string) => anterior?.niveles[destreza] ?? null;
+  await db.query(
+    `UPDATE perfiles_idioma SET nivel_comprension_oral = $2, nivel_expresion_oral = $3, nivel_lectura = $4,
+       nivel_escritura = $5, nivel_gramatica = $6, nivel_vocabulario = $7, fecha_ultima_evaluacion = $8
+     WHERE id = $1`,
+    [perfilId, n("comprension_oral"), n("expresion_oral"), n("lectura"), n("escritura"), n("gramatica"), n("vocabulario"),
+      anterior?.creada_en ?? null],
+  );
+}
+
+type FilaAparicion = { id: string; dicho: string; correccion: string; explicacion: string | null };
+
+/**
+ * Tras quitar apariciones de un error: si no le queda ninguna, se borra; si no, su ejemplo pasa a ser la última
+ * aparición que quede y se recalculan los contadores. Las apariciones guardadas antes de que tuvieran explicación
+ * dejan la explicación vacía: la anterior podía citar la sesión borrada.
+ */
+async function recalcularError(db: Consultor, errorId: string): Promise<void> {
+  const { rows: [resumen] } = await db.query<{ n: number; primera: Date | null; ultima: Date | null }>(
+    "SELECT count(*)::int AS n, min(creada_en) AS primera, max(creada_en) AS ultima FROM apariciones_error WHERE error_id = $1",
+    [errorId],
+  );
+  if (!resumen?.n) {
+    await db.query("DELETE FROM errores WHERE id = $1", [errorId]);
+    return;
+  }
+  const { rows } = await db.query<FilaAparicion>(
+    "SELECT id, dicho, correccion, explicacion FROM apariciones_error WHERE error_id = $1 ORDER BY creada_en DESC, id DESC LIMIT 1",
+    [errorId],
+  );
+  const ultima = rows[0] as FilaAparicion;
+  const explicacion = ultima.explicacion === null ? "" : CIFRADAS.aparicionExplicacion.descifrar(ultima.id, ultima.explicacion);
+  await db.query(
+    `UPDATE errores SET dicho = $2, correccion = $3, explicacion = $4, veces_visto = $5, primera_vez = $6, ultima_vez = $7
+     WHERE id = $1`,
+    [
+      errorId,
+      CIFRADAS.errorDicho.cifrar(errorId, CIFRADAS.aparicionDicho.descifrar(ultima.id, ultima.dicho)),
+      CIFRADAS.errorCorreccion.cifrar(errorId, CIFRADAS.aparicionCorreccion.descifrar(ultima.id, ultima.correccion)),
+      CIFRADAS.errorExplicacion.cifrar(errorId, explicacion),
+      resumen.n,
+      resumen.primera,
+      resumen.ultima,
+    ],
+  );
 }
 
 // ---------------------------------------------------------------------------------------------------------
