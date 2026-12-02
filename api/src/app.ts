@@ -1,0 +1,150 @@
+/**
+ * Crea la aplicación Express sin abrir ningún puerto: `server.ts` la pone a escuchar y las pruebas la usan
+ * directamente.
+ */
+import type { Server } from "node:http";
+import express, { type Express, type NextFunction, type Request, type Response } from "express";
+import { z } from "zod";
+import { comprobarOrigen, LimitadorIntentos } from "./auth.js";
+import type { Pool } from "./db.js";
+import { camposDeZod, cuerpoError, ErrorApi } from "./errores.js";
+import { registrarErrorInterno, registrarPeticion } from "./registro.js";
+import { crearRutasAuth } from "./rutas/auth.js";
+import { crearRutasIdiomas } from "./rutas/idiomas.js";
+
+// Mensajes de validación de zod en español para lo que no tenga uno propio.
+z.config(z.locales.es());
+
+export type OpcionesApp = {
+  pool: Pool;
+  origenesPermitidos: readonly string[];
+  registroAbierto?: boolean;
+  cookieSegura?: boolean;
+  /** Si delante hay un proxy que escribe X-Forwarded-For con la IP real (PROXY_DE_CONFIANZA=1). */
+  proxyDeConfianza?: boolean;
+  limitador?: LimitadorIntentos;
+};
+
+/** Ruta sin query para el registro de peticiones: la query podría llevar datos. */
+const rutaSinQuery = (req: Request) => req.originalUrl.split("?")[0] ?? "";
+
+export function crearApp({
+  pool,
+  origenesPermitidos,
+  registroAbierto = false,
+  cookieSegura = false,
+  proxyDeConfianza = false,
+  limitador = new LimitadorIntentos(),
+}: OpcionesApp): Express {
+  const app = express();
+  app.disable("x-powered-by");
+  // Sin proxy de confianza, X-Forwarded-For lo podría escribir el propio cliente: no se cree.
+  app.set("trust proxy", proxyDeConfianza ? 1 : false);
+
+  // Registro de cada petición al terminar: método, ruta, estado, duración y código de error. Nada más.
+  app.use((req, res, next) => {
+    const inicio = process.hrtime.bigint();
+    res.on("finish", () => {
+      const ruta = rutaSinQuery(req);
+      // Las comprobaciones de salud de Docker (cada 10 s) solo se apuntan si fallan.
+      if (ruta === "/api/salud" && res.statusCode === 200) return;
+      registrarPeticion({
+        metodo: req.method,
+        ruta,
+        estado: res.statusCode,
+        ms: Math.round(Number(process.hrtime.bigint() - inicio) / 1e5) / 10,
+        codigo: res.locals.codigoError as string | undefined,
+      });
+    });
+    next();
+  });
+
+  // Cabeceras de seguridad básicas: es una API JSON, nada se debe interpretar ni enmarcar.
+  app.use((_req, res, next) => {
+    res.set({
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      "X-Frame-Options": "DENY",
+      "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+      "Cache-Control": "no-store",
+    });
+    next();
+  });
+
+  app.use(comprobarOrigen(origenesPermitidos));
+  app.use(express.json({ limit: "16kb" }));
+
+  app.get("/api/salud", async (_req, res) => {
+    try {
+      await pool.query("SELECT 1");
+      res.json({ estado: "ok" });
+    } catch {
+      res.status(503).json(cuerpoError("base_de_datos_no_disponible", "La base de datos no responde. Revisa el contenedor db."));
+    }
+  });
+
+  app.use("/api/auth", crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura }));
+  app.use("/api/idiomas", crearRutasIdiomas(pool));
+
+  app.use((_req, _res, next) => {
+    next(new ErrorApi(404, "no_encontrado", "Esta dirección de la API no existe. Revisa la ruta y el método."));
+  });
+
+  // Respuesta con la forma de docs/API.md. Los detalles internos solo van al registro.
+  app.use((error: unknown, req: Request, res: Response, _next: NextFunction) => {
+    const respuesta = aRespuesta(error);
+    if (!respuesta) {
+      registrarErrorInterno(error, { metodo: req.method, ruta: rutaSinQuery(req) });
+    }
+    const { estado, cuerpo, cabeceras } = respuesta ?? {
+      estado: 500,
+      cuerpo: cuerpoError("error_interno", "Algo ha fallado en el servidor. Inténtalo de nuevo en un momento."),
+    };
+    res.locals.codigoError = cuerpo.error.codigo;
+    if (res.headersSent) return;
+    if (cabeceras) res.set(cabeceras);
+    res.status(estado).json(cuerpo);
+  });
+
+  return app;
+}
+
+type Respuesta = { estado: number; cuerpo: ReturnType<typeof cuerpoError>; cabeceras?: Record<string, string> };
+
+/** Los errores esperados y su respuesta; undefined si es un error interno. */
+function aRespuesta(error: unknown): Respuesta | undefined {
+  if (error instanceof ErrorApi) {
+    return { estado: error.estado, cuerpo: cuerpoError(error.codigo, error.message, error.campos), cabeceras: error.cabeceras };
+  }
+  if (error instanceof z.ZodError) {
+    return {
+      estado: 400,
+      cuerpo: cuerpoError("datos_invalidos", "Hay datos que no son válidos. Revisa los campos marcados.", camposDeZod(error)),
+    };
+  }
+  // Errores del lector de JSON de Express (body-parser).
+  const tipo = (error as { type?: unknown } | null)?.type;
+  if (tipo === "entity.parse.failed") {
+    return { estado: 400, cuerpo: cuerpoError("datos_invalidos", "El cuerpo de la petición no es JSON válido.") };
+  }
+  if (tipo === "entity.too.large") {
+    return { estado: 413, cuerpo: cuerpoError("datos_invalidos", "La petición es demasiado grande.") };
+  }
+  if (tipo === "encoding.unsupported" || tipo === "charset.unsupported") {
+    return { estado: 415, cuerpo: cuerpoError("datos_invalidos", "Envía el cuerpo como JSON en UTF-8.") };
+  }
+  return undefined;
+}
+
+/**
+ * Cuánto mantiene la API abierta una conexión sin uso. La web reenvía /api por conexiones que reutiliza: si la
+ * API cierra una justo cuando la web manda otra petición por ella, esa petición falla. Debe superar el tiempo
+ * que la web guarda las conexiones.
+ */
+export const MS_MANTENER_CONEXION = 65_000;
+
+export function mantenerConexiones<T extends Server>(servidor: T): T {
+  servidor.keepAliveTimeout = MS_MANTENER_CONEXION;
+  servidor.headersTimeout = MS_MANTENER_CONEXION + 1000;
+  return servidor;
+}

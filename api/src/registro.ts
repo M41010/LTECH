@@ -1,0 +1,70 @@
+/**
+ * Registros de la API: una línea JSON por evento en la salida estándar, que Docker guarda y rota (ver
+ * `logging` en compose.yaml).
+ *
+ * Nunca llevan cuerpos de petición, cookies, tokens, contraseñas ni texto de una sesión. Las peticiones, solo
+ * método, ruta sin query, estado, duración y código de error. El correo, si hace falta, va como huella.
+ */
+import { createHash } from "node:crypto";
+
+type Valor = string | number | boolean | null | undefined;
+
+export type EventoSeguridad =
+  | "acceso_correcto"
+  | "acceso_fallido"
+  | "acceso_bloqueado"
+  | "cuenta_creada"
+  | "registro_rechazado"
+  | "origen_rechazado";
+
+/** Huella corta del correo: identifica la cuenta en el registro sin escribir el correo. */
+export function huellaCorreo(correo: string): string {
+  return createHash("sha256").update(correo.trim().toLowerCase()).digest("hex").slice(0, 16);
+}
+
+// Lo que nunca debe acabar en el registro, aunque alguien lo pase por descuido.
+const PROHIBIDO = /contrase|password|token|cookie|secret|clave|authorization|correo|email|cuerpo|contenido/i;
+
+// \r, \n y los separadores de línea y de párrafo de Unicode (U+2028, U+2029).
+const SALTOS_DE_LINEA = new RegExp("[\\r\\n\\u2028\\u2029]", "g");
+
+function limpiar(datos: Record<string, Valor>): Record<string, Valor> {
+  const limpio: Record<string, Valor> = {};
+  for (const [clave, valor] of Object.entries(datos)) {
+    if (valor === undefined || valor === "" || PROHIBIDO.test(clave)) continue;
+    // Sin saltos de línea: nadie puede inventarse otra línea del registro.
+    limpio[clave] = typeof valor === "string" ? valor.replace(SALTOS_DE_LINEA, " ").slice(0, 200) : valor;
+  }
+  return limpio;
+}
+
+export function lineaRegistro(tipo: string, datos: Record<string, Valor> = {}): string {
+  return JSON.stringify({ t: new Date().toISOString(), tipo, ...limpiar(datos) });
+}
+
+/** Se puede silenciar en las pruebas con LTECH_SIN_REGISTRO=1. */
+const silencio = () => process.env.LTECH_SIN_REGISTRO === "1";
+
+export function registrarSeguridad(evento: EventoSeguridad, datos: Record<string, Valor> = {}): void {
+  if (!silencio()) console.log(lineaRegistro("seguridad", { evento, ...datos }));
+}
+
+export function registrarPeticion(datos: { metodo: string; ruta: string; estado: number; ms: number; codigo?: string }): void {
+  if (!silencio()) console.log(lineaRegistro("peticion", datos));
+}
+
+/** Errores inesperados: nombre, mensaje y pila. Nunca el `detail` de PostgreSQL, que puede llevar valores. */
+export function registrarErrorInterno(error: unknown, datos: { metodo: string; ruta: string }): void {
+  if (silencio()) return;
+  const e = error instanceof Error ? error : new Error(String(error));
+  const codigoPg = (error as { code?: unknown }).code;
+  console.error(
+    lineaRegistro("error_interno", {
+      ...datos,
+      nombre: e.name,
+      mensaje: e.message,
+      codigoPg: typeof codigoPg === "string" ? codigoPg : undefined,
+    }),
+  );
+  if (e.stack) console.error(e.stack);
+}

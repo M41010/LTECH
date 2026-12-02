@@ -1,0 +1,326 @@
+/**
+ * Pruebas con PostgreSQL real. Solo corren si TEST_DATABASE_URL está definida (en la CI y con
+ * `node scripts/ci.mjs --api-db`); si no, se saltan.
+ */
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import { hashToken, LIMITES_INTENTOS, LimitadorIntentos } from "./auth.js";
+import { type Migracion, migrar, MIGRATIONS, type Pool } from "./db.js";
+import { cookieDe, levantar, poolPruebas, SIN_BD, type Servidor, vaciarBaseDatos } from "./pruebas/bd.js";
+import { cargarSemillas, leerSemillas } from "./semillas.js";
+
+process.env.LTECH_SIN_REGISTRO = "1";
+
+const ORIGENES = ["http://localhost:3000"];
+const CUENTA = { correo: "Lucia.Martin@Ejemplo.test ", nombre: "Lucía", contrasena: "caballo-correcto-pila-grapa" };
+
+type CuerpoError = { error: { codigo: string; mensaje: string; campos?: Record<string, string> } };
+const leerError = async (r: Response) => ((await r.json()) as CuerpoError).error;
+
+describe("base de datos: migraciones y semillas", { skip: SIN_BD }, () => {
+  let pool: Pool;
+  before(async () => {
+    pool = poolPruebas();
+    await vaciarBaseDatos(pool);
+  });
+  after(() => pool.end());
+
+  it("aplica las migraciones una sola vez, también si arrancan dos copias a la vez", async () => {
+    const [a, b] = await Promise.all([migrar(pool), migrar(pool)]);
+    assert.deepEqual([...(a ?? []), ...(b ?? [])], MIGRATIONS.map((m) => m.id));
+    assert.deepEqual(await migrar(pool), []);
+    const { rows } = await pool.query<{ id: string }>("SELECT id FROM migraciones ORDER BY id");
+    assert.deepEqual(rows.map((r) => r.id), MIGRATIONS.map((m) => m.id));
+  });
+
+  it("crea todas las tablas del modelo", async () => {
+    const { rows } = await pool.query<{ tablename: string }>("SELECT tablename FROM pg_tables WHERE schemaname = 'public'");
+    const tablas = new Set(rows.map((r) => r.tablename));
+    for (const tabla of [
+      "usuarios", "sesiones_auth", "idiomas", "categorias_error", "perfiles_idioma", "evaluaciones", "sesiones",
+      "mensajes_sesion", "analisis_sesion", "errores", "apariciones_error", "tarjetas_vocabulario", "repasos_tarjeta",
+      "unidades_curriculo", "progreso_curriculo",
+    ]) {
+      assert.ok(tablas.has(tabla), `falta la tabla ${tabla}`);
+    }
+  });
+
+  it("una migración que falla no deja nada a medias", async () => {
+    const rotas: Migracion[] = [
+      ...MIGRATIONS,
+      { id: "998_buena", sql: "CREATE TABLE prueba_buena (id int)" },
+      { id: "999_rota", sql: "CREATE TABLE prueba_rota (id int); SELECT * FROM no_existe" },
+    ];
+    await assert.rejects(migrar(pool, rotas), /no_existe/);
+    const { rows } = await pool.query("SELECT 1 FROM pg_tables WHERE tablename IN ('prueba_buena', 'prueba_rota')");
+    assert.equal(rows.length, 0);
+    assert.equal((await pool.query("SELECT 1 FROM migraciones WHERE id LIKE '99%'")).rowCount, 0);
+  });
+
+  it("las restricciones del esquema rechazan datos imposibles", async () => {
+    await assert.rejects(
+      pool.query("INSERT INTO usuarios (correo, nombre, hash_contrasena) VALUES ('Mayus@x.test', 'x', 'h')"),
+      /check constraint/,
+    );
+    await assert.rejects(
+      pool.query("INSERT INTO categorias_error (idioma_codigo, clave, nombre, descripcion) VALUES (NULL, 'x', 'x', 'x'), (NULL, 'x', 'y', 'y')"),
+      /duplicate key/,
+    );
+  });
+
+  it("carga las semillas de forma idempotente", async () => {
+    const semillas = leerSemillas();
+    await cargarSemillas(pool, semillas);
+    const contar = async () => (await pool.query<{ i: number; c: number; u: number }>(
+      `SELECT (SELECT count(*)::int FROM idiomas) AS i, (SELECT count(*)::int FROM categorias_error) AS c,
+              (SELECT count(*)::int FROM unidades_curriculo) AS u`,
+    )).rows[0];
+    const primera = await contar();
+    const { rows: [antes] } = await pool.query<{ actualizado_en: Date }>("SELECT actualizado_en FROM idiomas WHERE codigo = 'en'");
+    await cargarSemillas(pool, semillas);
+    assert.deepEqual(await contar(), primera);
+    const { rows: [despues] } = await pool.query<{ actualizado_en: Date }>("SELECT actualizado_en FROM idiomas WHERE codigo = 'en'");
+    assert.equal(despues?.actualizado_en.getTime(), antes?.actualizado_en.getTime(), "sin cambios no se toca actualizado_en");
+
+    const totalCategorias = semillas.categoriasGenerales.length + semillas.idiomas.reduce((n, i) => n + i.categoriasError.length, 0);
+    assert.equal(primera?.i, semillas.idiomas.length);
+    assert.equal(primera?.c, totalCategorias);
+    assert.equal(primera?.u, semillas.idiomas.reduce((n, i) => n + i.unidades.length, 0));
+
+    // Un cambio en el JSON se refleja al volver a cargar.
+    const en = semillas.idiomas.find((i) => i.codigo === "en");
+    assert.ok(en);
+    await cargarSemillas(pool, { ...semillas, idiomas: [{ ...en, activo: false }] });
+    const { rows } = await pool.query<{ activo: boolean }>("SELECT activo FROM idiomas WHERE codigo = 'en'");
+    assert.equal(rows[0]?.activo, false);
+    await cargarSemillas(pool, semillas);
+  });
+});
+
+describe("API: autenticación, idiomas y errores", { skip: SIN_BD }, () => {
+  let pool: Pool;
+  let api: Servidor;
+  let abierta: Servidor;
+  let limitador: LimitadorIntentos;
+  let ahora = Date.now();
+
+  before(async () => {
+    pool = poolPruebas();
+    await vaciarBaseDatos(pool);
+    await migrar(pool);
+    await cargarSemillas(pool);
+    limitador = new LimitadorIntentos(() => ahora);
+    api = await levantar({ pool, origenesPermitidos: ORIGENES, registroAbierto: false, limitador });
+    abierta = await levantar({ pool, origenesPermitidos: ORIGENES, registroAbierto: true });
+  });
+  after(async () => {
+    await api.cerrar();
+    await abierta.cerrar();
+    await pool.end();
+  });
+
+  const entrar = (correo: string, contrasena: string) =>
+    api.pedir("/api/auth/entrar", { metodo: "POST", cuerpo: { correo, contrasena } });
+
+  it("GET /api/salud comprueba la base de datos y lleva las cabeceras de seguridad", async () => {
+    const r = await api.pedir("/api/salud");
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { estado: "ok" });
+    assert.equal(r.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(r.headers.get("x-frame-options"), "DENY");
+    assert.equal(r.headers.get("referrer-policy"), "no-referrer");
+    assert.equal(r.headers.get("x-powered-by"), null);
+  });
+
+  it("rechaza una contraseña débil con datos_invalidos en el campo", async () => {
+    for (const contrasena of ["corta", "english12345", "lucia-y-sus-cosas"]) {
+      const r = await api.pedir("/api/auth/registro", { metodo: "POST", cuerpo: { ...CUENTA, contrasena } });
+      assert.equal(r.status, 400, contrasena);
+      const error = await leerError(r);
+      assert.equal(error.codigo, "datos_invalidos");
+      assert.ok(error.campos?.contrasena, contrasena);
+    }
+    const r = await api.pedir("/api/auth/registro", { metodo: "POST", cuerpo: { correo: "no-es-correo", nombre: "" } });
+    const error = await leerError(r);
+    assert.deepEqual(Object.keys(error.campos ?? {}).sort(), ["contrasena", "correo", "nombre"]);
+  });
+
+  it("registra la primera cuenta aunque el registro esté cerrado, y ninguna más", async () => {
+    assert.deepEqual(await (await api.pedir("/api/auth/estado-registro")).json(), { abierto: true });
+    const r = await api.pedir("/api/auth/registro", { metodo: "POST", cuerpo: CUENTA });
+    assert.equal(r.status, 201);
+    const { usuario } = (await r.json()) as { usuario: { id: string; correo: string; nombre: string; creadoEn: string } };
+    assert.equal(usuario.correo, "lucia.martin@ejemplo.test");
+    assert.equal(usuario.nombre, "Lucía");
+    assert.match(usuario.creadoEn, /^\d{4}-\d{2}-\d{2}T/);
+    const cookie = r.headers.getSetCookie()[0] ?? "";
+    assert.match(cookie, /^ltech_sesion=[A-Za-z0-9_-]{43};/);
+    assert.match(cookie, /HttpOnly/);
+    assert.match(cookie, /SameSite=Lax/);
+    assert.match(cookie, /Path=\//);
+    assert.doesNotMatch(cookie, /Secure/);
+
+    // En la base de datos, solo el hash del token y de la contraseña.
+    const token = cookieDe(r).split("=")[1] ?? "";
+    const { rows } = await pool.query<{ token_hash: string }>("SELECT token_hash FROM sesiones_auth");
+    assert.deepEqual(rows.map((f) => f.token_hash), [hashToken(token)]);
+    const { rows: [u] } = await pool.query<{ hash_contrasena: string }>("SELECT hash_contrasena FROM usuarios");
+    assert.match(u?.hash_contrasena ?? "", /^scrypt\$32768\$8\$3\$/);
+
+    assert.deepEqual(await (await api.pedir("/api/auth/estado-registro")).json(), { abierto: false });
+    const segunda = await api.pedir("/api/auth/registro", {
+      metodo: "POST",
+      cuerpo: { correo: "otra@ejemplo.test", nombre: "Otra", contrasena: "verde-tren-lluvia-sol" },
+    });
+    assert.equal(segunda.status, 403);
+    assert.equal((await leerError(segunda)).codigo, "registro_cerrado");
+  });
+
+  it("con REGISTRO_ABIERTO=1 se pueden crear más cuentas, pero no con un correo usado", async () => {
+    assert.deepEqual(await (await abierta.pedir("/api/auth/estado-registro")).json(), { abierto: true });
+    const nueva = await abierta.pedir("/api/auth/registro", {
+      metodo: "POST",
+      cuerpo: { correo: "otra@ejemplo.test", nombre: "Otra", contrasena: "verde-tren-lluvia-sol" },
+    });
+    assert.equal(nueva.status, 201);
+    const repetida = await abierta.pedir("/api/auth/registro", { metodo: "POST", cuerpo: { ...CUENTA, correo: "LUCIA.martin@ejemplo.test" } });
+    assert.equal(repetida.status, 409);
+    assert.equal((await leerError(repetida)).codigo, "correo_en_uso");
+  });
+
+  it("entra, dice quién soy y sale", async () => {
+    const r = await entrar("  LUCIA.MARTIN@ejemplo.test", CUENTA.contrasena);
+    assert.equal(r.status, 200);
+    const cookie = cookieDe(r);
+    assert.equal(((await r.json()) as { usuario: { correo: string } }).usuario.correo, "lucia.martin@ejemplo.test");
+
+    const yo = await api.pedir("/api/auth/yo", { cookie });
+    assert.equal(yo.status, 200);
+    assert.equal(((await yo.json()) as { usuario: { nombre: string } }).usuario.nombre, "Lucía");
+
+    const salir = await api.pedir("/api/auth/salir", { metodo: "POST", cookie });
+    assert.equal(salir.status, 204);
+    assert.match(salir.headers.getSetCookie()[0] ?? "", /^ltech_sesion=;.*Expires=Thu, 01 Jan 1970/);
+    const despues = await api.pedir("/api/auth/yo", { cookie });
+    assert.equal(despues.status, 401);
+    assert.equal((await leerError(despues)).codigo, "caducada");
+  });
+
+  it("sin cookie, 401 sin_sesion; con una cookie inventada, 401 caducada", async () => {
+    const sin = await api.pedir("/api/auth/yo");
+    assert.equal(sin.status, 401);
+    assert.equal((await leerError(sin)).codigo, "sin_sesion");
+    const inventada = await api.pedir("/api/auth/yo", { cookie: `ltech_sesion=${"a".repeat(43)}` });
+    assert.equal((await leerError(inventada)).codigo, "caducada");
+    const idiomas = await api.pedir("/api/idiomas");
+    assert.equal(idiomas.status, 401);
+  });
+
+  it("mismo error para un correo que no existe y para una contraseña equivocada", async () => {
+    const malCorreo = await entrar("nadie@ejemplo.test", CUENTA.contrasena);
+    const malaContrasena = await entrar(CUENTA.correo, "no-es-la-contrasena");
+    assert.equal(malCorreo.status, 401);
+    assert.equal(malaContrasena.status, 401);
+    assert.deepEqual(await malCorreo.json(), await malaContrasena.json());
+  });
+
+  it("bloquea tras demasiados intentos con 429 y Retry-After, y se desbloquea a los 15 minutos", async () => {
+    const correo = "otra@ejemplo.test";
+    for (let i = 0; i < LIMITES_INTENTOS.par; i++) {
+      assert.equal((await entrar(correo, `mala-${i}-contrasena`)).status, 401);
+    }
+    const bloqueada = await entrar(correo, "verde-tren-lluvia-sol");
+    assert.equal(bloqueada.status, 429);
+    assert.equal((await leerError(bloqueada)).codigo, "demasiados_intentos");
+    assert.equal(bloqueada.headers.get("retry-after"), "900");
+    // Otra cuenta desde la misma IP sigue pudiendo entrar.
+    assert.equal((await entrar(CUENTA.correo, CUENTA.contrasena)).status, 200);
+
+    ahora += 15 * 60 * 1000 + 1;
+    assert.equal((await entrar(correo, "verde-tren-lluvia-sol")).status, 200);
+  });
+
+  it("caduca por inactividad a los 30 días y siempre a los 90; apunta el uso como mucho cada minuto", async () => {
+    const cookie = cookieDe(await entrar(CUENTA.correo, CUENTA.contrasena));
+    const token = cookie.split("=")[1] ?? "";
+    const actualizar = (sql: string) => pool.query(`UPDATE sesiones_auth SET ${sql} WHERE token_hash = $1`, [hashToken(token)]);
+    const ultimoUso = async () =>
+      (await pool.query<{ u: Date }>("SELECT ultimo_uso AS u FROM sesiones_auth WHERE token_hash = $1", [hashToken(token)])).rows[0]?.u;
+
+    // Uso reciente: no se vuelve a escribir.
+    await actualizar("ultimo_uso = now() - interval '30 seconds'");
+    const antes = await ultimoUso();
+    assert.equal((await api.pedir("/api/auth/yo", { cookie })).status, 200);
+    assert.equal((await ultimoUso())?.getTime(), antes?.getTime());
+
+    // Hace más de un minuto: se apunta.
+    await actualizar("ultimo_uso = now() - interval '10 minutes'");
+    assert.equal((await api.pedir("/api/auth/yo", { cookie })).status, 200);
+    assert.ok(Date.now() - ((await ultimoUso())?.getTime() ?? 0) < 60_000);
+
+    await actualizar("ultimo_uso = now() - interval '31 days'");
+    const inactiva = await api.pedir("/api/auth/yo", { cookie });
+    assert.equal(inactiva.status, 401);
+    assert.equal((await leerError(inactiva)).codigo, "inactividad");
+
+    await actualizar("ultimo_uso = now(), caduca_en = now() - interval '1 second'");
+    const caducada = await api.pedir("/api/auth/yo", { cookie });
+    assert.equal(caducada.status, 401);
+    assert.equal((await leerError(caducada)).codigo, "caducada");
+  });
+
+  it("la sesión nueva caduca a los 90 días como máximo", async () => {
+    const cookie = cookieDe(await entrar(CUENTA.correo, CUENTA.contrasena));
+    const { rows } = await pool.query<{ dias: number }>(
+      "SELECT extract(epoch FROM caduca_en - creada_en) / 86400 AS dias FROM sesiones_auth WHERE token_hash = $1",
+      [hashToken(cookie.split("=")[1] ?? "")],
+    );
+    assert.equal(Math.round(Number(rows[0]?.dias)), 90);
+  });
+
+  it("rechaza las peticiones que cambian datos sin un Origin permitido", async () => {
+    for (const origen of [null, "https://malo.example", "http://localhost:3000.malo.example"]) {
+      const r = await api.pedir("/api/auth/entrar", { metodo: "POST", cuerpo: { correo: CUENTA.correo, contrasena: CUENTA.contrasena }, origen });
+      assert.equal(r.status, 403, String(origen));
+      assert.equal((await leerError(r)).codigo, "origen_no_permitido");
+    }
+    // Las de lectura no lo necesitan.
+    assert.equal((await api.pedir("/api/auth/estado-registro", { origen: null })).status, 200);
+  });
+
+  it("GET /api/idiomas devuelve los activos con sus categorías de error", async () => {
+    const cookie = cookieDe(await entrar(CUENTA.correo, CUENTA.contrasena));
+    const r = await api.pedir("/api/idiomas", { cookie });
+    assert.equal(r.status, 200);
+    const { idiomas } = (await r.json()) as {
+      idiomas: { codigo: string; nombre: string; nombreNativo: string; modoPorDefecto: string; categoriasError: { clave: string }[] }[];
+    };
+    assert.deepEqual(idiomas.map((i) => i.codigo).sort(), ["de", "en", "fr", "it"]);
+    const en = idiomas.find((i) => i.codigo === "en");
+    assert.equal(en?.modoPorDefecto, "perfeccionamiento");
+    assert.equal(en?.nombreNativo, "English");
+    const claves = en?.categoriasError.map((c) => c.clave) ?? [];
+    assert.equal(claves[0], "gramatica", "las generales van primero");
+    assert.ok(claves.includes("phrasal-verbs"));
+    assert.deepEqual(Object.keys(en?.categoriasError[0] ?? {}).sort(), ["clave", "descripcion", "nombre"]);
+
+    await pool.query("UPDATE idiomas SET activo = false WHERE codigo = 'de'");
+    const sinAleman = (await (await api.pedir("/api/idiomas", { cookie })).json()) as { idiomas: { codigo: string }[] };
+    assert.ok(!sinAleman.idiomas.some((i) => i.codigo === "de"));
+    await pool.query("UPDATE idiomas SET activo = true WHERE codigo = 'de'");
+  });
+
+  it("los errores siempre tienen la forma { error: { codigo, mensaje } }", async () => {
+    const noExiste = await api.pedir("/api/no-existe");
+    assert.equal(noExiste.status, 404);
+    assert.equal((await leerError(noExiste)).codigo, "no_encontrado");
+
+    const jsonRoto = await api.pedir("/api/auth/entrar", { metodo: "POST", cuerpo: "{ roto" });
+    assert.equal(jsonRoto.status, 400);
+    assert.equal((await leerError(jsonRoto)).codigo, "datos_invalidos");
+
+    const enorme = await api.pedir("/api/auth/entrar", { metodo: "POST", cuerpo: { correo: "x".repeat(20_000), contrasena: "y" } });
+    assert.equal(enorme.status, 413);
+    assert.equal((await leerError(enorme)).codigo, "datos_invalidos");
+  });
+});

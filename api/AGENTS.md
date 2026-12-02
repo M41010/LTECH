@@ -23,8 +23,16 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
   de claves de error).
 - `src/ia/`: `proveedor.ts` (interfaz), `anthropic.ts`, `ollama.ts`, `falso.ts`, `esquemas.ts` (zod de las salidas
   estructuradas) y `prompts/<uso>/vN.md`. Ver ADR 0001.
-- `src/cifrado.ts`: AES-256-GCM de las transcripciones (ADR 0003).
-- `datos/idiomas/<codigo>.json`: idiomas, categorías de error y currículo (ADR 0007).
+- `src/cifrado.ts`: AES-256-GCM de las transcripciones (ADR 0003). `cifrar()`/`descifrar()` usan la clave que
+  `server.ts` fija al arrancar.
+- `src/config.ts`: variables de entorno validadas con zod. `src/errores.ts`: `ErrorApi` y `validar()`.
+  `src/registro.ts`: registros de peticiones y de seguridad (sin datos personales).
+- `src/auth.ts`: scrypt, sesiones (`ltech_sesion`), límite de intentos, `requiereSesion` y comprobación de
+  `Origin` (ADR 0004). `src/contrasenas.ts`: política de contraseñas nuevas con la lista de `datos/`.
+- `src/semillas.ts` carga `datos/idiomas/<codigo>.json` (idiomas, categorías de error y currículo) y
+  `datos/categorias-generales.json` (ADR 0007). Ver `datos/LEEME.md`.
+- Pruebas junto al código (`*.test.ts`). Las de integración (`integracion.test.ts`, utilidades en
+  `src/pruebas/`) vacían el esquema de `TEST_DATABASE_URL`: nunca la apuntes a una base con datos.
 - El núcleo compartido (`../web/src/lib`) se importa como `@nucleo/…` (ADR 0002).
 
 ## Reglas

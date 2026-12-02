@@ -1,0 +1,606 @@
+{
+  "codigo": "de",
+  "nombre": "Alemán",
+  "nombreNativo": "Deutsch",
+  "modoPorDefecto": "desde_cero",
+  "activo": true,
+  "config": {
+    "explicacionesEnEspanol": { "A1": 0.9, "A2": 0.7, "B1": 0.4, "B2": 0.15, "C1": 0, "C2": 0 }
+  },
+  "categoriasError": [
+    {
+      "clave": "casos",
+      "nombre": "Casos (nominativo, acusativo, dativo)",
+      "descripcion": "Usar el nominativo donde hace falta acusativo o dativo, sobre todo con sustantivos masculinos. Ej.: *Ich habe ein Bruder → Ich habe einen Bruder; *mit der Zug → mit dem Zug."
+    },
+    {
+      "clave": "genero",
+      "nombre": "Género de los sustantivos",
+      "descripcion": "Trasladar el género del español o aprender el sustantivo sin su artículo. Ej.: *die Tisch (por «la mesa») → der Tisch; *der Mädchen → das Mädchen."
+    },
+    {
+      "clave": "orden-verbo",
+      "nombre": "Orden del verbo (V2 y verbo al final)",
+      "descripcion": "No dejar el verbo conjugado en segunda posición o no llevarlo al final en las subordinadas. Ej.: *Heute ich arbeite → Heute arbeite ich; *weil ich habe keine Zeit → weil ich keine Zeit habe."
+    },
+    {
+      "clave": "verbos-separables",
+      "nombre": "Verbos separables",
+      "descripcion": "No separar el prefijo del verbo o no colocarlo al final de la oración. Ej.: *Ich aufstehe um sieben → Ich stehe um sieben auf."
+    },
+    {
+      "clave": "declinacion-adjetivo",
+      "nombre": "Declinación del adjetivo",
+      "descripcion": "Omitir o equivocar la terminación del adjetivo delante del sustantivo. Ej.: *ein klein Haus → ein kleines Haus; *der alt Mann → der alte Mann."
+    },
+    {
+      "clave": "preposiciones",
+      "nombre": "Preposiciones y su caso",
+      "descripcion": "Calcar la preposición del español o no aplicar el caso que rige. Ej.: *Ich warte für dich → Ich warte auf dich; *Ich fahre in Berlin → Ich fahre nach Berlin."
+    },
+    {
+      "clave": "mayusculas",
+      "nombre": "Mayúsculas de los sustantivos",
+      "descripcion": "Escribir los sustantivos con minúscula, como en español. Ej.: *Ich habe einen hund → Ich habe einen Hund; *am montag → am Montag."
+    },
+    {
+      "clave": "perfecto-auxiliar",
+      "nombre": "Perfekt con haben o sein",
+      "descripcion": "Usar siempre haben como auxiliar o no llevar el participio al final. Ej.: *Ich habe nach Berlin gefahren → Ich bin nach Berlin gefahren; *Ich habe gegessen Pizza → Ich habe Pizza gegessen."
+    },
+    {
+      "clave": "negacion",
+      "nombre": "Negación (nicht / kein)",
+      "descripcion": "Usar nicht donde corresponde kein (sustantivo con ein o sin artículo) o colocar mal nicht. Ej.: *Ich habe nicht ein Auto → Ich habe kein Auto; *Ich nicht komme → Ich komme nicht."
+    },
+    {
+      "clave": "falsos-amigos",
+      "nombre": "Falsos amigos",
+      "descripcion": "Dar a una palabra el significado que parece tener por el español o el inglés. Ej.: der Mantel es «el abrigo», die Rente es «la pensión», das Gift es «el veneno» y bekommen significa «recibir»."
+    }
+  ],
+  "unidades": [
+    {
+      "clave": "a1-01-saludos-y-presentaciones",
+      "nivel": "A1",
+      "titulo": "Saludos y presentaciones",
+      "objetivos": [
+        "Ser capaz de saludar y despedirse en situaciones formales e informales.",
+        "Ser capaz de presentarse diciendo el nombre, el origen y el lugar de residencia.",
+        "Ser capaz de preguntar a otra persona cómo se llama, de dónde es y dónde vive.",
+        "Ser capaz de elegir entre du y Sie según la situación."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Pronombres personales en nominativo: ich, du, er, sie, es, wir, ihr, sie / Sie (forma de cortesía, siempre con mayúscula).",
+          "Presente de sein (bin, bist, ist, sind, seid, sind) y de verbos regulares frecuentes: heißen, kommen, wohnen.",
+          "Preguntas con W (wie, woher, wo): la palabra interrogativa va en primera posición y el verbo conjugado en segunda.",
+          "Preposiciones aus (origen) e in (residencia) con nombres de países y ciudades: Ich komme aus Spanien. Ich wohne in Madrid."
+        ],
+        "vocabulario": [
+          "Hallo — hola",
+          "Guten Morgen — buenos días (por la mañana temprano)",
+          "Guten Tag — buenos días / buenas tardes",
+          "Guten Abend — buenas tardes / buenas noches (al llegar)",
+          "Gute Nacht — buenas noches (al irse a dormir)",
+          "Tschüss — adiós (informal)",
+          "Auf Wiedersehen — adiós (formal)",
+          "der Name, die Namen — el nombre",
+          "das Land, die Länder — el país",
+          "die Stadt, die Städte — la ciudad",
+          "die Sprache, die Sprachen — el idioma",
+          "Spanien — España",
+          "Deutschland — Alemania",
+          "Österreich — Austria",
+          "die Schweiz — Suiza",
+          "Spanisch — español (idioma)",
+          "Deutsch — alemán (idioma)",
+          "der Herr, die Herren — el señor",
+          "die Frau, die Frauen — la señora / la mujer",
+          "danke / bitte — gracias / por favor, de nada"
+        ],
+        "funciones": [
+          "Saludar y despedirse según el momento del día y el registro.",
+          "Presentarse y presentar a otra persona.",
+          "Preguntar y decir el nombre, el origen y el lugar de residencia.",
+          "Preguntar a alguien cómo está y responder."
+        ],
+        "expresiones": [
+          "Wie heißt du? / Wie heißen Sie?",
+          "Ich heiße Lucía. / Mein Name ist Lucía García.",
+          "Woher kommst du? — Ich komme aus Spanien.",
+          "Wo wohnen Sie? — Ich wohne in Sevilla.",
+          "Wie geht's? — Gut, danke. Und dir?",
+          "Freut mich!"
+        ]
+      }
+    },
+    {
+      "clave": "a1-02-numeros-alfabeto-y-datos-personales",
+      "nivel": "A1",
+      "titulo": "Números, alfabeto y datos personales",
+      "objetivos": [
+        "Ser capaz de deletrear el nombre y los apellidos con el alfabeto alemán.",
+        "Ser capaz de decir y entender números del 0 al 100, la edad y un número de teléfono.",
+        "Ser capaz de dar datos personales básicos: dirección, profesión y estado civil.",
+        "Ser capaz de rellenar un formulario sencillo."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Números del 0 al 100: en los compuestos las unidades van antes que las decenas (21 = einundzwanzig, 35 = fünfunddreißig).",
+          "Conjugación del presente regular (-e, -st, -t, -en, -t, -en) y del verbo irregular haben (habe, hast, hat, haben, habt, haben).",
+          "Preguntas de sí o no: el verbo conjugado va en primera posición (Bist du verheiratet? Wohnen Sie in Berlin?).",
+          "Las profesiones se dicen sin artículo y con forma femenina en -in: Ich bin Lehrer. / Ich bin Lehrerin."
+        ],
+        "vocabulario": [
+          "null, eins, zwei, drei — cero, uno, dos, tres",
+          "zwölf — doce",
+          "zwanzig — veinte",
+          "einundzwanzig — veintiuno",
+          "hundert — cien",
+          "das Alphabet — el alfabeto",
+          "buchstabieren — deletrear",
+          "der Vorname, die Vornamen — el nombre de pila",
+          "der Nachname, die Nachnamen — el apellido",
+          "das Alter — la edad",
+          "die Adresse, die Adressen — la dirección",
+          "die Straße, die Straßen — la calle",
+          "die Postleitzahl, die Postleitzahlen — el código postal",
+          "die Telefonnummer, die Telefonnummern — el número de teléfono",
+          "die E-Mail-Adresse — la dirección de correo electrónico",
+          "der Beruf, die Berufe — la profesión",
+          "das Formular, die Formulare — el formulario",
+          "verheiratet — casado, casada",
+          "ledig — soltero, soltera"
+        ],
+        "funciones": [
+          "Deletrear nombres, incluidas las letras especiales (ä, ö, ü, ß).",
+          "Preguntar y decir la edad y el número de teléfono.",
+          "Preguntar y decir la dirección y la profesión.",
+          "Pedir que alguien repita o deletree algo."
+        ],
+        "expresiones": [
+          "Wie alt bist du? — Ich bin fünfundzwanzig Jahre alt.",
+          "Wie ist Ihre Telefonnummer?",
+          "Können Sie das bitte buchstabieren?",
+          "Wie schreibt man das?",
+          "Was sind Sie von Beruf? — Ich bin Ingenieurin.",
+          "Noch einmal, bitte."
+        ]
+      }
+    },
+    {
+      "clave": "a1-03-la-familia",
+      "nivel": "A1",
+      "titulo": "La familia",
+      "objetivos": [
+        "Ser capaz de hablar de los miembros de la propia familia.",
+        "Ser capaz de preguntar a otra persona por su familia.",
+        "Ser capaz de describir a una persona de forma sencilla (edad, aspecto, carácter).",
+        "Ser capaz de decir qué familiares se tienen y cuáles no."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Artículos definidos (der, die, das; plural die) e indefinidos (ein, eine, ein) en nominativo: el género se aprende siempre junto al sustantivo.",
+          "Posesivos en nominativo: mein, dein, sein, ihr, unser, euer, Ihr; con sustantivos femeninos y en plural añaden -e (meine Mutter, meine Eltern).",
+          "Acusativo masculino tras haben: Ich habe einen Bruder. Ich habe meinen Vater gern.",
+          "Negación del sustantivo con kein, que se declina como ein: Ich habe keinen Bruder, keine Schwester, keine Kinder."
+        ],
+        "vocabulario": [
+          "die Familie, die Familien — la familia",
+          "der Vater, die Väter — el padre",
+          "die Mutter, die Mütter — la madre",
+          "die Eltern (pl.) — los padres",
+          "der Bruder, die Brüder — el hermano",
+          "die Schwester, die Schwestern — la hermana",
+          "die Geschwister (pl.) — los hermanos (ellos y ellas)",
+          "der Sohn, die Söhne — el hijo",
+          "die Tochter, die Töchter — la hija",
+          "das Kind, die Kinder — el niño / el hijo",
+          "der Großvater (der Opa) — el abuelo",
+          "die Großmutter (die Oma) — la abuela",
+          "der Onkel, die Onkel — el tío",
+          "die Tante, die Tanten — la tía",
+          "der Mann, die Männer — el hombre / el marido",
+          "die Frau, die Frauen — la mujer / la esposa",
+          "der Freund, die Freunde — el amigo / el novio",
+          "die Freundin, die Freundinnen — la amiga / la novia",
+          "jung / alt — joven / viejo, mayor",
+          "groß / klein — alto, grande / bajo, pequeño"
+        ],
+        "funciones": [
+          "Presentar a los miembros de la familia con una foto.",
+          "Preguntar si alguien tiene hermanos o hijos.",
+          "Describir a una persona con adjetivos después de sein (Mein Bruder ist groß).",
+          "Expresar que no se tiene algo con kein."
+        ],
+        "expresiones": [
+          "Das ist meine Schwester. Sie heißt Marta.",
+          "Hast du Geschwister? — Ja, ich habe einen Bruder und zwei Schwestern.",
+          "Nein, ich bin Einzelkind.",
+          "Wie alt ist dein Vater?",
+          "Ich habe keine Kinder."
+        ]
+      }
+    },
+    {
+      "clave": "a1-04-la-casa",
+      "nivel": "A1",
+      "titulo": "La casa",
+      "objetivos": [
+        "Ser capaz de describir una vivienda y sus habitaciones.",
+        "Ser capaz de nombrar los muebles y valorarlos con adjetivos sencillos.",
+        "Ser capaz de decir qué hay y qué no hay en una casa.",
+        "Ser capaz de preguntar por el tamaño y el alquiler de un piso."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Acusativo de los artículos: solo cambia el masculino (der → den, ein → einen, kein → keinen); femenino, neutro y plural no cambian.",
+          "Es gibt + acusativo para expresar existencia: Es gibt einen Balkon. Es gibt keinen Garten.",
+          "Pronombres er, sie, es para cosas según el género gramatical: Der Tisch ist neu. Er ist sehr schön.",
+          "Negación: nicht niega el verbo o el adjetivo (Die Wohnung ist nicht teuer); kein niega el sustantivo (Das ist kein Sofa)."
+        ],
+        "vocabulario": [
+          "die Wohnung, die Wohnungen — el piso, la vivienda",
+          "das Haus, die Häuser — la casa",
+          "das Zimmer, die Zimmer — la habitación",
+          "die Küche, die Küchen — la cocina",
+          "das Bad, die Bäder — el baño",
+          "das Schlafzimmer, die Schlafzimmer — el dormitorio",
+          "das Wohnzimmer, die Wohnzimmer — el salón",
+          "der Balkon, die Balkone — el balcón",
+          "der Garten, die Gärten — el jardín",
+          "der Tisch, die Tische — la mesa",
+          "der Stuhl, die Stühle — la silla",
+          "das Bett, die Betten — la cama",
+          "das Sofa, die Sofas — el sofá",
+          "der Schrank, die Schränke — el armario",
+          "die Lampe, die Lampen — la lámpara",
+          "das Fenster, die Fenster — la ventana",
+          "die Miete, die Mieten — el alquiler",
+          "hell / dunkel — luminoso / oscuro",
+          "teuer / billig — caro / barato",
+          "bequem — cómodo"
+        ],
+        "funciones": [
+          "Describir la propia casa o el piso.",
+          "Decir qué hay y qué no hay en una vivienda.",
+          "Valorar una vivienda o un mueble (schön, groß, teuer…).",
+          "Preguntar por el número de habitaciones y el precio del alquiler."
+        ],
+        "expresiones": [
+          "Wie viele Zimmer hat die Wohnung? — Sie hat drei Zimmer.",
+          "Es gibt einen Balkon, aber keinen Garten.",
+          "Die Küche ist klein, aber sehr hell.",
+          "Wie hoch ist die Miete?",
+          "Das Sofa ist neu. Es ist sehr bequem."
+        ]
+      }
+    },
+    {
+      "clave": "a1-05-rutina-diaria-y-la-hora",
+      "nivel": "A1",
+      "titulo": "La rutina diaria y la hora",
+      "objetivos": [
+        "Ser capaz de preguntar y decir la hora de forma oficial y coloquial.",
+        "Ser capaz de describir la rutina diaria con verbos separables.",
+        "Ser capaz de hablar de horarios y días de la semana.",
+        "Ser capaz de indicar con qué frecuencia se hace algo."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Verbos separables: el prefijo va al final de la oración (aufstehen → Ich stehe um sieben Uhr auf; einkaufen → Am Samstag kaufe ich ein).",
+          "La hora coloquial: halb indica la media hacia la hora siguiente (halb acht = las siete y media); Viertel nach / Viertel vor = y cuarto / menos cuarto.",
+          "Preposiciones temporales: um + hora (um acht Uhr), am + día y partes del día (am Montag, am Abend), von … bis (von neun bis fünf).",
+          "Inversión: si la oración empieza por un complemento de tiempo, el verbo sigue en segunda posición y el sujeto va detrás (Am Abend sehe ich fern)."
+        ],
+        "vocabulario": [
+          "aufstehen — levantarse (no es reflexivo en alemán)",
+          "frühstücken — desayunar",
+          "arbeiten — trabajar",
+          "anfangen — empezar",
+          "einkaufen — hacer la compra",
+          "kochen — cocinar",
+          "fernsehen — ver la tele",
+          "schlafen — dormir",
+          "die Uhr, die Uhren — el reloj / (la) hora en «Es ist acht Uhr»",
+          "die Stunde, die Stunden — la hora (duración)",
+          "die Minute, die Minuten — el minuto",
+          "der Morgen — la mañana (temprano)",
+          "der Vormittag — la mañana (hasta mediodía)",
+          "der Mittag — el mediodía",
+          "der Nachmittag — la tarde",
+          "der Abend — la tarde-noche",
+          "die Nacht, die Nächte — la noche",
+          "der Montag, der Dienstag, der Mittwoch, der Donnerstag, der Freitag, der Samstag, der Sonntag — los días de la semana",
+          "das Wochenende, die Wochenenden — el fin de semana",
+          "immer / oft / manchmal / nie — siempre / a menudo / a veces / nunca"
+        ],
+        "funciones": [
+          "Preguntar y decir la hora.",
+          "Describir la rutina de un día normal.",
+          "Hablar de horarios de trabajo, clases o tiendas.",
+          "Expresar la frecuencia de las actividades."
+        ],
+        "expresiones": [
+          "Wie spät ist es? / Wie viel Uhr ist es?",
+          "Es ist halb acht. (= Son las siete y media.)",
+          "Um wie viel Uhr stehst du auf? — Ich stehe um sieben Uhr auf.",
+          "Von Montag bis Freitag arbeite ich von neun bis fünf.",
+          "Am Wochenende schlafe ich lange."
+        ]
+      }
+    },
+    {
+      "clave": "a1-06-comida-y-compras",
+      "nivel": "A1",
+      "titulo": "Comida y compras",
+      "objetivos": [
+        "Ser capaz de pedir comida y bebida en un café o restaurante.",
+        "Ser capaz de comprar alimentos y preguntar el precio.",
+        "Ser capaz de expresar cantidades y envases.",
+        "Ser capaz de decir qué comidas gustan y cuáles se prefieren."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Ich möchte + acusativo para pedir con cortesía: Ich möchte einen Kaffee und ein Stück Kuchen.",
+          "Verbos con cambio vocálico en du y er/sie/es: essen → du isst, er isst; nehmen → du nimmst, er nimmt.",
+          "Cantidades sin preposición, a diferencia del español «de»: ein Kilo Tomaten, eine Flasche Wasser, 200 Gramm Käse.",
+          "Gern, lieber, am liebsten para gustos y preferencias: Ich trinke gern Tee, lieber Kaffee und am liebsten Wasser."
+        ],
+        "vocabulario": [
+          "das Brot, die Brote — el pan",
+          "das Brötchen, die Brötchen — el panecillo",
+          "der Käse — el queso",
+          "die Wurst, die Würste — la salchicha / el embutido",
+          "das Fleisch — la carne",
+          "der Fisch, die Fische — el pescado",
+          "das Gemüse — la verdura",
+          "das Obst — la fruta",
+          "der Apfel, die Äpfel — la manzana",
+          "die Tomate, die Tomaten — el tomate",
+          "die Kartoffel, die Kartoffeln — la patata",
+          "das Ei, die Eier — el huevo",
+          "die Milch — la leche",
+          "das Wasser — el agua",
+          "der Kaffee — el café",
+          "der Kuchen, die Kuchen — el pastel, la tarta",
+          "die Flasche, die Flaschen — la botella",
+          "das Kilo / das Gramm — el kilo / el gramo",
+          "der Supermarkt, die Supermärkte — el supermercado",
+          "die Rechnung, die Rechnungen — la cuenta, la factura"
+        ],
+        "funciones": [
+          "Pedir en un café o restaurante.",
+          "Preguntar el precio y entender la respuesta.",
+          "Comprar indicando cantidad y envase.",
+          "Expresar gustos y preferencias sobre comida.",
+          "Pedir la cuenta y pagar."
+        ],
+        "expresiones": [
+          "Ich möchte einen Kaffee, bitte.",
+          "Was kostet das? — Das kostet drei Euro fünfzig.",
+          "Ich nehme den Fisch.",
+          "Sonst noch etwas? — Nein, danke. Das ist alles.",
+          "Zahlen, bitte! / Die Rechnung, bitte.",
+          "Zusammen oder getrennt?"
+        ]
+      }
+    },
+    {
+      "clave": "a1-07-tiempo-libre-y-gustos",
+      "nivel": "A1",
+      "titulo": "Tiempo libre y gustos",
+      "objetivos": [
+        "Ser capaz de hablar de las propias aficiones.",
+        "Ser capaz de expresar lo que gusta y lo que no gusta hacer.",
+        "Ser capaz de preguntar a otra persona por su tiempo libre.",
+        "Ser capaz de decir con qué frecuencia se practica una actividad."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Verbo + gern para actividades que gustan (Ich schwimme gern) y mögen + sustantivo para cosas (Ich mag Jazz); mögen: mag, magst, mag, mögen, mögt, mögen.",
+          "Más verbos con cambio vocálico: fahren → fährt, lesen → liest, sehen → sieht, treffen → trifft.",
+          "Posición de nicht: ante gern y al final cuando niega todo el verbo (Ich tanze nicht gern. Ich schwimme heute nicht).",
+          "Adverbios de frecuencia tras el verbo conjugado: Ich gehe oft ins Kino. Manchmal spiele ich Gitarre."
+        ],
+        "vocabulario": [
+          "die Freizeit — el tiempo libre",
+          "das Hobby, die Hobbys — la afición",
+          "Fußball spielen — jugar al fútbol",
+          "schwimmen — nadar",
+          "lesen — leer",
+          "tanzen — bailar",
+          "wandern — hacer senderismo",
+          "Rad fahren — montar en bici",
+          "Musik hören — escuchar música",
+          "ins Kino gehen — ir al cine",
+          "Freunde treffen — quedar con amigos",
+          "reisen — viajar",
+          "fotografieren — hacer fotos",
+          "das Buch, die Bücher — el libro",
+          "der Film, die Filme — la película",
+          "das Konzert, die Konzerte — el concierto",
+          "das Spiel, die Spiele — el juego / el partido",
+          "die Gitarre, die Gitarren — la guitarra",
+          "toll / langweilig — genial / aburrido"
+        ],
+        "funciones": [
+          "Hablar de aficiones y actividades de tiempo libre.",
+          "Expresar gustos, preferencias y rechazo.",
+          "Preguntar por los gustos de otra persona.",
+          "Valorar una actividad (toll, interessant, langweilig)."
+        ],
+        "expresiones": [
+          "Was machst du in deiner Freizeit?",
+          "Ich lese gern und ich gehe oft ins Kino.",
+          "Ich mag Musik, aber ich tanze nicht gern.",
+          "Am liebsten fahre ich Rad.",
+          "Spielst du ein Instrument? — Ja, ich spiele Gitarre."
+        ]
+      }
+    },
+    {
+      "clave": "a1-08-ciudad-y-transporte",
+      "nivel": "A1",
+      "titulo": "La ciudad y el transporte",
+      "objetivos": [
+        "Ser capaz de preguntar por el camino y entender indicaciones sencillas.",
+        "Ser capaz de dar indicaciones con el imperativo de cortesía.",
+        "Ser capaz de decir con qué medio de transporte se va a un sitio.",
+        "Ser capaz de comprar un billete de transporte."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Preposiciones con dativo frecuentes: mit, zu, bei, von, aus, nach (mit dem Bus, mit der U-Bahn, zu dem → zum Bahnhof, zu der → zur Post).",
+          "Dativo de los artículos: dem (masculino y neutro), der (femenino), den + -n (plural): mit den Kindern.",
+          "Nach para ciudades y países sin artículo (nach Berlin); zu para personas y lugares concretos (zum Arzt, zur Apotheke).",
+          "Imperativo con Sie: el verbo va primero (Gehen Sie geradeaus. Nehmen Sie die U-Bahn)."
+        ],
+        "vocabulario": [
+          "der Bahnhof, die Bahnhöfe — la estación de tren",
+          "die Haltestelle, die Haltestellen — la parada",
+          "der Bus, die Busse — el autobús",
+          "die U-Bahn, die U-Bahnen — el metro",
+          "die Straßenbahn, die Straßenbahnen — el tranvía",
+          "der Zug, die Züge — el tren",
+          "das Auto, die Autos — el coche",
+          "das Fahrrad, die Fahrräder — la bicicleta",
+          "die Fahrkarte, die Fahrkarten — el billete",
+          "die Bank, die Banken — el banco (entidad)",
+          "die Apotheke, die Apotheken — la farmacia",
+          "das Krankenhaus, die Krankenhäuser — el hospital",
+          "die Post — correos",
+          "das Museum, die Museen — el museo",
+          "der Platz, die Plätze — la plaza",
+          "die Ampel, die Ampeln — el semáforo",
+          "die Kreuzung, die Kreuzungen — el cruce",
+          "links / rechts / geradeaus — a la izquierda / a la derecha / todo recto",
+          "weit / nah — lejos / cerca"
+        ],
+        "funciones": [
+          "Preguntar dónde está un lugar y cómo llegar.",
+          "Dar indicaciones de camino.",
+          "Decir qué medio de transporte se utiliza.",
+          "Comprar un billete y preguntar por horarios."
+        ],
+        "expresiones": [
+          "Entschuldigung, wo ist der Bahnhof?",
+          "Wie komme ich zum Museum?",
+          "Gehen Sie geradeaus und dann die zweite Straße links.",
+          "Ist das weit? — Nein, nur fünf Minuten zu Fuß.",
+          "Ich fahre mit der U-Bahn zur Arbeit.",
+          "Eine Fahrkarte nach Köln, bitte."
+        ]
+      }
+    },
+    {
+      "clave": "a1-09-citas-y-planes",
+      "nivel": "A1",
+      "titulo": "Citas y planes",
+      "objetivos": [
+        "Ser capaz de proponer un plan y quedar con alguien.",
+        "Ser capaz de aceptar o rechazar una propuesta dando una excusa.",
+        "Ser capaz de concertar una cita indicando día y hora.",
+        "Ser capaz de expresar capacidad, obligación, deseo y permiso con verbos modales."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Verbos modales können, müssen, wollen, dürfen, sollen y möchte: la 1.ª y 3.ª persona del singular son iguales y sin -t (ich kann, er kann; ich muss, sie muss).",
+          "Marco verbal: el modal va en segunda posición y el infinitivo al final (Ich kann heute nicht kommen).",
+          "Verbos separables con modal: el infinitivo va al final sin separar (Ich muss morgen früh aufstehen).",
+          "Propuestas con Wollen wir …? y con preguntas de sí o no (Hast du am Freitag Zeit?)."
+        ],
+        "vocabulario": [
+          "der Termin, die Termine — la cita (médico, oficina)",
+          "die Verabredung, die Verabredungen — la cita, el plan (con amigos)",
+          "die Zeit — el tiempo",
+          "heute — hoy",
+          "morgen — mañana",
+          "übermorgen — pasado mañana",
+          "später — más tarde",
+          "der Geburtstag, die Geburtstage — el cumpleaños",
+          "die Party, die Partys — la fiesta",
+          "das Kino, die Kinos — el cine",
+          "das Restaurant, die Restaurants — el restaurante",
+          "einladen — invitar",
+          "absagen — cancelar",
+          "treffen — quedar con, encontrarse",
+          "können — poder, saber hacer",
+          "müssen — tener que",
+          "wollen — querer",
+          "dürfen — tener permiso, poder",
+          "leider — por desgracia",
+          "vielleicht — quizás"
+        ],
+        "funciones": [
+          "Proponer una actividad.",
+          "Aceptar una propuesta con entusiasmo.",
+          "Rechazar una propuesta y justificarlo.",
+          "Fijar día, hora y lugar de encuentro.",
+          "Pedir una cita en una consulta u oficina."
+        ],
+        "expresiones": [
+          "Hast du am Samstag Zeit?",
+          "Wollen wir ins Kino gehen? — Gute Idee! / Gern!",
+          "Tut mir leid, ich kann nicht. Ich muss arbeiten.",
+          "Wann treffen wir uns? — Um acht vor dem Kino.",
+          "Ich möchte einen Termin machen."
+        ]
+      }
+    },
+    {
+      "clave": "a1-10-el-fin-de-semana-pasado",
+      "nivel": "A1",
+      "titulo": "El fin de semana pasado",
+      "objetivos": [
+        "Ser capaz de contar lo que se hizo el fin de semana pasado.",
+        "Ser capaz de preguntar a otra persona por actividades pasadas.",
+        "Ser capaz de elegir entre haben y sein como auxiliar del Perfekt.",
+        "Ser capaz de valorar experiencias pasadas con war y hatte."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Perfekt: haben o sein conjugado en segunda posición y el participio al final (Ich habe Pizza gegessen).",
+          "Participio: regulares ge-…-t (gemacht, gekauft); irregulares ge-…-en (gegessen, getrunken, gesehen); separables con -ge- en medio (eingekauft, aufgestanden); sin ge- en -ieren y prefijos inseparables (telefoniert, besucht).",
+          "Sein como auxiliar con verbos de movimiento y cambio de estado, y con bleiben (Ich bin nach Hamburg gefahren. Wir sind zu Hause geblieben); la mayoría lleva haben.",
+          "Präteritum de sein y haben para el pasado en la lengua hablada: Ich war im Kino. Wir hatten viel Spaß."
+        ],
+        "vocabulario": [
+          "gestern — ayer",
+          "vorgestern — anteayer",
+          "letzte Woche — la semana pasada",
+          "der Ausflug, die Ausflüge — la excursión",
+          "das Wetter — el tiempo (meteorológico)",
+          "besuchen → hat besucht — visitar",
+          "machen → hat gemacht — hacer",
+          "kaufen → hat gekauft — comprar",
+          "essen → hat gegessen — comer",
+          "trinken → hat getrunken — beber",
+          "sehen → hat gesehen — ver",
+          "schlafen → hat geschlafen — dormir",
+          "einkaufen → hat eingekauft — hacer la compra",
+          "telefonieren → hat telefoniert — hablar por teléfono",
+          "gehen → ist gegangen — ir (a pie)",
+          "fahren → ist gefahren — ir (en un vehículo)",
+          "aufstehen → ist aufgestanden — levantarse",
+          "bleiben → ist geblieben — quedarse",
+          "zuerst / dann / danach — primero / luego / después"
+        ],
+        "funciones": [
+          "Contar actividades pasadas en orden.",
+          "Preguntar a alguien qué hizo.",
+          "Valorar una experiencia (Es war toll / langweilig).",
+          "Hablar de dónde se estuvo y con quién."
+        ],
+        "expresiones": [
+          "Was hast du am Wochenende gemacht?",
+          "Ich bin nach Hamburg gefahren.",
+          "Am Samstag habe ich lange geschlafen.",
+          "Zuerst haben wir gefrühstückt, dann sind wir spazieren gegangen.",
+          "Wie war dein Wochenende? — Super! / Es war ein bisschen langweilig."
+        ]
+      }
+    }
+  ]
+}

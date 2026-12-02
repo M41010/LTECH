@@ -1,0 +1,482 @@
+{
+  "codigo": "en",
+  "nombre": "Inglés",
+  "nombreNativo": "English",
+  "modoPorDefecto": "perfeccionamiento",
+  "activo": true,
+  "config": {
+    "explicacionesEnEspanol": { "A1": 0.9, "A2": 0.7, "B1": 0.4, "B2": 0.15, "C1": 0, "C2": 0 }
+  },
+  "categoriasError": [
+    {
+      "clave": "falsos-amigos",
+      "nombre": "Falsos amigos",
+      "descripcion": "Palabras inglesas que se parecen a una española pero significan otra cosa. Ej.: *actually* no es «actualmente» (*currently*), *eventually* no es «eventualmente» y *sensible* no es «sensible» (*sensitive*)."
+    },
+    {
+      "clave": "preposiciones",
+      "nombre": "Preposiciones",
+      "descripcion": "Elegir la preposición calcándola del español. Ej.: «depend of» en lugar de *depend on*, «married with» por *married to* o «arrive to the office» por *arrive at the office*."
+    },
+    {
+      "clave": "phrasal-verbs",
+      "nombre": "Phrasal verbs",
+      "descripcion": "Evitar los phrasal verbs y recurrir a verbos latinos que suenan rígidos, o equivocar la partícula. Ej.: *look into the incident* es más natural que «investigate»; se dice *roll out a patch*, no «roll up»."
+    },
+    {
+      "clave": "articulos",
+      "nombre": "Artículos",
+      "descripcion": "Usar el artículo definido con conceptos generales, como en español, u omitir el indefinido con profesiones. Ej.: «The security is important» por *Security is important*; «I'm engineer» por *I'm an engineer*."
+    },
+    {
+      "clave": "tiempos-verbales",
+      "nombre": "Tiempos verbales",
+      "descripcion": "Confundir present perfect y past simple o usar el presente para periodos que continúan. Ej.: «I work here since 2020» por *I've worked here since 2020*; «I've finished it yesterday» por *I finished it yesterday*."
+    },
+    {
+      "clave": "orden-palabras",
+      "nombre": "Orden de las palabras",
+      "descripcion": "Colocar adverbios y complementos como en español o invertir el sujeto en preguntas indirectas. Ej.: «I like very much Python» por *I really like Python*; «Can you tell me where is the server?» por *where the server is*."
+    },
+    {
+      "clave": "colocaciones",
+      "nombre": "Colocaciones",
+      "descripcion": "Combinaciones gramaticalmente posibles pero poco naturales. Ej.: «make a question» por *ask a question*, «do a mistake» por *make a mistake*, «strong rain» por *heavy rain* o «say a joke» por *tell a joke*."
+    },
+    {
+      "clave": "registro-tono",
+      "nombre": "Registro y tono",
+      "descripcion": "Trasladar la franqueza del español a contextos en los que el inglés espera atenuación, o mezclar registros. Ej.: «I want the report today» suena brusco; mejor *Would it be possible to get the report today?*"
+    },
+    {
+      "clave": "pronunciacion-escrita",
+      "nombre": "Pronunciación y ortografía",
+      "descripcion": "Errores escritos que delatan la pronunciación española (vocales largas y cortas, «s» líquida) y confusión de pares mínimos. Ej.: *live/leave*, *full/fool*, «espeak» por *speak* o «expecially» por *especially*."
+    },
+    {
+      "clave": "calcos",
+      "nombre": "Calcos del español",
+      "descripcion": "Traducir literalmente estructuras o expresiones españolas. Ej.: «I am agree» por *I agree*, «explain me» por *explain to me*, «I have 30 years» por *I'm 30* o «in the case that» por *in case*."
+    },
+    {
+      "clave": "contables-incontables",
+      "nombre": "Contables e incontables",
+      "descripcion": "Tratar como contables sustantivos que en inglés son incontables. Ej.: «informations», «an advice», «some feedbacks» o «equipments» por *information*, *a piece of advice*, *some feedback* y *equipment*."
+    },
+    {
+      "clave": "sujeto-omitido",
+      "nombre": "Sujeto omitido",
+      "descripcion": "Omitir el sujeto, sobre todo el *it* o *there* expletivos, porque en español no se expresa. Ej.: «Is important to patch» por *It's important to patch*; «Is a bug in the code» por *There's a bug in the code*."
+    }
+  ],
+  "unidades": [
+    {
+      "clave": "entrevistas-tecnicas",
+      "nivel": "B2",
+      "titulo": "Entrevistas de trabajo técnicas",
+      "objetivos": [
+        "Ser capaz de presentar la trayectoria profesional de forma concisa y estructurada en menos de dos minutos.",
+        "Ser capaz de responder preguntas de comportamiento con el método STAR sin perder el hilo.",
+        "Ser capaz de razonar en voz alta mientras se resuelve un problema técnico o de diseño de sistemas.",
+        "Ser capaz de preguntar por el equipo y la cultura de la empresa y de hablar de expectativas salariales con soltura."
+      ],
+      "contenido": {
+        "vocabulario": [
+          "walk me through your CV — cuéntame tu trayectoria paso a paso",
+          "hands-on experience — experiencia práctica, directa",
+          "strengths and weaknesses — puntos fuertes y débiles",
+          "trade-off — compromiso entre ventajas e inconvenientes de una decisión técnica",
+          "scalability — escalabilidad",
+          "edge case — caso límite",
+          "to troubleshoot — diagnosticar y resolver un problema",
+          "to take ownership of — asumir la responsabilidad de algo de principio a fin",
+          "notice period — periodo de preaviso",
+          "salary expectations — expectativas salariales",
+          "on-call rota — turnos de guardia (*rota* es lo habitual en Irlanda y Reino Unido)",
+          "hybrid working — trabajo híbrido, entre oficina y remoto",
+          "background check — verificación de antecedentes",
+          "stakeholder — parte interesada (cliente, responsable, otro equipo)",
+          "to be up to speed with — estar al día de algo"
+        ],
+        "situaciones": [
+          "Primera llamada con una recruiter de una empresa de Dublín: presentarte, explicar por qué te mudaste a Irlanda y cuál es tu periodo de preaviso.",
+          "Pregunta de comportamiento: «Tell me about a time you disagreed with a senior colleague», respondida con el método STAR.",
+          "Entrevista técnica en directo: diseñar un sistema de detección de inicios de sesión sospechosos razonando en voz alta y justificando los trade-offs.",
+          "Ronda final con el hiring manager: preguntar por el equipo y las guardias y hablar de salario sin dar una cifra demasiado pronto."
+        ],
+        "expresiones": [
+          "That's a great question, let me think about it for a second. — ganar tiempo sin parecer bloqueado",
+          "Off the top of my head, I'd say… — a bote pronto, diría que…",
+          "If I understand the question correctly, you're asking… — confirmar que has entendido antes de responder",
+          "I'd approach it by first… — explicar el enfoque antes de entrar en detalle",
+          "Looking back, one thing I'd do differently is… — mostrar capacidad de autocrítica",
+          "I'm not entirely sure, but my best guess would be… — admitir que no lo sabes con certeza sin quedarte en blanco",
+          "I was responsible for… / I led… — hablar en primera persona de tus logros en vez de usar siempre «we»",
+          "I'm looking for something in the region of… — indicar una horquilla salarial",
+          "What does a typical week look like for the team? — preguntar por el día a día del puesto"
+        ],
+        "gramatica": [
+          "Present perfect continuous para experiencia que continúa: *I've been working in security for six years* (no «I work in security since six years»).",
+          "Condicionales para hipótesis técnicas y reflexión: *If traffic spiked, I would add a queue*; *If I had known, I would have tested it earlier*."
+        ]
+      }
+    },
+    {
+      "clave": "ciberseguridad-auditoria",
+      "nivel": "C1",
+      "titulo": "Ciberseguridad e informes de auditoría",
+      "objetivos": [
+        "Ser capaz de redactar hallazgos de auditoría claros con riesgo, impacto, evidencia y recomendación.",
+        "Ser capaz de explicar una vulnerabilidad técnica a un público no técnico sin alarmismo ni jerga innecesaria.",
+        "Ser capaz de comunicar un incidente en curso con precisión, usando lenguaje prudente cuando los hechos no están confirmados.",
+        "Ser capaz de defender una calificación de riesgo ante un responsable que intenta rebajarla."
+      ],
+      "contenido": {
+        "vocabulario": [
+          "finding — hallazgo (de una auditoría o un pentest)",
+          "threat actor — actor de amenaza, atacante",
+          "attack surface — superficie de ataque",
+          "to exploit a vulnerability — explotar una vulnerabilidad",
+          "privilege escalation — escalada de privilegios",
+          "lateral movement — movimiento lateral",
+          "remediation — corrección, subsanación de un hallazgo",
+          "compensating control — control compensatorio",
+          "breach — brecha de seguridad con acceso no autorizado o fuga de datos",
+          "data exfiltration — exfiltración de datos",
+          "least privilege — principio de mínimo privilegio",
+          "root cause — causa raíz",
+          "scope — alcance (de una auditoría o un pentest)",
+          "proof of concept (PoC) — prueba de concepto",
+          "compliance — cumplimiento normativo"
+        ],
+        "situaciones": [
+          "Presentar a la dirección los tres hallazgos críticos de un pentest externo y justificar el orden de prioridad.",
+          "Llamada de respuesta a incidentes a las ocho de la mañana: informar de lo que se sabe, lo que aún no se sabe y los siguientes pasos.",
+          "Un product owner sostiene que una inyección SQL en una aplicación interna no es «crítica»; defender la calificación con argumentos.",
+          "Explicar a una responsable de Recursos Humanos por qué hace falta MFA en todas las cuentas tras una campaña de phishing.",
+          "Reunión con un auditor externo de ISO 27001 o NIS2 para aclarar el alcance y las evidencias que se van a aportar."
+        ],
+        "expresiones": [
+          "We identified…, which could allow an attacker to… — fórmula estándar para describir un hallazgo",
+          "At this stage, there is no evidence that… — lenguaje prudente: por ahora no hay pruebas de que…",
+          "We're treating this as a potential breach until we can rule it out. — cautela durante un incidente",
+          "The likelihood is low, but the impact would be severe. — matizar el riesgo",
+          "We recommend that the vendor patch be applied within 30 days. — recomendación formal en un informe",
+          "This falls outside the scope of the engagement. — esto queda fuera del alcance del encargo",
+          "as a stopgap — como solución provisional",
+          "to sign off on — dar el visto bueno formal a algo",
+          "the blast radius — el alcance del daño si algo falla o se ve comprometido"
+        ],
+        "gramatica": [
+          "Voz pasiva y construcciones impersonales en informes: *The credentials were stored in plain text*; *It was observed that…*",
+          "Modales de deducción para hechos no confirmados: *The attacker may have accessed…*, *must have used valid credentials*, *can't have reached the database*.",
+          "Subjuntivo tras verbos de recomendación en registro formal: *We recommend that MFA be enforced* (o *We recommend enforcing MFA*)."
+        ]
+      }
+    },
+    {
+      "clave": "automatizacion-programacion",
+      "nivel": "B2",
+      "titulo": "Automatización y programación: código, revisiones y stand-ups",
+      "objetivos": [
+        "Ser capaz de explicar qué hace un fragmento de código y por qué se diseñó así.",
+        "Ser capaz de escribir y responder comentarios de revisión de PR de forma constructiva y precisa.",
+        "Ser capaz de dar una actualización de stand-up breve: qué hiciste, qué harás y qué te bloquea.",
+        "Ser capaz de leer en voz alta código, símbolos y comandos sin titubear."
+      ],
+      "contenido": {
+        "vocabulario": [
+          "pull request (PR) — solicitud de integración de cambios",
+          "to refactor — refactorizar",
+          "to roll out — desplegar de forma gradual",
+          "to roll back / to revert — revertir un despliegue / un commit",
+          "pipeline — canalización de CI/CD",
+          "flaky test — test inestable, que falla de forma intermitente",
+          "nit (nitpick) — comentario menor en una revisión, un detalle sin importancia",
+          "blocker — impedimento, algo que te bloquea",
+          "technical debt — deuda técnica",
+          "workaround — apaño, solución alternativa",
+          "idempotent — idempotente: se puede ejecutar varias veces con el mismo resultado",
+          "to hard-code — escribir un valor fijo directamente en el código",
+          "brackets / curly braces / square brackets — paréntesis (en inglés británico) / llaves / corchetes",
+          "hash / pipe / backslash / underscore — # / | / \\ / _",
+          "dot / slash / dash — punto / barra / guion (*config dot yaml*, *dash dash help*)"
+        ],
+        "situaciones": [
+          "Stand-up diario: contar que el script de rotación de credenciales está a medias y que esperas acceso a la API de un proveedor.",
+          "Revisar el PR de un compañero júnior que incluye un secreto hard-coded: señalarlo con firmeza pero sin que suene a reproche.",
+          "Recibes un comentario de revisión con el que no estás de acuerdo: defender tu decisión de diseño y proponer un término medio.",
+          "Explicar por videollamada a un analista del SOC cómo funciona tu playbook en Python que enriquece alertas automáticamente."
+        ],
+        "expresiones": [
+          "Yesterday I wrapped up…, today I'm picking up…, and I'm blocked on… — estructura típica de stand-up",
+          "Nit: … — prefijo para comentarios menores que no bloquean la aprobación",
+          "Have you considered…? / What do you think about…? — sugerir cambios sin imponer",
+          "LGTM (looks good to me) — aprobado, me parece bien",
+          "Could you add a test for the case where…? — pedir una cobertura de tests concreta",
+          "This works, but it might not scale once… — objeción suave",
+          "Let's take that offline. — hablémoslo aparte, fuera de la reunión",
+          "It's on my radar. — lo tengo en cuenta, lo tengo pendiente",
+          "Ship it! — adelante, a producción"
+        ],
+        "gramatica": [
+          "Present continuous para tareas en curso y planes cercanos: *I'm working on the parser*, *I'm pairing with Aoife this afternoon*.",
+          "Peticiones atenuadas en revisiones: preferir *Could we…?*, *Maybe consider…* o *I'd suggest…* a un imperativo seco como *Change this*."
+        ]
+      }
+    },
+    {
+      "clave": "reuniones-small-talk-irlanda",
+      "nivel": "B2",
+      "titulo": "Reuniones y small talk en Irlanda",
+      "objetivos": [
+        "Ser capaz de mantener una conversación informal antes y después de una reunión sin silencios incómodos.",
+        "Ser capaz de entender y usar con naturalidad expresiones habituales del inglés de Irlanda.",
+        "Ser capaz de intervenir, interrumpir con educación y pedir aclaraciones en reuniones con hablantes nativos que hablan rápido.",
+        "Ser capaz de interpretar la ironía, el understatement y el humor irlandés sin tomárselos al pie de la letra."
+      ],
+      "contenido": {
+        "vocabulario": [
+          "grand — bien, vale, sin problema (*I'm grand* = estoy bien); no significa «grandioso»",
+          "craic — buen ambiente, diversión; también noticias (*the craic was ninety* = lo pasamos genial)",
+          "What's the story? — ¿qué tal?, ¿qué hay? (saludo informal; no pide que cuentes una historia)",
+          "giving out (about) — quejarse o echar la bronca (*he was giving out about the rota*)",
+          "your man / your one — ese tío / esa tía (alguien a quien ambos identificáis)",
+          "sound — majo, de fiar (*he's sound*); también «vale, perfecto»",
+          "fair play (to you) — bien hecho, olé por ti",
+          "deadly — genial, buenísimo (en sentido positivo)",
+          "C'mere (to me) — oye, escucha (para introducir un comentario)",
+          "ye — vosotros (plural de *you*)",
+          "eejit — tonto, idiota (cariñoso o no, según el tono)",
+          "the press — el armario de la cocina",
+          "half ten — las diez y media",
+          "a round — una ronda (en el pub se paga por turnos)",
+          "No bother. / Thanks a million. — no hay de qué / muchísimas gracias"
+        ],
+        "situaciones": [
+          "Llegas pronto a una reunión presencial en la oficina de Dublín y tienes cinco minutos con alguien de otro equipo junto a la máquina de café.",
+          "Viernes por la tarde en el pub con el equipo: te toca pagar la ronda, alguien te pregunta qué tal te adaptas a Irlanda y acabáis hablando del tiempo.",
+          "Reunión de proyecto con tres irlandeses que hablan rápido y con ironía: tienes que intervenir para corregir un dato sin cortar a nadie de malas maneras.",
+          "Un compañero responde «Ah, it's grand» a tu propuesta con tono dudoso: averiguar con tacto si de verdad está de acuerdo."
+        ],
+        "expresiones": [
+          "How's it going? / How are you getting on? — ¿qué tal? (se responde *Grand, yourself?*, no con un informe detallado)",
+          "Not too bad at all. — bastante bien (understatement típico)",
+          "I will, yeah. — irónico: ni de broma lo voy a hacer",
+          "Go 'way! / Go 'way outta that! — ¡no me digas!, ¡anda ya!",
+          "Sorry, can I just come in here? — pedir la palabra educadamente en una reunión",
+          "Sorry, I didn't quite catch that. — perdona, no lo he pillado bien",
+          "Just to go back to what Ciara said… — retomar un punto anterior",
+          "Ah, it'll be grand. — tranquilo, saldrá bien (a veces con cierta despreocupación)",
+          "Sure look… — en fin, qué le vamos a hacer (resignación)",
+          "Grand so. — vale, perfecto, pues entonces (para cerrar un acuerdo)"
+        ],
+        "gramatica": [
+          "Inglés de Irlanda: *I'm after finishing the report* = acabo de terminar el informe (no «estoy detrás de»). Conviene entenderlo, aunque no hace falta usarlo.",
+          "Respuestas cortas repitiendo el auxiliar: *Lovely day, isn't it?* — *It is, yeah.* En Irlanda es más habitual que un simple «yes»."
+        ]
+      }
+    },
+    {
+      "clave": "correos-profesionales",
+      "nivel": "B2",
+      "titulo": "Correos profesionales",
+      "objetivos": [
+        "Ser capaz de escribir correos claros con una petición concreta, un plazo y el contexto suficiente desde las primeras líneas.",
+        "Ser capaz de ajustar el registro al destinatario: cliente, dirección, compañero o proveedor.",
+        "Ser capaz de hacer seguimiento, recordar plazos y rechazar peticiones con cortesía y firmeza.",
+        "Ser capaz de evitar calcos del español que suenan bruscos o anticuados en un correo en inglés."
+      ],
+      "contenido": {
+        "vocabulario": [
+          "to follow up (on) — hacer seguimiento de algo",
+          "to chase (up) — insistir, reclamar algo pendiente",
+          "to loop someone in — incluir a alguien en la conversación",
+          "attachment — archivo adjunto",
+          "deadline / due date — plazo / fecha de vencimiento",
+          "EOD / EOW — al final del día / de la semana (*end of day*, *end of week*)",
+          "heads-up — aviso previo",
+          "to escalate — escalar un asunto a un nivel superior",
+          "out of office (OOO) — fuera de la oficina; respuesta automática de ausencia",
+          "to reach out — ponerse en contacto (muy frecuente en el mundo corporativo)",
+          "action items — tareas acordadas pendientes de hacer",
+          "Kind regards / Best regards — un saludo / saludos cordiales",
+          "invoice — factura",
+          "to bear with someone — tener paciencia con alguien (*Please bear with us*)"
+        ],
+        "situaciones": [
+          "Escribir a un proveedor que lleva dos semanas sin enviar el informe de su pentest: recordatorio firme pero cordial.",
+          "Avisar a todo el departamento de una ventana de mantenimiento el sábado que afectará a la VPN.",
+          "Responder a un cliente que pide un cambio urgente fuera del alcance acordado, rechazándolo y proponiendo alternativas.",
+          "Resumir por correo los acuerdos de una reunión con los action items, sus responsables y fechas."
+        ],
+        "expresiones": [
+          "I hope you're well. / Hope you had a good weekend. — apertura cordial y breve",
+          "Just a quick note to let you know… — solo para informarte de que…",
+          "I'm writing to follow up on… — te escribo para hacer seguimiento de…",
+          "Could you let me know by Thursday whether…? — petición con plazo concreto",
+          "Just a gentle reminder that… — un recordatorio amable de que…",
+          "I've attached… / Please find attached… — te adjunto… (la primera es más natural; la segunda, más formal)",
+          "Unfortunately, we won't be able to… on this occasion. — rechazo cortés",
+          "Please don't hesitate to get in touch if… — no dudes en contactarme si…",
+          "Thanks in advance for your help. — gracias de antemano",
+          "Apologies for the delay in getting back to you. — perdona que haya tardado en responder"
+        ],
+        "gramatica": [
+          "Preguntas indirectas para pedir con cortesía: *Could you tell me when the patch will be available?* (sin inversión; no «when will be the patch»).",
+          "Pasado y continuo de cortesía: *I was wondering if you could…* o *I wanted to check…* suenan más suaves que el presente."
+        ]
+      }
+    },
+    {
+      "clave": "presentaciones",
+      "nivel": "C1",
+      "titulo": "Presentaciones técnicas y ante la dirección",
+      "objetivos": [
+        "Ser capaz de estructurar una presentación con un mensaje principal claro y transiciones naturales entre secciones.",
+        "Ser capaz de describir gráficas, métricas y tendencias con precisión.",
+        "Ser capaz de adaptar el nivel técnico al público y resumir para la dirección en términos de riesgo y negocio.",
+        "Ser capaz de gestionar preguntas difíciles o que no sabes responder sin perder credibilidad."
+      ],
+      "contenido": {
+        "vocabulario": [
+          "takeaway — idea clave con la que debe quedarse el público",
+          "executive summary — resumen ejecutivo",
+          "slide / deck — diapositiva / conjunto de diapositivas",
+          "to outline — esbozar, exponer a grandes rasgos",
+          "to highlight — destacar",
+          "a steady increase / a sharp drop — un aumento constante / una caída brusca",
+          "to peak / to level off — alcanzar el máximo / estabilizarse",
+          "year-on-year (YoY) — interanual",
+          "KPI — indicador clave de rendimiento",
+          "MTTD / MTTR — tiempo medio de detección / de respuesta",
+          "roadmap — hoja de ruta",
+          "buy-in — apoyo y compromiso de la dirección o de los implicados",
+          "Q&A — turno de preguntas",
+          "to wrap up — concluir, cerrar"
+        ],
+        "situaciones": [
+          "Presentar al comité de dirección el estado de la seguridad del trimestre en diez minutos y pedir presupuesto para un EDR.",
+          "Charla técnica interna sobre cómo automatizaste la gestión de vulnerabilidades, ante ingenieros que harán preguntas de detalle.",
+          "En el turno de preguntas, un director te pregunta algo que no sabes: responder con honestidad y comprometerte a dar seguimiento.",
+          "Comentar una gráfica de incidentes mensuales con un pico inesperado en marzo y explicar su causa."
+        ],
+        "expresiones": [
+          "Today I'd like to walk you through… — hoy quiero explicaros paso a paso…",
+          "The key takeaway here is… — lo esencial aquí es…",
+          "Moving on to… / That brings me to… — transiciones entre secciones",
+          "As you can see from this chart… — como veis en esta gráfica…",
+          "Let me put that into context. — os doy un poco de contexto",
+          "In a nutshell… — en pocas palabras…",
+          "That's a fair point. — es una observación justa",
+          "I don't have the exact figure to hand, but I'll get back to you on that. — no tengo el dato exacto aquí, os lo paso después",
+          "To sum up… / To wrap up… — para resumir / para terminar"
+        ],
+        "gramatica": [
+          "Comparativos con matiz: *slightly higher than*, *significantly fewer incidents*, *roughly twice as many* (*fewer* con contables, *less* con incontables).",
+          "Énfasis con oraciones escindidas (cleft sentences): *What we need is better visibility*; *It's the legacy systems that worry me most*."
+        ]
+      }
+    },
+    {
+      "clave": "negociacion",
+      "nivel": "C1",
+      "titulo": "Negociación",
+      "objetivos": [
+        "Ser capaz de exponer tu posición y tus prioridades sin parecer inflexible.",
+        "Ser capaz de hacer y pedir concesiones con condicionales y lenguaje tentativo.",
+        "Ser capaz de rechazar una oferta y reconducir la negociación hacia intereses comunes.",
+        "Ser capaz de cerrar un acuerdo resumiendo con precisión lo pactado."
+      ],
+      "contenido": {
+        "vocabulario": [
+          "leverage — poder de negociación, baza",
+          "bottom line — límite mínimo aceptable; también «lo esencial»",
+          "concession — concesión",
+          "deal-breaker — condición innegociable que haría romper el acuerdo",
+          "middle ground — término medio",
+          "to meet someone halfway — ceder cada uno una parte, partir la diferencia",
+          "win-win — beneficioso para ambas partes",
+          "terms and conditions — condiciones",
+          "SLA (service level agreement) — acuerdo de nivel de servicio",
+          "renewal — renovación de un contrato o una licencia",
+          "pay rise — subida de sueldo (en EE. UU., *raise*)",
+          "package — paquete retributivo (salario, bonus, pensión, seguro médico)",
+          "counter-offer — contraoferta",
+          "to back down — echarse atrás, ceder"
+        ],
+        "situaciones": [
+          "Negociar con el comercial de un proveedor de SIEM una renovación de licencia con una subida del 20 % que no tenéis presupuestada.",
+          "Pedir a tu responsable una subida de sueldo tras un año en el que lideraste la certificación ISO 27001.",
+          "Acordar con otro equipo quién cubre las guardias de fin de semana durante la migración a la nube.",
+          "Negociar con un cliente un plazo realista para corregir unos hallazgos que exige tener resueltos en una semana."
+        ],
+        "expresiones": [
+          "Where do you have some flexibility? — ¿dónde tenéis margen?",
+          "If you could…, we'd be in a position to… — concesión condicionada",
+          "That's not something we can agree to at this stage. — rechazo firme y educado",
+          "I appreciate where you're coming from, but… — entiendo tu postura, pero…",
+          "What would it take to…? — ¿qué haría falta para…?",
+          "Let's park that for now and come back to it. — dejemos eso aparcado y volvamos luego",
+          "Is that the best you can do? — ¿no podéis mejorarlo?",
+          "Just so we're on the same page… — para asegurarnos de que estamos de acuerdo…",
+          "I'd need to run it by my manager. — tendría que consultarlo con mi responsable"
+        ],
+        "gramatica": [
+          "Condicionales para concesiones: *If you extended the contract to three years, we'd accept that price*; *provided that* / *as long as* para poner condiciones.",
+          "Lenguaje tentativo para suavizar: *We were hoping for something closer to…*, *That might be a bit difficult for us*, *I'm afraid that's beyond our budget*."
+        ]
+      }
+    },
+    {
+      "clave": "expresiones-idiomaticas",
+      "nivel": "C1",
+      "titulo": "Expresiones idiomáticas en el entorno profesional",
+      "objetivos": [
+        "Ser capaz de entender y usar las expresiones idiomáticas más frecuentes en el entorno laboral anglófono.",
+        "Ser capaz de distinguir cuándo una expresión es neutra, coloquial o un cliché corporativo que conviene evitar.",
+        "Ser capaz de encontrar el equivalente idiomático de expresiones españolas sin traducirlas literalmente."
+      ],
+      "contenido": {
+        "vocabulario": [
+          "the ball is in your court — la pelota está en tu tejado",
+          "to cut corners — hacer las cosas de cualquier manera para ahorrar tiempo o dinero",
+          "to be on the same page — estar en la misma onda, estar de acuerdo",
+          "a ballpark figure — una cifra aproximada",
+          "to get the hang of it — pillarle el truco",
+          "to hit the ground running — arrancar a pleno rendimiento desde el primer día",
+          "to cost an arm and a leg — costar un ojo de la cara",
+          "the elephant in the room — el tema incómodo que nadie se atreve a mencionar",
+          "to bite off more than you can chew — abarcar más de lo que se puede",
+          "a blessing in disguise — no hay mal que por bien no venga",
+          "to call it a day — dar por terminada la jornada",
+          "back to square one — volver a la casilla de salida",
+          "to play it by ear — improvisar sobre la marcha",
+          "to beat around the bush — andarse por las ramas",
+          "the last straw — la gota que colma el vaso"
+        ],
+        "situaciones": [
+          "Reunión de seguimiento de un proyecto que se ha torcido: el tutor usa expresiones idiomáticas y tienes que responder con otras adecuadas.",
+          "Encontrar al vuelo el equivalente de frases hechas españolas que te salen en una conversación: «estar hasta las narices», «a buenas horas, mangas verdes», «no dar pie con bola».",
+          "Un compañero abusa de la jerga corporativa (*synergy*, *circle back*, *move the needle*): reformular su mensaje en inglés llano."
+        ],
+        "expresiones": [
+          "Let's not reinvent the wheel. — no reinventemos la rueda",
+          "It's not rocket science. — no es tan complicado",
+          "We're not out of the woods yet. — todavía no hemos salido del bache",
+          "That's opening a can of worms. — eso es meterse en un berenjenal",
+          "to drop the ball — descuidar algo de lo que eras responsable",
+          "to touch base — ponerse en contacto brevemente (cliché corporativo)",
+          "low-hanging fruit — lo más fácil de conseguir, por donde conviene empezar",
+          "to go the extra mile — esforzarse más de lo que se exige",
+          "a quick win — una mejora rápida y fácil de lograr",
+          "Better safe than sorry. — más vale prevenir que curar"
+        ],
+        "gramatica": [
+          "Las expresiones idiomáticas son fijas: no se cambian el artículo, el número ni las palabras (*the ball is in your court*, no «the ball is in your field»).",
+          "En las expresiones con verbo, solo se conjuga el verbo: *We've cut too many corners*, *She dropped the ball on the renewal*."
+        ]
+      }
+    }
+  ]
+}

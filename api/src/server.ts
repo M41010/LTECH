@@ -1,0 +1,55 @@
+/**
+ * Arranque de la API: configuración, cifrado, lista de contraseñas, migraciones, semillas de idiomas y escucha.
+ * Cualquier fallo aquí detiene el proceso con un mensaje claro: mejor no arrancar que arrancar a medias.
+ */
+import { crearApp, mantenerConexiones } from "./app.js";
+import { purgarSesionesCaducadas } from "./auth.js";
+import { iniciarCifrado } from "./cifrado.js";
+import { cargarConfig } from "./config.js";
+import { cargarListaContrasenas } from "./contrasenas.js";
+import { crearPool, migrar } from "./db.js";
+import { cargarSemillas, leerSemillas } from "./semillas.js";
+
+const MS_ENTRE_PURGAS = 60 * 60 * 1000;
+
+async function arrancar(): Promise<void> {
+  const config = cargarConfig();
+  iniciarCifrado(config.claveCifrado);
+  // Ya: si falta en la imagen, mejor no arrancar que fallar al crear una cuenta.
+  cargarListaContrasenas();
+  // Las semillas se validan antes de tocar la base de datos.
+  const semillas = leerSemillas();
+
+  const pool = crearPool(config.urlBaseDatos);
+  const aplicadas = await migrar(pool);
+  if (aplicadas.length) console.log(`Migraciones aplicadas: ${aplicadas.join(", ")}`);
+  await cargarSemillas(pool, semillas);
+  console.log(`Idiomas cargados: ${semillas.idiomas.map((i) => i.codigo).join(", ")}`);
+
+  const purgar = () => purgarSesionesCaducadas(pool).catch((error: unknown) => console.error("Fallo al purgar sesiones", error));
+  void purgar();
+  const temporizador = setInterval(() => void purgar(), MS_ENTRE_PURGAS);
+
+  const app = crearApp({
+    pool,
+    origenesPermitidos: config.origenesPermitidos,
+    registroAbierto: config.registroAbierto,
+    cookieSegura: config.cookieSegura,
+    proxyDeConfianza: config.proxyDeConfianza,
+  });
+  const servidor = mantenerConexiones(
+    app.listen(config.puerto, () => console.log(`API de LTECH escuchando en el puerto ${config.puerto}`)),
+  );
+
+  for (const senal of ["SIGTERM", "SIGINT"] as const) {
+    process.once(senal, () => {
+      clearInterval(temporizador);
+      servidor.close(() => void pool.end().finally(() => process.exit(0)));
+    });
+  }
+}
+
+arrancar().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});
