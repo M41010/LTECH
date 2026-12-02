@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, MonitorSmartphone } from "lucide-react";
+import { LogOut, MonitorSmartphone, ShieldCheck, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
@@ -24,8 +24,8 @@ const CLASES_BOTON_CABECERA =
   "inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-tinta-suave transition-colors hover:bg-hundido hover:text-tinta disabled:opacity-60";
 
 /**
- * Marco de las páginas con sesión: cabecera con la marca, quién eres, «Salir» y «Salir en todos» (cierra la sesión
- * en todos los dispositivos, con confirmación). Comprueba la sesión con `GET /api/auth/yo`; si no la hay, el 401 lo
+ * Marco de las páginas con sesión: cabecera con la marca, tu cuenta (con tu nombre), «Admin» si administras LTECH,
+ * «Salir» y «Salir en todos» (cierra la sesión en todos los dispositivos, con confirmación). Comprueba la sesión con `GET /api/auth/yo`; si no la hay, el 401 lo
  * recoge `Proveedores` y lleva a «Entrar».
  */
 export function MarcoApp({ children }: { children: ReactNode }) {
@@ -66,8 +66,21 @@ export function MarcoApp({ children }: { children: ReactNode }) {
             <Marca />
           </Link>
           <div className="flex items-center gap-1 sm:gap-3">
+            {yo.data?.usuario.rol === "admin" && (
+              <Link href={RUTAS.admin} className={CLASES_BOTON_CABECERA} aria-label="Administración" title="Administración">
+                <ShieldCheck aria-hidden className="size-4" />
+                <span aria-hidden className="hidden md:inline">
+                  Admin
+                </span>
+              </Link>
+            )}
             {yo.data ? (
-              <span className="hidden max-w-48 truncate text-sm text-tinta-suave sm:inline">{yo.data.usuario.nombre}</span>
+              <Link href={RUTAS.cuenta} className={CLASES_BOTON_CABECERA} aria-label={`Tu cuenta (${yo.data.usuario.nombre})`} title="Tu cuenta">
+                <UserRound aria-hidden className="size-4" />
+                <span aria-hidden className="hidden max-w-40 truncate sm:inline">
+                  {yo.data.usuario.nombre}
+                </span>
+              </Link>
             ) : yo.isPending ? (
               <Hueco className="hidden h-4 w-24 sm:block" />
             ) : null}
