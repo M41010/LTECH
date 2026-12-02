@@ -22,6 +22,7 @@ Siempre con esta forma, y `mensaje` en español, concreto: qué ha pasado y qué
 | 401 | `sin_sesion`, `caducada`, `inactividad`, `credenciales_invalidas` |
 | 403 | `origen_no_permitido`, `registro_cerrado` |
 | 404 | `no_encontrado` |
+| 413 | `datos_invalidos` (el cuerpo pasa de 16 KB) |
 | 409 | `correo_en_uso`, `perfil_existente`, `sesion_cerrada` |
 | 429 | `demasiados_intentos` (con cabecera `Retry-After`) |
 | 502 | `ia_no_disponible`, `ia_respuesta_invalida`, `ia_rechazo` |
@@ -63,7 +64,8 @@ interface TarjetaVocabulario { id: string; expresion: string; traduccion: string
 
 ## Salud
 
-`GET /api/salud` → `200 { "estado": "ok" }` (comprueba la base de datos). Sin autenticación.
+`GET /api/salud` → `200 { "estado": "ok" }` (comprueba la base de datos) o `503 base_de_datos_no_disponible`.
+Sin autenticación.
 
 ## Autenticación
 
@@ -79,7 +81,8 @@ Contraseña: mínimo 12 caracteres, que no esté en la lista de filtradas ni con
 
 ## Idiomas
 
-`GET /api/idiomas` → `200 { idiomas: Idioma[] }` (solo los activos).
+`GET /api/idiomas` → `200 { idiomas: Idioma[] }` (solo los activos; con sesión). `categoriasError` lleva primero
+las generales (válidas para cualquier idioma) y después las propias del idioma.
 
 ## Perfiles
 
