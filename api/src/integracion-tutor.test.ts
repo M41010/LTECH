@@ -180,7 +180,7 @@ describe("API del tutor: perfiles, sesiones, análisis y evaluación", { skip: S
       "SELECT s.version_prompt, s.unidad_id IS NOT NULL AS unidad FROM sesiones s WHERE s.id = $1",
       [abierta.sesion.id],
     );
-    assert.deepEqual(fila, { version_prompt: "tutor/v1", unidad: true });
+    assert.deepEqual(fila, { version_prompt: "tutor/v2", unidad: true });
 
     const r = await enviar(abierta.sesion.id, SECRETO);
     assert.equal(r.status, 200);

@@ -1,6 +1,6 @@
 /**
  * Contexto de los prompts (lógica pura): convierte los datos del perfil en las variables de texto de
- * `tutor/v1`, `evaluacion/v1`, `evaluacion/v1.resultado` y `analisis/v1`, y formatea la transcripción.
+ * `tutor/vN`, `evaluacion/vN`, `evaluacion/vN.resultado` y `analisis/vN`, y formatea la transcripción.
  *
  * Todo lo que va al *system prompt* de una sesión se calcula una vez al empezarla (la fecha incluida) y se
  * guarda: así no cambia entre turnos y la caché de prompts lo aprovecha.
@@ -77,15 +77,25 @@ export function tarjetasDeHoy<T extends Pick<TarjetaContexto, "vence">>(tarjetas
   return tarjetas.filter((t) => t.vence.getTime() < limite).sort((a, b) => a.vence.getTime() - b.vence.getTime()).slice(0, max);
 }
 
-/** Una línea por error: «- clave: «dicho» → «corrección»». */
+/** Bloques de datos de los prompts (tutor/v2, analisis/v2 y la transcripción). */
+const ETIQUETAS_DE_DATOS = ["transcripcion", "errores_del_alumno", "vocabulario_de_repaso"] as const;
+const ETIQUETA_DE_DATOS = new RegExp(`<(\\/?\\s*(?:${ETIQUETAS_DE_DATOS.join("|")})\\s*)>`, "gi");
+
+/**
+ * Desactiva las etiquetas de los bloques de datos dentro de un texto que viene del alumno o del modelo: así no
+ * puede cerrar el bloque en el que va y colar instrucciones fuera (`<transcripcion>` → `‹transcripcion›`).
+ */
+export const desactivarEtiquetas = (texto: string): string => texto.replace(ETIQUETA_DE_DATOS, "‹$1›");
+
+/** Una línea por error: «- clave: «dicho» → «corrección»». El texto va con las etiquetas de datos desactivadas. */
 export function formatearErrores(errores: readonly Pick<ErrorContexto, "clavePatron" | "dicho" | "correccion">[]): string {
   if (errores.length === 0) return "(ninguno registrado todavía)";
-  return errores.map((e) => `- ${e.clavePatron}: «${e.dicho}» → «${e.correccion}»`).join("\n");
+  return errores.map((e) => desactivarEtiquetas(`- ${e.clavePatron}: «${e.dicho}» → «${e.correccion}»`)).join("\n");
 }
 
 export function formatearVocabulario(tarjetas: readonly Pick<TarjetaContexto, "expresion" | "traduccion">[]): string {
   if (tarjetas.length === 0) return "(nada pendiente hoy)";
-  return tarjetas.map((t) => `- ${t.expresion} (${t.traduccion})`).join("\n");
+  return tarjetas.map((t) => desactivarEtiquetas(`- ${t.expresion} (${t.traduccion})`)).join("\n");
 }
 
 const APARTADOS_UNIDAD = [
@@ -122,7 +132,7 @@ export function fechaLegible(ahora: Date, zonaHoraria?: string): string {
  */
 export function formatearTranscripcion(mensajes: readonly MensajeTranscripcion[]): string {
   return mensajes
-    .map((m) => `${m.rol === "usuario" ? "Alumno" : "Tutor"}: ${m.contenido.replace(/<(\/?\s*transcripcion\s*)>/gi, "‹$1›")}`)
+    .map((m) => `${m.rol === "usuario" ? "Alumno" : "Tutor"}: ${desactivarEtiquetas(m.contenido)}`)
     .join("\n\n");
 }
 
