@@ -49,7 +49,10 @@ describe("esquemas de las salidas estructuradas", () => {
     assert.ok(!esquemaSalidaAnalisis.safeParse({ ...analisis, expresionesNuevas: Array(9).fill({ expresion: "a", traduccion: "b", ejemplo: "c" }) }).success);
     const evaluacion = EVALUACION as { niveles: object };
     assert.ok(!esquemaResultadoEvaluacion.safeParse({ ...evaluacion, niveles: { ...evaluacion.niveles, lectura: "D1" } }).success);
-    assert.ok(!esquemaResultadoEvaluacion.safeParse({ ...evaluacion, niveles: { ...evaluacion.niveles, expresion_oral: "B1" } }).success, "las orales van a null");
+    assert.ok(!esquemaResultadoEvaluacion.safeParse({ ...evaluacion, niveles: { ...evaluacion.niveles, comprension_oral: "B1" } }).success, "la comprensión oral va a null");
+    // La expresión oral puede estimarse si hubo voz (evaluacion/v2.resultado); la API la anula si no la hubo.
+    assert.ok(esquemaResultadoEvaluacion.safeParse({ ...evaluacion, niveles: { ...evaluacion.niveles, expresion_oral: "B1" } }).success);
+    assert.ok(!esquemaSalidaAnalisis.safeParse({ ...analisis, pronunciacion: Array(6).fill("nota") }).success, "como mucho 5 notas de pronunciación");
   });
 
   it("validarSalida: JSON válido → datos; inválido o truncado → 502 ia_respuesta_invalida", () => {
@@ -76,6 +79,6 @@ describe("esquemas de las salidas estructuradas", () => {
     recorrer(schema);
     assert.ok(objetos.length >= 3);
     for (const o of objetos) assert.equal(o.additionalProperties, false);
-    assert.deepEqual((schema.required as string[]).sort(), ["errores", "expresionesNuevas", "puntosFuertes", "resumen", "tareaManana"]);
+    assert.deepEqual((schema.required as string[]).sort(), ["errores", "expresionesNuevas", "pronunciacion", "puntosFuertes", "resumen", "tareaManana"]);
   });
 });

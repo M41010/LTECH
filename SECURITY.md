@@ -23,6 +23,17 @@
   memoria (nada en disco) y sin escribir el audio ni el texto en los registros, que solo apuntan duración,
   tamaño, idioma y tiempos. Comprueba el tipo real del audio por su contenido y limita tamaño, duración y
   longitud del texto ([ADR 0011](docs/decisiones/0011-servicio-de-voz.md)).
+- **El audio en tránsito por la API (ADR 0013):** la grabación viaja del navegador a la API (mismo origen, con la
+  cookie de sesión y la comprobación de `Origin`) y de la API al servicio `voz` por la red interna. La API comprueba
+  que la sesión es tuya y sigue abierta, el tipo de audio y el tamaño (`VOZ_MAX_MB_AUDIO`, antes de leerlo si la
+  cabecera ya lo pasa), la tiene solo en memoria y no la escribe en disco ni en los registros (que solo apuntan
+  método, ruta, estado y código de error). Lo transcrito vuelve a tu navegador y **no se guarda** hasta que lo
+  revisas y lo envías; entonces se guarda cifrado como cualquier mensaje, con las palabras dudosas también
+  cifradas. La lectura en voz alta tampoco se guarda. La voz tiene su propia cuota diaria y su límite de peticiones
+  a la vez por usuario (`VOZ_PETICIONES_DIARIAS`). La web solo permite el micrófono a su propio origen
+  (`Permissions-Policy: microphone=(self)`) y lo suelta en cuanto paras de grabar. Con HTTP sin cifrar (sin
+  `COOKIE_SEGURA=1` y HTTPS delante), el audio viajaría en claro entre el navegador y la web: por eso los puertos se
+  publican solo en `127.0.0.1` (y los navegadores solo dejan usar el micrófono en `localhost` o con HTTPS).
 - **Infraestructura:** contenedores sin capacidades (`cap_drop: ALL`), `no-new-privileges`, sistema de archivos de
   solo lectura, base de datos en una red interna sin puertos publicados, la API entra con una cuenta de
   PostgreSQL sin privilegios de superusuario, y los puertos se publican solo en `127.0.0.1`. Las imágenes

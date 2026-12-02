@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { ErrorApi } from "@/cliente/api";
-import { estadoInicialChat, reducirChat } from "@/cliente/chat";
+import { type DatosVoz, estadoInicialChat, reducirChat } from "@/cliente/chat";
 import { claves, type DetalleSesion } from "@/cliente/consultas";
 import { enviarMensaje } from "@/cliente/sse";
 import type { Mensaje } from "@/lib/tipos";
@@ -12,13 +12,17 @@ import { useComprobarSesion } from "../Proveedores";
 /**
  * El chat de una sesión: estado (reducer de `cliente/chat.ts`) y envío con la respuesta del tutor en
  * streaming. Cada turno terminado se copia a la caché de la sesión, para que al volver a la página no haya
- * que pedirla otra vez.
+ * que pedirla otra vez. `alResponder` se llama con cada respuesta del tutor terminada (para leerla en voz alta).
  */
-export function useChat(sesionId: string, mensajesIniciales: Mensaje[]) {
+export function useChat(sesionId: string, mensajesIniciales: Mensaje[], alResponder?: (mensaje: Mensaje) => void) {
   const [estado, despachar] = useReducer(reducirChat, mensajesIniciales, estadoInicialChat);
   const cliente = useQueryClient();
   const comprobarSesion = useComprobarSesion();
   const controlador = useRef<AbortController | null>(null);
+  const alRespuesta = useRef(alResponder);
+  useEffect(() => {
+    alRespuesta.current = alResponder;
+  }, [alResponder]);
 
   // Si la consulta trae mensajes nuevos (p. ej. al volver a cargarla), se añaden los que falten.
   useEffect(() => {
@@ -29,13 +33,13 @@ export function useChat(sesionId: string, mensajesIniciales: Mensaje[]) {
   useEffect(() => () => controlador.current?.abort(), []);
 
   const enviar = useCallback(
-    async (contenido: string) => {
+    async (contenido: string, voz?: DatosVoz | null) => {
       controlador.current?.abort();
       const propio = new AbortController();
       controlador.current = propio;
-      despachar({ tipo: "enviar", contenido });
+      despachar({ tipo: "enviar", contenido, voz });
       try {
-        for await (const evento of enviarMensaje(sesionId, contenido, propio.signal)) {
+        for await (const evento of enviarMensaje(sesionId, contenido, propio.signal, voz)) {
           if (evento.tipo === "delta") {
             despachar({ tipo: "delta", texto: evento.texto });
           } else if (evento.tipo === "fin") {
@@ -45,6 +49,7 @@ export function useChat(sesionId: string, mensajesIniciales: Mensaje[]) {
                 ? { ...anterior, mensajes: [...anterior.mensajes, evento.mensajeUsuario, evento.mensajeTutor] }
                 : anterior,
             );
+            alRespuesta.current?.(evento.mensajeTutor);
           } else {
             // El streaming empezó: la API ya había guardado el mensaje.
             despachar({ tipo: "fallo", codigo: evento.codigo, mensaje: evento.mensaje, guardado: true });

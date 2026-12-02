@@ -12,6 +12,7 @@ import { crearPool, migrar } from "./db.js";
 import { crearProveedorIA, describirIA } from "./ia/index.js";
 import { cargarPromptsActivos } from "./ia/prompts.js";
 import { migrarCifrado } from "./recifrado.js";
+import { crearServicioVoz } from "./voz/servicio.js";
 import { cargarSemillas, leerSemillas } from "./semillas.js";
 
 const MS_ENTRE_PURGAS = 60 * 60 * 1000;
@@ -52,8 +53,11 @@ async function arrancar(): Promise<void> {
     ia,
     erroresSesionesParaSuperar: config.erroresSesionesParaSuperar,
     limitesIA: config.limitesIA,
+    voz: crearServicioVoz(config.voz?.url),
+    ...(config.voz ? { limitesVoz: { llamadasDiarias: config.voz.peticionesDiarias }, maxBytesAudio: config.voz.maxBytesAudio } : {}),
   });
   console.log(`Proveedor de IA: ${describirIA(config.ia)}`);
+  console.log(config.voz ? `Voz: activada (${config.voz.url})` : "Voz: desactivada (sin VOZ_URL)");
   // Sin app.listen: su callback también se llama si no puede abrir el puerto, y diría «escuchando» sin estarlo.
   const servidor = mantenerConexiones(createServer(app));
   await new Promise<void>((resolve, reject) => {

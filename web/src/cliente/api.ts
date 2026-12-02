@@ -106,6 +106,8 @@ export interface OpcionesPeticion {
   metodo?: MetodoHttp;
   /** Se envía como JSON. */
   cuerpo?: unknown;
+  /** Se envía tal cual, con su tipo como `Content-Type` (p. ej. una grabación de audio). Excluye `cuerpo`. */
+  cuerpoBinario?: Blob;
   /** Para cancelar (TanStack Query pasa la suya a `queryFn`). */
   senal?: AbortSignal;
   /** Cabeceras extra (p. ej. `Accept: text/event-stream`). */
@@ -123,7 +125,7 @@ export function rutaApi(ruta: string): string {
  * cancelación (`AbortError`) se relanza tal cual, para que quien canceló pueda distinguirla.
  */
 export async function abrirPeticion(ruta: string, opciones: OpcionesPeticion = {}): Promise<Response> {
-  const { metodo = "GET", cuerpo, senal, cabeceras } = opciones;
+  const { metodo = "GET", cuerpo, cuerpoBinario, senal, cabeceras } = opciones;
   let respuesta: Response;
   try {
     respuesta = await fetch(rutaApi(ruta), {
@@ -131,10 +133,11 @@ export async function abrirPeticion(ruta: string, opciones: OpcionesPeticion = {
       credentials: "include",
       headers: {
         Accept: "application/json",
-        ...(cuerpo !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(cuerpoBinario ? { "Content-Type": cuerpoBinario.type || "application/octet-stream" } : {}),
+        ...(cuerpo !== undefined && !cuerpoBinario ? { "Content-Type": "application/json" } : {}),
         ...cabeceras,
       },
-      body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined,
+      body: cuerpoBinario ?? (cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined),
       signal: senal,
     });
   } catch (error) {

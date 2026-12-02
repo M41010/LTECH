@@ -16,6 +16,12 @@ Un directorio por uso y un archivo por versión (`v1.md`, `v2.md`…). Ver ADR 0
 versión activa es `leccion/v2`. Una lección guarda la versión de la práctica en `sesiones.version_prompt` y la de
 la lección en `sesiones.version_prompt_leccion`.
 
+Voz ([ADR 0013](../../../../docs/decisiones/0013-integracion-de-la-voz.md)): `analisis/v3`, `analisis-leccion/v2` y
+`evaluacion/v2.resultado` marcan en la transcripción las intervenciones dictadas («Alumno (por voz, n.º N)») y
+reciben las palabras que el reconocimiento entendió con poca confianza en `<pronunciacion_dudosa>`. Los análisis
+devuelven además `pronunciacion` (notas prudentes, vacía sin voz) y la evaluación puede estimar `expresion_oral`
+solo si hubo voz (si no, la API la deja en `null` aunque el modelo diga otra cosa).
+
 ## Reglas
 
 - **Una versión publicada no se edita.** Un cambio de comportamiento es un archivo nuevo (`v2.md`) y se cambia la

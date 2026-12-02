@@ -18,7 +18,8 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
   la usan sin abrir puerto).
 - `src/db.ts`: pool y array `MIGRATIONS` (`{ id: "NNN_nombre", sql }`), aplicadas en orden al arrancar dentro de
   una transacción y apuntadas en `migraciones`. **Nunca se modifica una migración fusionada.**
-- `src/rutas/`: un router por recurso (`auth`, `idiomas`, `perfiles`, `sesiones`, `tarjetas`). Validación de cuerpo y
+- `src/rutas/`: un router por recurso (`auth`, `idiomas`, `perfiles`, `sesiones`, `tarjetas`; `voz`: capacidades,
+  transcripción y lectura en voz alta, ADR 0013). Validación de cuerpo y
   parámetros con zod; errores con la forma de `docs/API.md`.
 - `src/servicios/`: consultas y orquestación de `perfiles` (también el currículo: listar, elegir unidad y avanzar tras
   una lección), `sesiones` (abrir, turnos, finalizar; conversación, lección y evaluación) y `tarjetas`
@@ -32,6 +33,9 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
 - `src/ia/`: `proveedor.ts` (interfaz y errores), `anthropic.ts`, `ollama.ts`, `falso.ts`, `index.ts` (elige por
   `IA_PROVEEDOR`), `esquemas.ts` (zod de las salidas estructuradas y su JSON Schema), `prompts.ts` (cargador) y
   `prompts/<uso>/vN.md`. Ver ADR 0001. La versión activa de cada prompt está en `PROMPTS` (`prompts.ts`).
+- `src/voz/servicio.ts`: cliente HTTP del servicio `voz` (`VOZ_URL`; sin ella, desactivado) que traduce sus errores a
+  los de la API. `src/dominio/voz.ts`: palabras dudosas y lo que se cuenta a los prompts. Los límites de voz van con
+  `LimitesIA` y `RECURSO_VOZ` (`uso_voz`). Las pruebas usan un servicio falso (`src/pruebas/voz.ts`), nunca el real.
 - `src/cifrado.ts`: AES-256-GCM con AAD `tabla:columna:id` (formato `v2`; `v1` solo se lee) y la lista
   `CIFRADAS` de columnas cifradas (ADR 0003). `src/recifrado.ts` pasa a `v2` al arrancar lo que quede. Usan la clave que
   `server.ts` fija al arrancar.
@@ -42,7 +46,7 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
 - `src/semillas.ts` carga `datos/idiomas/<codigo>.json` (idiomas, categorías de error y currículo) y
   `datos/categorias-generales.json` (ADR 0007). Ver `datos/LEEME.md`.
 - Pruebas junto al código (`*.test.ts`). Las de integración (`integracion.test.ts`, `integracion-tutor.test.ts`,
-  `integracion-tarjetas.test.ts`, `integracion-leccion.test.ts`, `integracion-limites-ia.test.ts`,
+  `integracion-tarjetas.test.ts`, `integracion-leccion.test.ts`, `integracion-limites-ia.test.ts`, `integracion-voz.test.ts`,
   `integracion-progreso.test.ts`, `integracion-movil.test.ts`,
   utilidades en `src/pruebas/`) vacían el esquema de `TEST_DATABASE_URL`: nunca la apuntes a una base con datos.
 - El núcleo compartido (`../web/src/lib`) se importa como `@nucleo/…` (ADR 0002).

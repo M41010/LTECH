@@ -150,6 +150,7 @@ function columna(tabla: string, nombre: string, opciones: { columnaId?: string; 
 /** Todo el texto personal cifrado de la base de datos (ADR 0003). */
 export const CIFRADAS = {
   mensaje: columna("mensajes_sesion", "contenido"),
+  palabrasDudosas: columna("mensajes_sesion", "palabras_dudosas"),
   promptSistema: columna("sesiones", "prompt_sistema"),
   resumen: columna("sesiones", "resumen"),
   tareaManana: columna("sesiones", "tarea_manana"),

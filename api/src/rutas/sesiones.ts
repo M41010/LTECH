@@ -2,11 +2,12 @@
  * `/api/sesiones`: abrir una sesión con el tutor, ver una, enviar mensajes (respuesta en streaming SSE),
  * finalizarla (análisis o evaluación) y borrarla (docs/API.md).
  */
-import { type EventoError, type EventoFin, type Mensaje, TIPOS_SESION } from "@nucleo/tipos";
+import { type EventoError, type EventoFin, type Mensaje, ORIGENES_MENSAJE, TIPOS_SESION } from "@nucleo/tipos";
 import express, { type Response, type Router } from "express";
 import { z } from "zod";
 import { requiereSesion, usuarioDe } from "../auth.js";
 import { mensajesParaIA } from "../dominio/contexto.js";
+import { dudosasDelMensaje, esquemaPalabrasDudosas } from "../dominio/voz.js";
 import { ErrorApi, validar } from "../errores.js";
 import { consumirConversacion, IAAbortada } from "../ia/proveedor.js";
 import { registrarErrorInterno } from "../registro.js";
@@ -35,6 +36,10 @@ const esquemaMensaje = z.object({
     .string({ error: "Escribe un mensaje." })
     .refine((texto) => texto.trim().length > 0, "Escribe un mensaje.")
     .refine((texto) => texto.length <= LONGITUD_MAXIMA_MENSAJE, `El mensaje no puede pasar de ${LONGITUD_MAXIMA_MENSAJE} caracteres.`),
+  // Dictado por voz (ADR 0013): el texto transcrito, revisado por el alumno, y las palabras que se entendieron con
+  // poca confianza. Sin `origen`, escrito.
+  origen: z.enum(ORIGENES_MENSAJE, { error: "El origen debe ser «texto» o «voz»." }).default("texto"),
+  palabrasDudosas: esquemaPalabrasDudosas.optional(),
 });
 
 const errorNoEncontrada = () => new ErrorApi(404, "no_encontrado", "No existe esa sesión. Puede que se haya borrado: vuelve al inicio.");
@@ -102,7 +107,9 @@ export function crearRutasSesiones(deps: Dependencias): Router {
   router.post("/:id/mensajes", async (req, res) => {
     const usuario = usuarioDe(req);
     const id = idDeRuta(req.params.id, errorNoEncontrada);
-    const { contenido } = validar(esquemaMensaje, req.body);
+    const { contenido, origen, palabrasDudosas } = validar(esquemaMensaje, req.body);
+    // Solo cuentan las palabras dudosas que siguen en el texto enviado (el alumno puede haberlo corregido).
+    const voz = origen === "voz" ? { palabrasDudosas: dudosasDelMensaje(contenido, palabrasDudosas ?? []) } : undefined;
     // Desde ya: si el cliente se va mientras se guarda su mensaje, tampoco se llama a la IA.
     const cancelar = new AbortController();
     res.on("close", () => {
@@ -115,7 +122,7 @@ export function crearRutasSesiones(deps: Dependencias): Router {
       // Hasta aquí, los errores (404, 409, 429…) son respuestas JSON normales. La cuota va antes de guardar el
       // mensaje: sin cuota, no queda un mensaje sin respuesta.
       liberarIA = await limitesIA.reservar(usuario.id);
-      const { mensajeUsuario, sistema, historial } = await empezarTurno(pool, usuario.id, id, contenido);
+      const { mensajeUsuario, sistema, historial } = await empezarTurno(pool, usuario.id, id, contenido, voz);
       if (cancelar.signal.aborted) return;
 
       res.status(200).set({

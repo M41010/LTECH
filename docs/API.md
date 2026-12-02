@@ -25,14 +25,16 @@ Siempre con esta forma, y `mensaje` en español, concreto: qué ha pasado y qué
 
 | HTTP | `codigo` (ejemplos) |
 |---|---|
-| 400 | `datos_invalidos` (con `campos: { [campo]: mensaje }`), `autenticacion_ambigua` (cookie y `Bearer` a la vez) |
+| 400 | `datos_invalidos` (con `campos: { [campo]: mensaje }`), `audio_invalido` (grabación vacía o ilegible), `autenticacion_ambigua` (cookie y `Bearer` a la vez) |
 | 401 | `sin_sesion`, `caducada`, `inactividad`, `credenciales_invalidas` |
 | 403 | `origen_no_permitido`, `registro_cerrado` |
 | 404 | `no_encontrado` (también si el recurso es de otro usuario o el id no es un UUID) |
-| 413 | `datos_invalidos` (el cuerpo pasa de 16 KB) |
-| 409 | `correo_en_uso`, `perfil_existente`, `sesion_cerrada`, `sesion_ocupada`, `sesion_vacia`, `limite_mensajes`, `tarjeta_ya_repasada`, `sin_unidad` |
-| 429 | `demasiados_intentos` (con cabecera `Retry-After`); `cuota_ia_agotada` (el usuario ha llegado a `IA_LLAMADAS_DIARIAS` llamadas a la IA hoy; `Retry-After` hasta las 00:00 UTC); `ia_ocupada` (ya tiene `IA_CONCURRENCIA_POR_USUARIO` llamadas a la IA en marcha) |
-| 502 | `ia_no_disponible` (el proveedor no responde, límite de uso, clave o modelo no válidos), `ia_respuesta_invalida` (respuesta cortada o con un formato que no valida), `ia_rechazo` (el modelo se niega a responder) |
+| 413 | `datos_invalidos` (el cuerpo pasa de 16 KB), `audio_demasiado_grande` (pasa de `VOZ_MAX_MB_AUDIO`), `audio_demasiado_largo` (pasa de la duración máxima del servicio de voz) |
+| 415 | `audio_invalido` (el `Content-Type` no es de audio o el contenido no es un audio que se pueda leer) |
+| 409 | `correo_en_uso`, `perfil_existente`, `sesion_cerrada`, `sesion_ocupada`, `sesion_vacia`, `limite_mensajes`, `tarjeta_ya_repasada`, `sin_unidad`, `sin_texto_para_leer`, `voz_no_disponible` (la voz no está para el idioma del perfil) |
+| 429 | `demasiados_intentos` (con cabecera `Retry-After`); `cuota_ia_agotada` (el usuario ha llegado a `IA_LLAMADAS_DIARIAS` llamadas a la IA hoy; `Retry-After` hasta las 00:00 UTC); `ia_ocupada` (ya tiene `IA_CONCURRENCIA_POR_USUARIO` llamadas a la IA en marcha); `cuota_voz_agotada` (`VOZ_PETICIONES_DIARIAS` usos de la voz hoy, con `Retry-After`); `voz_ocupada` (ya tiene dos peticiones de voz en marcha) |
+| 502 | `ia_no_disponible` (el proveedor no responde, límite de uso, clave o modelo no válidos), `ia_respuesta_invalida` (respuesta cortada o con un formato que no valida), `ia_rechazo` (el modelo se niega a responder), `voz_no_disponible` (el servicio de voz no responde o falla) |
+| 503 | `voz_no_disponible` (la voz no está activada: sin `VOZ_URL`), `voz_ocupada` (el servicio de voz está con otro audio; `Retry-After: 5`) |
 | 500 | `error_interno` (nunca con detalles internos) |
 
 ## Tipos compartidos
@@ -63,7 +65,13 @@ interface UnidadResumen { id: string; clave: string; nivel: NivelMcer; titulo: s
 interface UnidadActual extends UnidadResumen { estado: EstadoUnidad }
 interface UnidadCurriculo extends UnidadResumen { orden: number; objetivos: string[]; estado: EstadoUnidad }
 interface SesionRecomendada { tipo: TipoSesion; unidad: UnidadResumen | null } // unidad solo en "leccion"
-interface Mensaje { id: string; orden: number; rol: "usuario" | "tutor"; contenido: string; creadoEn: string }
+interface Mensaje {
+  id: string; orden: number; rol: "usuario" | "tutor"; contenido: string; creadoEn: string;
+  origen: "texto" | "voz";       // "voz": el alumno lo dictó (siempre "texto" en los del tutor)
+}
+interface Capacidades { voz: boolean }
+interface PalabraDudosa { palabra: string; confianza: number }   // confianza 0–1 del reconocimiento
+interface Transcripcion { texto: string; confianzaMedia: number; palabrasDudosas: PalabraDudosa[] }
 interface Sesion {
   id: string; perfilId: string; tipo: TipoSesion; estado: EstadoSesion;
   iniciadaEn: string; finalizadaEn: string | null; duracionSegundos: number | null;
@@ -200,7 +208,7 @@ Es solo una recomendación: cualquier tipo se puede abrir con `POST /api/sesione
 |---|---|---|
 | `POST /api/sesiones` | `{ perfilId, tipo: "conversacion" \| "leccion" \| "evaluacion" }` | `201 { sesion, mensajes: Mensaje[] }` con el saludo del tutor o, en una `leccion`, con la lección del día como primer mensaje (ver abajo). Si ya hay una en curso del mismo perfil (de cualquier tipo) se devuelve esa (`200`). Si la IA falla al saludar o al generar la lección, `502` y no queda ninguna sesión creada. `409 sin_unidad` si se pide una lección y el perfil no tiene unidad actual. |
 | `GET /api/sesiones/:id` | — | `200 { sesion, mensajes: Mensaje[], analisis: Analisis \| null, evaluacion: Evaluacion \| null, leccion: ResultadoLeccion \| null }`: `analisis` en una conversación o una lección ya analizadas; `evaluacion` en una evaluación ya finalizada; `leccion` en una lección ya analizada; si no, `null`. |
-| `POST /api/sesiones/:id/mensajes` | `{ contenido }` (1–4000 caracteres, no solo espacios) | **SSE** (`text/event-stream`), ver abajo. Antes de empezar: `409 sesion_cerrada` si la sesión no está en curso, `409 sesion_ocupada` si el tutor aún responde al mensaje anterior, `409 limite_mensajes` si la sesión llega a 200 mensajes. |
+| `POST /api/sesiones/:id/mensajes` | `{ contenido, origen?, palabrasDudosas? }` (`contenido`: 1–4000 caracteres, no solo espacios; `origen`: `"texto"` (por defecto) o `"voz"`; `palabrasDudosas`: las de la transcripción, como mucho 30, ver «Voz») | **SSE** (`text/event-stream`), ver abajo. Antes de empezar: `409 sesion_cerrada` si la sesión no está en curso, `409 sesion_ocupada` si el tutor aún responde al mensaje anterior, `409 limite_mensajes` si la sesión llega a 200 mensajes. |
 | `POST /api/sesiones/:id/finalizar` | — | `200 { sesion, analisis: Analisis }` (conversación), `200 { sesion, analisis: Analisis, leccion: ResultadoLeccion }` (lección) o `200 { sesion, evaluacion: Evaluacion }` (evaluación). Tarda: la web muestra un estado de espera. La sesión deja de admitir mensajes en cuanto se pide. Si la IA falla (`502`), queda en `fallida` y se puede volver a pedir: se reintenta el análisis o la evaluación sin duplicar nada (no se guarda nada hasta que la IA responde bien). Si ya estaba `analizada`, devuelve el resultado guardado (`200`, idempotente). `409 sesion_vacia` si el usuario no ha escrito nada; `409 sesion_ocupada` si el tutor está respondiendo. |
 | `DELETE /api/sesiones/:id` | — | `204`. Borra, en una transacción, la sesión y lo que salió de ella (ver abajo). |
 
@@ -319,6 +327,8 @@ interface Analisis {
   }[];
   expresionesNuevas: { expresion: string; traduccion: string; ejemplo: string }[];
   erroresSuperados: string[];    // clavePatron de los que han pasado a superado con esta sesión
+  pronunciacion?: string[];      // en español: notas prudentes sobre las palabras dudosas de la voz (desde analisis/v3;
+                                 // vacía sin voz; no está en los análisis anteriores)
 }
 ```
 
@@ -332,8 +342,35 @@ prefijo del idioma), `categoria` desconocida → `gramatica`, y `nuevo` según l
 interface Evaluacion { id: string; tipo: "inicial" | "reevaluacion"; niveles: Niveles; justificacion: string; creadaEn: string }
 ```
 
-`tipo` es `inicial` si el perfil no tenía ninguna evaluación. Los niveles pasan al perfil (`Perfil.niveles`); las
-destrezas orales quedan en `null` hasta la fase 2 (voz).
+`tipo` es `inicial` si el perfil no tenía ninguna evaluación. Los niveles pasan al perfil (`Perfil.niveles`).
+`comprension_oral` queda siempre en `null`; `expresion_oral` solo se estima si el alumno contestó por voz en la
+evaluación (si no, `null`, aunque el modelo diga otra cosa).
+
+## Voz
+
+Opcional: solo con `VOZ_URL` (perfil `voz` de compose) y el servicio `voz` respondiendo
+([ADR 0013](decisiones/0013-integracion-de-la-voz.md)). La API hace de intermediaria: el audio no se guarda ni se
+escribe en los registros; el texto solo se guarda si el alumno lo envía como mensaje.
+
+| Método y ruta | Cuerpo | Respuesta |
+|---|---|---|
+| `GET /api/capacidades` | — | `200 { voz: boolean }` (`Capacidades`): `true` si hay `VOZ_URL` y el servicio responde a `/salud` (caché de 30 s; 5 s si no responde). Con sesión. La web enseña el micrófono y «Escuchar» solo con `voz: true`. |
+| `POST /api/sesiones/:id/transcripcion` | El audio tal cual, con `Content-Type` de audio (`audio/webm`, `audio/ogg`, `audio/opus`, `audio/mp4`, `audio/m4a`, `audio/x-m4a`, `audio/wav`…, con o sin `;codecs=`) | `200 Transcripcion`, en el idioma del perfil. `palabrasDudosas`: las de confianza < 0,6, sin puntuación ni repetidas (con la confianza más baja), en orden, como mucho 30. Con silencio, `texto: ""`. Errores: `415 audio_invalido` (tipo o contenido), `400 audio_invalido` (vacío), `413 audio_demasiado_grande`, `413 audio_demasiado_largo`, `404` (sesión ajena o inexistente), `409 sesion_cerrada`, `429 voz_ocupada` / `cuota_voz_agotada`, `503 voz_ocupada`, `502`/`503 voz_no_disponible`. |
+| `POST /api/sesiones/:id/mensajes/:mensajeId/audio?parte=0` | — | `200` con `audio/ogg` (Opus): la parte `parte` (desde 0) del mensaje del tutor leído con la voz del idioma. Cabeceras `X-Partes` (cuántas tiene) y `X-Recortado` (`1` si el mensaje se ha cortado en 12 partes). También en sesiones terminadas. `404` si el mensaje no es del tutor, no es de esa sesión o la sesión no es del usuario; `400 datos_invalidos` (campo `parte`) si la parte no existe; `409 sin_texto_para_leer`; límites y errores del servicio como arriba. |
+
+Cómo se prepara el texto que se lee (`web/src/lib/lectura.ts`, núcleo): sin marcas de Markdown ni énfasis, sin los
+plegables (las soluciones de los ejercicios), con punto tras títulos y elementos de lista, y troceado por frases en
+partes de como mucho 800 caracteres. Todo se lee con la voz del idioma del perfil, también lo que esté en español.
+
+Mensajes por voz: la web manda `origen: "voz"` y las `palabrasDudosas` de la transcripción. La API se queda solo con
+las que siguen en el `contenido` enviado (el alumno puede haberlo corregido) y las guarda cifradas con el mensaje. El
+análisis y la evaluación las reciben como datos (ver `api/src/ia/prompts/LEEME.md`).
+
+**Límites de voz**, aparte de los de la IA: como mucho 2 peticiones de voz a la vez por usuario (`429 voz_ocupada`) y
+`VOZ_PETICIONES_DIARIAS` al día UTC (por defecto 600; `429 cuota_voz_agotada` con `Retry-After`). Cada transcripción y
+cada parte leída cuentan una. El audio no puede pasar de `VOZ_MAX_MB_AUDIO` (10 MB por defecto), y la web graba como
+mucho 60 s. La web no tiene `proxy.ts`, así que no se aplica `proxyClientMaxBodySize` de Next.js: el rewrite de
+`/api/*` reenvía el cuerpo entero.
 
 ## Vocabulario
 

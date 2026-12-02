@@ -39,6 +39,28 @@ describe("configuración de la IA", () => {
   });
 });
 
+describe("configuración de la voz (ADR 0013)", () => {
+  it("sin VOZ_URL (o vacía), la voz está desactivada", () => {
+    assert.equal(cargarConfig(BASE).voz, null);
+    assert.equal(cargarConfig({ ...BASE, VOZ_URL: "" }).voz, null);
+  });
+
+  it("con VOZ_URL, la URL sin barra final y los límites (10 MB y 600 al día por defecto)", () => {
+    assert.deepEqual(cargarConfig({ ...BASE, VOZ_URL: "http://voz:8000/" }).voz, {
+      url: "http://voz:8000",
+      maxBytesAudio: 10 * 1024 * 1024,
+      peticionesDiarias: 600,
+    });
+    assert.equal(cargarConfig({ ...BASE, VOZ_URL: "http://voz:8000", VOZ_MAX_MB_AUDIO: "2" }).voz?.maxBytesAudio, 2 * 1024 * 1024);
+  });
+
+  it("rechaza una URL que no es http(s) y límites fuera de rango", () => {
+    assert.throws(() => cargarConfig({ ...BASE, VOZ_URL: "voz:8000" }), /VOZ_URL/);
+    assert.throws(() => cargarConfig({ ...BASE, VOZ_URL: "file:///etc/passwd" }), /VOZ_URL/);
+    assert.throws(() => cargarConfig({ ...BASE, VOZ_PETICIONES_DIARIAS: "0" }), /VOZ_PETICIONES_DIARIAS/);
+  });
+});
+
 describe("configuración de los proxies de confianza (ADR 0010)", () => {
   it("por defecto, loopback y redes privadas; 0 = ninguno", () => {
     assert.deepEqual(cargarConfig(BASE).proxiesDeConfianza, ["loopback", "uniquelocal"]);

@@ -190,7 +190,7 @@ describe("lección del día y currículo", { skip: SIN_BD }, () => {
       "SELECT datos, version_prompt FROM analisis_sesion WHERE sesion_id = $1",
       [primeraLeccion.id],
     );
-    assert.equal(guardado[0]?.version_prompt, "analisis-leccion/v1");
+    assert.equal(guardado[0]?.version_prompt, "analisis-leccion/v2");
     assert.ok(guardado[0]?.datos.startsWith("v2:"), "el veredicto va cifrado con el análisis");
   });
 

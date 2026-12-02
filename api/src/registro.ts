@@ -71,6 +71,14 @@ export function registrarFalloIA(datos: { proveedor: string; motivo: string; est
   if (!silencio()) console.error(lineaRegistro("fallo_ia", datos));
 }
 
+/**
+ * Un fallo al llamar al servicio de voz: motivo y, si los hay, estado HTTP y código de error del servicio. Nunca el
+ * audio, el texto ni el mensaje del servicio.
+ */
+export function registrarFalloVoz(datos: { motivo: string; ruta: string; estado?: number; codigo?: string }): void {
+  if (!silencio()) console.error(lineaRegistro("fallo_voz", datos));
+}
+
 /** Errores inesperados: nombre, mensaje y pila. Nunca el `detail` de PostgreSQL, que puede llevar valores. */
 export function registrarErrorInterno(error: unknown, datos: { metodo: string; ruta: string }): void {
   if (silencio()) return;

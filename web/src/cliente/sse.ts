@@ -13,7 +13,7 @@
  * lanza `ErrorApi`, igual que el resto del cliente. Una vez empezado, todo acaba en un evento `fin` o
  * `error`: si la conexión se corta o llega algo ilegible, se entrega un `error` con un mensaje en español.
  */
-import type { EventoError, EventoTutor, Mensaje } from "@/lib/tipos";
+import type { EventoError, EventoTutor, Mensaje, PalabraDudosa } from "@/lib/tipos";
 import { abrirPeticion } from "./api";
 
 /** Un evento tal como llega: nombre (`message` si no trae `event:`) y datos (las líneas `data:` unidas). */
@@ -169,15 +169,19 @@ export async function* eventosDelTutor(
   yield { tipo: "error", codigo: CODIGOS_SSE.conexionCortada, mensaje: MENSAJE_CONEXION_CORTADA };
 }
 
-/** Envía un mensaje del usuario y entrega la respuesta del tutor según llega. */
+/**
+ * Envía un mensaje del usuario y entrega la respuesta del tutor según llega. Con `voz`, el mensaje va como dictado
+ * (`origen: "voz"`) con sus palabras dudosas (ADR 0013).
+ */
 export async function* enviarMensaje(
   sesionId: string,
   contenido: string,
   senal?: AbortSignal,
+  voz?: { palabrasDudosas: PalabraDudosa[] } | null,
 ): AsyncGenerator<EventoTutor> {
   const respuesta = await abrirPeticion(`/sesiones/${encodeURIComponent(sesionId)}/mensajes`, {
     metodo: "POST",
-    cuerpo: { contenido },
+    cuerpo: voz ? { contenido, origen: "voz", palabrasDudosas: voz.palabrasDudosas } : { contenido },
     senal,
     cabeceras: { Accept: "text/event-stream" },
   });

@@ -9,6 +9,7 @@ Un router por recurso, montado en `src/app.ts` bajo `/api/<recurso>`:
 | `perfiles.ts` | `/api/perfiles` | hecho |
 | `sesiones.ts` | `/api/sesiones` (con el streaming SSE del tutor) | hecho |
 | `tarjetas.ts` | `/api/tarjetas` (repasar y borrar; las listas de un perfil están en `perfiles.ts`) | hecho |
+| `voz.ts` | `/api/capacidades` y, en `/api/sesiones`, `…/transcripcion` y `…/mensajes/:mensajeId/audio` (ADR 0013; cada ruta pide la sesión por su cuenta) | hecho |
 
 `comun.ts` tiene `idDeRuta()`: un `:id` que no es un UUID es un 404 del recurso. Las consultas y la orquestación
 con la IA están en `src/servicios/`; aquí solo se valida, se comprueba la sesión y se responde.
