@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "LTECH",
+    "slug": "ltech-movil",
+    "scheme": "ltech",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#f7f6f2",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "dev.ltech.movil",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "es",
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": false,
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "android": {
+      "package": "dev.ltech.movil",
+      "allowBackup": false,
+      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW"],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      ["expo-secure-store", { "faceIDPermission": false }],
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#f7f6f2",
+          "dark": { "backgroundColor": "#141517" }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#1f6f78",
+          "enableRemoteNotifications": false,
+          "enableBackgroundRemoteNotifications": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
