@@ -5,7 +5,8 @@
  * Nunca llevan cuerpos de petición, cookies, tokens, contraseñas ni texto de una sesión. Las peticiones, solo
  * método, ruta sin query, estado, duración y código de error. El correo, si hace falta, va como huella.
  */
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
+import { derivarClave } from "./cifrado.js";
 
 type Valor = string | number | boolean | null | undefined;
 
@@ -17,9 +18,16 @@ export type EventoSeguridad =
   | "registro_rechazado"
   | "origen_rechazado";
 
-/** Huella corta del correo: identifica la cuenta en el registro sin escribir el correo. */
+/** Etiqueta HKDF de la clave de las huellas: derivada de CLAVE_CIFRADO, distinta de la de cifrado. */
+export const ETIQUETA_HUELLA_CORREO = "huella-correo/v1";
+
+/**
+ * Huella corta del correo: identifica la cuenta en el registro sin escribir el correo. Es un HMAC-SHA-256 con una
+ * clave derivada de `CLAVE_CIFRADO` (HKDF): sin la clave, quien lea los registros no puede comprobar si una huella
+ * es de un correo que conoce (con un SHA-256 sin clave bastaría con calcularlo).
+ */
 export function huellaCorreo(correo: string): string {
-  return createHash("sha256").update(correo.trim().toLowerCase()).digest("hex").slice(0, 16);
+  return createHmac("sha256", derivarClave(ETIQUETA_HUELLA_CORREO)).update(correo.trim().toLowerCase()).digest("hex").slice(0, 16);
 }
 
 // Lo que nunca debe acabar en el registro, aunque alguien lo pase por descuido.

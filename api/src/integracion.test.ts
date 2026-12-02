@@ -3,8 +3,10 @@
  * `node scripts/ci.mjs --api-db`); si no, se saltan.
  */
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { after, before, describe, it } from "node:test";
 import { hashToken, LIMITES_INTENTOS, LimitadorIntentos } from "./auth.js";
+import { iniciarCifrado } from "./cifrado.js";
 import { type Migracion, migrar, MIGRATIONS, type Pool } from "./db.js";
 import { cookieDe, levantar, poolPruebas, SIN_BD, type Servidor, vaciarBaseDatos } from "./pruebas/bd.js";
 import { cargarSemillas, leerSemillas } from "./semillas.js";
@@ -105,6 +107,7 @@ describe("API: autenticación, idiomas y errores", { skip: SIN_BD }, () => {
   let ahora = Date.now();
 
   before(async () => {
+    iniciarCifrado(randomBytes(32));
     pool = poolPruebas();
     await vaciarBaseDatos(pool);
     await migrar(pool);
