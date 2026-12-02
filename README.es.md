@@ -54,8 +54,10 @@ dejan usar el micrófono en `localhost` o con HTTPS. Ver [ADR 0011](docs/decisio
    (con una clave de patrón estable), expresiones nuevas, puntos fuertes, resumen y tarea para mañana. Los errores
    repetidos suben su contador; los que llevan 5 sesiones analizadas sin aparecer pasan a `superado`; las
    expresiones nuevas se convierten en tarjetas.
-4. **Evaluación**: prueba de nivel adaptativa por escrito al crear el perfil (reevaluación cada 30 días en la
-   fase 4). La comprensión oral queda pendiente; la expresión oral solo se estima si contestas por voz.
+4. **Evaluación**: prueba de nivel adaptativa por escrito al crear el perfil y una **reevaluación cada 30 días**
+   (configurable; se puede posponer una semana o hacer antes) que parte de tus niveles anteriores y enseña qué ha
+   cambiado en cada destreza, con ejemplos. La comprensión oral queda pendiente; la expresión oral solo se estima si
+   contestas por voz.
 5. **Voz (opcional)**: dictas en vez de escribir; el texto aparece en la caja, editable, con las palabras que el
    reconocimiento entendió con poca confianza marcadas, y el análisis añade notas prudentes de pronunciación. Cada
    mensaje del tutor tiene «Escuchar», y «Leer respuestas en voz alta» lee cada respuesta nueva. El audio no se guarda.
@@ -97,6 +99,12 @@ Decisiones: [docs/decisiones/](docs/decisiones/) · Seguridad y privacidad: [SEC
      teclado y una tabla con los datos de cada gráfico. Todas las cifras salen de SQL sobre columnas en claro: no se
      descifra nada para contar.
 4. Reevaluación mensual y preparación para varios usuarios.
+   - **Reevaluación mensual (hecho)**: a los 30 días de la última evaluación (`REEVALUACION_DIAS`), la sesión de hoy
+     pasa a ser la reevaluación, con un aviso «Empezar» / «Recordármelo en una semana» en la web y en la app (también
+     se puede hacer antes). El examinador parte de tus niveles anteriores; el resultado compara cada destreza antes →
+     ahora (sube / se mantiene / baja, con flechas y palabras, no solo color) con un comentario cifrado que cita la
+     prueba, y el panel de progreso distingue las reevaluaciones de la inicial. Borrar una reevaluación devuelve los
+     niveles de antes: ADR 0015.
 
 ## Licencia
 

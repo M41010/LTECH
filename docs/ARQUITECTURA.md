@@ -30,6 +30,7 @@ movil (Expo) ──Authorization: Bearer──► web (/api/*) ─────�
 | `mcer.ts` | Niveles MCER: orden, comparación, nivel global (mediana de las destrezas evaluadas, hacia abajo), cuánto explicar en español según el nivel |
 | `fsrs.ts` | Algoritmo FSRS-6 (repaso espaciado de las tarjetas; planificación en [ADR 0009](decisiones/0009-planificacion-fsrs.md)) |
 | `curriculo.ts` | Qué unidad del currículo toca según el progreso y qué sesión toca hoy (`recomendarSesion`, [ADR 0012](decisiones/0012-leccion-del-dia.md)) |
+| `reevaluacion.ts` | Cuándo toca la reevaluación periódica, posponerla y comparar dos evaluaciones por destreza ([ADR 0015](decisiones/0015-reevaluacion-mensual.md)) |
 | `progreso.ts` | Tipos del panel de progreso (`Progreso`, `Racha`, `PerfilConRacha`) y sus constantes (90 días, zona por defecto, nota de acierto) |
 | `markdown.ts` | Subconjunto seguro de Markdown de los mensajes del tutor (encabezados, listas, plegables), en bloques; el énfasis lo hace `enfasis.ts` |
 
@@ -63,7 +64,30 @@ Reglas: sin dependencias de npm, sin DOM, sin Node, sin red. `npm run nucleo` en
    expresiones nuevas a `tarjetas_vocabulario` (estado inicial de FSRS, `tarjetaNueva`). Si la IA falla, la
    sesión queda `fallida` y se puede reintentar.
 4. **Evaluación**: al crear el perfil se abre una sesión `evaluacion`; al finalizarla, otra llamada estructurada
-   devuelve el nivel por destreza, se guarda en `evaluaciones` y pasa a los niveles del perfil.
+   devuelve el nivel por destreza, se guarda en `evaluaciones` y pasa a los niveles del perfil. Las siguientes son
+   reevaluaciones (ver abajo).
+
+## La reevaluación mensual
+
+[ADR 0015](decisiones/0015-reevaluacion-mensual.md). Sin trabajos programados: todo se decide al responder.
+
+1. **¿Toca?** `aPerfil` (`servicios/perfiles.ts`) aplica `reevaluacionPendiente` del núcleo con la fecha de la
+   última evaluación, el aplazamiento (`perfiles_idioma.reevaluacion_pospuesta_hasta`) y `REEVALUACION_DIAS`. Si
+   toca, `recomendarSesion` devuelve `evaluacion`. «Recordármelo en una semana» (`POST …/reevaluacion/posponer`)
+   guarda el aplazamiento con el perfil bloqueado.
+2. **La prueba**: una sesión `evaluacion` como la inicial; `evaluacion/v2` recibe los niveles anteriores y sabe que es
+   una reevaluación (empieza por el nivel anterior y busca el siguiente).
+3. **El resultado**: en una reevaluación, `evaluacion/v3.resultado` se pide con un esquema que añade
+   `comentarioCambios`. En la transacción se guardan los niveles nuevos, los de partida (`niveles_anteriores`, en claro)
+   y el comentario (cifrado), y se borra el aplazamiento. La comparación por destreza (sube, igual, baja) la calcula la
+   API al responder con `compararEvaluaciones` del núcleo.
+4. **Borrar** la sesión: como cualquier evaluación, el perfil vuelve a la anterior (niveles y fecha).
+
+En la web, `BotonSesionDeHoy` cambia el botón por un aviso («Ha pasado un mes: ¿vemos cuánto has avanzado?», con
+«Empezar», «Recordármelo en una semana» y la sesión de siempre); el perfil ofrece «Reevaluarme ahora»; el resumen y
+la lista de evaluaciones enseñan antes → ahora con flecha y palabra (`resumen/ComparacionEvaluacion.tsx`); y el gráfico
+de niveles marca las reevaluaciones con un rombo hueco. La app hace lo mismo en el inicio y el resumen
+(`logica/inicio.ts`: `tocaReevaluacion`, `filasComparacion`).
 
 En la API, `src/rutas/` valida y responde, `src/servicios/` hace las consultas y orquesta la IA (nunca dentro de
 una transacción), y `src/dominio/` tiene la lógica pura.
@@ -184,7 +208,8 @@ Esquema completo en `api/src/db.ts` (array `MIGRATIONS`). Los idiomas y su curr�
 
 Las transcripciones se cifran en la aplicación ([ADR 0003](decisiones/0003-transcripciones-cifradas.md)): los
 mensajes, el *system prompt* de la sesión, el resumen y la tarea, el análisis, el `dicho`/`correccion` de los
-errores y sus apariciones (con su explicación), la justificación de las evaluaciones y el ejemplo de las tarjetas.
+errores y sus apariciones (con su explicación), la justificación de las evaluaciones y su comentario de cambios (en
+las reevaluaciones) y el ejemplo de las tarjetas.
 Cada valor va atado a su fila con AAD (`tabla:columna:id`): copiado a otra fila o columna, no se descifra.
 
 ## Voz (fase 2)

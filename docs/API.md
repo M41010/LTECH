@@ -31,7 +31,7 @@ Siempre con esta forma, y `mensaje` en español, concreto: qué ha pasado y qué
 | 404 | `no_encontrado` (también si el recurso es de otro usuario o el id no es un UUID) |
 | 413 | `datos_invalidos` (el cuerpo pasa de 16 KB), `audio_demasiado_grande` (pasa de `VOZ_MAX_MB_AUDIO`), `audio_demasiado_largo` (pasa de la duración máxima del servicio de voz) |
 | 415 | `audio_invalido` (el `Content-Type` no es de audio o el contenido no es un audio que se pueda leer) |
-| 409 | `correo_en_uso`, `perfil_existente`, `sesion_cerrada`, `sesion_ocupada`, `sesion_vacia`, `limite_mensajes`, `tarjeta_ya_repasada`, `sin_unidad`, `sin_texto_para_leer`, `voz_no_disponible` (la voz no está para el idioma del perfil) |
+| 409 | `correo_en_uso`, `perfil_existente`, `evaluacion_pendiente`, `reevaluacion_no_pendiente`, `sesion_cerrada`, `sesion_ocupada`, `sesion_vacia`, `limite_mensajes`, `tarjeta_ya_repasada`, `sin_unidad`, `sin_texto_para_leer`, `voz_no_disponible` (la voz no está para el idioma del perfil) |
 | 429 | `demasiados_intentos` (con cabecera `Retry-After`); `cuota_ia_agotada` (el usuario ha llegado a `IA_LLAMADAS_DIARIAS` llamadas a la IA hoy; `Retry-After` hasta las 00:00 UTC); `ia_ocupada` (ya tiene `IA_CONCURRENCIA_POR_USUARIO` llamadas a la IA en marcha); `cuota_voz_agotada` (`VOZ_PETICIONES_DIARIAS` usos de la voz hoy, con `Retry-After`); `voz_ocupada` (ya tiene dos peticiones de voz en marcha) |
 | 502 | `ia_no_disponible` (el proveedor no responde, límite de uso, clave o modelo no válidos), `ia_respuesta_invalida` (respuesta cortada o con un formato que no valida), `ia_rechazo` (el modelo se niega a responder), `voz_no_disponible` (el servicio de voz no responde o falla) |
 | 503 | `voz_no_disponible` (la voz no está activada: sin `VOZ_URL`), `voz_ocupada` (el servicio de voz está con otro audio; `Retry-After: 5`) |
@@ -56,6 +56,8 @@ interface CategoriaError { clave: string; nombre: string; descripcion: string }
 interface Perfil {
   id: string; idioma: string; modo: Modo; niveles: Niveles;
   nivelGlobal: NivelMcer | null; fechaUltimaEvaluacion: string | null; evaluacionPendiente: boolean;
+  reevaluacionPendiente: boolean;          // toca la reevaluación periódica, ver «Reevaluación»
+  proximaReevaluacion: string | null;      // desde cuándo toca (con el aplazamiento); null sin ninguna evaluación
   unidadActual: UnidadActual | null;       // null si el idioma no tiene currículo
   sesionRecomendada: SesionRecomendada;    // «la sesión de hoy», ver «Currículo»
   creadoEn: string;
@@ -125,6 +127,7 @@ las generales (válidas para cualquier idioma) y después las propias del idioma
 | `GET /api/perfiles/:id?zona=` | — | `200 { perfil, erroresFrecuentes: ErrorRegistrado[] (máx. 5 activos), vocabularioPendiente: number, ultimaSesion: Sesion \| null, sesionEnCurso: Sesion \| null, racha: Racha }`. `racha` y `zona`, como en la lista. `vocabularioPendiente`: tarjetas que vencen ya (`vence <= ahora`, el mismo criterio que `…/tarjetas/pendientes`); `ultimaSesion`: la más reciente que no está en curso. |
 | `GET /api/perfiles/:id/curriculo` | — | `200 { unidadActualId: string \| null, unidades: UnidadCurriculo[] }`: todas las unidades del idioma, en el orden del currículo (por nivel y luego por `orden`), con su estado para el perfil (sin progreso guardado, `pendiente`) y sus objetivos. |
 | `PUT /api/perfiles/:id/unidad-actual` | `{ unidadId }` | `200 { perfil }`: elige a mano la unidad actual (ver «Currículo»). `400 datos_invalidos` (campo `unidadId`) si no es un UUID o no es una unidad del idioma del perfil. |
+| `POST /api/perfiles/:id/reevaluacion/posponer` | — | `200 { perfil }`: «Recordármelo en una semana» (ver «Reevaluación»). Si ya estaba pospuesta, no cambia nada (`200`). `409 evaluacion_pendiente` si el perfil no tiene ninguna evaluación; `409 reevaluacion_no_pendiente` si aún no toca. |
 | `GET /api/perfiles/:id/sesiones` | — | `200 { sesiones: Sesion[] }` (las más recientes primero, máx. 50) |
 | `GET /api/perfiles/:id/errores?estado=activo\|superado` | — | `200 { errores: ErrorRegistrado[] }` (por `vecesVisto` desc.; sin `estado`, todos) |
 | `GET /api/perfiles/:id/evaluaciones` | — | `200 { evaluaciones: Evaluacion[] }` (las más recientes primero) |
@@ -134,6 +137,21 @@ las generales (válidas para cualquier idioma) y después las propias del idioma
 | `GET /api/perfiles/:id/progreso?zona=&desde=` | — | `200 Progreso`: el panel de progreso (ver «Progreso»). `desde` (`AAAA-MM-DD`, opcional) limita las series del periodo; `400 datos_invalidos` (campos `zona` o `desde`) si no son válidos. |
 
 `Perfil.evaluacionPendiente` es `true` mientras el perfil no tenga ninguna evaluación terminada.
+
+### Reevaluación
+
+Periódica ([ADR 0015](decisiones/0015-reevaluacion-mensual.md); lógica en `web/src/lib/reevaluacion.ts`, núcleo):
+
+- `Perfil.proximaReevaluacion` = `fechaUltimaEvaluacion` + `REEVALUACION_DIAS` (30 por defecto) o, si se pospuso
+  más allá, el fin del aplazamiento. `Perfil.reevaluacionPendiente` es `true` desde ese instante (y siempre `false`
+  sin ninguna evaluación: entonces falta la inicial).
+- Mientras toca, `sesionRecomendada` es `{ tipo: "evaluacion", unidad: null }` (antes que la lección).
+- `POST …/reevaluacion/posponer` la aplaza 7 días desde ahora. Terminar cualquier evaluación quita el aplazamiento y
+  vuelve a contar el plazo.
+- Se puede hacer antes de tiempo: `POST /api/sesiones { tipo: "evaluacion" }` abre una evaluación siempre; si el
+  perfil ya tiene alguna, es una reevaluación.
+- Borrar la sesión de una reevaluación devuelve los niveles y la fecha de la evaluación anterior (y con ella, el
+  plazo): ver «Qué borra `DELETE /api/sesiones/:id`».
 
 ### Progreso
 
@@ -198,7 +216,7 @@ actual** (`Perfil.unidadActual`) y, como mucho, una unidad `en_curso` ([ADR 0012
   `pendiente`. Si la elegida ya estaba `completada`, sigue `completada` (repasarla no borra el progreso).
 
 `Perfil.sesionRecomendada` («la sesión de hoy», `recomendarSesion` del núcleo): `evaluacion` mientras
-`evaluacionPendiente`; después, en modo `desde_cero`, `leccion` (con su `unidad`) si la unidad actual no está
+`evaluacionPendiente` o `reevaluacionPendiente`; después, en modo `desde_cero`, `leccion` (con su `unidad`) si la unidad actual no está
 `completada`; en el resto (perfeccionamiento, o con la unidad actual completada o sin currículo), `conversacion`.
 Es solo una recomendación: cualquier tipo se puede abrir con `POST /api/sesiones`.
 
@@ -216,7 +234,7 @@ Es solo una recomendación: cualquier tipo se puede abrir con `POST /api/sesione
 
 - La sesión, sus mensajes, su *system prompt*, su resumen y su análisis.
 - Su evaluación, si es una sesión `evaluacion`: los niveles del perfil vuelven a los de la evaluación anterior que
-  quede (y `fechaUltimaEvaluacion` a la suya); si no queda ninguna, a `null` y `evaluacionPendiente: true`.
+  quede (y `fechaUltimaEvaluacion` a la suya, con lo que vuelve a contar el plazo de la reevaluación); si no queda ninguna, a `null` y `evaluacionPendiente: true`.
 - Las apariciones de errores de la sesión. Un error que solo aparecía en ella se borra. Los demás toman como
   ejemplo (`dicho`, `correccion`, `explicacion`) la última aparición que les quede y recalculan `vecesVisto`,
   `primeraVez` y `ultimaVez`. (Si esa aparición es anterior a que se guardara su explicación, `explicacion` queda
@@ -339,10 +357,25 @@ prefijo del idioma), `categoria` desconocida → `gramatica`, y `nuevo` según l
 ### Evaluación (respuesta de `finalizar` en una sesión `evaluacion`)
 
 ```ts
-interface Evaluacion { id: string; tipo: "inicial" | "reevaluacion"; niveles: Niveles; justificacion: string; creadaEn: string }
+interface Evaluacion {
+  id: string; tipo: "inicial" | "reevaluacion"; niveles: Niveles; justificacion: string; creadaEn: string;
+  comparacion: ComparacionEvaluacion | null;   // solo en las reevaluaciones (desde la fase 4)
+}
+type CambioNivel = "sube" | "igual" | "baja" | "sin_datos";   // sin_datos: falta el nivel de antes o el de ahora
+interface CambioDestreza { antes: NivelMcer | null; ahora: NivelMcer | null; cambio: CambioNivel }
+interface ComparacionEvaluacion {
+  anteriores: Niveles;                                   // los del perfil al hacer la reevaluación
+  destrezas: (CambioDestreza & { destreza: Destreza })[]; // una por destreza, en el orden de DESTREZAS
+  global: CambioDestreza;                                // nivel global de antes y de ahora
+  comentario: string;                                    // en español: qué ha cambiado, con ejemplos de la prueba
+}
 ```
 
 `tipo` es `inicial` si el perfil no tenía ninguna evaluación. Los niveles pasan al perfil (`Perfil.niveles`).
+En una reevaluación, el prompt recibe los niveles anteriores y el resultado (`evaluacion/v3.resultado`) añade el
+comentario de qué ha cambiado, que se guarda cifrado junto con los niveles de partida; la comparación por destreza la
+calcula la API (`compararEvaluaciones` del núcleo). Las iniciales y las reevaluaciones anteriores a la fase 4 llevan
+`comparacion: null`. La lleva también `GET /api/perfiles/:id/evaluaciones` y el `GET` de la sesión.
 `comprension_oral` queda siempre en `null`; `expresion_oral` solo se estima si el alumno contestó por voz en la
 evaluación (si no, `null`, aunque el modelo diga otra cosa).
 
