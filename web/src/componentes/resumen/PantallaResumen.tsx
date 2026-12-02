@@ -24,6 +24,7 @@ import { Cargando, ErrorCarga, Hueco } from "../Estados";
 import { Pagina } from "../MarcoApp";
 import { ResumenConversacion } from "./ResumenConversacion";
 import { ResumenEvaluacion } from "./ResumenEvaluacion";
+import { ResumenLeccion } from "./ResumenLeccion";
 
 function Esqueleto() {
   return (
@@ -76,6 +77,7 @@ export function PantallaResumen({ sesionId }: { sesionId: string }) {
   const perfil = useDetallePerfil(perfilId);
   const idiomas = useIdiomas();
   const esEvaluacion = sesion.data?.sesion.tipo === "evaluacion";
+  const esLeccion = sesion.data?.sesion.tipo === "leccion";
   const conversacionAnalizada = !esEvaluacion && Boolean(sesion.data?.analisis);
   // Para enseñar la corrección de los errores que se superan con esta sesión.
   const superados = useErroresPerfil(
@@ -114,13 +116,17 @@ export function PantallaResumen({ sesionId }: { sesionId: string }) {
         contenido = <ErrorCarga error={evaluaciones.error} reintentar={() => evaluaciones.refetch()} />;
       } else contenido = <SinAnalisis datos={sesion.data} />;
     } else if (analisis) {
+      const { leccion } = sesion.data;
       contenido = (
-        <ResumenConversacion
-          analisis={analisis}
-          categorias={idioma?.categoriasError}
-          superados={superados.data}
-          lang={codigoIdioma}
-        />
+        <div className="flex flex-col gap-12">
+          {leccion && <ResumenLeccion leccion={leccion} perfilId={perfilId} />}
+          <ResumenConversacion
+            analisis={analisis}
+            categorias={idioma?.categoriasError}
+            superados={superados.data}
+            lang={codigoIdioma}
+          />
+        </div>
       );
     } else {
       contenido = <SinAnalisis datos={sesion.data} />;
@@ -142,7 +148,9 @@ export function PantallaResumen({ sesionId }: { sesionId: string }) {
         ) : (
           <Hueco className="h-5 w-20" />
         )}
-        <h1 className="titulo text-4xl sm:text-5xl">{esEvaluacion ? "Tu nivel" : "Resumen de la sesión"}</h1>
+        <h1 className="titulo text-4xl sm:text-5xl">
+          {esEvaluacion ? "Tu nivel" : esLeccion ? "Resumen de la lección" : "Resumen de la sesión"}
+        </h1>
         {datosSesion && (
           <p className="text-tinta-suave">
             {fechaLarga(datosSesion.iniciadaEn)}
@@ -155,7 +163,7 @@ export function PantallaResumen({ sesionId }: { sesionId: string }) {
 
       {listo && (
         <nav aria-label="Qué hacer ahora" className="flex flex-col gap-4 border-t border-linea pt-8 sm:flex-row sm:flex-wrap sm:items-start">
-          {esEvaluacion && perfil.data && !perfil.data.sesionEnCurso && !perfil.data.perfil.evaluacionPendiente ? (
+          {(esEvaluacion || esLeccion) && perfil.data && !perfil.data.sesionEnCurso && !perfil.data.perfil.evaluacionPendiente ? (
             <BotonSesionDeHoy detalle={perfil.data} tamano="normal" />
           ) : (
             <EnlaceBoton href={RUTAS.inicio} icono={<Home aria-hidden className="size-4" />}>

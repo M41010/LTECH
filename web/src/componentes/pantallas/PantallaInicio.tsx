@@ -1,6 +1,6 @@
 "use client";
 
-import { BookMarked, ChevronRight, Languages, Plus, Repeat, TriangleAlert } from "lucide-react";
+import { BookMarked, ChevronRight, Languages, Map as IconoMapa, Plus, Repeat, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useEnNavegador } from "@/cliente/useEnNavegador";
@@ -97,6 +97,12 @@ function TarjetaIdioma({ perfil, idiomas }: { perfil: Perfil; idiomas: Idioma[] 
             <NivelesPorDestreza niveles={perfil.niveles} compacto />
           )}
           <div className="flex flex-col border-t border-linea pt-3">
+            {perfil.unidadActual && (
+              <Dato icono={<IconoMapa aria-hidden className="size-4" />} href={RUTAS.curriculo(perfil.id)}>
+                <span className="text-tinta-suave">Unidad: </span>
+                {perfil.unidadActual.titulo}
+              </Dato>
+            )}
             <Dato icono={<TriangleAlert aria-hidden className="size-4" />} href={RUTAS.errores(perfil.id)}>
               {activos.isPending ? (
                 <Hueco className="h-4 w-32" />

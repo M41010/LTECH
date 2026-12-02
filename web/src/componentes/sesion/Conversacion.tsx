@@ -6,14 +6,23 @@ import type { EstadoChat } from "@/cliente/chat";
 import type { Mensaje } from "@/lib/tipos";
 import { Boton } from "../Boton";
 import { Enfasis } from "../Enfasis";
+import { TextoRico } from "../TextoRico";
 
-/** Lo que dice el tutor: texto sobre el papel, con un filete de color al margen, como en un cuaderno. */
+/**
+ * Lo que dice el tutor: texto sobre el papel, con un filete de color al margen, como en un cuaderno. Terminado,
+ * con el Markdown seguro (la lección lleva títulos, listas y soluciones plegadas); mientras llega, tal cual con
+ * el cursor, para que no salte la maquetación a cada trozo.
+ */
 function TextoTutor({ texto, escribiendo = false, lang }: { texto: string; escribiendo?: boolean; lang: string }) {
   return (
-    <div className="max-w-[68ch] border-l-2 border-acento/50 pl-4 sm:pl-5">
-      <p lang={lang} className={`text-[1.0625rem] leading-relaxed whitespace-pre-wrap ${escribiendo ? "cursor-streaming" : ""}`}>
-        <Enfasis texto={texto} />
-      </p>
+    <div lang={lang} className="max-w-[68ch] border-l-2 border-acento/50 pl-4 text-[1.0625rem] leading-relaxed sm:pl-5">
+      {escribiendo ? (
+        <p className="cursor-streaming whitespace-pre-wrap">
+          <Enfasis texto={texto} />
+        </p>
+      ) : (
+        <TextoRico texto={texto} />
+      )}
     </div>
   );
 }

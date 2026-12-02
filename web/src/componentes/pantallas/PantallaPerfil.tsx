@@ -1,6 +1,18 @@
 "use client";
 
-import { ArrowLeft, ChevronRight, ClipboardCheck, Gauge, History, MessageCircle, Repeat, Trash2, TriangleAlert } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  ChevronRight,
+  ClipboardCheck,
+  Gauge,
+  History,
+  Map as IconoMapa,
+  MessageCircle,
+  Repeat,
+  Trash2,
+  TriangleAlert,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -44,7 +56,7 @@ const TONO_ESTADO: Record<EstadoSesion, "neutro" | "acento" | "aviso" | "peligro
 function FilaSesion({ sesion, alBorrar }: { sesion: Sesion; alBorrar: (sesion: Sesion) => void }) {
   const enCurso = sesion.estado === "en_curso";
   const href = enCurso ? RUTAS.sesion(sesion.id) : RUTAS.resumen(sesion.id);
-  const Icono = sesion.tipo === "evaluacion" ? ClipboardCheck : MessageCircle;
+  const Icono = sesion.tipo === "evaluacion" ? ClipboardCheck : sesion.tipo === "leccion" ? BookOpen : MessageCircle;
   const minutos = duracion(sesion.duracionSegundos);
   return (
     <li className="group relative flex items-start gap-3 rounded-xl border border-transparent px-3 py-3.5 transition-colors hover:border-linea hover:bg-superficie sm:gap-4">
@@ -121,6 +133,11 @@ function Historial({ perfilId }: { perfilId: string }) {
                 También se borran los ejemplos de errores que salieron de ella y las tarjetas nuevas que aún no has
                 repasado. Si era una evaluación, tus niveles vuelven a los de la anterior.
               </span>
+              {aBorrar.tipo === "leccion" && (
+                <span className="mt-2 block">
+                  Tu avance en el currículo no cambia: si quieres repetir la unidad, elígela en el currículo.
+                </span>
+              )}
             </>
           )
         }
@@ -244,6 +261,23 @@ export function PantallaPerfil({ perfilId }: { perfilId: string }) {
           <Historial perfilId={perfilId} />
         </div>
         <div className="flex flex-col gap-12">
+          <Seccion titulo="Currículo" icono={<IconoMapa className="size-4" />}>
+            {perfil.unidadActual ? (
+              <p className="leading-relaxed">
+                <span className="text-tinta-suave">Unidad actual · {perfil.unidadActual.nivel}</span>
+                <span className="block text-lg font-semibold">{perfil.unidadActual.titulo}</span>
+                {perfil.unidadActual.estado === "completada" && <span className="text-sm text-exito">Completada</span>}
+              </p>
+            ) : (
+              <p className="text-tinta-suave">Este idioma aún no tiene currículo: tus sesiones son conversaciones libres.</p>
+            )}
+            {perfil.unidadActual && (
+              <EnlaceBoton href={RUTAS.curriculo(perfilId)} variante="sutil" className="self-start">
+                Ver el currículo y elegir unidad
+                <ChevronRight aria-hidden className="size-4" />
+              </EnlaceBoton>
+            )}
+          </Seccion>
           <Seccion titulo="Vocabulario" icono={<Repeat className="size-4" />}>
             {vocabularioPendiente > 0 ? (
               <div className="flex flex-col items-start gap-2">

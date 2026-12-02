@@ -2,45 +2,70 @@
  * Decisiones de la interfaz que no dependen de React: qué hace «Sesión de hoy» y qué evaluación
  * corresponde a una sesión. Puras, para probarlas sin navegador.
  */
-import type { Evaluacion, Perfil, Sesion } from "@/lib/tipos";
+import type { Evaluacion, Perfil, Sesion, TipoSesion, UnidadResumen } from "@/lib/tipos";
 
-export type AccionSesionDeHoy =
-  | { tipo: "continuar"; sesionId: string; etiqueta: string; descripcion: string }
-  | { tipo: "abrir"; tipoSesion: "conversacion" | "evaluacion"; etiqueta: string; descripcion: string };
+export type AccionAbrir = { tipo: "abrir"; tipoSesion: TipoSesion; etiqueta: string; descripcion: string };
+
+export type AccionSesionDeHoy = { tipo: "continuar"; sesionId: string; etiqueta: string; descripcion: string } | AccionAbrir;
+
+type PerfilSesionDeHoy = Pick<Perfil, "evaluacionPendiente" | "sesionRecomendada" | "unidadActual">;
+
+const CONTINUAR: Record<TipoSesion, { etiqueta: string; descripcion: string }> = {
+  evaluacion: { etiqueta: "Continuar la evaluación", descripcion: "Tienes la evaluación a medias: sigue donde la dejaste." },
+  leccion: { etiqueta: "Continuar la lección", descripcion: "Tienes la lección a medias: sigue donde la dejaste." },
+  conversacion: { etiqueta: "Continuar la sesión", descripcion: "Tienes una sesión a medias: sigue donde la dejaste." },
+};
+
+/** Abrir una sesión de un tipo, con el texto que dice qué toca. */
+export function accionAbrir(tipoSesion: TipoSesion, unidad: Pick<UnidadResumen, "titulo"> | null): AccionAbrir {
+  switch (tipoSesion) {
+    case "evaluacion":
+      return {
+        tipo: "abrir",
+        tipoSesion,
+        etiqueta: "Hacer la evaluación",
+        descripcion: "Una conversación con el tutor para conocer tu nivel antes de empezar.",
+      };
+    case "leccion":
+      return {
+        tipo: "abrir",
+        tipoSesion,
+        etiqueta: unidad ? `Lección: ${unidad.titulo}` : "Lección",
+        descripcion: "La unidad que toca del currículo: explicación, ejercicios y práctica guiada con el tutor.",
+      };
+    case "conversacion":
+      return {
+        tipo: "abrir",
+        tipoSesion,
+        etiqueta: "Conversación",
+        descripcion: unidad
+          ? `Conversación libre con el tutor, con el tema de «${unidad.titulo}» y adaptada a tus errores.`
+          : "Conversación con el tutor, adaptada a tu nivel y a tus errores.",
+      };
+  }
+}
 
 /**
- * «Sesión de hoy»: si hay una en curso, se continúa (la API devolvería esa misma al abrir otra); si el
- * perfil tiene la evaluación pendiente, se abre la evaluación; si no, una conversación.
+ * «Sesión de hoy»: si hay una en curso, se continúa (la API devolvería esa misma al abrir otra); si no, la que
+ * recomienda la API (`sesionRecomendada`: la evaluación pendiente, la lección de la unidad actual o una
+ * conversación).
  */
-export function accionSesionDeHoy(
-  perfil: Pick<Perfil, "evaluacionPendiente">,
-  sesionEnCurso: Pick<Sesion, "id" | "tipo"> | null,
-): AccionSesionDeHoy {
-  if (sesionEnCurso) {
-    const esEvaluacion = sesionEnCurso.tipo === "evaluacion";
-    return {
-      tipo: "continuar",
-      sesionId: sesionEnCurso.id,
-      etiqueta: esEvaluacion ? "Continuar la evaluación" : "Continuar la sesión",
-      descripcion: esEvaluacion
-        ? "Tienes la evaluación a medias: sigue donde la dejaste."
-        : "Tienes una sesión a medias: sigue donde la dejaste.",
-    };
-  }
-  if (perfil.evaluacionPendiente) {
-    return {
-      tipo: "abrir",
-      tipoSesion: "evaluacion",
-      etiqueta: "Hacer la evaluación",
-      descripcion: "Una conversación con el tutor para conocer tu nivel antes de empezar.",
-    };
-  }
-  return {
-    tipo: "abrir",
-    tipoSesion: "conversacion",
-    etiqueta: "Sesión de hoy",
-    descripcion: "Conversación con el tutor, adaptada a tu nivel y a tus errores.",
-  };
+export function accionSesionDeHoy(perfil: PerfilSesionDeHoy, sesionEnCurso: Pick<Sesion, "id" | "tipo"> | null): AccionSesionDeHoy {
+  if (sesionEnCurso) return { tipo: "continuar", sesionId: sesionEnCurso.id, ...CONTINUAR[sesionEnCurso.tipo] };
+  const { tipo, unidad } = perfil.sesionRecomendada;
+  return accionAbrir(tipo, tipo === "leccion" ? unidad : perfil.unidadActual);
+}
+
+/**
+ * La otra opción a mano: con la lección recomendada, una conversación; con la conversación, una lección de la unidad
+ * actual (si el idioma tiene currículo). Nada si hay una sesión en curso o falta la evaluación.
+ */
+export function otraSesionDeHoy(perfil: PerfilSesionDeHoy, sesionEnCurso: Pick<Sesion, "id"> | null): AccionAbrir | null {
+  if (sesionEnCurso || perfil.evaluacionPendiente) return null;
+  const { tipo } = perfil.sesionRecomendada;
+  if (tipo === "leccion") return accionAbrir("conversacion", perfil.unidadActual);
+  if (tipo === "conversacion" && perfil.unidadActual) return accionAbrir("leccion", perfil.unidadActual);
+  return null;
 }
 
 /** Margen para casar una evaluación con su sesión: se crea al finalizar, unos segundos después. */
