@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/*
+ * Paleta de LTECH: sobria, para leer y escribir mucho rato. Fondo de papel cálido, tinta casi negra y un
+ * único acento (azul petróleo). Los colores se definen como variables en :root y cambian con el modo
+ * oscuro del sistema; Tailwind los expone como utilidades (bg-fondo, text-tinta, border-linea…).
+ * Contraste: tinta y tinta-suave sobre fondo y superficie superan 4,5:1 en los dos modos.
+ */
+:root {
+  color-scheme: light;
+  --fondo: #f7f6f2;
+  --superficie: #ffffff;
+  --hundido: #efede7;
+  --tinta: #1c1d1f;
+  --tinta-suave: #55585e;
+  --linea: #dedbd2;
+  --acento: #1f6f78;
+  --acento-tinta: #17565d;
+  --acento-suave: #e3f0f0;
+  --sobre-acento: #ffffff;
+  --exito: #2d6a3e;
+  --aviso: #8a5a00;
+  --peligro: #a3321f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --fondo: #141517;
+    --superficie: #1c1e21;
+    --hundido: #101113;
+    --tinta: #ebeae6;
+    --tinta-suave: #a7a9ad;
+    --linea: #2f3236;
+    --acento: #5fb3bb;
+    --acento-tinta: #86c8ce;
+    --acento-suave: #18302f;
+    --sobre-acento: #0b1415;
+    --exito: #79c08c;
+    --aviso: #e0b25a;
+    --peligro: #f08a76;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--fuente-texto), ui-sans-serif, system-ui, sans-serif;
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-hundido: var(--hundido);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-linea: var(--linea);
+  --color-acento: var(--acento);
+  --color-acento-tinta: var(--acento-tinta);
+  --color-acento-suave: var(--acento-suave);
+  --color-sobre-acento: var(--sobre-acento);
+  --color-exito: var(--exito);
+  --color-aviso: var(--aviso);
+  --color-peligro: var(--peligro);
+}
+
+body {
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Foco siempre visible al navegar con teclado. */
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
