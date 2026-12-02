@@ -3,6 +3,7 @@
  * directamente.
  */
 import type { Server } from "node:http";
+import { DIAS_REEVALUACION_POR_DEFECTO } from "@nucleo/reevaluacion";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
 import { comprobarOrigen, LimitadorIntentos, nombreCookieSesion } from "./auth.js";
@@ -35,6 +36,8 @@ export type OpcionesApp = {
   ia: ProveedorIA;
   /** Sesiones analizadas seguidas sin aparecer para dar un error por superado (ADR 0005). */
   erroresSesionesParaSuperar?: number;
+  /** Días entre una evaluación y la reevaluación siguiente (REEVALUACION_DIAS, ADR 0015). */
+  diasReevaluacion?: number;
   /** Límites de uso de la IA por usuario (IA_LLAMADAS_DIARIAS, IA_CONCURRENCIA_POR_USUARIO, IA_MENSAJES_CONTEXTO). */
   limitesIA?: Partial<OpcionesLimitesIA & { mensajesContexto: number }>;
   /** Servicio de voz (ADR 0013). Sin él, la voz está desactivada. */
@@ -63,6 +66,7 @@ export function crearApp({
   limitador = new LimitadorIntentos(),
   ia,
   erroresSesionesParaSuperar = 5,
+  diasReevaluacion = DIAS_REEVALUACION_POR_DEFECTO,
   limitesIA = {},
   voz = crearServicioVoz(null),
   limitesVoz = {},
@@ -129,6 +133,7 @@ export function crearApp({
     erroresSesionesParaSuperar,
     limitesIA: new LimitesIA(pool, { ...LIMITES_IA_POR_DEFECTO, ...limitesIA }),
     mensajesContexto: limitesIA.mensajesContexto ?? MENSAJES_CONTEXTO_POR_DEFECTO,
+    diasReevaluacion,
   };
   app.use("/api/perfiles", crearRutasPerfiles(dependencias));
   const dependenciasVoz: DependenciasVoz = {

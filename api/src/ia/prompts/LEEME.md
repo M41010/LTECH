@@ -22,6 +22,12 @@ reciben las palabras que el reconocimiento entendió con poca confianza en `<pro
 devuelven además `pronunciacion` (notas prudentes, vacía sin voz) y la evaluación puede estimar `expresion_oral`
 solo si hubo voz (si no, la API la deja en `null` aunque el modelo diga otra cosa).
 
+Reevaluación ([ADR 0015](../../../../docs/decisiones/0015-reevaluacion-mensual.md)): `evaluacion/v2` añade cómo llevar
+una reevaluación (partir del nivel anterior de cada destreza y buscar el siguiente). `evaluacion/v3.resultado` juzga
+los niveles por lo de hoy y, solo en una reevaluación (la API le pasa entonces un esquema con ese campo), pide
+`comentarioCambios`: qué ha cambiado, con citas de la prueba. Las anteriores siguen en el repositorio porque las
+sesiones y las evaluaciones guardadas las nombran.
+
 ## Reglas
 
 - **Una versión publicada no se edita.** Un cambio de comportamiento es un archivo nuevo (`v2.md`) y se cambia la

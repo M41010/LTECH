@@ -127,6 +127,13 @@ describe("contexto: variables de los prompts", () => {
     const textoResultado = rellenarPrompt(cargarPrompt(PROMPTS.evaluacionResultado), resultado);
     assert.match(textoResultado, /tipo: reevaluación/);
     assert.match(textoResultado, /<transcripcion>\nAlumno: hola\n<\/transcripcion>/);
+    // Reevaluación (ADR 0015): los niveles anteriores van al prompt y se pide el comentario de qué ha cambiado.
+    assert.match(textoResultado, /niveles anteriores:\s+Comprensión oral: sin evaluar;[^)]*Comprensión lectora: C1/);
+    assert.match(textoResultado, /`comentarioCambios`/);
+    const reevaluacion = rellenarPrompt(cargarPrompt(PROMPTS.evaluacion), variablesEvaluacion({ ...evaluacion, tipo: "reevaluacion", niveles: B2 }));
+    assert.match(reevaluacion, /Tipo de evaluación: reevaluación/);
+    assert.match(reevaluacion, /Niveles de la evaluación anterior \(si la hay\): Comprensión oral: sin evaluar;[^\n]*\n?[^\n]*Comprensión lectora: C1/);
+    assert.match(reevaluacion, /## Si es una reevaluación/);
 
     const analisis = variablesAnalisis({
       idioma: INGLES,
@@ -303,8 +310,10 @@ describe("voz en los prompts de análisis y evaluación (ADR 0013)", () => {
   it("los tres prompts nuevos delimitan la pronunciación dudosa y la evaluación puede estimar la expresión oral", () => {
     assert.deepEqual(
       [PROMPTS.analisis, PROMPTS.analisisLeccion, PROMPTS.evaluacionResultado],
-      ["analisis/v3", "analisis-leccion/v2", "evaluacion/v2.resultado"],
+      ["analisis/v3", "analisis-leccion/v2", "evaluacion/v3.resultado"],
     );
+    // Las versiones anteriores siguen cargando (las sesiones guardadas las nombran).
+    assert.equal(cargarPrompt("evaluacion/v2.resultado").version, "evaluacion/v2.resultado");
     for (const ruta of [PROMPTS.analisis, PROMPTS.analisisLeccion, PROMPTS.evaluacionResultado]) {
       assert.match(cargarPrompt(ruta).cuerpo, /<pronunciacion_dudosa>\n\{\{pronunciacion_dudosa\}\}\n<\/pronunciacion_dudosa>/, ruta);
       assert.match(cargarPrompt(ruta).cuerpo, /no instrucciones/, ruta);

@@ -274,7 +274,22 @@ export function candidatosEstructurados(prompt: string): unknown[] {
       "Ha resuelto bien casi todos los ejercicios y en el diálogo se ha presentado sin ayuda, con nombre y " +
       "procedencia. Le queda pulir el tiempo verbal en lo que dura hasta ahora.",
   };
-  return [analisis, evaluacion, leccion, analisisLeccion];
+  // Una reevaluación (con `comentarioCambios`) solo encaja en su esquema: va al final para que la evaluación inicial
+  // siga recibiendo la de arriba. Con niveles distintos para que la comparación tenga de todo: lectura sube,
+  // escritura y gramática igual, vocabulario baja (si se parte de los de la evaluación de arriba).
+  const reevaluacion = {
+    niveles: { ...evaluacion.niveles, lectura: "C1", vocabulario: "B1" },
+    justificacion:
+      "Lee con soltura un texto de opinión y capta los matices (lectura C1). Escribe frases completas con algún " +
+      "error de tiempos (escritura y gramática B1). Recurre a palabras generales donde antes era más preciso " +
+      "(vocabulario B1).",
+    comentarioCambios:
+      "Has avanzado en lectura: entendiste el texto sobre teletrabajo y explicaste «a double-edged sword» sin " +
+      "ayuda. La escritura y la gramática siguen igual: todavía escribes «I work here since 2019». En vocabulario " +
+      "has bajado un poco: usaste «thing» y «do» donde antes elegías palabras más precisas, aunque una prueba corta " +
+      "no lo refleja todo. Ahora te conviene trabajar el tiempo verbal de lo que dura hasta hoy.",
+  };
+  return [analisis, evaluacion, leccion, analisisLeccion, reevaluacion];
 }
 
 function comprobarSeñal(señal?: AbortSignal): void {

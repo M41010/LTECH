@@ -22,7 +22,7 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
   transcripción y lectura en voz alta, ADR 0013). Validación de cuerpo y
   parámetros con zod; errores con la forma de `docs/API.md`.
 - `src/servicios/`: consultas y orquestación de `perfiles` (también el currículo: listar, elegir unidad y avanzar tras
-  una lección), `sesiones` (abrir, turnos, finalizar; conversación, lección y evaluación) y `tarjetas`
+  una lección, y la reevaluación periódica: cuándo toca y posponerla, ADR 0015), `sesiones` (abrir, turnos, finalizar; conversación, lección y evaluación) y `tarjetas`
   (pendientes, lista, repaso y borrado) y `progreso` (racha y panel de progreso, solo SQL sobre columnas en claro).
   Las llamadas
   a la IA nunca van dentro de una transacción.
@@ -47,7 +47,7 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
   `datos/categorias-generales.json` (ADR 0007). Ver `datos/LEEME.md`.
 - Pruebas junto al código (`*.test.ts`). Las de integración (`integracion.test.ts`, `integracion-tutor.test.ts`,
   `integracion-tarjetas.test.ts`, `integracion-leccion.test.ts`, `integracion-limites-ia.test.ts`, `integracion-voz.test.ts`,
-  `integracion-progreso.test.ts`, `integracion-movil.test.ts`,
+  `integracion-progreso.test.ts`, `integracion-movil.test.ts`, `integracion-reevaluacion.test.ts`,
   utilidades en `src/pruebas/`) vacían el esquema de `TEST_DATABASE_URL`: nunca la apuntes a una base con datos.
 - El núcleo compartido (`../web/src/lib`) se importa como `@nucleo/…` (ADR 0002).
 

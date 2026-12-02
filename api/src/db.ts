@@ -286,6 +286,22 @@ export const MIGRATIONS: readonly Migracion[] = [
       ALTER TABLE sesiones_auth ALTER COLUMN tipo DROP DEFAULT;
     `,
   },
+  {
+    id: "008_reevaluacion",
+    sql: `
+      -- Reevaluación periódica (ADR 0015). Hasta cuándo la pospuso el alumno («Recordármelo en una semana»); NULL si no.
+      ALTER TABLE perfiles_idioma ADD COLUMN reevaluacion_pospuesta_hasta timestamptz;
+      -- De qué niveles partía una reevaluación (los del perfil al hacerla) y el comentario de la IA sobre qué ha
+      -- cambiado, cifrado (v2, ADR 0003: cita frases de la prueba). NULL en las iniciales y en las reevaluaciones
+      -- anteriores a esta migración: esas no tienen comparación.
+      ALTER TABLE evaluaciones ADD COLUMN niveles_anteriores jsonb;
+      ALTER TABLE evaluaciones ADD COLUMN comentario_cambios text;
+      ALTER TABLE evaluaciones ADD CONSTRAINT evaluaciones_comparacion_completa
+        CHECK ((niveles_anteriores IS NULL) = (comentario_cambios IS NULL));
+      ALTER TABLE evaluaciones ADD CONSTRAINT evaluaciones_comparacion_solo_reevaluacion
+        CHECK (niveles_anteriores IS NULL OR tipo = 'reevaluacion');
+    `,
+  },
 ];
 
 /**

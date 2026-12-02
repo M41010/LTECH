@@ -1,7 +1,7 @@
 /**
  * `/api/perfiles`: los perfiles de idioma del usuario, su detalle, su currículo (y elegir unidad), sus sesiones,
  * errores, evaluaciones, tarjetas de vocabulario y su progreso (docs/API.md). Crear un perfil abre también la evaluación
- * inicial. La lista y el detalle llevan la racha de días, en la zona horaria del usuario (`?zona=`).
+ * inicial; la reevaluación periódica se puede posponer una semana (ADR 0015). La lista y el detalle llevan la racha de días, en la zona horaria del usuario (`?zona=`).
  */
 import { ESTADOS_ERROR, MODOS } from "@nucleo/tipos";
 import express, { type Router } from "express";
@@ -10,15 +10,17 @@ import { requiereSesion, usuarioDe } from "../auth.js";
 import { enTransaccion } from "../db.js";
 import { validar } from "../errores.js";
 import {
-  aPerfil,
+  aPerfil as filaAPerfil,
   buscarPerfil,
   crearPerfil,
   elegirUnidad,
   errorPerfilNoEncontrado,
+  type FilaPerfil,
   listarCurriculo,
   listarErrores,
   listarEvaluaciones,
   listarPerfiles,
+  posponerReevaluacion,
 } from "../servicios/perfiles.js";
 import { abrirSesion, type Dependencias, listarSesiones, sesionesDestacadas } from "../servicios/sesiones.js";
 import { progresoDePerfil, RACHA_VACIA, rachaDePerfil, rachasDePerfiles } from "../servicios/progreso.js";
@@ -72,10 +74,13 @@ export function crearRutasPerfiles(deps: Dependencias): Router {
   router.use(requiereSesion(pool));
 
   const perfilDe = (usuarioId: string, id: unknown) => buscarPerfil(pool, usuarioId, idDeRuta(id, errorPerfilNoEncontrado));
+  // Cada respuesta con su hora: `reevaluacionPendiente` depende de ella (ADR 0015).
+  const reglas = () => ({ diasReevaluacion: deps.diasReevaluacion, ahora: new Date() });
+  const aPerfil = (fila: FilaPerfil) => filaAPerfil(fila, reglas());
 
   router.get("/", async (req, res) => {
     const { zona } = validar(esquemaConZona, req.query);
-    const perfiles = await listarPerfiles(pool, usuarioDe(req).id);
+    const perfiles = await listarPerfiles(pool, usuarioDe(req).id, reglas());
     const rachas = await rachasDePerfiles(pool, perfiles.map((p) => p.id), zona, new Date());
     res.json({ perfiles: perfiles.map((p) => ({ ...p, racha: rachas.get(p.id) ?? { ...RACHA_VACIA } })) });
   });
@@ -119,6 +124,13 @@ export function crearRutasPerfiles(deps: Dependencias): Router {
     const perfilId = idDeRuta(req.params.id, errorPerfilNoEncontrado);
     const { unidadId } = validar(esquemaUnidadActual, req.body);
     res.json({ perfil: aPerfil(await elegirUnidad(pool, usuario.id, perfilId, unidadId)) });
+  });
+
+  // «Recordármelo en una semana» (ADR 0015).
+  router.post("/:id/reevaluacion/posponer", async (req, res) => {
+    const usuario = usuarioDe(req);
+    const perfilId = idDeRuta(req.params.id, errorPerfilNoEncontrado);
+    res.json({ perfil: aPerfil(await posponerReevaluacion(pool, usuario.id, perfilId, reglas())) });
   });
 
   router.get("/:id/sesiones", async (req, res) => {

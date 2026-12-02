@@ -40,14 +40,16 @@ import {
   esquemaLeccion,
   esquemaLeccionGuardada,
   esquemaResultadoEvaluacion,
+  esquemaResultadoReevaluacion,
   esquemaSalidaAnalisis,
   esquemaSalidaAnalisisLeccion,
   type LeccionGuardada,
+  type ResultadoEvaluacion,
   type SalidaAnalisis,
 } from "../ia/esquemas.js";
 import { cargarPrompt, PROMPTS, rellenarPrompt } from "../ia/prompts.js";
 import type { LimitesIA } from "../ia/limites.js";
-import { consumirConversacion, IAAbortada, type ProveedorIA } from "../ia/proveedor.js";
+import { consumirConversacion, IAAbortada, type ProveedorIA, type ResultadoEstructurado } from "../ia/proveedor.js";
 import {
   aEvaluacion,
   aplicarLeccion,
@@ -57,6 +59,7 @@ import {
   type Consultor,
   erroresActivosContexto,
   evaluacionDeSesion,
+  type FilaEvaluacion,
   type FilaPerfil,
   idiomaContexto,
   nivelesDe,
@@ -80,6 +83,8 @@ export type Dependencias = {
   limitesIA: LimitesIA;
   /** Mensajes de la sesión que se mandan como mucho en cada turno (además del saludo). */
   mensajesContexto: number;
+  /** Días entre una evaluación y la reevaluación siguiente (REEVALUACION_DIAS, ADR 0015). */
+  diasReevaluacion: number;
 };
 
 /** IA_MENSAJES_CONTEXTO por defecto: unos 20 intercambios, de sobra para seguir el hilo. */
@@ -638,9 +643,20 @@ async function evaluar(
 ): Promise<ResultadoFinalizar> {
   const idioma = await idiomaContexto(pool, perfil.idioma_codigo);
   const tipo = await tipoEvaluacion(pool, perfil.id);
+  // En una reevaluación, los niveles de los que parte (los del perfil, que son los de la evaluación anterior): van al
+  // prompt y se guardan con la evaluación para compararlos (ADR 0015).
+  const anteriores = nivelesDe(perfil);
   const prompt = cargarPrompt(PROMPTS.evaluacionResultado);
-  const variables = variablesResultadoEvaluacion({ idioma, modo: perfil.modo, tipo, niveles: nivelesDe(perfil), mensajes });
-  const resultado = await ia.generarEstructurado({ prompt: rellenarPrompt(prompt, variables), esquema: esquemaResultadoEvaluacion, esfuerzo: "high", señal });
+  const texto = rellenarPrompt(prompt, variablesResultadoEvaluacion({ idioma, modo: perfil.modo, tipo, niveles: anteriores, mensajes }));
+  let resultado: ResultadoEstructurado<ResultadoEvaluacion>;
+  let comentario: string | null = null;
+  if (tipo === "reevaluacion") {
+    const r = await ia.generarEstructurado({ prompt: texto, esquema: esquemaResultadoReevaluacion, esfuerzo: "high", señal });
+    resultado = r;
+    comentario = r.datos.comentarioCambios;
+  } else {
+    resultado = await ia.generarEstructurado({ prompt: texto, esquema: esquemaResultadoEvaluacion, esfuerzo: "high", señal });
+  }
   const { justificacion } = resultado.datos;
   // La expresión oral solo se puede estimar si hubo intervenciones por voz: sin ellas, null diga lo que diga el modelo.
   const niveles = contarTurnosVoz(mensajes).voz > 0 ? resultado.datos.niveles : { ...resultado.datos.niveles, expresion_oral: null };
@@ -648,19 +664,33 @@ async function evaluar(
   return enTransaccion(pool, async (cliente) => {
     await sesionParaCerrar(cliente, usuarioId, sesionId);
     const id = randomUUID();
-    const { rows } = await cliente.query<Parameters<typeof aEvaluacion>[0]>(
-      `INSERT INTO evaluaciones (id, perfil_id, sesion_id, tipo, niveles, justificacion, modelo, version_prompt)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ${COLUMNAS_EVALUACION}`,
-      [id, perfil.id, sesionId, tipo, JSON.stringify(niveles), CIFRADAS.justificacion.cifrar(id, justificacion), resultado.modelo, prompt.version],
+    const { rows } = await cliente.query<FilaEvaluacion>(
+      `INSERT INTO evaluaciones (id, perfil_id, sesion_id, tipo, niveles, justificacion, niveles_anteriores, comentario_cambios, modelo,
+         version_prompt)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING ${COLUMNAS_EVALUACION}`,
+      [
+        id,
+        perfil.id,
+        sesionId,
+        tipo,
+        JSON.stringify(niveles),
+        CIFRADAS.justificacion.cifrar(id, justificacion),
+        comentario === null ? null : JSON.stringify(anteriores),
+        comentario === null ? null : CIFRADAS.comentarioCambios.cifrar(id, comentario),
+        resultado.modelo,
+        prompt.version,
+      ],
     );
+    // Con una evaluación nueva vuelve a contar el plazo: el aplazamiento ya no sirve.
     await cliente.query(
       `UPDATE perfiles_idioma SET nivel_comprension_oral = $2, nivel_expresion_oral = $3, nivel_lectura = $4,
-         nivel_escritura = $5, nivel_gramatica = $6, nivel_vocabulario = $7, fecha_ultima_evaluacion = now()
+         nivel_escritura = $5, nivel_gramatica = $6, nivel_vocabulario = $7, fecha_ultima_evaluacion = now(),
+         reevaluacion_pospuesta_hasta = NULL
        WHERE id = $1`,
       [perfil.id, niveles.comprension_oral, niveles.expresion_oral, niveles.lectura, niveles.escritura, niveles.gramatica, niveles.vocabulario],
     );
     const sesion = await marcarAnalizada(cliente, sesionId, null, null);
-    return { sesion, evaluacion: aEvaluacion(rows[0] as Parameters<typeof aEvaluacion>[0]) };
+    return { sesion, evaluacion: aEvaluacion(rows[0] as FilaEvaluacion) };
   });
 }
 

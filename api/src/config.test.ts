@@ -37,6 +37,13 @@ describe("configuración de la IA", () => {
     assert.throws(() => cargarConfig({ ...BASE, ERRORES_SESIONES_PARA_SUPERAR: "0" }), /ERRORES_SESIONES_PARA_SUPERAR/);
     assert.equal(cargarConfig({ ...BASE, ERRORES_SESIONES_PARA_SUPERAR: "3" }).erroresSesionesParaSuperar, 3);
   });
+
+  it("REEVALUACION_DIAS: 30 por defecto, de 1 a 365", () => {
+    assert.equal(cargarConfig(BASE).diasReevaluacion, 30);
+    assert.equal(cargarConfig({ ...BASE, REEVALUACION_DIAS: "45" }).diasReevaluacion, 45);
+    assert.throws(() => cargarConfig({ ...BASE, REEVALUACION_DIAS: "0" }), /REEVALUACION_DIAS/);
+    assert.throws(() => cargarConfig({ ...BASE, REEVALUACION_DIAS: "366" }), /REEVALUACION_DIAS/);
+  });
 });
 
 describe("configuración de la voz (ADR 0013)", () => {

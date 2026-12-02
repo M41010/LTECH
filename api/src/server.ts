@@ -52,6 +52,7 @@ async function arrancar(): Promise<void> {
     proxiesDeConfianza: config.proxiesDeConfianza,
     ia,
     erroresSesionesParaSuperar: config.erroresSesionesParaSuperar,
+    diasReevaluacion: config.diasReevaluacion,
     limitesIA: config.limitesIA,
     voz: crearServicioVoz(config.voz?.url),
     ...(config.voz ? { limitesVoz: { llamadasDiarias: config.voz.peticionesDiarias }, maxBytesAudio: config.voz.maxBytesAudio } : {}),

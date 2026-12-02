@@ -16,9 +16,13 @@ import { fileURLToPath } from "node:url";
 /** Versiones activas. Un cambio de comportamiento es un archivo nuevo y se cambia aquí. */
 export const PROMPTS = {
   tutor: "tutor/v2",
-  evaluacion: "evaluacion/v1",
-  /** Desde `v2`: estima la expresión oral si hubo intervenciones por voz (ADR 0013). */
-  evaluacionResultado: "evaluacion/v2.resultado",
+  /** Desde `v2`: en una reevaluación, parte de los niveles anteriores y busca si ya llega al siguiente (ADR 0015). */
+  evaluacion: "evaluacion/v2",
+  /**
+   * Desde `v2`: estima la expresión oral si hubo intervenciones por voz (ADR 0013). Desde `v3`: en una reevaluación,
+   * además el comentario de qué ha cambiado (`comentarioCambios`, ADR 0015).
+   */
+  evaluacionResultado: "evaluacion/v3.resultado",
   /** Desde `v3`: notas prudentes de pronunciación con las palabras dudosas de la voz (ADR 0013). */
   analisis: "analisis/v3",
   /** Genera la lección del día (primer mensaje del tutor en una sesión `leccion`). */
