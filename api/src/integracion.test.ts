@@ -97,6 +97,45 @@ describe("base de datos: migraciones y semillas", { skip: SIN_BD }, () => {
     assert.equal(rows[0]?.activo, false);
     await cargarSemillas(pool, semillas);
   });
+
+  it("al añadir niveles al currículo, las unidades A1 y el progreso de un perfil no cambian", async () => {
+    // Un stack que solo tenía las A1 (como antes de añadir A2 y B1), con un perfil que ya había avanzado.
+    const semillas = leerSemillas();
+    const soloA1 = { ...semillas, idiomas: semillas.idiomas.map((i) => ({ ...i, unidades: i.unidades.filter((u) => u.nivel === "A1") })) };
+    await pool.query("DELETE FROM unidades_curriculo WHERE nivel <> 'A1'");
+    await cargarSemillas(pool, soloA1);
+    const unidadesA1 = async () => (await pool.query<{ id: string; clave: string; orden: number }>(
+      "SELECT id, clave, orden FROM unidades_curriculo WHERE idioma_codigo = 'it' ORDER BY orden",
+    )).rows;
+    const antes = await unidadesA1();
+    assert.equal(antes.length, soloA1.idiomas.find((i) => i.codigo === "it")?.unidades.length);
+    const { rows: [usuario] } = await pool.query<{ id: string }>(
+      "INSERT INTO usuarios (correo, nombre, hash_contrasena) VALUES ('curriculo@ejemplo.test', 'C', 'h') RETURNING id",
+    );
+    const { rows: [perfil] } = await pool.query<{ id: string }>(
+      "INSERT INTO perfiles_idioma (usuario_id, idioma_codigo, modo, unidad_actual_id) VALUES ($1, 'it', 'desde_cero', $2) RETURNING id",
+      [usuario?.id, antes[2]?.id],
+    );
+    await pool.query(
+      `INSERT INTO progreso_curriculo (perfil_id, unidad_id, estado) VALUES ($1, $2, 'completada'), ($1, $3, 'completada'), ($1, $4, 'en_curso')`,
+      [perfil?.id, antes[0]?.id, antes[1]?.id, antes[2]?.id],
+    );
+    const progreso = async () => (await pool.query<{ unidad_id: string; estado: string }>(
+      "SELECT unidad_id, estado FROM progreso_curriculo WHERE perfil_id = $1 ORDER BY unidad_id", [perfil?.id],
+    )).rows;
+    const progresoAntes = await progreso();
+
+    await cargarSemillas(pool, semillas);
+    await cargarSemillas(pool, semillas);
+    const despues = await unidadesA1();
+    assert.equal(despues.length, semillas.idiomas.find((i) => i.codigo === "it")?.unidades.length);
+    assert.deepEqual(despues.slice(0, antes.length), antes, "mismos ids, claves y orden para las A1");
+    assert.ok(despues.slice(antes.length).every((u, i) => u.orden === antes.length + i + 1), "las nuevas van detrás");
+    assert.deepEqual(await progreso(), progresoAntes);
+    const { rows: [actual] } = await pool.query<{ unidad_actual_id: string }>("SELECT unidad_actual_id FROM perfiles_idioma WHERE id = $1", [perfil?.id]);
+    assert.equal(actual?.unidad_actual_id, antes[2]?.id);
+    await pool.query("DELETE FROM usuarios WHERE id = $1", [usuario?.id]);
+  });
 });
 
 describe("API: autenticación, idiomas y errores", { skip: SIN_BD }, () => {

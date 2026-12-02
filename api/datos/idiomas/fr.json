@@ -57,6 +57,26 @@
       "clave": "passe-compose-auxiliar",
       "nombre": "Passé composé con être o avoir",
       "descripcion": "Usar siempre «avoir», como «haber», con verbos de movimiento y pronominales que exigen «être». Ej.: *j'ai allé → je suis allé(e); *je m'ai levé → je me suis levé(e); *il a arrivé → il est arrivé."
+    },
+    {
+      "clave": "imparfait-passe-compose",
+      "nombre": "Imparfait o passé composé",
+      "descripcion": "Confundir la acción terminada (passé composé) con la descripción, el hábito o la acción en curso (imparfait), o calcar el gerundio español. Ej.: *hier il a plu quand je sortais → il pleuvait quand je suis sorti; *j'étais en lisant → je lisais / j'étais en train de lire."
+    },
+    {
+      "clave": "hipotesis-con-si",
+      "nombre": "Hipótesis con si",
+      "descripcion": "Poner condicional, futuro o subjuntivo tras «si», o mezclar los tiempos de la condición y la consecuencia. Ej.: *si j'aurais le temps → si j'avais le temps; *si j'aurai fini → si j'ai fini; *si j'avais su, je venais → je serais venu."
+    },
+    {
+      "clave": "pronombres-complemento",
+      "nombre": "Pronombres complemento (COD, COI y dobles)",
+      "descripcion": "Elegir mal entre COD y COI según el régimen del verbo, colocarlos mal o calcar «se lo». Ej.: *je lui aide → je l'aide; *je les téléphone → je leur téléphone; *je se le donne → je le lui donne; *donne-moi le → donne-le-moi."
+    },
+    {
+      "clave": "pronombres-relativos",
+      "nombre": "Pronombres relativos (qui, que, dont, où)",
+      "descripcion": "Usar «que» como sujeto o no usar «dont» con los verbos que llevan «de». Ej.: *l'appli que marche → l'appli qui marche; *le projet que je suis responsable → le projet dont je suis responsable; *le jour que je suis arrivé → le jour où je suis arrivé."
     }
   ],
   "unidades": [
@@ -586,6 +606,1022 @@
           "Je me suis bien amusé !",
           "C'était super !",
           "Il y a deux jours, j'ai vu un très bon film."
+        ]
+      }
+    },
+    {
+      "clave": "a2-01-recuerdos-de-infancia",
+      "nivel": "A2",
+      "titulo": "Recuerdos de infancia",
+      "objetivos": [
+        "Ser capaz de describir cómo era uno de niño y cómo era su casa o su barrio.",
+        "Ser capaz de contar costumbres y hábitos del pasado.",
+        "Ser capaz de comparar la vida de antes con la de ahora.",
+        "Ser capaz de preguntar a otra persona por su infancia."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Imparfait: raíz de nous en presente + -ais, -ais, -ait, -ions, -iez, -aient (nous parlons → je parlais; nous finissons → je finissais; nous faisons → je faisais).",
+          "Único irregular: être → j'étais, tu étais, il était, nous étions, vous étiez, ils étaient. Ortografía: je mangeais, je commençais.",
+          "Usos del imparfait: descripción (la maison était petite), hábitos (tous les étés, on allait à la plage) y circunstancias (il faisait beau, j'avais dix ans).",
+          "Comparar antes y ahora: avant / maintenant, à l'époque, quand j'étais petit(e), ne… plus (je ne joue plus au foot)."
+        ],
+        "vocabulario": [
+          "l'enfance (f.) — la infancia",
+          "quand j'étais petit / petite — cuando era pequeño / pequeña",
+          "l'école primaire (f.) — la escuela primaria",
+          "l'instituteur / l'institutrice — el maestro / la maestra",
+          "le copain / la copine — el amigo / la amiga",
+          "le jouet — el juguete",
+          "jouer à cache-cache — jugar al escondite",
+          "la cour de récréation — el patio del colegio",
+          "le quartier — el barrio",
+          "le village — el pueblo",
+          "les devoirs (m.) — los deberes",
+          "les grandes vacances (f.) — las vacaciones de verano",
+          "se souvenir de — acordarse de",
+          "timide — tímido / tímida",
+          "sage — bueno, formal (un niño)",
+          "le jeu vidéo — el videojuego",
+          "à l'époque — en aquella época",
+          "autrefois — antiguamente"
+        ],
+        "funciones": [
+          "Describir personas, lugares y objetos del pasado.",
+          "Hablar de hábitos de la infancia.",
+          "Comparar el pasado con el presente.",
+          "Preguntar por recuerdos y reaccionar."
+        ],
+        "expresiones": [
+          "Quand j'étais petit, j'habitais dans un village près de Valence.",
+          "Tous les étés, on allait chez mes grands-parents.",
+          "Tu étais comment, enfant ? — J'étais timide mais très curieux.",
+          "À l'époque, il n'y avait pas de smartphones.",
+          "Je me souviens qu'on jouait aux jeux vidéo tous les samedis."
+        ]
+      }
+    },
+    {
+      "clave": "a2-02-contar-una-anecdota",
+      "nivel": "A2",
+      "titulo": "Contar una anécdota",
+      "objetivos": [
+        "Ser capaz de contar un hecho pasado distinguiendo la acción del contexto.",
+        "Ser capaz de elegir entre passé composé e imparfait en una narración sencilla.",
+        "Ser capaz de ordenar una historia con conectores temporales.",
+        "Ser capaz de reaccionar con interés o sorpresa ante la anécdota de otra persona."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Passé composé para las acciones que hacen avanzar la historia; imparfait para el decorado y las acciones en curso: Il pleuvait quand je suis sorti.",
+          "Pendant que + imparfait (acciones simultáneas) y quand + passé composé (acción que interrumpe): Pendant que je travaillais, il y a eu une coupure de courant.",
+          "Être en train de + infinitivo en imparfait para la acción en curso: J'étais en train d'écrire un mail quand le téléphone a sonné.",
+          "Ojo con la transferencia del español: «estaba lloviendo» no se traduce con un gerundio (*j'étais pleuvant) sino con imparfait (il pleuvait); el pretérito indefinido español («llegué») se dice en passé composé (je suis arrivé)."
+        ],
+        "vocabulario": [
+          "tout à coup / soudain — de repente",
+          "à ce moment-là — en ese momento",
+          "d'abord / ensuite / puis — primero / después / luego",
+          "finalement / à la fin — al final",
+          "pendant que — mientras",
+          "se passer — pasar, ocurrir",
+          "se rendre compte de — darse cuenta de",
+          "perdre — perder",
+          "oublier — olvidar",
+          "la peur — el miedo",
+          "la surprise — la sorpresa",
+          "heureusement — por suerte",
+          "malheureusement — por desgracia",
+          "le portefeuille — la cartera",
+          "les clés (f.) — las llaves",
+          "le vol — el vuelo / el robo",
+          "la coupure de courant — el corte de luz"
+        ],
+        "funciones": [
+          "Situar una historia en el tiempo y el lugar.",
+          "Narrar una secuencia de acciones.",
+          "Describir lo que pasaba cuando ocurrió algo.",
+          "Reaccionar ante un relato."
+        ],
+        "expresiones": [
+          "Tu sais ce qui m'est arrivé hier ?",
+          "Il était tard et il n'y avait personne au bureau.",
+          "Tout à coup, je me suis rendu compte que je n'avais pas mes clés.",
+          "Ah bon ? Et qu'est-ce que tu as fait ?",
+          "Quelle peur ! / Quelle chance !"
+        ]
+      }
+    },
+    {
+      "clave": "a2-03-planes-y-proyectos",
+      "nivel": "A2",
+      "titulo": "Planes y proyectos",
+      "objetivos": [
+        "Ser capaz de hablar de planes para el fin de semana, las vacaciones o el trabajo.",
+        "Ser capaz de hacer previsiones y promesas con el futuro simple.",
+        "Ser capaz de expresar condiciones reales con si + presente.",
+        "Ser capaz de usar quand con futuro en las oraciones temporales."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Futur simple: infinitivo + -ai, -as, -a, -ons, -ez, -ont (je travaillerai, je partirai; -re pierde la e: je prendrai).",
+          "Raíces irregulares: être → ser-, avoir → aur-, aller → ir-, faire → fer-, venir → viendr-, pouvoir → pourr-, vouloir → voudr-, devoir → devr-, savoir → saur-, voir → verr-.",
+          "Si + presente + futuro (Si j'ai le temps, je viendrai); nunca futuro tras si condicional: *si j'aurai le temps.",
+          "Quand + futuro cuando la acción es futura: Quand j'aurai mon diplôme, je chercherai un poste. Ojo: en español «cuando tenga» va en subjuntivo; en francés, *quand j'aie es incorrecto."
+        ],
+        "vocabulario": [
+          "le projet — el proyecto, el plan",
+          "la semaine prochaine — la semana que viene",
+          "l'année prochaine (f.) — el año que viene",
+          "dans deux jours — dentro de dos días",
+          "après-demain — pasado mañana",
+          "tôt ou tard — tarde o temprano",
+          "décider de — decidir",
+          "organiser — organizar",
+          "réserver — reservar",
+          "déménager — mudarse",
+          "le déménagement — la mudanza",
+          "la formation — el curso, la formación",
+          "les congés (m.) — los días de vacaciones",
+          "le pont — el puente (festivo)",
+          "peut-être — quizás",
+          "sûrement — seguramente",
+          "compter + infinitivo — pensar (tener la intención de)"
+        ],
+        "funciones": [
+          "Hablar de planes y proyectos personales y profesionales.",
+          "Expresar intenciones.",
+          "Hacer previsiones y promesas.",
+          "Expresar condiciones."
+        ],
+        "expresiones": [
+          "Qu'est-ce que tu fais ce week-end ?",
+          "L'année prochaine, je ferai une formation en cybersécurité.",
+          "Je compte prendre quelques jours de congé en juillet.",
+          "Si le projet marche bien, on recrutera deux développeurs.",
+          "Je t'appellerai quand j'arriverai."
+        ]
+      }
+    },
+    {
+      "clave": "a2-04-trabajo-y-oficina",
+      "nivel": "A2",
+      "titulo": "El trabajo y la oficina",
+      "objetivos": [
+        "Ser capaz de describir el propio trabajo, las tareas y el horario.",
+        "Ser capaz de decir qué se está haciendo y qué se acaba de hacer.",
+        "Ser capaz de sustituir objetos ya mencionados por pronombres de complemento directo.",
+        "Ser capaz de comunicarse con compañeros sobre tareas sencillas."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Pronombres COD: me, te, le, la, l', nous, vous, les, delante del verbo conjugado (je le vérifie) y del infinitivo (je dois le vérifier). Negación: je ne le vérifie pas.",
+          "En passé composé el pronombre va delante del auxiliar y el participio concuerda con él: Tu as lu la note ? — Oui, je l'ai lue. Les fichiers ? Je les ai envoyés.",
+          "Être en train de + infinitivo (acción en curso: je suis en train de tester le code) y venir de + infinitivo (pasado reciente: je viens de finir). Ojo: venir de no es «venir de» en español.",
+          "Profesiones sin artículo tras être (Je suis développeur) y travailler comme / chez / dans: Je travaille chez Google, dans une start-up."
+        ],
+        "vocabulario": [
+          "le bureau — la oficina / el escritorio",
+          "le / la collègue — el compañero / la compañera de trabajo",
+          "le / la chef — el jefe / la jefa",
+          "la réunion — la reunión",
+          "le délai — el plazo (falso amigo: no es «retraso», que es «le retard»)",
+          "la tâche — la tarea",
+          "le client / la cliente — el cliente / la clienta",
+          "le télétravail — el teletrabajo",
+          "le salaire — el sueldo",
+          "le développeur / la développeuse — el desarrollador / la desarrolladora",
+          "l'informaticien / l'informaticienne — el informático / la informática",
+          "le réseau — la red",
+          "le serveur — el servidor",
+          "télécharger — descargar",
+          "mettre à jour — actualizar",
+          "vérifier — comprobar",
+          "le courriel / le mail — el correo electrónico",
+          "la pièce jointe — el archivo adjunto"
+        ],
+        "funciones": [
+          "Describir el puesto de trabajo y las tareas habituales.",
+          "Decir qué se está haciendo y qué se acaba de hacer.",
+          "Preguntar y responder si una tarea está hecha.",
+          "Organizar el trabajo con un compañero."
+        ],
+        "expresiones": [
+          "Je travaille comme développeur dans une entreprise de sécurité informatique.",
+          "Je suis en train de mettre à jour le serveur.",
+          "Tu as envoyé le rapport ? — Oui, je l'ai envoyé ce matin.",
+          "Je viens de finir la réunion, je te rappelle.",
+          "Les correctifs ? Je les installe demain."
+        ]
+      }
+    },
+    {
+      "clave": "a2-05-salud-y-medico",
+      "nivel": "A2",
+      "titulo": "La salud y el médico",
+      "objetivos": [
+        "Ser capaz de explicar al médico o al farmacéutico qué le pasa a uno.",
+        "Ser capaz de decir desde cuándo se tiene un síntoma.",
+        "Ser capaz de dar consejos e instrucciones con el imperativo y los pronombres.",
+        "Ser capaz de pedir cita y avisar de una baja en el trabajo."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Imperativo (tu, nous, vous): prends, prenons, prenez; los verbos en -er pierden la -s en tu (mange !, va !), salvo ante y/en (vas-y !). Irregulares: sois, aie, sache.",
+          "Pronombres con el imperativo: afirmativo detrás y con guion (prends-le, repose-toi), negativo delante (ne le prends pas, ne t'inquiète pas).",
+          "Avoir mal à + parte del cuerpo con contracción: j'ai mal à la tête, au dos, aux dents; ça me fait mal.",
+          "Depuis + duración o fecha para algo que continúa (J'ai de la fièvre depuis trois jours) e il y a para un hecho puntual pasado (Je suis tombé il y a deux jours). Ojo: *desde hace → depuis, no *depuis il y a."
+        ],
+        "vocabulario": [
+          "la tête — la cabeza",
+          "la gorge — la garganta",
+          "le ventre — la barriga",
+          "le dos — la espalda",
+          "le bras — el brazo",
+          "le genou / les genoux — la rodilla / las rodillas",
+          "la fièvre — la fiebre",
+          "le rhume — el resfriado (falso amigo: «constipé» es estreñido; resfriado se dice «enrhumé»)",
+          "la toux — la tos",
+          "la grippe — la gripe",
+          "l'ordonnance (f.) — la receta médica",
+          "le médicament — el medicamento",
+          "le sirop — el jarabe",
+          "le médecin généraliste — el médico de cabecera",
+          "les urgences (f.) — urgencias",
+          "l'arrêt maladie (m.) — la baja médica",
+          "être malade — estar enfermo",
+          "guérir — curarse"
+        ],
+        "funciones": [
+          "Describir síntomas y dolores.",
+          "Pedir cita con el médico.",
+          "Dar y entender consejos e instrucciones.",
+          "Avisar en el trabajo de que se está enfermo."
+        ],
+        "expresiones": [
+          "Je ne me sens pas bien, j'ai de la fièvre.",
+          "J'ai mal à la gorge depuis trois jours.",
+          "Je voudrais prendre rendez-vous avec le docteur Martin.",
+          "Bois beaucoup d'eau et repose-toi !",
+          "Je suis malade, je ne viendrai pas au bureau aujourd'hui."
+        ]
+      }
+    },
+    {
+      "clave": "a2-06-buscar-piso",
+      "nivel": "A2",
+      "titulo": "Buscar piso y alquilar",
+      "objetivos": [
+        "Ser capaz de entender un anuncio de alquiler con sus abreviaturas.",
+        "Ser capaz de comparar dos pisos o dos barrios.",
+        "Ser capaz de preguntar por las condiciones de un alquiler.",
+        "Ser capaz de concertar una visita a un piso."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Comparativos: plus / moins / aussi + adjetivo + que (Cet appartement est plus cher que l'autre); con sustantivos plus de / moins de / autant de (plus de lumière).",
+          "Superlativo: le / la / les plus + adjetivo (le quartier le plus calme de la ville); «de» tras el superlativo como en español.",
+          "Irregulares: bon → meilleur, le meilleur; bien → mieux, le mieux; mauvais → pire (o plus mauvais). Ojo: *plus bon → meilleur.",
+          "Pronombres relativos qui y que (avance): l'appartement que j'ai visité, la propriétaire qui m'a appelé."
+        ],
+        "vocabulario": [
+          "le loyer — el alquiler (el importe)",
+          "louer — alquilar",
+          "le / la propriétaire — el casero / la casera",
+          "le / la locataire — el inquilino / la inquilina",
+          "le bail — el contrato de alquiler",
+          "la caution / le dépôt de garantie — la fianza",
+          "les charges (f.) — los gastos de comunidad",
+          "les factures (f.) — las facturas",
+          "le studio / le deux-pièces — el estudio / el piso de un dormitorio",
+          "meublé / meublée — amueblado / amueblada",
+          "l'étage (m.) — la planta (falso amigo: no es la «etapa»)",
+          "l'ascenseur (m.) — el ascensor",
+          "le chauffage — la calefacción",
+          "lumineux / lumineuse — luminoso / luminosa",
+          "bruyant / bruyante — ruidoso / ruidosa",
+          "calme — tranquilo",
+          "l'annonce (f.) — el anuncio",
+          "la colocation — el piso compartido"
+        ],
+        "funciones": [
+          "Entender y describir las características de una vivienda.",
+          "Comparar viviendas, precios y barrios.",
+          "Preguntar por gastos, fianza y duración del contrato.",
+          "Concertar una visita."
+        ],
+        "expresiones": [
+          "Je cherche un deux-pièces à louer dans le centre.",
+          "Les charges sont comprises dans le loyer ?",
+          "Il faut verser combien de caution ?",
+          "Cet appartement est plus lumineux que l'autre, mais il est moins calme.",
+          "Est-ce que je peux le visiter demain après-midi ?"
+        ]
+      }
+    },
+    {
+      "clave": "a2-07-relaciones-favores-y-celebraciones",
+      "nivel": "A2",
+      "titulo": "Relaciones, favores y celebraciones",
+      "objetivos": [
+        "Ser capaz de pedir y ofrecer favores.",
+        "Ser capaz de usar los pronombres de complemento indirecto lui y leur.",
+        "Ser capaz de felicitar e invitar en fechas señaladas.",
+        "Ser capaz de usar verbos cuyo régimen es distinto del español."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Pronombres COI: me, te, lui (a él y a ella), nous, vous, leur (a ellos): Je lui ai écrit. Je leur téléphone ce soir. Ojo: leur pronombre no lleva -s.",
+          "Verbos con à + persona → COI: téléphoner à, parler à, demander à, répondre à, offrir à, prêter à (Je lui demande de m'aider).",
+          "Verbos con COD en francés y «a» en español: aider quelqu'un (je l'aide), appeler quelqu'un (je l'appelle), remercier quelqu'un (je le remercie). Ojo: *je lui aide → je l'aide.",
+          "Fechas: le premier mai (ordinal solo para el día 1), le 25 décembre; los meses van con minúscula; en + mes / en + año (en mars, en 2027)."
+        ],
+        "vocabulario": [
+          "le cadeau — el regalo",
+          "offrir — regalar, ofrecer",
+          "prêter — prestar",
+          "rendre — devolver",
+          "le service — el favor",
+          "rendre service — hacer un favor",
+          "Joyeux anniversaire ! — ¡Feliz cumpleaños!",
+          "Joyeux Noël ! — ¡Feliz Navidad!",
+          "Bonne année ! — ¡Feliz año nuevo!",
+          "Félicitations ! — ¡Enhorabuena!",
+          "le mariage — la boda",
+          "le pot de départ — la despedida (en el trabajo)",
+          "fêter — celebrar",
+          "inviter — invitar",
+          "c'est moi qui invite — invito yo",
+          "le gâteau — la tarta",
+          "la carte de vœux — la tarjeta de felicitación"
+        ],
+        "funciones": [
+          "Pedir, ofrecer y aceptar ayuda o un favor.",
+          "Hablar de regalos: qué, a quién, cuándo.",
+          "Felicitar y dar las gracias.",
+          "Invitar y responder a una invitación."
+        ],
+        "expresiones": [
+          "Tu peux me rendre un service ? Tu me prêtes ton chargeur ?",
+          "Pour l'anniversaire de Julie, on lui offre un livre.",
+          "J'ai appelé mes parents et je leur ai raconté la nouvelle.",
+          "C'est moi qui invite !",
+          "Mon anniversaire, c'est le premier mars : tu viens à la fête ?"
+        ]
+      }
+    },
+    {
+      "clave": "a2-08-tramites-y-servicios",
+      "nivel": "A2",
+      "titulo": "Trámites y servicios: banco, correos y administración",
+      "objetivos": [
+        "Ser capaz de pedir información y hacer gestiones en un banco, en correos o en una oficina pública.",
+        "Ser capaz de hacer peticiones corteses con el condicional.",
+        "Ser capaz de dar y pedir consejo.",
+        "Ser capaz de escribir un correo formal sencillo para pedir información."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Conditionnel présent: raíz del futuro + terminaciones del imparfait (je voudrais, tu pourrais, il faudrait, nous aimerions, vous devriez, ils seraient).",
+          "Usos: petición cortés (Pourriez-vous m'aider ?), deseo (J'aimerais ouvrir un compte) y consejo (Tu devrais / Vous devriez prendre rendez-vous; À ta place, j'irais…).",
+          "Il faut + infinitivo o + sustantivo para los requisitos: Il faut une pièce d'identité. Il faut remplir ce formulaire.",
+          "Correo formal: Madame, Monsieur, / Je vous écris afin de… / Je vous prie d'agréer, Madame, Monsieur, mes salutations distinguées. (o Cordialement, en registro neutro)."
+        ],
+        "vocabulario": [
+          "le guichet — la ventanilla",
+          "le compte bancaire — la cuenta bancaria",
+          "le virement — la transferencia",
+          "le distributeur (de billets) — el cajero automático",
+          "retirer de l'argent — sacar dinero",
+          "déposer — ingresar",
+          "le RIB — el certificado de titularidad bancaria (IBAN)",
+          "la pièce d'identité — el documento de identidad",
+          "le titre de séjour — el permiso de residencia",
+          "le colis — el paquete",
+          "la lettre recommandée — la carta certificada",
+          "envoyer — enviar",
+          "la signature — la firma",
+          "signer — firmar",
+          "remplir un formulaire — rellenar un formulario",
+          "la file d'attente — la cola",
+          "le rendez-vous — la cita",
+          "le justificatif de domicile — el justificante de domicilio"
+        ],
+        "funciones": [
+          "Pedir información sobre un trámite.",
+          "Hacer peticiones formales y corteses.",
+          "Dar y pedir consejo.",
+          "Redactar un correo formal breve."
+        ],
+        "expresiones": [
+          "Je voudrais ouvrir un compte. Qu'est-ce qu'il faut apporter ?",
+          "Pourriez-vous répéter, s'il vous plaît ?",
+          "Il faut prendre rendez-vous en ligne.",
+          "À votre place, j'irais tôt le matin.",
+          "Je vous écris afin d'obtenir des informations sur…"
+        ]
+      }
+    },
+    {
+      "clave": "a2-09-tecnologia-y-problemas-tecnicos",
+      "nivel": "A2",
+      "titulo": "Tecnología cotidiana y problemas técnicos",
+      "objetivos": [
+        "Ser capaz de describir un problema con el móvil, el ordenador o la conexión.",
+        "Ser capaz de explicar paso a paso cómo se hace algo con una aplicación.",
+        "Ser capaz de definir objetos y personas con los relativos qui, que y où.",
+        "Ser capaz de pedir y ofrecer ayuda técnica."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Pronombres relativos: qui (sujeto: l'appli qui plante), que / qu' (complemento directo: le logiciel que j'utilise), où (lugar y tiempo: le dossier où je sauvegarde, le jour où le serveur est tombé).",
+          "Ojo: que en francés no sirve como sujeto: *le programme que marche → le programme qui marche; où también es temporal (el día en que → le jour où).",
+          "Pronombre on para hablar de forma impersonal: On clique ici, puis on choisit « Paramètres ».",
+          "Verbos con preposición + infinitivo: arriver à (lograr: je n'arrive pas à me connecter), essayer de, arrêter de, oublier de, commencer à."
+        ],
+        "vocabulario": [
+          "le portable — el móvil / el portátil",
+          "l'ordinateur portable (m.) — el portátil",
+          "l'écran (m.) — la pantalla",
+          "le clavier — el teclado",
+          "la souris — el ratón",
+          "le mot de passe — la contraseña",
+          "le compte — la cuenta",
+          "se connecter / se déconnecter — iniciar / cerrar sesión",
+          "le réseau wifi — la red wifi",
+          "planter / bugger — colgarse, fallar",
+          "redémarrer — reiniciar",
+          "installer / désinstaller — instalar / desinstalar",
+          "enregistrer / sauvegarder — guardar",
+          "le dossier — la carpeta",
+          "le fichier — el archivo",
+          "la batterie est à plat — la batería está agotada",
+          "le lien — el enlace",
+          "l'appli (f.) — la aplicación"
+        ],
+        "funciones": [
+          "Describir una avería o un fallo.",
+          "Explicar cómo se hace algo paso a paso.",
+          "Definir y precisar con oraciones de relativo.",
+          "Pedir y ofrecer ayuda."
+        ],
+        "expresiones": [
+          "Je n'arrive pas à me connecter à mon compte.",
+          "Mon ordinateur a encore planté : tu as essayé de le redémarrer ?",
+          "Comment on change le mot de passe ? — On va dans « Paramètres », puis « Sécurité ».",
+          "C'est le logiciel que j'utilise tous les jours.",
+          "Attends, je vais essayer."
+        ]
+      }
+    },
+    {
+      "clave": "a2-10-vacaciones-y-tiempo",
+      "nivel": "A2",
+      "titulo": "Vacaciones y tiempo atmosférico",
+      "objetivos": [
+        "Ser capaz de contar unas vacaciones con detalle.",
+        "Ser capaz de hablar del tiempo atmosférico y del clima.",
+        "Ser capaz de usar las negaciones complejas y los indefinidos.",
+        "Ser capaz de recomendar un destino."
+      ],
+      "contenido": {
+        "gramatica": [
+          "El tiempo con il impersonal: il pleut, il neige, il fait beau / chaud / froid, il y a du vent, il y a du soleil; en pasado: il a plu, il faisait froid.",
+          "Negaciones: ne… plus (ya no), ne… jamais (nunca), ne… rien (nada), ne… personne (nadie), ne… pas encore (todavía no); en passé composé, rien va antes del participio y personne después: je n'ai rien vu, je n'ai vu personne.",
+          "Rien y personne como sujeto: Personne n'est venu. Rien n'a changé. Ojo: con la doble negación española no se añade pas: *je n'ai pas vu personne.",
+          "Indefinidos: quelqu'un, quelque chose, quelques (algunos), chaque, tout / toute / tous / toutes (tous les jours, toute la journée)."
+        ],
+        "vocabulario": [
+          "la météo — el tiempo, el pronóstico",
+          "la pluie — la lluvia",
+          "la neige — la nieve",
+          "le vent — el viento",
+          "le brouillard — la niebla",
+          "l'orage (m.) — la tormenta",
+          "nuageux — nublado",
+          "ensoleillé — soleado",
+          "humide — húmedo",
+          "le parapluie — el paraguas",
+          "le camping — el camping",
+          "le gîte — la casa rural",
+          "la plage — la playa",
+          "le sentier — el sendero",
+          "faire un tour — dar una vuelta",
+          "bronzer — ponerse moreno",
+          "conseiller — recomendar, aconsejar"
+        ],
+        "funciones": [
+          "Hablar del tiempo que hace y del clima de un país.",
+          "Contar unas vacaciones: dónde, con quién, qué se hizo.",
+          "Negar con precisión.",
+          "Recomendar un lugar y justificarlo."
+        ],
+        "expresiones": [
+          "Quel temps fait-il à Dublin ? — Il pleut souvent, mais il ne fait jamais très froid.",
+          "Tu es déjà allé en Bretagne ? — Oui, j'y suis allé l'année dernière.",
+          "Il n'y avait personne sur la plage.",
+          "Je n'ai encore rien réservé.",
+          "Je te le conseille : c'est un endroit magnifique."
+        ]
+      }
+    },
+    {
+      "clave": "b1-01-dar-opiniones",
+      "nivel": "B1",
+      "titulo": "Dar opiniones",
+      "objetivos": [
+        "Ser capaz de expresar y justificar una opinión sobre un tema conocido.",
+        "Ser capaz de elegir entre indicativo y subjuntivo tras los verbos de opinión.",
+        "Ser capaz de expresar necesidad y obligación con il faut que.",
+        "Ser capaz de mostrar acuerdo y desacuerdo con matices."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Subjonctif présent: raíz de ils en presente + -e, -es, -e, -ions, -iez, -ent (ils finissent → que je finisse); irregulares: être (que je sois), avoir (que j'aie), faire (fasse), aller (aille), pouvoir (puisse), savoir (sache), vouloir (veuille).",
+          "Il faut que, il est important que, il vaut mieux que + subjonctif: Il faut que tu mettes à jour ton système.",
+          "Je pense que, je crois que, je trouve que + indicatif; en negativo o pregunta, subjonctif: Je ne pense pas que ce soit une bonne idée (como en español).",
+          "Ojo: espérer que + indicatif (J'espère que tu vas bien), al contrario que el español «espero que estés bien»: *j'espère que tu ailles bien."
+        ],
+        "vocabulario": [
+          "l'avis (m.) — la opinión",
+          "à mon avis — en mi opinión",
+          "selon moi / d'après moi — según yo",
+          "être d'accord — estar de acuerdo",
+          "avoir raison / tort — tener razón / no tenerla",
+          "le point de vue — el punto de vista",
+          "l'avantage (m.) — la ventaja",
+          "l'inconvénient (m.) — el inconveniente",
+          "convaincre — convencer",
+          "défendre une idée — defender una idea",
+          "douter — dudar",
+          "en effet — efectivamente",
+          "en revanche — en cambio",
+          "ça dépend — depende",
+          "tout à fait — totalmente",
+          "pas du tout — en absoluto"
+        ],
+        "funciones": [
+          "Expresar una opinión y justificarla.",
+          "Mostrar acuerdo total o parcial y desacuerdo.",
+          "Pedir la opinión de alguien.",
+          "Expresar necesidad y duda."
+        ],
+        "expresiones": [
+          "À mon avis, le télétravail est plus efficace.",
+          "Je ne pense pas que ce soit la meilleure solution.",
+          "Qu'est-ce que tu en penses ?",
+          "Tu as raison, mais il faut qu'on tienne compte du budget.",
+          "Je suis tout à fait d'accord avec toi."
+        ]
+      }
+    },
+    {
+      "clave": "b1-02-deseos-y-emociones",
+      "nivel": "B1",
+      "titulo": "Deseos, sentimientos y emociones",
+      "objetivos": [
+        "Ser capaz de expresar deseos y temores sobre otras personas.",
+        "Ser capaz de expresar alegría, pena, sorpresa o enfado ante un hecho.",
+        "Ser capaz de elegir entre infinitivo y subjuntivo según el sujeto.",
+        "Ser capaz de consolar y animar a alguien."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Subjonctif tras verbos de voluntad y sentimiento: vouloir que, aimer que, être content que, regretter que, avoir peur que, être surpris que (Je suis content que tu sois là).",
+          "Mismo sujeto → de + infinitivo o infinitivo; sujeto distinto → que + subjonctif: Je veux partir / Je veux que tu partes. Je suis content d'être ici / Je suis content que tu sois ici.",
+          "Subjonctif passé (que + avoir/être en subjonctif + participio) para un hecho anterior: Je suis désolé que tu n'aies pas eu le poste.",
+          "Exclamaciones: Quelle bonne nouvelle ! Quel dommage ! Ça m'énerve ! Que c'est beau !"
+        ],
+        "vocabulario": [
+          "le souhait — el deseo",
+          "l'espoir (m.) — la esperanza",
+          "la peur — el miedo",
+          "la colère — el enfado",
+          "la déception — la decepción",
+          "déçu / déçue — decepcionado / decepcionada (falso amigo: no «decidido»)",
+          "heureux / heureuse — feliz",
+          "ému / émue — emocionado, conmovido",
+          "inquiet / inquiète — preocupado / preocupada",
+          "énervé / énervée — enfadado, nervioso",
+          "fâché / fâchée — enfadado / enfadada",
+          "le mal du pays — la morriña",
+          "manquer — echar de menos (estructura inversa: tu me manques = te echo de menos)",
+          "supporter — soportar, aguantar",
+          "avoir hâte de — tener ganas de",
+          "réconforter — consolar"
+        ],
+        "funciones": [
+          "Expresar deseos y esperanzas.",
+          "Expresar sentimientos ante lo que ocurre a otros.",
+          "Expresar miedo o preocupación.",
+          "Consolar y animar."
+        ],
+        "expresiones": [
+          "J'aimerais que tu viennes me voir à Dublin.",
+          "Je suis désolée que tu ne puisses pas venir.",
+          "J'ai peur que le projet prenne du retard.",
+          "Ma famille me manque beaucoup.",
+          "Ne t'inquiète pas, ça va aller !"
+        ]
+      }
+    },
+    {
+      "clave": "b1-03-buscar-trabajo",
+      "nivel": "B1",
+      "titulo": "Buscar trabajo: currículum y entrevista",
+      "objetivos": [
+        "Ser capaz de presentar la propia trayectoria profesional en una entrevista.",
+        "Ser capaz de redactar las partes básicas de un CV y una carta de motivación.",
+        "Ser capaz de precisar y destacar información con dont, ce qui, ce que y c'est… qui.",
+        "Ser capaz de mantener un registro formal adecuado."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Relativo dont para complementos con de: le projet dont je suis responsable (être responsable de), l'outil dont j'ai besoin (avoir besoin de), l'entreprise dont je vous ai parlé.",
+          "Ce qui (sujeto) y ce que (complemento) = lo que: Ce qui me motive, c'est… Ce que je cherche, c'est un poste à responsabilités. Ojo: *le que je cherche.",
+          "Mise en relief: c'est… qui / c'est… que para destacar: C'est moi qui ai conçu l'architecture. C'est la sécurité qui m'intéresse.",
+          "Depuis + presente para lo que continúa: Je travaille dans la cybersécurité depuis cinq ans; fórmulas formales: Je me permets de vous contacter…, Je reste à votre disposition."
+        ],
+        "vocabulario": [
+          "le CV — el currículum",
+          "la lettre de motivation — la carta de presentación",
+          "l'entretien d'embauche (m.) — la entrevista de trabajo",
+          "l'offre d'emploi (f.) — la oferta de empleo",
+          "postuler — presentar la candidatura",
+          "le candidat / la candidate — el candidato / la candidata",
+          "les compétences (f.) — las competencias",
+          "l'expérience professionnelle (f.) — la experiencia laboral",
+          "le diplôme — el título",
+          "le stage — las prácticas (falso amigo: no es «estancia»)",
+          "le CDI / le CDD — el contrato indefinido / temporal",
+          "la période d'essai — el periodo de prueba",
+          "le salaire brut annuel — el salario bruto anual",
+          "embaucher / recruter — contratar",
+          "licencier — despedir",
+          "le point fort — el punto fuerte"
+        ],
+        "funciones": [
+          "Presentarse profesionalmente.",
+          "Describir la experiencia y las competencias.",
+          "Preguntar por las condiciones de un puesto.",
+          "Escribir un correo formal de candidatura."
+        ],
+        "expresiones": [
+          "Je travaille dans la sécurité des réseaux depuis cinq ans.",
+          "Ce qui m'intéresse dans ce poste, c'est la dimension internationale.",
+          "C'est moi qui ai mis en place la politique de mots de passe.",
+          "Pourriez-vous m'en dire plus sur l'équipe ?",
+          "Vous trouverez ci-joint mon CV. Cordialement."
+        ]
+      }
+    },
+    {
+      "clave": "b1-04-reuniones-y-proyectos",
+      "nivel": "B1",
+      "titulo": "Reuniones y proyectos que se tuercen",
+      "objetivos": [
+        "Ser capaz de participar en una reunión de trabajo: proponer, interrumpir y resumir.",
+        "Ser capaz de expresar reproches y lamentos con el condicional pasado.",
+        "Ser capaz de contar un hecho anterior a otro pasado con el plus-que-parfait.",
+        "Ser capaz de proponer soluciones a un problema."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Plus-que-parfait (imparfait de avoir/être + participio) para lo anterior a otro hecho pasado: Quand je suis arrivé, la réunion avait déjà commencé.",
+          "Conditionnel passé (conditionnel de avoir/être + participio) para lamentos y reproches: J'aurais dû tester avant. Tu aurais pu me prévenir !",
+          "Conditionnel présent para proponer con tacto: Je proposerais de…, Il vaudrait mieux…, On pourrait…",
+          "Faire + infinitivo (hacer que alguien haga algo): Je fais relire le code par Paul. Je vous le fais savoir."
+        ],
+        "vocabulario": [
+          "l'ordre du jour (m.) — el orden del día",
+          "le compte rendu — el acta, el resumen",
+          "le retard — el retraso",
+          "reporter — aplazar",
+          "respecter les délais — cumplir los plazos",
+          "la livraison — la entrega",
+          "la mise en production — el paso a producción",
+          "la panne — la avería",
+          "le malentendu — el malentendido",
+          "la solution — la solución",
+          "proposer — proponer",
+          "résumer — resumir",
+          "s'occuper de — encargarse de",
+          "le / la responsable — el / la responsable",
+          "la priorité — la prioridad",
+          "le budget — el presupuesto"
+        ],
+        "funciones": [
+          "Tomar y ceder la palabra en una reunión.",
+          "Explicar un problema y sus causas.",
+          "Expresar lamento y reproche.",
+          "Proponer soluciones y repartir tareas."
+        ],
+        "expresiones": [
+          "Excusez-moi de vous interrompre, je voudrais ajouter quelque chose.",
+          "Le fournisseur nous avait promis la livraison pour vendredi.",
+          "On aurait dû faire une sauvegarde avant la mise à jour.",
+          "Je proposerais de reporter la mise en production d'une semaine.",
+          "Pour résumer : Marie s'occupe des tests et moi de la documentation."
+        ]
+      }
+    },
+    {
+      "clave": "b1-05-hipotesis",
+      "nivel": "B1",
+      "titulo": "Hipótesis y situaciones imaginarias",
+      "objetivos": [
+        "Ser capaz de formular hipótesis sobre el presente y el futuro.",
+        "Ser capaz de imaginar qué habría pasado en otras circunstancias.",
+        "Ser capaz de construir correctamente las oraciones con si.",
+        "Ser capaz de dar consejos con «si j'étais toi» y «à ta place»."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Si + imparfait + conditionnel présent para lo improbable o irreal en el presente: Si j'avais plus de temps, j'apprendrais le japonais.",
+          "Si + plus-que-parfait + conditionnel passé para lo irreal en el pasado: Si j'avais su, je serais venu.",
+          "Ojo: nunca condicional ni subjuntivo tras si: *si j'aurais, *si j'aie → si j'avais. Equivale al español «si tuviera» (imparfait, no subjuntivo).",
+          "Consejos e hipótesis: Si j'étais toi / À ta place, je…; au cas où + conditionnel (au cas où il pleuvrait)."
+        ],
+        "vocabulario": [
+          "l'hypothèse (f.) — la hipótesis",
+          "imaginer — imaginar",
+          "le rêve — el sueño",
+          "gagner au loto — ganar la lotería",
+          "partir vivre à l'étranger — irse a vivir al extranjero",
+          "prendre un risque — arriesgarse",
+          "le risque — el riesgo",
+          "le choix — la elección",
+          "choisir — elegir",
+          "changer de vie — cambiar de vida",
+          "économiser — ahorrar",
+          "au cas où — por si acaso, en caso de que",
+          "sinon — si no",
+          "à ta place — en tu lugar",
+          "si seulement — ojalá",
+          "regretter — arrepentirse, lamentar"
+        ],
+        "funciones": [
+          "Formular condiciones reales, posibles e irreales.",
+          "Imaginar situaciones y sus consecuencias.",
+          "Aconsejar poniéndose en el lugar de otro.",
+          "Expresar arrepentimiento."
+        ],
+        "expresiones": [
+          "Si je gagnais au loto, j'arrêterais de travailler ? Je ne crois pas.",
+          "Si j'étais toi, j'accepterais l'offre.",
+          "Qu'est-ce que tu ferais si tu devais vivre sans internet ?",
+          "Si on avait fait une sauvegarde, on n'aurait rien perdu.",
+          "Si seulement j'avais commencé plus tôt !"
+        ]
+      }
+    },
+    {
+      "clave": "b1-06-contar-lo-que-dijeron",
+      "nivel": "B1",
+      "titulo": "Contar lo que otros dijeron",
+      "objetivos": [
+        "Ser capaz de transmitir lo que ha dicho otra persona.",
+        "Ser capaz de transmitir preguntas, peticiones y órdenes.",
+        "Ser capaz de aplicar la concordancia de tiempos en el estilo indirecto.",
+        "Ser capaz de resumir una conversación o un mensaje."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Discours indirect con introductor en presente: sin cambio de tiempos (Il dit qu'il arrive en retard). Con introductor en pasado: présent → imparfait, passé composé → plus-que-parfait, futur → conditionnel (Il a dit qu'il arriverait en retard).",
+          "Preguntas indirectas: si para sí/no (Il m'a demandé si je venais), ce que para qu'est-ce que (Il m'a demandé ce que je faisais) y el interrogativo (où, quand, pourquoi) sin inversión. Ojo: *il m'a demandé qu'est-ce que je faisais.",
+          "Órdenes y peticiones con de + infinitivo: Il m'a dit de le rappeler. Elle nous a demandé de ne pas partager le mot de passe.",
+          "Cambios de marcadores: aujourd'hui → ce jour-là, demain → le lendemain, hier → la veille, ici → là."
+        ],
+        "vocabulario": [
+          "rapporter — transmitir, contar",
+          "demander — preguntar, pedir",
+          "répondre — responder",
+          "expliquer — explicar",
+          "promettre — prometer",
+          "se plaindre — quejarse",
+          "prévenir — avisar (falso amigo: no solo «prevenir»)",
+          "admettre — admitir",
+          "nier — negar",
+          "le message vocal — el mensaje de voz",
+          "la messagerie — el buzón de voz",
+          "les ragots (m.) — los cotilleos",
+          "apparemment — por lo visto",
+          "le lendemain — al día siguiente",
+          "la veille — el día anterior",
+          "ce jour-là — aquel día"
+        ],
+        "funciones": [
+          "Transmitir informaciones dichas por otros.",
+          "Transmitir preguntas y peticiones.",
+          "Dejar y transmitir un recado.",
+          "Resumir una conversación."
+        ],
+        "expresiones": [
+          "Elle a dit que le client était très satisfait.",
+          "Il m'a demandé si je pouvais le remplacer samedi.",
+          "Le chef nous a dit de ne partager le mot de passe avec personne.",
+          "Apparemment, la réunion a été déplacée.",
+          "Il m'a promis qu'il me l'enverrait le lendemain."
+        ]
+      }
+    },
+    {
+      "clave": "b1-07-noticias-y-sucesos",
+      "nivel": "B1",
+      "titulo": "Noticias y sucesos",
+      "objetivos": [
+        "Ser capaz de entender lo esencial de una noticia breve y de sus titulares.",
+        "Ser capaz de contar un suceso usando la voz pasiva.",
+        "Ser capaz de reformular una pasiva con on.",
+        "Ser capaz de comentar una noticia con otra persona."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Voix passive: être (en el tiempo que corresponda) + participio concordado + par: Le site a été attaqué par des pirates. Les données seront supprimées.",
+          "On como alternativa más natural a la pasiva en el habla: On a volé les données de milliers de clients. Ojo: la pasiva refleja española («se robaron los datos») no se calca con se en la mayoría de los casos.",
+          "Nominalización en los titulares: Attaque contre un hôpital, Hausse des prix, Arrestation de deux suspects (attaquer → l'attaque, augmenter → l'augmentation).",
+          "Plus-que-parfait en la narración periodística: L'entreprise n'avait pas mis à jour ses serveurs depuis des mois."
+        ],
+        "vocabulario": [
+          "l'actualité (f.) — la actualidad, las noticias",
+          "le journal télévisé — el telediario",
+          "le journal — el periódico",
+          "le titre — el titular",
+          "l'article (m.) — el artículo",
+          "le vol — el robo",
+          "voler — robar",
+          "la cyberattaque — el ciberataque",
+          "la fuite de données — la fuga de datos",
+          "la police — la policía",
+          "arrêter — detener",
+          "l'enquête (f.) — la investigación",
+          "le témoin — el testigo",
+          "l'accident (m.) — el accidente",
+          "la grève — la huelga",
+          "selon les sources — según las fuentes"
+        ],
+        "funciones": [
+          "Resumir una noticia.",
+          "Narrar un suceso en orden cronológico.",
+          "Entender titulares nominalizados.",
+          "Comentar y valorar una noticia."
+        ],
+        "expresiones": [
+          "Tu as vu l'actualité ? Le site de la mairie a été piraté.",
+          "Selon la presse, les données de milliers de clients ont été volées.",
+          "Les mots de passe doivent être changés immédiatement.",
+          "L'entreprise n'avait pas mis à jour son logiciel depuis des mois.",
+          "C'est incroyable que personne ne s'en soit rendu compte."
+        ]
+      }
+    },
+    {
+      "clave": "b1-08-privacidad-y-ciberseguridad",
+      "nivel": "B1",
+      "titulo": "Privacidad y ciberseguridad: argumentar",
+      "objetivos": [
+        "Ser capaz de argumentar a favor y en contra sobre un tema de actualidad.",
+        "Ser capaz de enlazar ideas con conectores de causa, consecuencia, oposición y concesión.",
+        "Ser capaz de explicar riesgos y buenas prácticas de seguridad a un no especialista.",
+        "Ser capaz de escribir un texto breve de opinión bien organizado."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Concesión: bien que + subjonctif (Bien que ce soit pratique, c'est risqué), même si + indicatif (Même si c'est pratique…), pourtant, cependant, malgré + sustantivo.",
+          "Causa y consecuencia: parce que, puisque, comme (al principio), grâce à / à cause de; donc, c'est pourquoi, par conséquent.",
+          "Oposición y organización: alors que, tandis que, en revanche; d'une part… d'autre part, tout d'abord, de plus, en conclusion.",
+          "Gérondif (en + participio presente) para el modo o la condición: En activant la double authentification, on limite les risques. Ojo: no es el gerundio español de simultaneidad suelta."
+        ],
+        "vocabulario": [
+          "la vie privée — la privacidad",
+          "les données personnelles (f.) — los datos personales",
+          "la cybersécurité — la ciberseguridad",
+          "la menace — la amenaza",
+          "la faille — la vulnerabilidad, el fallo de seguridad",
+          "l'arnaque (f.) — la estafa",
+          "l'hameçonnage (m.) — el phishing",
+          "la double authentification — la autenticación en dos pasos",
+          "le chiffrement — el cifrado",
+          "chiffré / chiffrée — cifrado / cifrada",
+          "le consentement — el consentimiento",
+          "pister / suivre — rastrear",
+          "protéger — proteger",
+          "la surveillance — la vigilancia",
+          "le gestionnaire de mots de passe — el gestor de contraseñas",
+          "sensibiliser — concienciar"
+        ],
+        "funciones": [
+          "Presentar un argumento y apoyarlo con ejemplos.",
+          "Conceder una parte y objetar.",
+          "Explicar causas y consecuencias.",
+          "Concluir y recomendar."
+        ],
+        "expresiones": [
+          "D'une part, les réseaux sociaux sont utiles ; d'autre part, ils collectent trop de données.",
+          "Bien que la double authentification soit contraignante, elle est indispensable.",
+          "Comme beaucoup utilisent le même mot de passe, une seule fuite suffit.",
+          "C'est pourquoi je conseille d'utiliser un gestionnaire de mots de passe.",
+          "En conclusion, la sécurité dépend aussi des habitudes de chacun."
+        ]
+      }
+    },
+    {
+      "clave": "b1-09-cultura-libros-y-cine",
+      "nivel": "B1",
+      "titulo": "Cultura: libros, cine y series",
+      "objetivos": [
+        "Ser capaz de contar el argumento de un libro, una película o una serie.",
+        "Ser capaz de dar una valoración y recomendar o desaconsejar una obra.",
+        "Ser capaz de reconocer el passé simple en textos narrativos.",
+        "Ser capaz de usar los pronombres demostrativos y los pronombres dobles."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Passé simple (reconocimiento): il parla, il finit, il prit; irregulares frecuentes: il fut, il eut, il fit, il dit, il vint, il naquit. Solo en la narración escrita; en el habla se usa el passé composé.",
+          "Pronombres demostrativos celui / celle / ceux / celles + qui, que, de: Celui que j'ai préféré, c'est le premier. Celle de Spielberg est meilleure.",
+          "Pronombres dobles: me / te / nous / vous + le / la / les; le / la / les + lui / leur: Je te le conseille. Je le lui ai prêté. Ojo: no existe el «se lo» español: *je se le donne → je le lui donne.",
+          "Presente de narración para contar argumentos: Le héros découvre que…"
+        ],
+        "vocabulario": [
+          "le roman — la novela",
+          "la nouvelle — el relato corto (falso amigo: no solo «la noticia»)",
+          "le polar — la novela o película policiaca",
+          "l'intrigue (f.) — el argumento, la trama",
+          "le personnage principal — el protagonista",
+          "le réalisateur / la réalisatrice — el director / la directora",
+          "l'épisode (m.) — el episodio",
+          "la saison — la temporada",
+          "les sous-titres (m.) — los subtítulos",
+          "en VO (version originale) — en versión original",
+          "doublé / doublée — doblado / doblada",
+          "la critique — la crítica, la reseña",
+          "ennuyeux / ennuyeuse — aburrido / aburrida",
+          "passionnant / passionnante — apasionante",
+          "le rebondissement — el giro inesperado",
+          "divulgâcher / spoiler — destripar"
+        ],
+        "funciones": [
+          "Resumir el argumento de una obra.",
+          "Describir personajes.",
+          "Valorar una obra y justificar la valoración.",
+          "Recomendar o desaconsejar."
+        ],
+        "expresiones": [
+          "C'est l'histoire d'une hackeuse qui découvre un secret.",
+          "Ce qui ne m'a pas plu, c'est la fin.",
+          "Je la regarde en VO avec les sous-titres.",
+          "Tu as le livre ? Tu peux me le prêter ?",
+          "Je te la recommande : elle est passionnante du début à la fin."
+        ]
+      }
+    },
+    {
+      "clave": "b1-10-vivir-en-el-extranjero",
+      "nivel": "B1",
+      "titulo": "Vivir en el extranjero: integración y diferencias culturales",
+      "objetivos": [
+        "Ser capaz de contar la experiencia de vivir en otro país.",
+        "Ser capaz de comparar costumbres y explicar diferencias culturales sin estereotipos.",
+        "Ser capaz de situar hechos en el tiempo con depuis, pendant, il y a, dans y en.",
+        "Ser capaz de dar consejos a alguien que va a mudarse."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Expresiones de tiempo: depuis (desde / desde hace, algo que continúa), pendant (durante), il y a (hace), dans (dentro de, futuro), en (tiempo empleado: j'ai trouvé un appartement en deux semaines).",
+          "Avant de + infinitivo (mismo sujeto) y avant que + subjonctif (sujeto distinto): Avant de partir, j'ai appris l'anglais. Avant que tu partes, je te donne quelques conseils.",
+          "Après + infinitivo pasado: Après être arrivé, j'ai cherché un logement. Après avoir trouvé du travail, je me suis senti mieux.",
+          "Futur antérieur (futuro de avoir/être + participio) para lo que estará terminado: Quand j'aurai obtenu ma résidence, je pourrai voyager plus facilement."
+        ],
+        "vocabulario": [
+          "l'étranger (m.) — el extranjero (el lugar)",
+          "à l'étranger — en el extranjero",
+          "l'étranger / l'étrangère — el extranjero / la extranjera (persona)",
+          "l'expatrié / l'expatriée — el expatriado / la expatriada",
+          "s'intégrer — integrarse",
+          "s'habituer à — acostumbrarse a",
+          "le choc culturel — el choque cultural",
+          "les coutumes (f.) — las costumbres",
+          "le préjugé — el prejuicio",
+          "le cliché — el tópico, el estereotipo",
+          "les démarches administratives (f.) — los trámites",
+          "le compatriote — el compatriota",
+          "se sentir chez soi — sentirse en casa",
+          "la langue maternelle — la lengua materna",
+          "le décalage horaire — la diferencia horaria",
+          "avoir du mal à — costar (hacer algo)"
+        ],
+        "funciones": [
+          "Contar una experiencia de adaptación.",
+          "Comparar costumbres de dos países.",
+          "Expresar dificultades y cómo se superaron.",
+          "Aconsejar a otra persona."
+        ],
+        "expresiones": [
+          "J'habite en Irlande depuis trois ans et je dîne beaucoup plus tôt.",
+          "Au début, j'ai eu du mal à m'habituer au climat.",
+          "Avant de partir, renseigne-toi bien sur les démarches.",
+          "Par rapport à l'Espagne, ici les gens sont plus ponctuels.",
+          "Maintenant, je me sens vraiment chez moi."
         ]
       }
     }
