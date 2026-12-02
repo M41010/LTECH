@@ -12,6 +12,7 @@ import { crearPool, migrar } from "./db.js";
 import { crearProveedorIA, describirIA } from "./ia/index.js";
 import { cargarPromptsActivos } from "./ia/prompts.js";
 import { migrarCifrado } from "./recifrado.js";
+import { purgarInvitaciones } from "./servicios/invitaciones.js";
 import { crearServicioVoz } from "./voz/servicio.js";
 import { cargarSemillas, leerSemillas } from "./semillas.js";
 
@@ -40,7 +41,10 @@ async function arrancar(): Promise<void> {
   await cargarSemillas(pool, semillas);
   console.log(`Idiomas cargados: ${semillas.idiomas.map((i) => i.codigo).join(", ")}`);
 
-  const purgar = () => purgarSesionesCaducadas(pool).catch((error: unknown) => console.error("Fallo al purgar sesiones", error));
+  const purgar = () =>
+    Promise.all([purgarSesionesCaducadas(pool), purgarInvitaciones(pool)]).catch((error: unknown) =>
+      console.error("Fallo al purgar sesiones o invitaciones", error),
+    );
   void purgar();
   const temporizador = setInterval(() => void purgar(), MS_ENTRE_PURGAS);
 
@@ -48,6 +52,7 @@ async function arrancar(): Promise<void> {
     pool,
     origenesPermitidos: config.origenesPermitidos,
     registroAbierto: config.registroAbierto,
+    tokenPrimeraCuenta: config.tokenPrimeraCuenta,
     cookieSegura: config.cookieSegura,
     proxiesDeConfianza: config.proxiesDeConfianza,
     ia,

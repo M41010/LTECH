@@ -18,7 +18,16 @@ export type EventoSeguridad =
   | "registro_rechazado"
   | "origen_rechazado"
   | "autenticacion_ambigua"
-  | "sesiones_cerradas";
+  | "sesiones_cerradas"
+  // Varios usuarios (ADR 0016)
+  | "acceso_admin_denegado"
+  | "invitacion_creada"
+  | "invitacion_revocada"
+  | "contrasena_cambiada"
+  | "contrasena_actual_fallida"
+  | "cuenta_bloqueada_temporalmente"
+  | "datos_exportados"
+  | "cuenta_borrada";
 
 /** Etiqueta HKDF de la clave de las huellas: derivada de CLAVE_CIFRADO, distinta de la de cifrado. */
 export const ETIQUETA_HUELLA_CORREO = "huella-correo/v1";

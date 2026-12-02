@@ -302,6 +302,36 @@ export const MIGRATIONS: readonly Migracion[] = [
         CHECK (niveles_anteriores IS NULL OR tipo = 'reevaluacion');
     `,
   },
+  {
+    id: "009_varios_usuarios",
+    sql: `
+      -- Roles (ADR 0016). La cuenta más antigua (hasta ahora, la única) es la de quien administra.
+      ALTER TABLE usuarios ADD COLUMN rol text NOT NULL DEFAULT 'alumno' CHECK (rol IN ('admin', 'alumno'));
+      UPDATE usuarios SET rol = 'admin' WHERE id = (SELECT id FROM usuarios ORDER BY creado_en, id LIMIT 1);
+      -- Último uso de la cuenta, para la lista del admin: se apunta al entrar y con el de la sesión (como mucho cada
+      -- minuto). Las sesiones se borran al salir, así que no basta con mirarlas.
+      ALTER TABLE usuarios ADD COLUMN ultimo_uso timestamptz;
+      UPDATE usuarios u SET ultimo_uso = (SELECT max(s.ultimo_uso) FROM sesiones_auth s WHERE s.usuario_id = u.id);
+
+      -- Invitaciones de un solo uso. Solo el SHA-256 (hex) del token, como en sesiones_auth: una copia de la base de
+      -- datos no sirve para registrarse. Con correo, solo vale para ese correo.
+      -- Borrar la cuenta que la creó o la que la usó borra la invitación (con ella se va el correo invitado).
+      CREATE TABLE invitaciones (
+        id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        token_hash text NOT NULL UNIQUE CHECK (token_hash ~ '^[0-9a-f]{64}$'),
+        correo text CHECK (correo = lower(btrim(correo)) AND correo <> ''),
+        creada_por uuid REFERENCES usuarios (id) ON DELETE CASCADE,
+        creada_en timestamptz NOT NULL DEFAULT now(),
+        caduca_en timestamptz NOT NULL,
+        usada_en timestamptz,
+        usada_por uuid REFERENCES usuarios (id) ON DELETE CASCADE,
+        revocada_en timestamptz,
+        CHECK ((usada_en IS NULL) = (usada_por IS NULL)),
+        CHECK (usada_en IS NULL OR revocada_en IS NULL)
+      );
+      CREATE INDEX invitaciones_creada ON invitaciones (creada_en DESC);
+    `,
+  },
 ];
 
 /**

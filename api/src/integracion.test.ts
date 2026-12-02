@@ -187,12 +187,13 @@ describe("API: autenticación, idiomas y errores", { skip: SIN_BD }, () => {
     assert.deepEqual(Object.keys(error.campos ?? {}).sort(), ["contrasena", "correo", "nombre"]);
   });
 
-  it("registra la primera cuenta aunque el registro esté cerrado, y ninguna más", async () => {
-    assert.deepEqual(await (await api.pedir("/api/auth/estado-registro")).json(), { abierto: true });
+  it("registra la primera cuenta (admin) aunque el registro esté cerrado, y ninguna más sin invitación", async () => {
+    assert.deepEqual(await (await api.pedir("/api/auth/estado-registro")).json(), { abierto: true, primeraCuenta: true, pideToken: false });
     const r = await api.pedir("/api/auth/registro", { metodo: "POST", cuerpo: CUENTA });
     assert.equal(r.status, 201);
-    const { usuario } = (await r.json()) as { usuario: { id: string; correo: string; nombre: string; creadoEn: string } };
+    const { usuario } = (await r.json()) as { usuario: { id: string; correo: string; nombre: string; rol: string; creadoEn: string } };
     assert.equal(usuario.correo, "lucia.martin@ejemplo.test");
+    assert.equal(usuario.rol, "admin");
     assert.equal(usuario.nombre, "Lucía");
     assert.match(usuario.creadoEn, /^\d{4}-\d{2}-\d{2}T/);
     const cookie = r.headers.getSetCookie()[0] ?? "";
@@ -209,7 +210,7 @@ describe("API: autenticación, idiomas y errores", { skip: SIN_BD }, () => {
     const { rows: [u] } = await pool.query<{ hash_contrasena: string }>("SELECT hash_contrasena FROM usuarios");
     assert.match(u?.hash_contrasena ?? "", /^scrypt\$32768\$8\$3\$/);
 
-    assert.deepEqual(await (await api.pedir("/api/auth/estado-registro")).json(), { abierto: false });
+    assert.deepEqual(await (await api.pedir("/api/auth/estado-registro")).json(), { abierto: false, primeraCuenta: false, pideToken: false });
     const segunda = await api.pedir("/api/auth/registro", {
       metodo: "POST",
       cuerpo: { correo: "otra@ejemplo.test", nombre: "Otra", contrasena: "verde-tren-lluvia-sol" },
@@ -219,12 +220,13 @@ describe("API: autenticación, idiomas y errores", { skip: SIN_BD }, () => {
   });
 
   it("con REGISTRO_ABIERTO=1 se pueden crear más cuentas, pero no con un correo usado", async () => {
-    assert.deepEqual(await (await abierta.pedir("/api/auth/estado-registro")).json(), { abierto: true });
+    assert.deepEqual(await (await abierta.pedir("/api/auth/estado-registro")).json(), { abierto: true, primeraCuenta: false, pideToken: false });
     const nueva = await abierta.pedir("/api/auth/registro", {
       metodo: "POST",
       cuerpo: { correo: "otra@ejemplo.test", nombre: "Otra", contrasena: "verde-tren-lluvia-sol" },
     });
     assert.equal(nueva.status, 201);
+    assert.equal(((await nueva.json()) as { usuario: { rol: string } }).usuario.rol, "alumno");
     const repetida = await abierta.pedir("/api/auth/registro", { metodo: "POST", cuerpo: { ...CUENTA, correo: "LUCIA.martin@ejemplo.test" } });
     assert.equal(repetida.status, 409);
     assert.equal((await leerError(repetida)).codigo, "correo_en_uso");
