@@ -3,7 +3,7 @@
 ## Mapa
 
 ```
-navegador ──► web (Next.js, :3000) ──/api/* (rewrite)──► api (Express, :4000) ──► db (PostgreSQL, red interna)
+navegador ──► web (Next.js, :3000; publicado en 127.0.0.1:3300) ──/api/* (rewrite)──► api (Express, :4000) ──► db (PostgreSQL, red interna)
                                                               │
                                                               ├──► Anthropic (Claude)  si IA_PROVEEDOR=anthropic
                                                               ├──► ollama (:11434)     si IA_PROVEEDOR=ollama
