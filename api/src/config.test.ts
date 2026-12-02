@@ -84,3 +84,12 @@ describe("configuración de los proxies de confianza (ADR 0010)", () => {
     }
   });
 });
+
+describe("configuración de las cuentas (ADR 0016)", () => {
+  it("TOKEN_PRIMERA_CUENTA: sin poner (o vacío), no se exige; si está, al menos 20 caracteres", () => {
+    assert.equal(cargarConfig(BASE).tokenPrimeraCuenta, null);
+    assert.equal(cargarConfig({ ...BASE, TOKEN_PRIMERA_CUENTA: "" }).tokenPrimeraCuenta, null);
+    assert.equal(cargarConfig({ ...BASE, TOKEN_PRIMERA_CUENTA: " un-codigo-largo-de-veinte " }).tokenPrimeraCuenta, "un-codigo-largo-de-veinte");
+    assert.throws(() => cargarConfig({ ...BASE, TOKEN_PRIMERA_CUENTA: "corto" }), /TOKEN_PRIMERA_CUENTA: debe tener al menos 20/);
+  });
+});

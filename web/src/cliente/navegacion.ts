@@ -11,6 +11,8 @@ export const RUTAS = {
   inicio: "/",
   entrar: "/entrar",
   registro: "/registro",
+  cuenta: "/cuenta",
+  admin: "/admin",
   nuevoPerfil: "/perfiles/nuevo",
   perfil: (id: string) => `/perfiles/${encodeURIComponent(id)}`,
   errores: (id: string) => `/perfiles/${encodeURIComponent(id)}/errores`,
@@ -21,6 +23,11 @@ export const RUTAS = {
   sesion: (id: string) => `/sesion/${encodeURIComponent(id)}`,
   resumen: (id: string) => `/sesion/${encodeURIComponent(id)}/resumen`,
 } as const;
+
+/** Enlace para registrarse con una invitación (lo que el admin copia y manda). */
+export function enlaceInvitacion(origen: string, token: string): string {
+  return `${origen}${RUTAS.registro}?invitacion=${encodeURIComponent(token)}`;
+}
 
 /** Páginas que no piden sesión: un 401 en ellas no lleva a ningún sitio. */
 const RUTAS_PUBLICAS = [RUTAS.entrar, RUTAS.registro];

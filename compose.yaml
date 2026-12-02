@@ -80,6 +80,8 @@ services:
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
       OLLAMA_MODELO: ${OLLAMA_MODELO:-}
       REGISTRO_ABIERTO: ${REGISTRO_ABIERTO:-0}
+      # Si está, la primera cuenta (la del admin) solo se crea con este código (ADR 0016).
+      TOKEN_PRIMERA_CUENTA: ${TOKEN_PRIMERA_CUENTA:-}
       COOKIE_SEGURA: ${COOKIE_SEGURA:-0}
       ORIGENES_PERMITIDOS: ${ORIGENES_PERMITIDOS:-http://localhost:3300,http://127.0.0.1:3300}
       # Desde dónde cree la API X-Forwarded-For: la web (red del proyecto) y loopback. La web pone ahí la IP del

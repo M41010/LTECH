@@ -3,7 +3,7 @@
  * navegador.
  */
 import type { EstadoTarjeta } from "@/lib/fsrs";
-import type { CategoriaError, EstadoSesion, GravedadError, Idioma, Modo, TipoSesion } from "@/lib/tipos";
+import type { CategoriaError, EstadoInvitacion, EstadoSesion, GravedadError, Idioma, Modo, TipoSesion } from "@/lib/tipos";
 
 const formatoFecha = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric" });
 const formatoFechaCorta = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short" });
@@ -81,6 +81,13 @@ export const NOMBRES_ESTADO_TARJETA: Readonly<Record<EstadoTarjeta, string>> = {
 };
 
 /** Nombre del idioma de un perfil, o su código en mayúsculas si aún no han llegado los idiomas. */
+export const NOMBRES_ESTADO_INVITACION: Readonly<Record<EstadoInvitacion, string>> = {
+  pendiente: "Pendiente",
+  usada: "Usada",
+  revocada: "Anulada",
+  caducada: "Caducada",
+};
+
 export function nombreIdioma(codigo: string, idiomas: Idioma[] | undefined): string {
   return idiomas?.find((i) => i.codigo === codigo)?.nombre ?? codigo.toUpperCase();
 }

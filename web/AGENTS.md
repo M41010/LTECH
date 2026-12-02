@@ -30,7 +30,8 @@ npm run lint
 
 ## Rutas y datos
 
-- `src/app/(cuenta)/`: `/entrar` y `/registro`, sin sesión. `src/app/(app)/`: el resto, con `MarcoApp`.
+- `src/app/(cuenta)/`: `/entrar` y `/registro` (con `?invitacion=`), sin sesión. `src/app/(app)/`: el resto, con `MarcoApp`
+  (también `/cuenta` y `/admin`, ADR 0016: la API decide quién es admin; la web solo esconde el enlace).
 - Cada `page.tsx` es de servidor (título con `metadata`, `await params`) y pinta una pantalla de cliente
   que recibe el id por props. No hay `proxy`: la sesión la decide la API.
 - `ip-real.cjs` (raíz de `web/`) se carga con `node --require` antes que Next: borra las cabeceras de IP que

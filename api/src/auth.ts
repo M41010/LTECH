@@ -9,8 +9,10 @@
  * - Límite de intentos al entrar, en memoria, por (IP, correo), por IP y por correo (ADR 0010).
  * - Las peticiones que cambian datos exigen un `Origin` permitido, salvo las de la app: con `Bearer` y sin
  *   cookies no hay credenciales que el navegador mande solo, así que no hay CSRF (ADR 0014).
+ * - Roles (`admin` o `alumno`, ADR 0016): el de la cuenta viaja con la sesión y `requiereAdmin` lo exige.
  */
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import type { Rol } from "@nucleo/tipos";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import type { Pool } from "./db.js";
 import { ErrorApi } from "./errores.js";
@@ -249,7 +251,7 @@ export const SEGUNDOS_ENTRE_APUNTES = 60;
 /** Tras caducar, la sesión se guarda una semana más solo para poder decir por qué ya no vale. */
 const DIAS_CONSERVAR_CADUCADAS = 7;
 
-export type UsuarioSesion = { id: string; correo: string; nombre: string; creadoEn: string };
+export type UsuarioSesion = { id: string; correo: string; nombre: string; rol: Rol; creadoEn: string };
 
 declare module "express-serve-static-core" {
   interface Request {
@@ -260,15 +262,26 @@ declare module "express-serve-static-core" {
 
 export const hashToken = (token: string): string => createHash("sha256").update(token).digest("hex");
 
+/** Token aleatorio de 32 bytes en base64url (43 caracteres): sesiones e invitaciones. */
+export const generarToken = (): string => randomBytes(32).toString("base64url");
+
+/** La forma de nuestros tokens: 32 bytes en base64url, 43 caracteres. */
+export const FORMA_TOKEN = /^[A-Za-z0-9_-]{43}$/;
+
 /**
  * Crea una sesión del tipo indicado y devuelve su token: la web lo pone en la cookie y la app lo recibe en el
  * cuerpo. En la base de datos solo queda su hash.
  */
 export async function crearSesion(pool: Pick<Pool, "query">, usuarioId: string, tipo: TipoSesionAuth = "web"): Promise<string> {
-  const token = randomBytes(32).toString("base64url");
+  const token = generarToken();
+  // Entrar también es usar la cuenta: la lista de cuentas del admin enseña el último uso (ADR 0016).
   await pool.query(
-    `INSERT INTO sesiones_auth (token_hash, usuario_id, tipo, caduca_en)
-     VALUES ($1, $2, $3, now() + make_interval(days => $4))`,
+    `WITH nueva AS (
+       INSERT INTO sesiones_auth (token_hash, usuario_id, tipo, caduca_en)
+       VALUES ($1, $2, $3, now() + make_interval(days => $4))
+       RETURNING usuario_id
+     )
+     UPDATE usuarios SET ultimo_uso = now() FROM nueva WHERE usuarios.id = nueva.usuario_id`,
     [hashToken(token), usuarioId, tipo, PLAZOS_SESION[tipo].diasMaximos],
   );
   return token;
@@ -277,6 +290,15 @@ export async function crearSesion(pool: Pick<Pool, "query">, usuarioId: string, 
 /** Cierra la sesión de esa credencial; un token de la otra vía no cierra nada (como en `comprobarSesion`). */
 export async function cerrarSesion(pool: Pick<Pool, "query">, { token, tipo }: Credencial): Promise<void> {
   await pool.query("DELETE FROM sesiones_auth WHERE token_hash = $1 AND tipo = $2", [hashToken(token), tipo]);
+}
+
+/** Cierra las demás sesiones del usuario: todas menos la de esa credencial. Devuelve cuántas había. */
+export async function cerrarOtrasSesiones(pool: Pick<Pool, "query">, usuarioId: string, actual: Credencial | undefined): Promise<number> {
+  const { rowCount } = await pool.query("DELETE FROM sesiones_auth WHERE usuario_id = $1 AND token_hash <> $2", [
+    usuarioId,
+    actual ? hashToken(actual.token) : "",
+  ]);
+  return rowCount ?? 0;
 }
 
 /** Cierra todas las sesiones del usuario (en todos los dispositivos). Devuelve cuántas había. */
@@ -305,9 +327,6 @@ export function leerCookie(cabecera: string | undefined, nombre: string): string
   }
   return undefined;
 }
-
-/** La forma de nuestros tokens: 32 bytes en base64url, 43 caracteres. */
-const FORMA_TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
 /** El valor de `Authorization` si usa el esquema `Bearer` (sin comprobar su forma); undefined si no. */
 function bearerDe(req: Request): string | undefined {
@@ -363,10 +382,11 @@ export async function comprobarSesion(pool: Pool, credencial: Credencial | undef
   const { token, tipo } = credencial;
   const tokenHash = hashToken(token);
   const { rows } = await pool.query<{
-    id: string; correo: string; nombre: string; creado_en: Date;
+    id: string; correo: string; nombre: string; rol: Rol; creado_en: Date;
     caducada: boolean; inactiva: boolean; apuntar: boolean;
   }>(
-    `SELECT u.id, u.correo, u.nombre, u.creado_en,
+    // Una cuenta borrada se lleva sus sesiones (ON DELETE CASCADE): su token deja de valer al instante.
+    `SELECT u.id, u.correo, u.nombre, u.rol, u.creado_en,
        s.caduca_en <= now() AS caducada,
        s.ultimo_uso <= now() - make_interval(days => $2) AS inactiva,
        s.ultimo_uso <= now() - make_interval(secs => $3) AS apuntar
@@ -380,13 +400,21 @@ export async function comprobarSesion(pool: Pool, credencial: Credencial | undef
   if (fila.inactiva) return { fin: "inactividad", tipo };
   if (fila.apuntar) {
     // La condición repetida evita que varias peticiones a la vez escriban todas.
+    // El de la cuenta va con el de la sesión: es el «último uso» de la lista de cuentas (ADR 0016).
     await pool.query(
-      `UPDATE sesiones_auth SET ultimo_uso = now()
-       WHERE token_hash = $1 AND ultimo_uso <= now() - make_interval(secs => $2)`,
+      `WITH apunte AS (
+         UPDATE sesiones_auth SET ultimo_uso = now()
+         WHERE token_hash = $1 AND ultimo_uso <= now() - make_interval(secs => $2)
+         RETURNING usuario_id
+       )
+       UPDATE usuarios SET ultimo_uso = now() FROM apunte WHERE usuarios.id = apunte.usuario_id`,
       [tokenHash, SEGUNDOS_ENTRE_APUNTES],
     );
   }
-  return { usuario: { id: fila.id, correo: fila.correo, nombre: fila.nombre, creadoEn: fila.creado_en.toISOString() }, tipo };
+  return {
+    usuario: { id: fila.id, correo: fila.correo, nombre: fila.nombre, rol: fila.rol, creadoEn: fila.creado_en.toISOString() },
+    tipo,
+  };
 }
 
 export function errorFinSesion(fin: FinSesion, tipo: TipoSesionAuth = "web"): ErrorApi {
@@ -408,6 +436,19 @@ export function usuarioDe(req: Request): UsuarioSesion {
   if (!req.usuario) throw errorFinSesion("sin_sesion");
   return req.usuario;
 }
+
+/**
+ * Detrás de `requiereSesion`: solo deja pasar a un `admin`; a cualquier otra cuenta, `403 solo_admin` (ADR 0016). El
+ * rol se lee de la base de datos en cada petición, junto con la sesión: un cambio de rol surte efecto al instante.
+ */
+export const requiereAdmin: RequestHandler = (req, _res, next) => {
+  const usuario = usuarioDe(req);
+  if (usuario.rol !== "admin") {
+    registrarSeguridad("acceso_admin_denegado", { usuario: usuario.id, metodo: req.method, ruta: req.path });
+    throw new ErrorApi(403, "solo_admin", "Esta parte de LTECH es solo para quien la administra. Vuelve al inicio.");
+  }
+  next();
+};
 
 // ---------------------------------------------------------------------------------------------------------
 // Origen de las peticiones que cambian datos

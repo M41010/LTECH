@@ -13,10 +13,12 @@ import type { Dia, PerfilConRacha, Progreso, Racha } from "@/lib/progreso";
 import type {
   Analisis,
   Capacidades,
+  CuentaAdmin,
   ErrorRegistrado,
   EstadoError,
   Evaluacion,
   Idioma,
+  Invitacion,
   Mensaje,
   Modo,
   Perfil,
@@ -27,7 +29,7 @@ import type {
   UnidadCurriculo,
   Usuario,
 } from "@/lib/tipos";
-import { api } from "./api";
+import { api, peticion } from "./api";
 import { zonaDelNavegador } from "./progreso";
 
 // ---- Respuestas ----
@@ -36,7 +38,26 @@ export interface RespuestaUsuario {
   usuario: Usuario;
 }
 export interface RespuestaEstadoRegistro {
+  /** Cualquiera puede crear cuenta sin nada más (REGISTRO_ABIERTO=1, o la primera cuenta sin código). */
   abierto: boolean;
+  /** Aún no hay ninguna cuenta: la que se cree será la del admin. */
+  primeraCuenta: boolean;
+  /** La primera cuenta necesita el código TOKEN_PRIMERA_CUENTA. */
+  pideToken: boolean;
+}
+export interface RespuestaComprobarInvitacion {
+  invitacion: { correo: string | null; caducaEn: string };
+}
+export interface RespuestaInvitaciones {
+  invitaciones: Invitacion[];
+}
+export interface RespuestaInvitacionCreada {
+  invitacion: Invitacion;
+  /** Solo se ve ahora: la API guarda su hash. */
+  token: string;
+}
+export interface RespuestaCuentas {
+  usuarios: CuentaAdmin[];
 }
 export interface RespuestaIdiomas {
   idiomas: Idioma[];
@@ -119,6 +140,9 @@ export interface RespuestaUnidadActual {
 export const claves = {
   yo: ["yo"] as const,
   estadoRegistro: ["estado-registro"] as const,
+  invitacion: (token: string) => ["invitacion", token] as const,
+  invitaciones: ["admin", "invitaciones"] as const,
+  cuentas: ["admin", "usuarios"] as const,
   idiomas: ["idiomas"] as const,
   capacidades: ["capacidades"] as const,
   perfiles: ["perfiles"] as const,
@@ -289,12 +313,81 @@ export function useEntrar() {
   });
 }
 
+export interface DatosRegistro {
+  correo: string;
+  nombre: string;
+  contrasena: string;
+  /** El token del enlace de invitación. */
+  invitacion?: string;
+  /** TOKEN_PRIMERA_CUENTA, si la primera cuenta lo pide. */
+  tokenPrimeraCuenta?: string;
+}
+
 export function useRegistrarse() {
   const cliente = useQueryClient();
   return useMutation({
-    mutationFn: (datos: { correo: string; nombre: string; contrasena: string }) =>
-      api.post<RespuestaUsuario>("/auth/registro", datos),
+    mutationFn: (datos: DatosRegistro) => api.post<RespuestaUsuario>("/auth/registro", datos),
     onSuccess: (respuesta) => alEntrar(cliente, respuesta),
+  });
+}
+
+/** Si la invitación del enlace se puede usar (y para qué correo). Un POST: el token no va en ninguna URL de la API. */
+export const useComprobarInvitacion = (token: string | null) =>
+  useQuery({
+    queryKey: claves.invitacion(token ?? ""),
+    queryFn: ({ signal }) => api.post<RespuestaComprobarInvitacion>("/auth/invitacion", { invitacion: token }, signal),
+    enabled: token !== null,
+    staleTime: Infinity,
+  });
+
+// ---- Cuenta propia (ADR 0016) ----
+
+/** Ruta de la descarga de «Exportar mis datos»: un enlace normal (GET con la cookie), sin pasar por JavaScript. */
+export const RUTA_EXPORTACION = "/api/cuenta/exportacion";
+
+export function useCambiarNombre() {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: (nombre: string) => api.patch<RespuestaUsuario>("/cuenta", { nombre }),
+    onSuccess: (respuesta) => cliente.setQueryData<RespuestaUsuario>(claves.yo, respuesta),
+  });
+}
+
+export const useCambiarContrasena = () =>
+  useMutation({
+    mutationFn: (datos: { actual: string; nueva: string }) => api.put<{ sesionesCerradas: number }>("/cuenta/contrasena", datos),
+  });
+
+export function useBorrarCuenta() {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: (contrasena: string) => peticion<void>("/cuenta", { metodo: "DELETE", cuerpo: { contrasena } }),
+    // Nada de la cuenta borrada se queda en la caché de la pestaña.
+    onSuccess: () => cliente.clear(),
+  });
+}
+
+// ---- Administración (ADR 0016) ----
+
+export const useInvitaciones = () =>
+  useQuery({ queryKey: claves.invitaciones, queryFn: ({ signal }) => api.get<RespuestaInvitaciones>("/admin/invitaciones", signal) });
+
+export const useCuentas = () =>
+  useQuery({ queryKey: claves.cuentas, queryFn: ({ signal }) => api.get<RespuestaCuentas>("/admin/usuarios", signal) });
+
+export function useCrearInvitacion() {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: (datos: { correo: string | null; dias: number }) => api.post<RespuestaInvitacionCreada>("/admin/invitaciones", datos),
+    onSuccess: () => cliente.invalidateQueries({ queryKey: claves.invitaciones }),
+  });
+}
+
+export function useRevocarInvitacion() {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/admin/invitaciones/${encodeURIComponent(id)}`),
+    onSettled: () => cliente.invalidateQueries({ queryKey: claves.invitaciones }),
   });
 }
 

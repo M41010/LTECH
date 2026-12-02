@@ -54,6 +54,14 @@ export type GravedadError = (typeof GRAVEDADES_ERROR)[number];
 export const TIPOS_EVALUACION = ["inicial", "reevaluacion"] as const;
 export type TipoEvaluacion = (typeof TIPOS_EVALUACION)[number];
 
+/** Rol de una cuenta (ADR 0016): `admin` invita y ve la lista de cuentas (nunca su contenido); `alumno`, solo lo suyo. */
+export const ROLES = ["admin", "alumno"] as const;
+export type Rol = (typeof ROLES)[number];
+
+/** Estado de una invitación: se puede usar, ya se usó, se anuló o pasó su fecha. */
+export const ESTADOS_INVITACION = ["pendiente", "usada", "revocada", "caducada"] as const;
+export type EstadoInvitacion = (typeof ESTADOS_INVITACION)[number];
+
 /**
  * Cómo ha cambiado el nivel de una destreza entre dos evaluaciones. `no_evaluada`: tenía nivel, pero esta vez no se
  * midió (una oral sin voz; el perfil conserva el de antes). `sin_datos`: no tenía nivel antes.
@@ -71,7 +79,27 @@ export interface Usuario {
   id: string;
   correo: string;
   nombre: string;
+  rol: Rol;
   creadoEn: string;
+}
+
+/** Una cuenta en la lista del admin: quién es, desde cuándo y cuándo usó LTECH por última vez. Nada de su contenido. */
+export interface CuentaAdmin extends Usuario {
+  /** null si no ha entrado nunca desde que se apunta (cuentas anteriores a la fase 4 sin sesiones). */
+  ultimoUso: string | null;
+}
+
+/** Una invitación para crear cuenta. El token no está: solo se ve al crearla. */
+export interface Invitacion {
+  id: string;
+  /** Si va atada a un correo, solo vale para ese. */
+  correo: string | null;
+  estado: EstadoInvitacion;
+  creadaEn: string;
+  caducaEn: string;
+  usadaEn: string | null;
+  /** La cuenta que se creó con ella (si sigue existiendo). */
+  usadaPor: { id: string; nombre: string } | null;
 }
 
 export interface CategoriaError {

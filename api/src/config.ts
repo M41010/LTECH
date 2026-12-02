@@ -71,6 +71,13 @@ const esquemaEntorno = z
       .regex(/^postgres(ql)?:\/\//, "debe empezar por postgres://"),
     CLAVE_CIFRADO: z.string({ error: "falta. Genera una con node scripts/preparar-env.mjs" }),
     REGISTRO_ABIERTO: interruptor,
+    // Si está, la primera cuenta (la del admin) solo se crea con este código (ADR 0016). Sin él, quien llegue primero.
+    TOKEN_PRIMERA_CUENTA: z
+      .string()
+      .trim()
+      .min(20, "debe tener al menos 20 caracteres (genera uno con node -e \"console.log(require('crypto').randomBytes(24).toString('base64url'))\")")
+      .max(200, "como mucho 200 caracteres")
+      .optional(),
     COOKIE_SEGURA: interruptor,
     PROXIES_DE_CONFIANZA: proxiesDeConfianza,
     ORIGENES_PERMITIDOS: z
@@ -135,6 +142,8 @@ export type Config = {
   urlBaseDatos: string;
   claveCifrado: Buffer;
   registroAbierto: boolean;
+  /** Código que exige el alta de la primera cuenta (TOKEN_PRIMERA_CUENTA); null si no se exige. */
+  tokenPrimeraCuenta: string | null;
   cookieSegura: boolean;
   /** Para `trust proxy` de Express; vacía, no se cree ninguna cabecera X-Forwarded-For. */
   proxiesDeConfianza: string[];
@@ -174,6 +183,7 @@ export function cargarConfig(entorno: NodeJS.ProcessEnv = process.env): Config {
     urlBaseDatos: e.DATABASE_URL,
     claveCifrado: leerClaveCifrado(e.CLAVE_CIFRADO),
     registroAbierto: e.REGISTRO_ABIERTO,
+    tokenPrimeraCuenta: e.TOKEN_PRIMERA_CUENTA ?? null,
     cookieSegura: e.COOKIE_SEGURA,
     proxiesDeConfianza: e.PROXIES_DE_CONFIANZA,
     origenesPermitidos: e.ORIGENES_PERMITIDOS,

@@ -18,12 +18,13 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
   la usan sin abrir puerto).
 - `src/db.ts`: pool y array `MIGRATIONS` (`{ id: "NNN_nombre", sql }`), aplicadas en orden al arrancar dentro de
   una transacción y apuntadas en `migraciones`. **Nunca se modifica una migración fusionada.**
-- `src/rutas/`: un router por recurso (`auth`, `idiomas`, `perfiles`, `sesiones`, `tarjetas`; `voz`: capacidades,
+- `src/rutas/`: un router por recurso (`auth`, `cuenta`: la cuenta propia, `admin`: invitaciones y cuentas, solo `admin`
+  (ADR 0016), `idiomas`, `perfiles`, `sesiones`, `tarjetas`; `voz`: capacidades,
   transcripción y lectura en voz alta, ADR 0013). Validación de cuerpo y
   parámetros con zod; errores con la forma de `docs/API.md`.
 - `src/servicios/`: consultas y orquestación de `perfiles` (también el currículo: listar, elegir unidad y avanzar tras
   una lección, y la reevaluación periódica: cuándo toca y posponerla, ADR 0015), `sesiones` (abrir, turnos, finalizar; conversación, lección y evaluación) y `tarjetas`
-  (pendientes, lista, repaso y borrado) y `progreso` (racha y panel de progreso, solo SQL sobre columnas en claro).
+  (pendientes, lista, repaso y borrado), `invitaciones` (ADR 0016), `exportacion` («descargar mis datos», por partes) y `progreso` (racha y panel de progreso, solo SQL sobre columnas en claro).
   Las llamadas
   a la IA nunca van dentro de una transacción.
 - `src/dominio/`: lógica pura y probada sin base de datos (`contexto.ts`: variables de los prompts y
@@ -41,13 +42,16 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
   `server.ts` fija al arrancar.
 - `src/config.ts`: variables de entorno validadas con zod. `src/errores.ts`: `ErrorApi` y `validar()`.
   `src/registro.ts`: registros de peticiones y de seguridad (sin datos personales).
+- `src/cli/crear-invitacion.ts`: invitación desde la consola (esbuild lo empaqueta como `dist/crear-invitacion.js`; desde la
+  raíz, `node scripts/crear-invitacion.mjs`).
 - `src/auth.ts`: scrypt, sesiones (cookie `ltech_sesion` de la web o `Authorization: Bearer` de la app, con su tipo y
-  sus plazos), límite de intentos, `requiereSesion` y comprobación de `Origin` (ADR 0004 y 0014). `src/contrasenas.ts`: política de contraseñas nuevas con la lista de `datos/`.
+  sus plazos), límite de intentos, `requiereSesion`, `requiereAdmin` (roles, ADR 0016) y comprobación de `Origin` (ADR 0004 y 0014). `src/contrasenas.ts`: política de contraseñas nuevas con la lista de `datos/`.
 - `src/semillas.ts` carga `datos/idiomas/<codigo>.json` (idiomas, categorías de error y currículo) y
   `datos/categorias-generales.json` (ADR 0007). Ver `datos/LEEME.md`.
 - Pruebas junto al código (`*.test.ts`). Las de integración (`integracion.test.ts`, `integracion-tutor.test.ts`,
   `integracion-tarjetas.test.ts`, `integracion-leccion.test.ts`, `integracion-limites-ia.test.ts`, `integracion-voz.test.ts`,
   `integracion-progreso.test.ts`, `integracion-movil.test.ts`, `integracion-reevaluacion.test.ts`,
+  `integracion-cuentas.test.ts`, `integracion-aislamiento.test.ts` (ningún endpoint da lo de otra cuenta),
   utilidades en `src/pruebas/`) vacían el esquema de `TEST_DATABASE_URL`: nunca la apuntes a una base con datos.
 - El núcleo compartido (`../web/src/lib`) se importa como `@nucleo/…` (ADR 0002).
 

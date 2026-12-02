@@ -10,7 +10,9 @@ import { comprobarOrigen, LimitadorIntentos, nombreCookieSesion } from "./auth.j
 import type { Pool } from "./db.js";
 import { camposDeZod, cuerpoError, ErrorApi } from "./errores.js";
 import { registrarErrorInterno, registrarPeticion } from "./registro.js";
+import { crearRutasAdmin } from "./rutas/admin.js";
 import { crearRutasAuth } from "./rutas/auth.js";
+import { crearRutasCuenta } from "./rutas/cuenta.js";
 import { LIMITES_IA_POR_DEFECTO, LimitesIA, type OpcionesLimitesIA, RECURSO_VOZ } from "./ia/limites.js";
 import { crearRutasCapacidades, crearRutasVoz, type DependenciasVoz, MAX_BYTES_AUDIO_POR_DEFECTO } from "./rutas/voz.js";
 import { crearServicioVoz, type ServicioVoz } from "./voz/servicio.js";
@@ -28,10 +30,14 @@ export type OpcionesApp = {
   pool: Pool;
   origenesPermitidos: readonly string[];
   registroAbierto?: boolean;
+  /** TOKEN_PRIMERA_CUENTA (ADR 0016): si está, la primera cuenta solo se crea con él. */
+  tokenPrimeraCuenta?: string | null;
   cookieSegura?: boolean;
   /** Desde dónde se cree X-Forwarded-For (PROXIES_DE_CONFIANZA, ADR 0010); vacía o sin poner, de ningún sitio. */
   proxiesDeConfianza?: readonly string[];
   limitador?: LimitadorIntentos;
+  /** Límite de intentos de la contraseña actual en `/api/cuenta` (cambiarla, borrar la cuenta), por cuenta. */
+  limitadorCuenta?: LimitadorIntentos;
   /** Proveedor de IA del tutor (ADR 0001). */
   ia: ProveedorIA;
   /** Sesiones analizadas seguidas sin aparecer para dar un error por superado (ADR 0005). */
@@ -61,9 +67,11 @@ export function crearApp({
   pool,
   origenesPermitidos,
   registroAbierto = false,
+  tokenPrimeraCuenta = null,
   cookieSegura = false,
   proxiesDeConfianza = [],
   limitador = new LimitadorIntentos(),
+  limitadorCuenta = new LimitadorIntentos(),
   ia,
   erroresSesionesParaSuperar = 5,
   diasReevaluacion = DIAS_REEVALUACION_POR_DEFECTO,
@@ -125,7 +133,9 @@ export function crearApp({
     }
   });
 
-  app.use("/api/auth", crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura, origenesPermitidos }));
+  app.use("/api/auth", crearRutasAuth({ pool, limitador, registroAbierto, tokenPrimeraCuenta, cookieSegura, origenesPermitidos }));
+  app.use("/api/cuenta", crearRutasCuenta({ pool, limitador: limitadorCuenta, cookieSegura }));
+  app.use("/api/admin", crearRutasAdmin(pool));
   app.use("/api/idiomas", crearRutasIdiomas(pool));
   const dependencias: Dependencias = {
     pool,

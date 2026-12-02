@@ -119,7 +119,7 @@ export function PantallaEntrar({ volver }: { volver: string | null }) {
         </Boton>
       </form>
 
-      {registro.data?.abierto && (
+      {(registro.data?.abierto || registro.data?.pideToken) && (
         <p className="text-tinta-suave">
           ¿Aún no tienes cuenta?{" "}
           <Link href={RUTAS.registro} className="font-semibold text-acento-tinta underline underline-offset-4 hover:decoration-2">
