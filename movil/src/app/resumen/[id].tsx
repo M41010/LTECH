@@ -5,7 +5,7 @@ import { CheckCircle2, CircleAlert } from "lucide-react-native";
 import { View } from "react-native";
 import { useDetalleSesion, useFinalizarSesion } from "@/consultas";
 import { mensajeDeError } from "@/logica/api";
-import { NOMBRES_TIPO_SESION, plural } from "@/logica/inicio";
+import { filasComparacion, NOMBRES_TIPO_SESION, plural } from "@/logica/inicio";
 import { actualizarRecordatorio } from "@/recordatorio";
 import { esp, letra, tam, useTema } from "@/tema";
 import { Aviso, Boton, Cargando, ErrorCarga, Pantalla, Resalte, Tarjeta, Texto, Titulo } from "@/ui/basicos";
@@ -13,7 +13,8 @@ import { Enfasis } from "@/ui/TextoRico";
 
 /**
  * Lo que salió de una sesión: resumen, tarea para mañana, errores (lo que dijiste → la corrección), expresiones
- * nuevas (ya son tarjetas de repaso) y, según el tipo, el veredicto de la lección o los niveles de la evaluación.
+ * nuevas (ya son tarjetas de repaso) y, según el tipo, el veredicto de la lección o los niveles de la evaluación (en
+ * una reevaluación, antes qué ha cambiado: antes → ahora por destreza y el comentario; ADR 0015).
  */
 export default function Resumen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -81,6 +82,33 @@ export default function Resumen() {
             leccion.unidadSiguiente && leccion.objetivosCumplidos ? ` Siguiente: ${leccion.unidadSiguiente.titulo}.` : ""
           }`}
         </Aviso>
+      ) : null}
+
+      {evaluacion?.comparacion ? (
+        <Tarjeta>
+          <Titulo nivel={3}>Qué ha cambiado</Titulo>
+          {filasComparacion(evaluacion.comparacion).map((fila) => (
+            <View
+              key={fila.nombre}
+              style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: esp.s, flexWrap: "wrap" }}
+              accessible
+              accessibilityLabel={fila.etiqueta}
+            >
+              <Texto negrita={fila.nombre === "Nivel global"}>{fila.nombre}</Texto>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: esp.m }}>
+                <Texto estilo={{ fontFamily: letra.tituloFuerte, fontSize: tam.cuerpo }}>{fila.niveles}</Texto>
+                <Texto
+                  negrita
+                  tamano={tam.etiqueta}
+                  estilo={{ color: fila.cambio === "sube" ? color.exito : fila.cambio === "baja" ? color.aviso : color.tintaSuave }}
+                >
+                  {fila.flecha}
+                </Texto>
+              </View>
+            </View>
+          ))}
+          <Enfasis texto={evaluacion.comparacion.comentario} estilo={{ color: color.tinta, fontFamily: letra.texto, fontSize: tam.cuerpo, lineHeight: 25 }} />
+        </Tarjeta>
       ) : null}
 
       {evaluacion ? (

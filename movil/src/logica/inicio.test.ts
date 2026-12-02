@@ -1,6 +1,16 @@
 import type { Perfil } from "@nucleo/tipos";
+import { compararEvaluaciones } from "@nucleo/reevaluacion";
 import { describe, expect, it } from "vitest";
-import { accionSesionDeHoy, nombreIdioma, otraSesionDeHoy, saludo, textoPendientes, textoRacha } from "./inicio";
+import {
+  accionSesionDeHoy,
+  filasComparacion,
+  nombreIdioma,
+  otraSesionDeHoy,
+  saludo,
+  textoPendientes,
+  textoRacha,
+  tocaReevaluacion,
+} from "./inicio";
 
 const UNIDAD = { id: "u1", clave: "a1-01", nivel: "A1" as const, titulo: "Saludos" };
 type PerfilHoy = Pick<Perfil, "evaluacionPendiente" | "sesionRecomendada" | "unidadActual">;
@@ -31,6 +41,32 @@ describe("pantalla de inicio", () => {
     expect(otraSesionDeHoy(perfil({ unidadActual: null }), null)).toBeNull();
     expect(otraSesionDeHoy(perfil({ evaluacionPendiente: true }), null)).toBeNull();
     expect(otraSesionDeHoy(perfil(), { id: "s" })).toBeNull();
+  });
+
+  it("con la reevaluación pendiente: «Empezar» y la sesión de siempre como alternativa", () => {
+    const reevaluar = { ...perfil(), modo: "desde_cero" as const, reevaluacionPendiente: true, sesionRecomendada: { tipo: "evaluacion" as const, unidad: null } };
+    expect(tocaReevaluacion(reevaluar)).toBe(true);
+    expect(accionSesionDeHoy(reevaluar, null)).toMatchObject({ tipo: "abrir", tipoSesion: "evaluacion", etiqueta: "Empezar" });
+    expect(otraSesionDeHoy(reevaluar, null)).toMatchObject({ tipoSesion: "leccion", etiqueta: "Lección: Saludos" });
+    expect(otraSesionDeHoy({ ...reevaluar, modo: "perfeccionamiento" }, null)?.tipoSesion).toBe("conversacion");
+    expect(tocaReevaluacion({ ...reevaluar, evaluacionPendiente: true })).toBe(false);
+  });
+
+  it("filas de la comparación de una reevaluación", () => {
+    const filas = filasComparacion(
+      compararEvaluaciones(
+        { comprension_oral: null, expresion_oral: null, lectura: "B1", escritura: "B1", gramatica: "B2", vocabulario: "B1" },
+        { comprension_oral: null, expresion_oral: null, lectura: "B2", escritura: "B1", gramatica: "B1", vocabulario: "B1" },
+      ),
+    );
+    expect(filas.map((f) => [f.nombre, f.niveles, f.flecha])).toEqual([
+      ["Comprensión lectora", "B1 → B2", "↑ sube"],
+      ["Expresión escrita", "B1 → B1", "→ se mantiene"],
+      ["Gramática", "B2 → B1", "↓ baja"],
+      ["Vocabulario", "B1 → B1", "→ se mantiene"],
+      ["Nivel global", "B1 → B1", "→ se mantiene"],
+    ]);
+    expect(filas[0]?.etiqueta).toBe("Comprensión lectora: antes B1, ahora B2; sube");
   });
 
   it("textos de racha, pendientes, idioma y saludo", () => {

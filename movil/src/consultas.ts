@@ -93,6 +93,16 @@ export function useAbrirSesion() {
   });
 }
 
+/** «Recordármelo en una semana» (ADR 0015): la reevaluación deja de ser la sesión de hoy durante 7 días. */
+export function usePosponerReevaluacion(perfilId: string) {
+  const api = useApi();
+  const consultas = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<{ perfil: Perfil }>(`/perfiles/${encodeURIComponent(perfilId)}/reevaluacion/posponer`),
+    onSuccess: () => invalidarPerfil(consultas, perfilId),
+  });
+}
+
 /** Termina la sesión y espera el análisis (lo que tarde la IA). */
 export function useFinalizarSesion(sesionId: string) {
   const api = useApi();
