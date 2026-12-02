@@ -39,7 +39,7 @@ services:
     mem_limit: 1g
     pids_limit: 256
     ports:
-      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+      - "127.0.0.1:${WEB_PORT:-3300}:3000"
     depends_on:
       api:
         condition: service_healthy
@@ -77,11 +77,11 @@ services:
       OLLAMA_MODELO: ${OLLAMA_MODELO:-}
       REGISTRO_ABIERTO: ${REGISTRO_ABIERTO:-0}
       COOKIE_SEGURA: ${COOKIE_SEGURA:-0}
-      ORIGENES_PERMITIDOS: ${ORIGENES_PERMITIDOS:-http://localhost:3000,http://127.0.0.1:3000}
+      ORIGENES_PERMITIDOS: ${ORIGENES_PERMITIDOS:-http://localhost:3300,http://127.0.0.1:3300}
       PROXY_DE_CONFIANZA: ${PROXY_DE_CONFIANZA:-0}
       ERRORES_SESIONES_PARA_SUPERAR: ${ERRORES_SESIONES_PARA_SUPERAR:-5}
     ports:
-      - "127.0.0.1:${API_PORT:-4000}:4000"
+      - "127.0.0.1:${API_PORT:-4300}:4000"
     # default: la web y la salida a internet (Anthropic). interna: base de datos, Ollama y voz.
     networks:
       - default
