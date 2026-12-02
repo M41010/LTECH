@@ -22,8 +22,8 @@ node scripts/preparar-env.mjs     # crea .env con secretos aleatorios (guarda CL
 docker compose up --build -d
 ```
 
-Abre <http://localhost:3300>, crea tu cuenta (el registro se cierra después de la primera) y empieza la
-evaluación inicial de inglés. Por defecto `IA_PROVEEDOR=falso` (respuestas fijas) para probar todo el flujo sin
+Abre <http://localhost:3300>, crea tu cuenta (la primera es la del admin; después, solo se entra con una
+invitación que se crea en `/admin`) y empieza la evaluación inicial de inglés. Por defecto `IA_PROVEEDOR=falso` (respuestas fijas) para probar todo el flujo sin
 clave. Para usar Claude, en `.env`:
 
 ```
@@ -105,6 +105,14 @@ Decisiones: [docs/decisiones/](docs/decisiones/) · Seguridad y privacidad: [SEC
      ahora (sube / se mantiene / baja, con flechas y palabras, no solo color) con un comentario cifrado que cita la
      prueba, y el panel de progreso distingue las reevaluaciones de la inicial. Borrar una reevaluación devuelve los
      niveles de antes: ADR 0015.
+   - **Varios usuarios (hecho)**: altas solo por invitación. El admin crea enlaces de un solo uso que caducan
+     (opcionalmente atados a un correo; solo se guarda su SHA-256) desde `/admin` o la consola
+     (`node scripts/crear-invitacion.mjs`), y ve quién tiene cuenta, desde cuándo y cuándo la usó por última vez,
+     nunca su contenido. `TOKEN_PRIMERA_CUENTA` (opcional) protege la primera cuenta, la del admin. Cada persona puede
+     cambiar su contraseña (se cierran sus otras sesiones de la web y la app), **descargar todos sus datos** en un JSON
+     descifrado y escrito por partes y **borrar su cuenta** con todo lo suyo, al instante (derechos de acceso,
+     portabilidad y supresión del RGPD). Las pruebas de integración recorren todos los endpoints con la cookie y el
+     `Bearer` de otra cuenta, también la del admin: ADR 0016.
 
 ## Licencia
 

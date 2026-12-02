@@ -62,6 +62,8 @@ The author is a cybersecurity auditor, so this is taken seriously:
 
 - scrypt password hashing (OWASP parameters) plus a local breached-password list; opaque session tokens stored
   only as SHA-256, `HttpOnly`/`SameSite` cookies, idle and absolute expiry, `Origin` checks, login rate limiting.
+- **Several users, no snooping**: invitation-only sign-up, `admin`/`alumno` roles, and no account — not even the
+  admin's — can read another one's data; every user can export their data and delete their account.
 - **Transcripts are personal data**: encrypted at rest with AES-256-GCM at the application layer, never logged,
   deletable per session.
 - Hardened containers (`cap_drop: ALL`, `no-new-privileges`, read-only root filesystems), database on an internal
@@ -78,8 +80,8 @@ node scripts/preparar-env.mjs     # creates .env with random secrets (keep CLAVE
 docker compose up --build -d
 ```
 
-Open <http://localhost:3300>, create your account (registration closes after the first one) and start your
-first session. By default `IA_PROVEEDOR=falso` (canned replies) so the whole flow works without a key. To use
+Open <http://localhost:3300>, create your account (the first one is the admin's; after it, sign-up is by
+invitation only, from `/admin`) and start your first session. By default `IA_PROVEEDOR=falso` (canned replies) so the whole flow works without a key. To use
 Claude, set in `.env`:
 
 ```bash
@@ -142,6 +144,13 @@ The codebase, commits and docs are in Spanish (the author's working language); t
      (up / same / down, shown with arrows and words, not colour alone) with an encrypted comment that quotes the
      test, and the progress dashboard marks reassessments apart from the placement test. Deleting a reassessment
      restores the previous levels — see ADR 0015.
+   - **Multi-user (done)** — invitation-only sign-up: the admin creates single-use, expiring links (optionally bound
+     to an email; only their SHA-256 is stored) from `/admin` or the console (`node scripts/crear-invitacion.mjs`),
+     and sees who has an account, when they joined and when they last used it — never their content. An optional
+     `TOKEN_PRIMERA_CUENTA` protects the first (admin) account. Every user can change their password (revoking their
+     other web and app sessions), **download all their data** as decrypted, streamed JSON and **delete their account**
+     with everything in it, effective immediately (GDPR access, portability and erasure). Integration tests walk every
+     endpoint with another user's cookie and bearer token, admin included — see ADR 0016.
 
 ## License
 

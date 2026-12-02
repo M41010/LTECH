@@ -27,12 +27,12 @@ Siempre con esta forma, y `mensaje` en español, concreto: qué ha pasado y qué
 |---|---|
 | 400 | `datos_invalidos` (con `campos: { [campo]: mensaje }`), `audio_invalido` (grabación vacía o ilegible), `autenticacion_ambigua` (cookie y `Bearer` a la vez) |
 | 401 | `sin_sesion`, `caducada`, `inactividad`, `credenciales_invalidas` |
-| 403 | `origen_no_permitido`, `registro_cerrado` |
+| 403 | `origen_no_permitido`, `registro_cerrado` (hace falta invitación), `invitacion_no_valida` (no existe, usada, anulada o caducada; el mensaje dice cuál), `invitacion_otro_correo`, `token_primera_cuenta` (falta o no vale `TOKEN_PRIMERA_CUENTA`), `solo_admin` (`/api/admin/*` con una cuenta que no es admin), `contrasena_incorrecta` (la contraseña actual en `/api/cuenta`; con `campos`) |
 | 404 | `no_encontrado` (también si el recurso es de otro usuario o el id no es un UUID) |
 | 413 | `datos_invalidos` (el cuerpo pasa de 16 KB), `audio_demasiado_grande` (pasa de `VOZ_MAX_MB_AUDIO`), `audio_demasiado_largo` (pasa de la duración máxima del servicio de voz) |
 | 415 | `audio_invalido` (el `Content-Type` no es de audio o el contenido no es un audio que se pueda leer) |
-| 409 | `correo_en_uso`, `perfil_existente`, `evaluacion_pendiente`, `reevaluacion_no_pendiente`, `sesion_cerrada`, `sesion_ocupada`, `sesion_vacia`, `limite_mensajes`, `tarjeta_ya_repasada`, `sin_unidad`, `sin_texto_para_leer`, `voz_no_disponible` (la voz no está para el idioma del perfil) |
-| 429 | `demasiados_intentos` (con cabecera `Retry-After`); `cuota_ia_agotada` (el usuario ha llegado a `IA_LLAMADAS_DIARIAS` llamadas a la IA hoy; `Retry-After` hasta las 00:00 UTC); `ia_ocupada` (ya tiene `IA_CONCURRENCIA_POR_USUARIO` llamadas a la IA en marcha); `cuota_voz_agotada` (`VOZ_PETICIONES_DIARIAS` usos de la voz hoy, con `Retry-After`); `voz_ocupada` (ya tiene dos peticiones de voz en marcha) |
+| 409 | `correo_en_uso`, `ultimo_admin`, `invitacion_usada`, `perfil_existente`, `evaluacion_pendiente`, `reevaluacion_no_pendiente`, `sesion_cerrada`, `sesion_ocupada`, `sesion_vacia`, `limite_mensajes`, `tarjeta_ya_repasada`, `sin_unidad`, `sin_texto_para_leer`, `voz_no_disponible` (la voz no está para el idioma del perfil) |
+| 429 | `demasiados_intentos` (con cabecera `Retry-After`; al entrar, con el código de la primera cuenta y con la contraseña actual en `/api/cuenta`); `cuota_ia_agotada` (el usuario ha llegado a `IA_LLAMADAS_DIARIAS` llamadas a la IA hoy; `Retry-After` hasta las 00:00 UTC); `ia_ocupada` (ya tiene `IA_CONCURRENCIA_POR_USUARIO` llamadas a la IA en marcha); `cuota_voz_agotada` (`VOZ_PETICIONES_DIARIAS` usos de la voz hoy, con `Retry-After`); `voz_ocupada` (ya tiene dos peticiones de voz en marcha) |
 | 502 | `ia_no_disponible` (el proveedor no responde, límite de uso, clave o modelo no válidos), `ia_respuesta_invalida` (respuesta cortada o con un formato que no valida), `ia_rechazo` (el modelo se niega a responder), `voz_no_disponible` (el servicio de voz no responde o falla) |
 | 503 | `voz_no_disponible` (la voz no está activada: sin `VOZ_URL`), `voz_ocupada` (el servicio de voz está con otro audio; `Retry-After: 5`) |
 | 500 | `error_interno` (nunca con detalles internos) |
@@ -50,7 +50,16 @@ type TipoSesion = "conversacion" | "evaluacion" | "leccion";
 type EstadoSesion = "en_curso" | "finalizada" | "analizada" | "fallida";
 type EstadoError = "activo" | "superado";
 
-interface Usuario { id: string; correo: string; nombre: string; creadoEn: string }
+type Rol = "admin" | "alumno";                     // ADR 0016
+type EstadoInvitacion = "pendiente" | "usada" | "revocada" | "caducada";
+
+interface Usuario { id: string; correo: string; nombre: string; rol: Rol; creadoEn: string }
+interface CuentaAdmin extends Usuario { ultimoUso: string | null }   // la lista del admin
+interface Invitacion {
+  id: string; correo: string | null;            // con correo, solo vale para ese
+  estado: EstadoInvitacion; creadaEn: string; caducaEn: string;
+  usadaEn: string | null; usadaPor: { id: string; nombre: string } | null;
+}                                               // nunca lleva el token
 interface Idioma { codigo: string; nombre: string; nombreNativo: string; modoPorDefecto: Modo; categoriasError: CategoriaError[] }
 interface CategoriaError { clave: string; nombre: string; descripcion: string }
 interface Perfil {
@@ -101,17 +110,27 @@ Sin autenticación.
 
 | Método y ruta | Cuerpo | Respuesta |
 |---|---|---|
-| `POST /api/auth/registro` | `{ correo, nombre, contrasena }` | `201 { usuario }` + cookie. `403 registro_cerrado` si `REGISTRO_ABIERTO` no es `1` y ya hay algún usuario. |
+| `POST /api/auth/registro` | `{ correo, nombre, contrasena, invitacion?, tokenPrimeraCuenta? }` | `201 { usuario }` + cookie. Ver «Altas» abajo. `403 registro_cerrado` si hace falta invitación y no la trae (sin calcular nada); `403 invitacion_no_valida` / `invitacion_otro_correo` / `token_primera_cuenta`; `409 correo_en_uso`. |
 | `POST /api/auth/entrar` | `{ correo, contrasena, cliente? }` (`"web"` por defecto o `"movil"`) | Web: `200 { usuario }` + cookie. App (`cliente: "movil"`): `200 { usuario, token }`, sin cookie y sin necesidad de `Origin` (si no trae cookies); el token se manda después como `Authorization: Bearer`. Si la petición traía una sesión (cookie o `Bearer`), esa sesión se cierra (igual al registrarse). `429 demasiados_intentos` según el límite de intentos (ADR 0010). |
 | `POST /api/auth/salir` | — | `204`: cierra la sesión de la petición (cookie o `Bearer`) y borra la cookie |
 | `POST /api/auth/salir-de-todo` | — | `204`: cierra **todas** las sesiones del usuario (en todos los dispositivos, esta incluida) y borra la cookie. `401` sin sesión. |
 | `GET /api/auth/yo` | — | `200 { usuario }` o `401` |
-| `GET /api/auth/estado-registro` | — | `200 { abierto: boolean }` (sin autenticación; la web decide si muestra «Crear cuenta») |
+| `GET /api/auth/estado-registro` | — | `200 { abierto: boolean, primeraCuenta: boolean, pideToken: boolean }` (sin autenticación). `abierto`: cualquiera puede crear cuenta sin nada más; `primeraCuenta`: aún no hay ninguna; `pideToken`: la primera necesita `TOKEN_PRIMERA_CUENTA`. Con una invitación se puede crear cuenta aunque `abierto` sea `false`. |
+| `POST /api/auth/invitacion` | `{ invitacion }` | `200 { invitacion: { correo: string | null, caducaEn } }` si se puede usar; si no, `403 invitacion_no_valida` con el motivo. Sin autenticación. La web lo pregunta antes de enseñar el formulario. |
 
 Duración: la sesión caduca tras 30 días sin uso y, siempre, a los 90 días de entrar, tanto la de la web como la de la
 app (plazos por tipo, ADR 0014). El 401 lleva el motivo: `sin_sesion`, `caducada` o `inactividad`.
 
 Contraseña: mínimo 12 caracteres, que no esté en la lista de filtradas ni contenga el nombre o el correo.
+
+### Altas ([ADR 0016](decisiones/0016-varios-usuarios.md))
+
+- **Primera cuenta** (no hay ninguna): es `admin`. Si `TOKEN_PRIMERA_CUENTA` está definido, exige `tokenPrimeraCuenta`
+  igual a ese valor (o una `invitacion` válida creada desde la consola); si no, `403 token_primera_cuenta` con el
+  campo `tokenPrimeraCuenta`. Los intentos cuentan en el límite de entrar (5 fallos desde una IP → `429`).
+- **`REGISTRO_ABIERTO=1`**: cualquiera crea una cuenta `alumno`. Si trae `invitacion`, se comprueba y se usa.
+- **`REGISTRO_ABIERTO=0`** (por defecto): solo con `invitacion` (el token del enlace `/registro?invitacion=…`). De un solo
+  uso: se marca usada en la misma transacción del alta. Si va atada a un correo, `correo` tiene que ser ese.
 
 ## Idiomas
 
@@ -421,3 +440,56 @@ Las tarjetas salen del análisis de las conversaciones (`expresionesNuevas`) y s
 Notas: 1 = otra vez, 2 = difícil, 3 = bien, 4 = fácil. Una tarjeta de otro usuario es `404 no_encontrado`. La web
 calcula con el mismo `repasar` el intervalo que daría cada nota para enseñarlo en los botones; el que vale es el
 de la respuesta.
+
+## Cuenta
+
+La cuenta propia, con sesión ([ADR 0016](decisiones/0016-varios-usuarios.md)). Lo que pide la contraseña actual tiene
+su propio límite de intentos **por cuenta**: 5 fallos → `429 demasiados_intentos` durante 15 minutos (con `Retry-After`).
+
+| Método y ruta | Cuerpo | Respuesta |
+|---|---|---|
+| `PATCH /api/cuenta` | `{ nombre }` (1–100 caracteres) | `200 { usuario }` |
+| `PUT /api/cuenta/contrasena` | `{ actual, nueva }` | `200 { sesionesCerradas: number }`: cambia la contraseña y **cierra todas las demás sesiones** del usuario (web y app); la de la petición sigue abierta. `400 datos_invalidos` (campo `nueva`) si no cumple la política o es igual a la actual (antes de comprobar la actual: no gasta un intento); `403 contrasena_incorrecta` (campo `actual`). |
+| `GET /api/cuenta/exportacion` | — | `200` JSON descargable (`Content-Disposition: attachment; filename="ltech-mis-datos-AAAA-MM-DD.json"`), descifrado, escrito por partes. Si algo falla a mitad, la conexión se corta (el archivo queda incompleto). |
+| `DELETE /api/cuenta` | `{ contrasena }` | `204` y borra la cookie: borra la cuenta y **todo** lo suyo en cascada; sus sesiones de la web y de la app dejan de valer al instante. `403 contrasena_incorrecta` (campo `contrasena`); `409 ultimo_admin` si es la única cuenta admin y quedan otras. |
+
+Forma de la exportación (`formato: "ltech-exportacion/1"`):
+
+```ts
+{
+  formato: "ltech-exportacion/1"; exportadoEn: string;
+  cuenta: { id, correo, nombre, rol, creadaEn, ultimoUso };
+  sesionesAbiertas: { tipo: "web" | "movil"; creadaEn; ultimoUso; caducaEn }[];   // sin tokens
+  usoIA: { dia: "AAAA-MM-DD"; llamadas }[]; usoVoz: { dia; llamadas }[];
+  perfiles: {
+    id; idioma; modo; niveles: Niveles; unidadActual: string | null;            // clave de la unidad
+    fechaUltimaEvaluacion; reevaluacionPospuestaHasta; creadoEn;
+    progresoCurriculo: { unidad; nivel; estado; actualizadoEn }[];
+    evaluaciones: { id; sesionId; tipo; niveles; nivelesAnteriores; justificacion; comentarioCambios; modelo; versionPrompt; creadaEn }[];
+    errores: { id; categoria; clavePatron; dicho; correccion; explicacion; vecesVisto; sesionesSinAparecer;
+               primeraVez; ultimaVez; estado; superadoEn; apariciones: { sesionId; dicho; correccion; explicacion; gravedad; creadaEn }[] }[];
+    tarjetas: { id; expresion; traduccion; ejemplo; sesionOrigenId; estado; estabilidad; dificultad; vence; ultimoRepaso;
+                repeticiones; lapsos; creadaEn; repasos: { nota; repasadaEn; estabilidadAntes; dificultadAntes; diasTranscurridos }[] }[];
+    sesiones: { id; tipo; estado; iniciadaEn; finalizadaEn; duracionSegundos; unidad; resumen; tareaManana;
+                instruccionesDelTutor;                                            // el system prompt de la sesión
+                modelo; versionPrompt; versionPromptLeccion;
+                mensajes: { orden; rol; contenido; origen; palabrasDudosas; creadoEn }[];
+                analisis: { datos; modelo; versionPrompt; creadoEn } | null }[];
+  }[];
+}
+```
+
+## Administración
+
+Solo cuentas `admin` ([ADR 0016](decisiones/0016-varios-usuarios.md)): cualquier otra recibe `403 solo_admin` (sin
+sesión, `401`). Ningún endpoint de aquí lee el contenido de nadie (perfiles, sesiones, mensajes, errores, tarjetas).
+
+| Método y ruta | Cuerpo | Respuesta |
+|---|---|---|
+| `GET /api/admin/invitaciones` | — | `200 { invitaciones: Invitacion[] }` (las 200 más recientes primero; sin tokens) |
+| `POST /api/admin/invitaciones` | `{ correo?: string \| null, dias?: number }` (`dias` de 1 a 30, por defecto 7) | `201 { invitacion: Invitacion, token }`. El **token solo va en esta respuesta** (se guarda su SHA-256); el enlace es `<origen de la web>/registro?invitacion=<token>`. `409 correo_en_uso` si ya hay una cuenta con ese correo. |
+| `DELETE /api/admin/invitaciones/:id` | — | `204`: la anula (si ya estaba anulada o caducada, igual). `409 invitacion_usada`; `404` si no existe. |
+| `GET /api/admin/usuarios` | — | `200 { usuarios: CuentaAdmin[] }`, por orden de alta: nombre, correo, rol, alta y último uso (se apunta al entrar y con el uso de la sesión, como mucho cada minuto). |
+
+Desde la consola, sin la web: `node scripts/crear-invitacion.mjs [--correo …] [--dias …] [--url …]` (dentro del
+contenedor `api`: `node dist/crear-invitacion.js`).

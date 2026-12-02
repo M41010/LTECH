@@ -18,3 +18,9 @@
 
 El límite de intentos va ahora por (IP, correo), por IP y por correo, con la IP real del cliente y sin bloquear
 los pares (IP, correo) que ya entraron bien: ver [ADR 0010](0010-ip-real-y-limite-de-intentos.md).
+
+## Nota (2026-12-02, fase 4)
+
+El registro ya no queda simplemente «cerrado» tras la primera cuenta: con `REGISTRO_ABIERTO=0` se entra con una
+invitación, la primera cuenta es la del admin y puede exigir `TOKEN_PRIMERA_CUENTA`. Ver
+[ADR 0016](0016-varios-usuarios.md).

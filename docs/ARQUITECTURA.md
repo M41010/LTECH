@@ -18,7 +18,7 @@ movil (Expo) ──Authorization: Bearer──► web (/api/*) ─────�
 | `web/src/lib/` | **Núcleo**: tipos, MCER, FSRS, currículo. Sin DOM, Node ni red (`tsconfig.nucleo.json`). | Vitest |
 | `movil/` | Expo SDK 58 + Expo Router. Importa el núcleo como `@nucleo/…` (`metro.config.js`). | Vitest (lógica pura) |
 | `voz/` | Python 3.12 + uv, faster-whisper y Piper (fase 2). Solo lo llama la API. | pytest |
-| `scripts/` | `ci.mjs` (lint, tipos y pruebas de todo, también `voz/` con uv) y `db/permisos.sql`. | — |
+| `scripts/` | `ci.mjs` (lint, tipos y pruebas de todo, también `voz/` con uv), `crear-invitacion.mjs` (invitación desde la consola, ADR 0016) y `db/permisos.sql`. | — |
 
 ## El núcleo compartido
 
@@ -183,6 +183,36 @@ con pruebas.
   teléfono.
 - **Lógica sin React** en `src/logica/` (cliente HTTP con `fetch` inyectado, SSE, reducers del chat y del repaso,
   recordatorio, dirección del servidor, textos del inicio), probada con Vitest. Las pantallas solo la usan.
+
+## Varios usuarios
+
+[ADR 0016](decisiones/0016-varios-usuarios.md). Cada fila con datos personales cuelga de `usuarios` (directamente o
+por `perfiles_idioma.usuario_id`) con `ON DELETE CASCADE`, y cada consulta de un recurso filtra por el usuario de la
+sesión: lo ajeno es `404`, como lo que no existe.
+
+- **Roles** (`usuarios.rol`): `admin` o `alumno`. Viaja con la sesión (`comprobarSesion` lo lee con ella) y
+  `requiereAdmin` (`api/src/auth.ts`) lo exige en `/api/admin/*` (`rutas/admin.ts`): invitaciones y lista de cuentas,
+  nada de contenido.
+- **Altas** (`rutas/auth.ts`): primera cuenta (admin, con `TOKEN_PRIMERA_CUENTA` si está), registro abierto o
+  invitación. Todo se comprueba antes de calcular el scrypt y otra vez dentro de la transacción del alta, con el bloqueo
+  consultivo de las cuentas y la invitación bloqueada (`FOR UPDATE`), que se marca usada ahí mismo.
+- **Invitaciones** (`servicios/invitaciones.ts`): token de 32 bytes, solo su SHA-256 en `invitaciones`, un uso,
+  caducidad y correo opcional. Las crean `/api/admin/invitaciones` y la consola (`src/cli/crear-invitacion.ts`, que
+  esbuild empaqueta como `dist/crear-invitacion.js`; desde la raíz, `node scripts/crear-invitacion.mjs` lo ejecuta en
+  el contenedor `api`). Se purgan con las sesiones caducadas.
+- **Cuenta propia** (`rutas/cuenta.ts`): nombre, contraseña (cierra las demás sesiones), exportación y borrado. La
+  exportación (`servicios/exportacion.ts`) escribe el JSON por partes, una sesión cada vez y respetando la
+  contrapresión, en una transacción `REPEATABLE READ READ ONLY`. Borrar es un `DELETE FROM usuarios` en cascada (con
+  la regla del último admin); las sesiones se van con él, así que los tokens dejan de valer al instante. La contraseña
+  actual tiene su propio `LimitadorIntentos` por cuenta.
+- **`usuarios.ultimo_uso`** se apunta al entrar y junto con el uso de la sesión (como mucho cada minuto, en la misma
+  sentencia).
+- **Web**: `/registro?invitacion=…` comprueba la invitación (`POST /api/auth/invitacion`) y quita el token de la URL;
+  `/cuenta` (`pantallas/PantallaCuenta.tsx`) y `/admin` (`pantallas/PantallaAdmin.tsx`, con el enlace para copiar).
+  La cabecera enseña «Admin» solo a quien lo es; quien decide es la API.
+- **Pruebas**: `integracion-cuentas.test.ts` (roles, invitaciones, primera cuenta, migración, cuenta propia) e
+  `integracion-aislamiento.test.ts` (cada endpoint con la cookie y el `Bearer` de otra cuenta, también la del admin:
+  `404` y nada cambia; el mismo recorrido con el dueño responde bien, para que el `404` no sea casualidad).
 
 ## IA
 

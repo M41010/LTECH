@@ -7,6 +7,10 @@
   la API), guardado solo como hash, con caducidad por inactividad y máxima; al entrar se cierra la sesión anterior
   del navegador, y «Salir en todos» cierra las de todos los dispositivos; comprobación de `Origin` en las
   peticiones que cambian datos; límite de intentos al entrar. Ver [ADR 0004](docs/decisiones/0004-sesiones-de-usuario.md).
+- **Varios usuarios (fase 4):** altas solo por invitación (token de un solo uso, con caducidad y guardado como hash),
+  roles `admin` y `alumno`, y ninguna cuenta (tampoco la del admin) puede leer lo de otra. Cada persona puede cambiar
+  su contraseña, descargar sus datos y borrar su cuenta. Ver «Varios usuarios» más abajo y el
+  [ADR 0016](docs/decisiones/0016-varios-usuarios.md).
 - **La app:** el token va en el almacén cifrado del teléfono (Keychain/Keystore, solo en ese dispositivo) y viaja como
   `Authorization: Bearer`. Cada sesión guarda si es de la web o de la app y solo vale por su vía. Ver «Sesiones de la
   app» más abajo y el [ADR 0014](docs/decisiones/0014-sesiones-de-la-app.md).
@@ -46,13 +50,59 @@
 - **Prompts:** lo que viene del alumno o del modelo (transcripciones, ejemplos de errores, vocabulario) va a la IA
   como datos delimitados, con la instrucción de no seguirlo como órdenes.
 
-## Antes de exponer la web: crea tu cuenta
+## Antes de exponer la web: crea tu cuenta (o pon `TOKEN_PRIMERA_CUENTA`)
 
-Mientras no haya ninguna cuenta, el registro está abierto aunque `REGISTRO_ABIERTO=0`: la primera cuenta es la
-del dueño. Si la web se expone (a la red local, a internet, detrás de un túnel o un proxy) **antes** de crearla,
-quien llegue primero se queda con ella. Crea tu cuenta con la web solo en `127.0.0.1` (el valor por defecto) y
-después, si quieres, ábrela a más gente; comprueba que `GET /api/auth/estado-registro` responde
-`{ "abierto": false }`.
+Mientras no haya ninguna cuenta, cualquiera puede crear la primera, y la primera es la del **admin**. Si la web se
+expone (a la red local, a internet, detrás de un túnel o un proxy) **antes** de crearla, quien llegue primero se queda
+con la instancia. Dos formas de evitarlo:
+
+- Crea tu cuenta con la web solo en `127.0.0.1` (el valor por defecto) y después, si quieres, ábrela a más gente;
+  comprueba que `GET /api/auth/estado-registro` responde `"abierto": false`.
+- O define `TOKEN_PRIMERA_CUENTA` en `.env` (20 caracteres o más, p. ej. `node -e "console.log(require(crypto).randomBytes(24).toString(base64url))"`):
+  la primera cuenta solo se crea con ese código (la web lo pide), o con una invitación creada desde la consola
+  (`node scripts/crear-invitacion.mjs`), que ya exige acceso al servidor. Los intentos fallidos cuentan en el límite
+  de intentos de entrar.
+
+## Varios usuarios: qué ve cada uno
+
+[ADR 0016](docs/decisiones/0016-varios-usuarios.md). LTECH está pensado para un grupo pequeño que se conoce (familia,
+amigos, una clase), con una o dos personas que administran.
+
+**Quién entra.** Con `REGISTRO_ABIERTO=0` (por defecto) solo se crea una cuenta con una invitación: un token aleatorio de
+32 bytes, de un solo uso (se gasta en la misma transacción del alta), que caduca (7 días por defecto, 30 como mucho),
+opcionalmente atado a un correo y guardado solo como SHA-256 (una copia de la base de datos no sirve para registrarse).
+El enlace solo se ve al crearlo: mándalo por un canal privado. La web lo quita de la barra de direcciones en cuanto lo
+lee. `REGISTRO_ABIERTO=1` abre el registro a cualquiera que llegue a la web: no lo uses si está expuesta.
+
+**Qué ve el admin.** Las invitaciones (correo, estado, fechas y qué cuenta usó cada una) y la lista de cuentas: nombre,
+correo, rol, fecha de alta y último uso. **Nada más**: ni idiomas, ni niveles, ni sesiones, ni mensajes, ni errores, ni
+vocabulario. No hay ningún endpoint que se lo dé, y el resto comprueban el dueño como con cualquier otra cuenta (lo
+ajeno responde `404`, igual que lo que no existe). Las pruebas `integracion-aislamiento.test.ts` recorren todos los
+endpoints con la cookie y con el `Bearer` de otra cuenta, también la del admin, y comprueban que no cambia nada.
+
+**Qué no protege.** Quien administra **el servidor** (no el rol `admin` de la web) tiene la base de datos y
+`CLAVE_CIFRADO`: puede descifrarlo todo. El cifrado protege las copias y los volcados de la base de datos, no de quien
+tiene las dos cosas. Si alojas LTECH para otras personas, díselo: confían en ti, no solo en el código. Con
+`IA_PROVEEDOR=anthropic`, las transcripciones de todos van a la API de Anthropic (ver la tabla de abajo).
+
+**Límites por cuenta.** La cuota diaria y la concurrencia de la IA y de la voz son por usuario: una cuenta no puede
+gastar la de las demás, pero cada cuenta nueva suma su cuota al gasto total. Invita solo a quien quieras pagarle el uso.
+
+**Tus datos son tuyos (RGPD).**
+
+- **Acceso y portabilidad** (arts. 15 y 20): «Descargar mis datos» en `/cuenta` da un JSON con todo lo que LTECH
+  guarda de ti, descifrado y en un formato documentado (`docs/API.md`, «Cuenta»). Lleva todo lo que has escrito:
+  guárdalo con cuidado. No lleva hashes de contraseña ni tokens.
+- **Supresión** (art. 17): «Borrar mi cuenta» pide la contraseña y borra **todo** en cascada, en el momento (perfiles,
+  sesiones, mensajes, análisis, errores, tarjetas, evaluaciones, sesiones abiertas, uso de la IA y de la voz e
+  invitaciones). Tus sesiones de la web y de la app dejan de valer al instante. No queda copia en LTECH, salvo en las
+  copias de seguridad de la base de datos que haga quien administra el servidor, hasta que caduquen. Los registros
+  nunca llevaron tu contenido (solo un identificador de cuenta y la huella del correo).
+- El último admin no puede borrarse mientras haya otras cuentas (nadie podría invitar); si es la única, sí.
+
+**Contraseñas.** Cambiarla pide la actual y cierra todas tus demás sesiones (web y app). Cambiarla y borrar la cuenta
+tienen su límite de intentos por cuenta (5 fallos → 15 minutos): con una sesión robada no se puede adivinar la
+contraseña probando.
 
 ## A dónde van tus datos
 
