@@ -34,6 +34,16 @@ ANTHROPIC_API_KEY=sk-ant-...
 y vuelve a ejecutar `docker compose up -d`. Con un modelo local: `IA_PROVEEDOR=ollama`, `OLLAMA_MODELO=<modelo>`,
 `docker compose --profile ollama up -d` y `docker compose exec ollama ollama pull <modelo>`.
 
+**Voz** (dictado con faster-whisper y lectura en voz alta con Piper, todo en local y sin internet):
+
+```powershell
+docker compose --profile voz up -d --build   # construye la imagen de voz (~1,3 GB con los modelos)
+```
+
+El chat enseña el micrófono en cuanto el servicio de voz responde (`GET /api/capacidades`). Los navegadores solo
+dejan usar el micrófono en `localhost` o con HTTPS. Ver [ADR 0011](docs/decisiones/0011-servicio-de-voz.md) y
+[ADR 0013](docs/decisiones/0013-integracion-de-la-voz.md).
+
 ## Cómo funciona una sesión
 
 1. **Antes**: la API arma el contexto del tutor (nivel, errores activos más frecuentes, vocabulario que toca
@@ -45,7 +55,10 @@ y vuelve a ejecutar `docker compose up -d`. Con un modelo local: `IA_PROVEEDOR=o
    repetidos suben su contador; los que llevan 5 sesiones analizadas sin aparecer pasan a `superado`; las
    expresiones nuevas se convierten en tarjetas.
 4. **Evaluación**: prueba de nivel adaptativa por escrito al crear el perfil (reevaluación cada 30 días en la
-   fase 4). Comprensión y expresión oral quedan pendientes hasta que llegue la voz.
+   fase 4). La comprensión oral queda pendiente; la expresión oral solo se estima si contestas por voz.
+5. **Voz (opcional)**: dictas en vez de escribir; el texto aparece en la caja, editable, con las palabras que el
+   reconocimiento entendió con poca confianza marcadas, y el análisis añade notas prudentes de pronunciación. Cada
+   mensaje del tutor tiene «Escuchar», y «Leer respuestas en voz alta» lee cada respuesta nueva. El audio no se guarda.
 
 ## Desarrollo y pruebas
 

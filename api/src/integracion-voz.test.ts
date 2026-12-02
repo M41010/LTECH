@@ -59,7 +59,8 @@ describe("voz: transcripción, mensajes por voz, análisis y lectura en voz alta
     api.pedir(ruta, { cookie: lucia, ...opciones });
 
   /** Sube audio crudo, como la web. */
-  const transcribir = (sesionId: string, { audio = AUDIO, tipo = "audio/webm;codecs=opus", cookie = lucia, origen = ORIGEN } = {}) =>
+  type OpcionesAudio = { audio?: Buffer; tipo?: string; cookie?: string; origen?: string | null };
+  const transcribir = (sesionId: string, { audio = AUDIO, tipo = "audio/webm;codecs=opus", cookie = lucia, origen = ORIGEN }: OpcionesAudio = {}) =>
     fetch(`${api.url}/api/sesiones/${sesionId}/transcripcion`, {
       method: "POST",
       headers: { "content-type": tipo, cookie, ...(origen ? { origin: origen } : {}) },
