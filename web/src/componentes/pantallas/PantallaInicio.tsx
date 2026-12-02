@@ -1,13 +1,15 @@
 "use client";
 
-import { BookMarked, ChevronRight, Languages, Map as IconoMapa, Plus, Repeat, TriangleAlert } from "lucide-react";
+import { BookMarked, ChevronRight, Flame, Languages, Map as IconoMapa, Plus, Repeat, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useEnNavegador } from "@/cliente/useEnNavegador";
 import { useDetallePerfil, useErroresPerfil, useIdiomas, usePerfiles, useYo } from "@/cliente/consultas";
 import { fechaRelativa, NOMBRES_MODO, nombreIdioma, plural } from "@/cliente/formato";
 import { RUTAS } from "@/cliente/navegacion";
-import type { Idioma, Perfil } from "@/lib/tipos";
+import { textoRachaCorto } from "@/cliente/progreso";
+import type { PerfilConRacha } from "@/lib/progreso";
+import type { Idioma } from "@/lib/tipos";
 import { EnlaceBoton } from "../Boton";
 import { BotonSesionDeHoy } from "../BotonSesionDeHoy";
 import { Cargando, ErrorCarga, Hueco } from "../Estados";
@@ -55,7 +57,7 @@ function Dato({ icono, children, href }: { icono: ReactNode; children: ReactNode
   );
 }
 
-function TarjetaIdioma({ perfil, idiomas }: { perfil: Perfil; idiomas: Idioma[] | undefined }) {
+function TarjetaIdioma({ perfil, idiomas }: { perfil: PerfilConRacha; idiomas: Idioma[] | undefined }) {
   const detalle = useDetallePerfil(perfil.id);
   const activos = useErroresPerfil(perfil.id, "activo");
   const idioma = idiomas?.find((i) => i.codigo === perfil.idioma);
@@ -97,6 +99,10 @@ function TarjetaIdioma({ perfil, idiomas }: { perfil: Perfil; idiomas: Idioma[] 
             <NivelesPorDestreza niveles={perfil.niveles} compacto />
           )}
           <div className="flex flex-col border-t border-linea pt-3">
+            <Dato icono={<Flame aria-hidden className={`size-4 ${perfil.racha.actual ? "text-acento" : ""}`} />} href={RUTAS.progreso(perfil.id)}>
+              {textoRachaCorto(perfil.racha)}
+              <span className="text-tinta-suave"> · Ver tu progreso</span>
+            </Dato>
             {perfil.unidadActual && (
               <Dato icono={<IconoMapa aria-hidden className="size-4" />} href={RUTAS.curriculo(perfil.id)}>
                 <span className="text-tinta-suave">Unidad: </span>

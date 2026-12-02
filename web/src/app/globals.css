@@ -31,6 +31,23 @@
   --peligro-suave: #f8e7e3;
   --resalte: #f4e6bf;
   --resalte-tinta: #5c4200;
+
+  /*
+   * Gráficos (panel de progreso). Validados con el método de la skill dataviz contra la superficie de cada modo:
+   * - serie-1 / serie-2: categóricos (petróleo y terracota). Banda de luminosidad, croma ≥ 0,10, ΔE con
+   *   protanopía/deuteranopía ≥ 8 (16–17) y contraste ≥ 3:1 sobre la superficie. Una sola serie usa serie-1.
+   * - calor-1…4: rampa ordinal de un solo tono (más actividad, más intensa); el primer paso supera 2:1 sobre la
+   *   superficie. calor-0 es «sin actividad».
+   * - rejilla: líneas finas de los ejes, un paso por encima de la superficie.
+   */
+  --serie-1: #00879c;
+  --serie-2: #b5541f;
+  --calor-0: #efede7;
+  --calor-1: #7cc0ca;
+  --calor-2: #3f9fad;
+  --calor-3: #1a7b89;
+  --calor-4: #0f525c;
+  --rejilla: #e9e6de;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -55,6 +72,16 @@
     --peligro-suave: #33201c;
     --resalte: #3a3119;
     --resalte-tinta: #f1d68f;
+
+    /* Pasos propios del modo oscuro (no una inversión): en la rampa, más actividad es más clara. */
+    --serie-1: #22a5b1;
+    --serie-2: #e07f48;
+    --calor-0: #26292d;
+    --calor-1: #23585f;
+    --calor-2: #277f8a;
+    --calor-3: #33a3b0;
+    --calor-4: #7cd0d8;
+    --rejilla: #2a2d31;
   }
 }
 
@@ -78,6 +105,14 @@
   --color-aviso-suave: var(--aviso-suave);
   --color-peligro: var(--peligro);
   --color-peligro-suave: var(--peligro-suave);
+  --color-serie-1: var(--serie-1);
+  --color-serie-2: var(--serie-2);
+  --color-calor-0: var(--calor-0);
+  --color-calor-1: var(--calor-1);
+  --color-calor-2: var(--calor-2);
+  --color-calor-3: var(--calor-3);
+  --color-calor-4: var(--calor-4);
+  --color-rejilla: var(--rejilla);
   --color-resalte: var(--resalte);
   --color-resalte-tinta: var(--resalte-tinta);
 }

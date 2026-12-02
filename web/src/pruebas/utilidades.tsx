@@ -29,12 +29,25 @@ export const json = (cuerpo: unknown, estado = 200, cabeceras: Record<string, st
 type Respuesta = Response | (() => Response | Promise<Response>);
 
 /**
+ * La URL sin el parámetro `zona`: es la zona horaria del navegador, que cambia según la máquina que pasa las pruebas
+ * (`/api/perfiles?zona=Europe%2FMadrid` → `/api/perfiles`).
+ */
+export function sinZona(url: string): string {
+  const [ruta, query = ""] = url.split("?");
+  const parametros = new URLSearchParams(query);
+  parametros.delete("zona");
+  const resto = parametros.toString();
+  return resto ? `${ruta}?${resto}` : (ruta ?? "");
+}
+
+/**
  * `fetch` falso: `{ "GET /api/auth/estado-registro": json({ abierto: true }) }`. Una ruta sin respuesta
- * da 404 con el formato de la API. Devuelve el `vi.fn` para comprobar las llamadas.
+ * da 404 con el formato de la API. Devuelve el `vi.fn` para comprobar las llamadas. La clave no lleva `zona`
+ * (`sinZona`).
  */
 export function simularApi(rutas: Record<string, Respuesta>) {
   const fetchFalso = vi.fn(async (url: string, init?: RequestInit) => {
-    const clave = `${init?.method ?? "GET"} ${url}`;
+    const clave = `${init?.method ?? "GET"} ${sinZona(url)}`;
     const respuesta = rutas[clave];
     if (!respuesta) return json({ error: { codigo: "no_encontrado", mensaje: `Sin simular: ${clave}` } }, 404);
     return typeof respuesta === "function" ? respuesta() : respuesta.clone();

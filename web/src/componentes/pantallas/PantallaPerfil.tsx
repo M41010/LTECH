@@ -5,6 +5,7 @@ import {
   BookOpen,
   ChevronRight,
   ClipboardCheck,
+  Flame,
   Gauge,
   History,
   Map as IconoMapa,
@@ -33,6 +34,7 @@ import {
   plural,
 } from "@/cliente/formato";
 import { RUTAS } from "@/cliente/navegacion";
+import { textoRachaCorto } from "@/cliente/progreso";
 import { textoPlano } from "@/lib/enfasis";
 import { nivelGlobal } from "@/lib/mcer";
 import type { EstadoSesion, Sesion } from "@/lib/tipos";
@@ -247,6 +249,14 @@ export function PantallaPerfil({ perfilId }: { perfilId: string }) {
             {NOMBRES_MODO[perfil.modo].nombre}
             {perfil.fechaUltimaEvaluacion && ` · Última evaluación: ${fechaLarga(perfil.fechaUltimaEvaluacion)}`}
           </p>
+          <Link
+            href={RUTAS.progreso(perfilId)}
+            className="inline-flex items-center gap-1.5 self-start rounded-lg text-sm font-semibold text-acento-tinta hover:underline hover:underline-offset-4"
+          >
+            <Flame aria-hidden className="size-4" />
+            {detalle.data.racha ? `${textoRachaCorto(detalle.data.racha)} · ` : ""}Ver tu progreso
+            <ChevronRight aria-hidden className="size-4" />
+          </Link>
         </div>
         <BotonSesionDeHoy detalle={detalle.data} />
       </header>
