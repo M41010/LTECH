@@ -1,13 +1,19 @@
-# Contrato de la API (fase 1)
+# Contrato de la API
 
-Fuente de verdad entre `api/` y `web/`. Si cambia un endpoint, se cambia aquí en la misma PR.
+Fuente de verdad entre `api/`, `web/` y `movil/`. Si cambia un endpoint, se cambia aquí en la misma PR.
 
 - Base: `/api` (la web reenvía `/api/*` a la API con un rewrite de Next, así la cookie es del mismo origen).
 - JSON en UTF-8. Fechas en ISO 8601 (UTC). Identificadores: UUID en texto.
-- Autenticación: cookie `ltech_sesion` (`HttpOnly`, `SameSite=Lax`, `Path=/`). Con `COOKIE_SEGURA=1` (HTTPS) se llama
-  `__Host-ltech_sesion` y lleva `Secure`; la cookie sin prefijo no vale. Nada en la web depende del nombre.
+- Autenticación de la web: cookie `ltech_sesion` (`HttpOnly`, `SameSite=Lax`, `Path=/`). Con `COOKIE_SEGURA=1` (HTTPS) se
+  llama `__Host-ltech_sesion` y lleva `Secure`; la cookie sin prefijo no vale. Nada en la web depende del nombre.
+- Autenticación de la app: `Authorization: Bearer <token>`, con el token que devuelve `POST /api/auth/entrar` con
+  `cliente: "movil"` ([ADR 0014](decisiones/0014-sesiones-de-la-app.md)). Cada sesión solo vale por su vía (un token de
+  la app en la cookie, o uno de la web como `Bearer`, es `401 caducada`). Cookie y `Bearer` a la vez:
+  `400 autenticacion_ambigua`.
 - Las peticiones que cambian datos (`POST`, `PUT`, `PATCH`, `DELETE`) deben traer un `Origin` permitido
-  (`ORIGENES_PERMITIDOS`); si no, `403 origen_no_permitido`.
+  (`ORIGENES_PERMITIDOS`); si no, `403 origen_no_permitido`. Excepto las de la app: con `Authorization: Bearer` y sin
+  ninguna cabecera `Cookie` no se comprueba (no hay credenciales que el navegador mande solo, así que no hay CSRF), y
+  `POST /api/auth/entrar` con `cliente: "movil"` y sin cookies tampoco.
 
 ## Errores
 
@@ -19,7 +25,7 @@ Siempre con esta forma, y `mensaje` en español, concreto: qué ha pasado y qué
 
 | HTTP | `codigo` (ejemplos) |
 |---|---|
-| 400 | `datos_invalidos` (con `campos: { [campo]: mensaje }`), `audio_invalido` (grabación vacía o ilegible) |
+| 400 | `datos_invalidos` (con `campos: { [campo]: mensaje }`), `audio_invalido` (grabación vacía o ilegible), `autenticacion_ambigua` (cookie y `Bearer` a la vez) |
 | 401 | `sin_sesion`, `caducada`, `inactividad`, `credenciales_invalidas` |
 | 403 | `origen_no_permitido`, `registro_cerrado` |
 | 404 | `no_encontrado` (también si el recurso es de otro usuario o el id no es un UUID) |
@@ -94,11 +100,14 @@ Sin autenticación.
 | Método y ruta | Cuerpo | Respuesta |
 |---|---|---|
 | `POST /api/auth/registro` | `{ correo, nombre, contrasena }` | `201 { usuario }` + cookie. `403 registro_cerrado` si `REGISTRO_ABIERTO` no es `1` y ya hay algún usuario. |
-| `POST /api/auth/entrar` | `{ correo, contrasena }` | `200 { usuario }` + cookie. Si la petición traía una cookie de sesión, esa sesión se cierra (igual al registrarse). `429 demasiados_intentos` según el límite de intentos (ADR 0010). |
-| `POST /api/auth/salir` | — | `204`, borra la cookie y la sesión |
+| `POST /api/auth/entrar` | `{ correo, contrasena, cliente? }` (`"web"` por defecto o `"movil"`) | Web: `200 { usuario }` + cookie. App (`cliente: "movil"`): `200 { usuario, token }`, sin cookie y sin necesidad de `Origin` (si no trae cookies); el token se manda después como `Authorization: Bearer`. Si la petición traía una sesión (cookie o `Bearer`), esa sesión se cierra (igual al registrarse). `429 demasiados_intentos` según el límite de intentos (ADR 0010). |
+| `POST /api/auth/salir` | — | `204`: cierra la sesión de la petición (cookie o `Bearer`) y borra la cookie |
 | `POST /api/auth/salir-de-todo` | — | `204`: cierra **todas** las sesiones del usuario (en todos los dispositivos, esta incluida) y borra la cookie. `401` sin sesión. |
 | `GET /api/auth/yo` | — | `200 { usuario }` o `401` |
 | `GET /api/auth/estado-registro` | — | `200 { abierto: boolean }` (sin autenticación; la web decide si muestra «Crear cuenta») |
+
+Duración: la sesión caduca tras 30 días sin uso y, siempre, a los 90 días de entrar, tanto la de la web como la de la
+app (plazos por tipo, ADR 0014). El 401 lleva el motivo: `sin_sesion`, `caducada` o `inactividad`.
 
 Contraseña: mínimo 12 caracteres, que no esté en la lista de filtradas ni contenga el nombre o el correo.
 

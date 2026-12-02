@@ -2,10 +2,13 @@
  * Contraseñas, sesiones de usuario y protecciones de la autenticación (ADR 0004).
  *
  * - Contraseñas con scrypt (N=2^15, r=8, p=3), guardadas como `scrypt$N$r$p$sal$clave`.
- * - Sesión: token aleatorio de 32 bytes en la cookie `ltech_sesion`; en la base de datos, solo su SHA-256.
- *   Caduca tras 30 días sin uso y, siempre, a los 90 días de entrar. El uso se apunta como mucho cada minuto.
+ * - Sesión: token aleatorio de 32 bytes; en la base de datos, solo su SHA-256. La web lo lleva en la cookie
+ *   `ltech_sesion` y la app en `Authorization: Bearer` (ADR 0014). Cada sesión guarda su tipo (`web` o `movil`) y
+ *   solo vale por su vía. Caduca tras 30 días sin uso y, siempre, a los 90 días de entrar (`PLAZOS_SESION`, por
+ *   tipo). El uso se apunta como mucho cada minuto.
  * - Límite de intentos al entrar, en memoria, por (IP, correo), por IP y por correo (ADR 0010).
- * - Las peticiones que cambian datos exigen un `Origin` permitido.
+ * - Las peticiones que cambian datos exigen un `Origin` permitido, salvo las de la app: con `Bearer` y sin
+ *   cookies no hay credenciales que el navegador mande solo, así que no hay CSRF (ADR 0014).
  */
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
@@ -224,8 +227,23 @@ export const COOKIE_SESION = "ltech_sesion";
  */
 export const COOKIE_SESION_SEGURA = `__Host-${COOKIE_SESION}`;
 export const nombreCookieSesion = (segura: boolean): string => (segura ? COOKIE_SESION_SEGURA : COOKIE_SESION);
-export const DIAS_INACTIVIDAD = 30;
-export const DIAS_MAXIMOS = 90;
+/** Tipos de sesión: la de la web (cookie) y la de la app (`Authorization: Bearer`). Cada una solo vale por su vía. */
+export const TIPOS_SESION_AUTH = ["web", "movil"] as const;
+export type TipoSesionAuth = (typeof TIPOS_SESION_AUTH)[number];
+
+export type PlazosSesion = { diasInactividad: number; diasMaximos: number };
+/**
+ * Cuánto dura una sesión de cada tipo: tras `diasInactividad` sin uso y, siempre, a los `diasMaximos` de entrar. Hoy
+ * coinciden; el razonamiento está en el ADR 0014. El mensaje de `inactividad` ya va por tipo.
+ */
+export const PLAZOS_SESION: Readonly<Record<TipoSesionAuth, PlazosSesion>> = {
+  // Un navegador propio: la cookie es HttpOnly y SameSite=Lax.
+  web: { diasInactividad: 30, diasMaximos: 90 },
+  // El teléfono guarda el token en su almacén cifrado (SecureStore), solo en ese dispositivo.
+  movil: { diasInactividad: 30, diasMaximos: 90 },
+};
+export const DIAS_INACTIVIDAD = PLAZOS_SESION.web.diasInactividad;
+export const DIAS_MAXIMOS = PLAZOS_SESION.web.diasMaximos;
 /** El último uso se apunta como mucho una vez por minuto, para no escribir en cada petición. */
 export const SEGUNDOS_ENTRE_APUNTES = 60;
 /** Tras caducar, la sesión se guarda una semana más solo para poder decir por qué ya no vale. */
@@ -242,19 +260,23 @@ declare module "express-serve-static-core" {
 
 export const hashToken = (token: string): string => createHash("sha256").update(token).digest("hex");
 
-/** Crea una sesión y devuelve el token que va en la cookie (en la base de datos solo queda su hash). */
-export async function crearSesion(pool: Pick<Pool, "query">, usuarioId: string): Promise<string> {
+/**
+ * Crea una sesión del tipo indicado y devuelve su token: la web lo pone en la cookie y la app lo recibe en el
+ * cuerpo. En la base de datos solo queda su hash.
+ */
+export async function crearSesion(pool: Pick<Pool, "query">, usuarioId: string, tipo: TipoSesionAuth = "web"): Promise<string> {
   const token = randomBytes(32).toString("base64url");
   await pool.query(
-    `INSERT INTO sesiones_auth (token_hash, usuario_id, caduca_en)
-     VALUES ($1, $2, now() + make_interval(days => $3))`,
-    [hashToken(token), usuarioId, DIAS_MAXIMOS],
+    `INSERT INTO sesiones_auth (token_hash, usuario_id, tipo, caduca_en)
+     VALUES ($1, $2, $3, now() + make_interval(days => $4))`,
+    [hashToken(token), usuarioId, tipo, PLAZOS_SESION[tipo].diasMaximos],
   );
   return token;
 }
 
-export async function cerrarSesion(pool: Pick<Pool, "query">, token: string): Promise<void> {
-  await pool.query("DELETE FROM sesiones_auth WHERE token_hash = $1", [hashToken(token)]);
+/** Cierra la sesión de esa credencial; un token de la otra vía no cierra nada (como en `comprobarSesion`). */
+export async function cerrarSesion(pool: Pick<Pool, "query">, { token, tipo }: Credencial): Promise<void> {
+  await pool.query("DELETE FROM sesiones_auth WHERE token_hash = $1 AND tipo = $2", [hashToken(token), tipo]);
 }
 
 /** Cierra todas las sesiones del usuario (en todos los dispositivos). Devuelve cuántas había. */
@@ -269,7 +291,8 @@ export async function purgarSesionesCaducadas(pool: Pool): Promise<number> {
     `DELETE FROM sesiones_auth
      WHERE caduca_en <= now() - make_interval(days => $1)
         OR ultimo_uso <= now() - make_interval(days => $2)`,
-    [DIAS_CONSERVAR_CADUCADAS, DIAS_INACTIVIDAD + DIAS_CONSERVAR_CADUCADAS],
+    // Con la inactividad más larga de los tipos: una sesión de plazo más corto se borra algo más tarde, nada más.
+    [DIAS_CONSERVAR_CADUCADAS, Math.max(...TIPOS_SESION_AUTH.map((t) => PLAZOS_SESION[t].diasInactividad)) + DIAS_CONSERVAR_CADUCADAS],
   );
   return rowCount ?? 0;
 }
@@ -283,29 +306,61 @@ export function leerCookie(cabecera: string | undefined, nombre: string): string
   return undefined;
 }
 
+/** La forma de nuestros tokens: 32 bytes en base64url, 43 caracteres. */
+const FORMA_TOKEN = /^[A-Za-z0-9_-]{43}$/;
+
+/** El valor de `Authorization` si usa el esquema `Bearer` (sin comprobar su forma); undefined si no. */
+function bearerDe(req: Request): string | undefined {
+  const coincidencia = /^Bearer +(\S*) *$/i.exec(req.get("authorization") ?? "");
+  return coincidencia ? (coincidencia[1] ?? "") : undefined;
+}
+
+/** Si la petición trae `Authorization: Bearer …` (la vía de la app). */
+export const traeBearer = (req: Request): boolean => bearerDe(req) !== undefined;
+
+/** El token de una petición y la vía por la que llega, que decide qué tipo de sesión puede ser. */
+export type Credencial = { token: string; tipo: TipoSesionAuth };
+
 /**
- * Token de sesión de la petición, solo si tiene la forma de uno nuestro (43 caracteres base64url). El nombre de la
- * cookie lo fija `crearApp` en `app.locals.cookieSesion`: con HTTPS solo vale la `__Host-`.
+ * Credencial de la petición: la cookie de sesión (web) o `Authorization: Bearer` (app), solo si el token tiene la
+ * forma de uno nuestro. El nombre de la cookie lo fija `crearApp` en `app.locals.cookieSesion`: con HTTPS solo vale
+ * la `__Host-`. Con las dos a la vez, `400 autenticacion_ambigua`: no se adivina cuál quería usar.
  */
-export function tokenDePeticion(req: Request): string | undefined {
+export function credencialDePeticion(req: Request): Credencial | undefined {
   const nombre = (req.app.locals.cookieSesion as string | undefined) ?? COOKIE_SESION;
-  const token = leerCookie(req.headers.cookie, nombre);
-  return token && /^[A-Za-z0-9_-]{43}$/.test(token) ? token : undefined;
+  const cookie = leerCookie(req.headers.cookie, nombre);
+  const bearer = bearerDe(req);
+  if (cookie !== undefined && bearer !== undefined) {
+    registrarSeguridad("autenticacion_ambigua", { metodo: req.method, ruta: req.path });
+    throw new ErrorApi(
+      400,
+      "autenticacion_ambigua",
+      "La petición trae dos sesiones (cookie y cabecera Authorization). Manda solo una y vuelve a intentarlo.",
+    );
+  }
+  if (bearer !== undefined) return FORMA_TOKEN.test(bearer) ? { token: bearer, tipo: "movil" } : undefined;
+  return cookie && FORMA_TOKEN.test(cookie) ? { token: cookie, tipo: "web" } : undefined;
 }
 
 /** Por qué no hay sesión válida. Va como `codigo` en el 401. */
 export type FinSesion = "sin_sesion" | "caducada" | "inactividad";
-export const MENSAJES_FIN_SESION: Record<FinSesion, string> = {
-  sin_sesion: "Inicia sesión para continuar.",
-  caducada: "Tu sesión ha caducado. Vuelve a entrar.",
-  inactividad: "Tu sesión se ha cerrado tras 30 días sin usarla. Vuelve a entrar.",
-};
+export function mensajeFinSesion(fin: FinSesion, tipo: TipoSesionAuth = "web"): string {
+  if (fin === "sin_sesion") return "Inicia sesión para continuar.";
+  if (fin === "caducada") return "Tu sesión ha caducado. Vuelve a entrar.";
+  return `Tu sesión se ha cerrado tras ${PLAZOS_SESION[tipo].diasInactividad} días sin usarla. Vuelve a entrar.`;
+}
 
-export type ComprobacionSesion = { usuario: UsuarioSesion; fin?: undefined } | { usuario?: undefined; fin: FinSesion };
+export type ComprobacionSesion =
+  | { usuario: UsuarioSesion; fin?: undefined; tipo: TipoSesionAuth }
+  | { usuario?: undefined; fin: FinSesion; tipo: TipoSesionAuth };
 
-/** Comprueba el token y, si hace más de un minuto del último apunte, apunta este uso. */
-export async function comprobarSesion(pool: Pool, token: string | undefined): Promise<ComprobacionSesion> {
-  if (!token) return { fin: "sin_sesion" };
+/**
+ * Comprueba la credencial y, si hace más de un minuto del último apunte, apunta este uso. Una sesión solo vale por
+ * su vía: el token de la app en una cookie, o el de la web como `Bearer`, es como un token que no existe.
+ */
+export async function comprobarSesion(pool: Pool, credencial: Credencial | undefined): Promise<ComprobacionSesion> {
+  if (!credencial) return { fin: "sin_sesion", tipo: "web" };
+  const { token, tipo } = credencial;
   const tokenHash = hashToken(token);
   const { rows } = await pool.query<{
     id: string; correo: string; nombre: string; creado_en: Date;
@@ -316,13 +371,13 @@ export async function comprobarSesion(pool: Pool, token: string | undefined): Pr
        s.ultimo_uso <= now() - make_interval(days => $2) AS inactiva,
        s.ultimo_uso <= now() - make_interval(secs => $3) AS apuntar
      FROM sesiones_auth s JOIN usuarios u ON u.id = s.usuario_id
-     WHERE s.token_hash = $1`,
-    [tokenHash, DIAS_INACTIVIDAD, SEGUNDOS_ENTRE_APUNTES],
+     WHERE s.token_hash = $1 AND s.tipo = $4`,
+    [tokenHash, PLAZOS_SESION[tipo].diasInactividad, SEGUNDOS_ENTRE_APUNTES, tipo],
   );
   const fila = rows[0];
-  // Un token que no está: cerrada, de una cuenta borrada o purgada tras caducar hace tiempo.
-  if (!fila || fila.caducada) return { fin: "caducada" };
-  if (fila.inactiva) return { fin: "inactividad" };
+  // Un token que no está: cerrada, de una cuenta borrada, purgada tras caducar hace tiempo o de la otra vía.
+  if (!fila || fila.caducada) return { fin: "caducada", tipo };
+  if (fila.inactiva) return { fin: "inactividad", tipo };
   if (fila.apuntar) {
     // La condición repetida evita que varias peticiones a la vez escriban todas.
     await pool.query(
@@ -331,18 +386,18 @@ export async function comprobarSesion(pool: Pool, token: string | undefined): Pr
       [tokenHash, SEGUNDOS_ENTRE_APUNTES],
     );
   }
-  return { usuario: { id: fila.id, correo: fila.correo, nombre: fila.nombre, creadoEn: fila.creado_en.toISOString() } };
+  return { usuario: { id: fila.id, correo: fila.correo, nombre: fila.nombre, creadoEn: fila.creado_en.toISOString() }, tipo };
 }
 
-export function errorFinSesion(fin: FinSesion): ErrorApi {
-  return new ErrorApi(401, fin, MENSAJES_FIN_SESION[fin]);
+export function errorFinSesion(fin: FinSesion, tipo: TipoSesionAuth = "web"): ErrorApi {
+  return new ErrorApi(401, fin, mensajeFinSesion(fin, tipo));
 }
 
 /** Exige una sesión válida y deja el usuario en `req.usuario`; si no, 401 con el motivo. */
 export function requiereSesion(pool: Pool): RequestHandler {
   return async (req, _res, next) => {
-    const comprobacion = await comprobarSesion(pool, tokenDePeticion(req));
-    if (!comprobacion.usuario) throw errorFinSesion(comprobacion.fin);
+    const comprobacion = await comprobarSesion(pool, credencialDePeticion(req));
+    if (!comprobacion.usuario) throw errorFinSesion(comprobacion.fin, comprobacion.tipo);
     req.usuario = comprobacion.usuario;
     next();
   };
@@ -361,25 +416,43 @@ export function usuarioDe(req: Request): UsuarioSesion {
 const METODOS_SEGUROS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 /**
+ * Si la petición no lleva credenciales que un navegador mande por su cuenta: sin cabecera `Cookie` y con
+ * `Authorization: Bearer`. Es la vía de la app. Un navegador nunca añade `Authorization` a una petición hacia otro
+ * origen sin una comprobación previa (CORS) que la API no aprueba, así que quien la manda ya tiene el token: no hay
+ * nada que falsificar (CSRF) y el `Origin` no protege de nada (ADR 0014). Con cualquier cookie sí se comprueba: hay
+ * un navegador de por medio.
+ */
+export const sinCredencialesAmbientales = (req: Request): boolean => req.headers.cookie === undefined && traeBearer(req);
+
+/** Lanza `403 origen_no_permitido` si la petición no trae un `Origin` de la lista. */
+export function exigirOrigen(req: Request, permitidos: ReadonlySet<string>): void {
+  const origen = req.get("origin");
+  if (origen && permitidos.has(origen)) return;
+  registrarSeguridad("origen_rechazado", { metodo: req.method, ruta: req.path, origen: origen ?? "ninguno" });
+  throw new ErrorApi(
+    403,
+    "origen_no_permitido",
+    "Esta petición no viene de la web de LTECH. Abre la aplicación desde su dirección habitual y vuelve a intentarlo.",
+  );
+}
+
+/** `POST /api/auth/entrar` sin cookies comprueba el origen en la propia ruta: la app entra sin `Origin`. */
+export const RUTA_ENTRAR = "/api/auth/entrar";
+
+/**
  * Las peticiones que cambian datos solo se aceptan con un `Origin` de la lista: otra página abierta en el
  * mismo navegador no puede usarlas aunque la cookie viaje. Se suma a `SameSite=Lax` como segunda barrera.
  * Sin `Origin` tampoco: los navegadores lo mandan siempre en POST, PUT, PATCH y DELETE.
+ *
+ * Excepciones (ADR 0014): las de la app (`sinCredencialesAmbientales`) y `POST /api/auth/entrar` sin cookies, que
+ * decide la ruta según el cliente (con `exigirOrigen` si no es la app).
  */
 export function comprobarOrigen(origenesPermitidos: readonly string[]): RequestHandler {
   const permitidos = new Set(origenesPermitidos);
   return (req: Request, _res: Response, next: NextFunction) => {
-    if (METODOS_SEGUROS.has(req.method)) {
-      next();
-      return;
-    }
-    const origen = req.get("origin");
-    if (!origen || !permitidos.has(origen)) {
-      registrarSeguridad("origen_rechazado", { metodo: req.method, ruta: req.path, origen: origen ?? "ninguno" });
-      throw new ErrorApi(
-        403,
-        "origen_no_permitido",
-        "Esta petición no viene de la web de LTECH. Abre la aplicación desde su dirección habitual y vuelve a intentarlo.",
-      );
+    const entrarSinCookies = req.method === "POST" && req.path === RUTA_ENTRAR && req.headers.cookie === undefined;
+    if (!METODOS_SEGUROS.has(req.method) && !sinCredencialesAmbientales(req) && !entrarSinCookies) {
+      exigirOrigen(req, permitidos);
     }
     next();
   };

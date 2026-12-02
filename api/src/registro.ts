@@ -17,6 +17,7 @@ export type EventoSeguridad =
   | "cuenta_creada"
   | "registro_rechazado"
   | "origen_rechazado"
+  | "autenticacion_ambigua"
   | "sesiones_cerradas";
 
 /** Etiqueta HKDF de la clave de las huellas: derivada de CLAVE_CIFRADO, distinta de la de cifrado. */

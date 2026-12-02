@@ -1,10 +1,44 @@
-# movil/ (fase 2, todavía sin código)
+# movil/
 
-App Expo (SDK 58) + Expo Router + React Native, con las rutas en `src/app/`.
+App Expo (SDK 58) + Expo Router + React Native, con las rutas en `src/app/`. Cómo arrancarla: `README.md`.
 
-- **Expo ha cambiado mucho: no te fíes de lo que recuerdes.** Lee `https://docs.expo.dev/llms.txt` antes de
-  escribir código.
-- Las dependencias se instalan siempre con `npx expo install`, nunca sueltas con `npm install`.
+- **Expo ha cambiado mucho: no te fíes de lo que recuerdes.** Lee `https://docs.expo.dev/llms.txt` (y la versión de
+  la documentación del SDK de `package.json`) antes de escribir código.
+- Las dependencias se instalan siempre con `npx expo install`, nunca sueltas con `npm install` (lo que fija Expo se
+  sube con el SDK: `npx expo install --fix` y `npx expo-doctor`, como en ATIAS). `typescript` y `@types/react` van en
+  la versión que pide `expo-doctor`.
 - La lógica pura se importa del núcleo de la web como `@nucleo/…` (`metro.config.js` resuelve el alias a
-  `../web/src/lib`, igual que en ATIAS). No se copia.
-- Alcance previsto: sesión diaria (texto y voz), recordatorio diario y repaso de tarjetas.
+  `../web/src/lib`; `tsconfig.json` y `vitest.config.mts` tienen el mismo). No se copia.
+
+```powershell
+npm ci
+npm start          # expo start (Expo Go o build de desarrollo)
+npm run web        # versión web, solo para desarrollar
+npm run lint       # expo lint
+npm run tipos      # tsc --noEmit
+npm test           # vitest run (src/logica)
+npx expo-doctor
+```
+
+## Estructura
+
+- `src/app/`: rutas. `_layout.tsx` (fuentes, TanStack Query, sesión y `Stack.Protected`), `entrar.tsx`, `servidor.tsx`,
+  `(app)/` (pestañas «Hoy» y «Ajustes»), `sesion/[id].tsx` (chat), `resumen/[id].tsx` y `repaso/[perfilId].tsx`.
+- `src/logica/`: **todo lo que no es React**, con pruebas de Vitest: `api.ts` (cliente con `Authorization: Bearer` y
+  `fetch` inyectado, errores tipados), `sse.ts` (analizador SSE incremental y eventos del tutor, con y sin streaming),
+  `chat.ts` y `repaso.ts` (reducers), `recordatorio.ts` (ajustes, texto y permiso), `url.ts` (dirección del servidor)
+  e `inicio.ts` (sesión de hoy, racha, textos).
+- `src/sesion.tsx`: servidor, token (en SecureStore) y cliente de la API para toda la app. `src/consultas.ts`: hooks de
+  TanStack Query. `src/recordatorio.ts`: `expo-notifications`. `src/almacen.ts`: SecureStore (web: `localStorage`).
+- `src/ui/`: piezas comunes (`basicos.tsx`) y `TextoRico.tsx` (Markdown seguro y énfasis del núcleo).
+- `src/tema.ts`: colores de la web en claro y oscuro (`useTema`), letras, tamaños y `PULSABLE` (48).
+
+## Reglas
+
+- La sesión va en `Authorization: Bearer`, nunca en cookies (`credentials: "omit"`), y el token solo en SecureStore
+  (ADR 0014). Nada de tokens, mensajes ni tareas en `console.log`.
+- Fuera de desarrollo, solo `https://` (`logica/url.ts`).
+- Colores solo de `useTema()`; texto del tutor siempre con `TextoRico` o `Enfasis` (nunca HTML).
+- Accesible: `accessibilityRole` y `accessibilityLabel` en todo lo que se pulsa, áreas táctiles de 48 o más, errores
+  con `accessibilityRole="alert"`. Confirmaciones dentro de la pantalla (no `Alert.alert`, que no existe en la web).
+- Lo que se pueda probar sin teléfono va en `src/logica/` con su `*.test.ts`.

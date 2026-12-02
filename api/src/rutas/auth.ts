@@ -7,16 +7,18 @@ import {
   cerrarSesion,
   comprobarSesion,
   cerrarTodasLasSesiones,
+  credencialDePeticion,
   nombreCookieSesion,
   crearSesion,
   DIAS_MAXIMOS,
   errorFinSesion,
+  exigirOrigen,
   hashContrasena,
   type LimitadorIntentos,
   MINUTOS_BLOQUEO,
   normalizarCorreo,
   obtenerHashFicticio,
-  tokenDePeticion,
+  type TipoSesionAuth,
   type UsuarioSesion,
   verificarContrasena,
 } from "../auth.js";
@@ -51,9 +53,11 @@ const esquemaRegistro = z.object({
 });
 
 // Al entrar no se valida el formato del correo: un correo mal escrito es simplemente uno que no existe.
+// `cliente: "movil"` (la app): el token va en el cuerpo y no hay cookie (ADR 0014). Sin indicar, la web.
 const esquemaEntrar = z.object({
   correo: z.string({ error: "Indica tu correo." }).trim().min(1, "Indica tu correo.").max(254, "El correo es demasiado largo."),
   contrasena,
+  cliente: z.enum(["web", "movil"], { error: "El cliente debe ser «web» o «movil»." }).default("web"),
 });
 
 /** IP del cliente: la real si llega de la web (PROXIES_DE_CONFIANZA, ADR 0010), sin el `::ffff:` de una IPv4. */
@@ -72,10 +76,13 @@ export type OpcionesAuth = {
   limitador: LimitadorIntentos;
   registroAbierto: boolean;
   cookieSegura: boolean;
+  /** Para `POST /entrar` desde la web, que comprueba el `Origin` aquí (ver `comprobarOrigen`). */
+  origenesPermitidos: readonly string[];
 };
 
-export function crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura }: OpcionesAuth): Router {
+export function crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura, origenesPermitidos }: OpcionesAuth): Router {
   const router = express.Router();
+  const permitidos = new Set(origenesPermitidos);
   const opcionesCookie: CookieOptions = { httpOnly: true, sameSite: "lax", secure: cookieSegura, path: "/" };
   // Con HTTPS, __Host-ltech_sesion (ver nombreCookieSesion).
   const nombreCookie = nombreCookieSesion(cookieSegura);
@@ -88,7 +95,7 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura 
    * queda un token válido huérfano que nadie va a usar (y que alguien podría haber copiado).
    */
   const revocarAnterior = async (req: Request) => {
-    const anterior = tokenDePeticion(req);
+    const anterior = credencialDePeticion(req);
     if (anterior) await cerrarSesion(pool, anterior);
   };
 
@@ -145,6 +152,13 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura 
 
   router.post("/entrar", async (req: Request, res) => {
     const datos = validar(esquemaEntrar, req.body);
+    const tipo: TipoSesionAuth = datos.cliente;
+    /*
+     * La app entra sin `Origin` y sin cookies: el token vuelve en el cuerpo, que otra web no puede leer, y no se
+     * crea ninguna credencial que el navegador vaya a mandar solo, así que no hay CSRF de inicio de sesión. Con
+     * cookies hay un navegador de por medio y se exige, como en la web (ADR 0014).
+     */
+    if (tipo === "web" || req.headers.cookie !== undefined) exigirOrigen(req, permitidos);
     const email = normalizarCorreo(datos.correo);
     const ip = ipDe(req);
     const evento = { cuenta: huellaCorreo(email), ip };
@@ -176,23 +190,29 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura 
     }
     limitador.acertar(email, ip);
     await revocarAnterior(req);
-    const token = await crearSesion(pool, fila.id);
-    registrarSeguridad("acceso_correcto", { ...evento, usuario: fila.id });
+    const token = await crearSesion(pool, fila.id, tipo);
+    registrarSeguridad("acceso_correcto", { ...evento, usuario: fila.id, cliente: tipo });
+    if (tipo === "movil") {
+      // La app lo guarda en el almacén cifrado del teléfono y lo manda como `Authorization: Bearer`.
+      res.json({ usuario: aUsuario(fila), token });
+      return;
+    }
     ponerCookie(res, token);
     res.json({ usuario: aUsuario(fila) });
   });
 
+  /** Cierra la sesión de la petición (cookie o `Bearer`). Sin sesión válida también responde 204. */
   router.post("/salir", async (req, res) => {
-    const token = tokenDePeticion(req);
-    if (token) await cerrarSesion(pool, token);
+    const credencial = credencialDePeticion(req);
+    if (credencial) await cerrarSesion(pool, credencial);
     res.clearCookie(nombreCookie, opcionesCookie);
     res.status(204).end();
   });
 
   /** Cierra todas las sesiones del usuario, en todos los dispositivos (también esta). */
   router.post("/salir-de-todo", async (req, res) => {
-    const comprobacion = await comprobarSesion(pool, tokenDePeticion(req));
-    if (!comprobacion.usuario) throw errorFinSesion(comprobacion.fin);
+    const comprobacion = await comprobarSesion(pool, credencialDePeticion(req));
+    if (!comprobacion.usuario) throw errorFinSesion(comprobacion.fin, comprobacion.tipo);
     const cerradas = await cerrarTodasLasSesiones(pool, comprobacion.usuario.id);
     registrarSeguridad("sesiones_cerradas", { usuario: comprobacion.usuario.id, cerradas });
     res.clearCookie(nombreCookie, opcionesCookie);
@@ -200,8 +220,8 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura 
   });
 
   router.get("/yo", async (req, res) => {
-    const comprobacion = await comprobarSesion(pool, tokenDePeticion(req));
-    if (!comprobacion.usuario) throw errorFinSesion(comprobacion.fin);
+    const comprobacion = await comprobarSesion(pool, credencialDePeticion(req));
+    if (!comprobacion.usuario) throw errorFinSesion(comprobacion.fin, comprobacion.tipo);
     res.json({ usuario: comprobacion.usuario });
   });
 

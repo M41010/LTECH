@@ -83,6 +83,12 @@ Decisiones: [docs/decisiones/](docs/decisiones/) · Seguridad y privacidad: [SEC
      diálogo) seguida de práctica guiada; el análisis decide si se cumplieron los objetivos y pasa a la siguiente
      unidad. En inglés, las unidades eligen el registro que se practica.
 2. Voz (faster-whisper + Piper) y app móvil (Expo) con la sesión diaria y recordatorio.
+   - **App móvil (hecho)**: Expo SDK 58 (`movil/`). Inicio con el nivel, la racha, «Sesión de hoy» y los repasos
+     pendientes de cada idioma; la sesión de texto con el tutor en streaming (SSE con `expo/fetch`), reenviar tras un
+     fallo y el resumen al terminar; el repaso FSRS con botones grandes; y un recordatorio diario **local** a la hora
+     que elijas, con la tarea de tu última sesión. La sesión es un token `Bearer` guardado en el almacén cifrado del
+     teléfono, con su tipo, y sin comprobación de `Origin` solo cuando no hay cookies (sin credenciales ambientales
+     no hay CSRF): ADR 0014.
 3. Currículo completo de italiano, francés y alemán y panel de progreso.
    - **Panel de progreso (hecho)**: racha de días (actual y máxima, contada en tu zona horaria), mapa de actividad
      de 90 días, nivel por destreza en el tiempo (escalón A1–C2), errores activos y superados por semana, categorías
