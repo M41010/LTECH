@@ -58,17 +58,20 @@ export function unidadTrasCompletar<T extends Unidad>(unidades: readonly T[], pr
 export interface DatosRecomendacion {
   modo: Modo;
   evaluacionPendiente: boolean;
+  /** Toca la reevaluación periódica (`reevaluacion.ts`, ADR 0015). Sin indicar, no. */
+  reevaluacionPendiente?: boolean;
   /** Estado de la unidad actual; `null` si el perfil no tiene unidad. */
   estadoUnidadActual: EstadoUnidad | null;
 }
 
 /**
- * «La sesión de hoy»: la evaluación mientras no se haya terminado ninguna; después, en `desde_cero`, la lección de
- * la unidad actual mientras no esté completada (manda el currículo); en el resto (perfeccionamiento, o con el
- * currículo terminado), una conversación. El otro tipo siempre se puede elegir a mano.
+ * «La sesión de hoy»: la evaluación mientras no se haya terminado ninguna o cuando toca la reevaluación periódica
+ * (antes que la lección: ADR 0015; se puede posponer una semana); después, en `desde_cero`, la lección de la unidad
+ * actual mientras no esté completada (manda el currículo); en el resto (perfeccionamiento, o con el currículo
+ * terminado), una conversación. El otro tipo siempre se puede elegir a mano.
  */
-export function recomendarSesion({ modo, evaluacionPendiente, estadoUnidadActual }: DatosRecomendacion): TipoSesion {
-  if (evaluacionPendiente) return "evaluacion";
+export function recomendarSesion({ modo, evaluacionPendiente, reevaluacionPendiente = false, estadoUnidadActual }: DatosRecomendacion): TipoSesion {
+  if (evaluacionPendiente || reevaluacionPendiente) return "evaluacion";
   if (modo === "desde_cero" && estadoUnidadActual !== null && estadoUnidadActual !== "completada") return "leccion";
   return "conversacion";
 }

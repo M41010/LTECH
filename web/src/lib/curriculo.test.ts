@@ -115,6 +115,14 @@ describe("recomendarSesion", () => {
     expect(recomendarSesion({ ...desdeCero, estadoUnidadActual: null })).toBe("conversacion");
   });
 
+  it("la reevaluación periódica, cuando toca, antes que la lección o la conversación", () => {
+    expect(recomendarSesion({ ...desdeCero, reevaluacionPendiente: true, estadoUnidadActual: "en_curso" })).toBe("evaluacion");
+    expect(recomendarSesion({ modo: "perfeccionamiento", evaluacionPendiente: false, reevaluacionPendiente: true, estadoUnidadActual: null })).toBe(
+      "evaluacion",
+    );
+    expect(recomendarSesion({ ...desdeCero, reevaluacionPendiente: false, estadoUnidadActual: "en_curso" })).toBe("leccion");
+  });
+
   it("perfeccionamiento: conversación aunque tenga una unidad en curso", () => {
     expect(recomendarSesion({ modo: "perfeccionamiento", evaluacionPendiente: false, estadoUnidadActual: "en_curso" })).toBe(
       "conversacion",

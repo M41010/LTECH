@@ -36,6 +36,8 @@ const perfil = (actual: UnidadCurriculo, tipo: "leccion" | "conversacion" = "lec
     nivelGlobal: "A1",
     fechaUltimaEvaluacion: "2026-11-30T10:00:00Z",
     evaluacionPendiente: false,
+    reevaluacionPendiente: false,
+    proximaReevaluacion: null,
     unidadActual: { ...resumen, estado: actual.estado },
     sesionRecomendada: { tipo, unidad: tipo === "leccion" ? resumen : null },
     creadoEn: "2026-11-30T10:00:00Z",
@@ -96,6 +98,32 @@ describe("BotonSesionDeHoy", () => {
     await usuario.click(screen.getByRole("button", { name: "O haz una conversación libre" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/sesion/s9"));
     expect(cuerpoDeLlamada(fetchFalso, 0)).toEqual({ perfilId: "p1", tipo: "conversacion" });
+  });
+
+  it("si toca la reevaluación: aviso con «Empezar», «Recordármelo en una semana» y la lección como alternativa", async () => {
+    const usuario = userEvent.setup();
+    const haceUnMes = new Date(Date.now() - 31 * 86_400_000).toISOString();
+    const reevaluar: Perfil = {
+      ...perfil(UNIDADES[1] as UnidadCurriculo),
+      fechaUltimaEvaluacion: haceUnMes,
+      reevaluacionPendiente: true,
+      sesionRecomendada: { tipo: "evaluacion", unidad: null },
+    };
+    const fetchFalso = simularApi({
+      "POST /api/perfiles/p1/reevaluacion/posponer": json({ perfil: { ...reevaluar, reevaluacionPendiente: false } }),
+      "POST /api/sesiones": json({ sesion: { id: "s7", perfilId: "p1", tipo: "evaluacion" }, mensajes: [] }, 201),
+    });
+    pintar(<BotonSesionDeHoy detalle={detalle(reevaluar)} />);
+    expect(screen.getByRole("heading", { name: "Ha pasado un mes: ¿vemos cuánto has avanzado?" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "O haz la lección: Números" })).toBeTruthy();
+
+    await usuario.click(screen.getByRole("button", { name: "Recordármelo en una semana" }));
+    await waitFor(() => expect(fetchFalso.mock.calls.some(([url, init]) => url === "/api/perfiles/p1/reevaluacion/posponer" && init?.method === "POST")).toBe(true));
+
+    await usuario.click(screen.getByRole("button", { name: "Empezar" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/sesion/s7"));
+    const abrir = fetchFalso.mock.calls.findIndex(([url]) => url === "/api/sesiones");
+    expect(cuerpoDeLlamada(fetchFalso, abrir)).toEqual({ perfilId: "p1", tipo: "evaluacion" });
   });
 
   it("en perfeccionamiento toca conversación y la lección es la alternativa", () => {

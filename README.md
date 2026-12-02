@@ -24,8 +24,9 @@ Adding a language is data, not code: one JSON file with its error categories and
 3. **After** — a second model call analyses the transcript and returns **schema-validated JSON**: mistakes
    (each with a stable pattern key), new expressions, strengths, a summary and tomorrow's task. Repeated mistakes
    bump their counter; mistakes absent for 5 analysed sessions become *overcome*; new expressions become flashcards.
-4. **Assessment** — an adaptive written placement test when you create a profile (reassessment every 30 days in
-   phase 4). Listening stays *pending*; speaking is estimated only if you answer by voice.
+4. **Assessment** — an adaptive written placement test when you create a profile, and a **reassessment every 30
+   days** (configurable; snooze it for a week or take it early) that starts from your previous levels and shows what
+   changed, skill by skill, with examples. Listening stays *pending*; speaking is estimated only if you answer by voice.
 5. **Voice (optional)** — dictate instead of typing: the transcript lands in the text box, editable, with the
    words the recogniser was unsure about highlighted; the analysis adds cautious pronunciation notes from them. Every
    tutor message has a *Listen* button, and *Read replies aloud* plays each new reply. Audio is never stored.
@@ -135,6 +136,12 @@ The codebase, commits and docs are in Spanish (the author's working language); t
      with the keyboard, and a data table behind every chart. Every number comes from plain SQL over unencrypted
      columns: nothing is decrypted to count.
 4. Monthly reassessment and multi-user readiness.
+   - **Monthly reassessment (done)** — 30 days after the last assessment (`REEVALUACION_DIAS`), today's session
+     becomes the reassessment, with a "Start" / "Remind me in a week" prompt on the web and the app (it can also be
+     taken early). The examiner starts from your previous levels; the result compares each skill before → now
+     (up / same / down, shown with arrows and words, not colour alone) with an encrypted comment that quotes the
+     test, and the progress dashboard marks reassessments apart from the placement test. Deleting a reassessment
+     restores the previous levels — see ADR 0015.
 
 ## License
 

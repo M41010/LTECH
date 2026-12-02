@@ -18,6 +18,46 @@ const nivelEn = (p: PuntoNivel, s: SerieNivel) => (s === "global" ? p.global : p
 const tipoEvaluacion = (p: PuntoNivel) => (p.tipo === "inicial" ? "Evaluación inicial" : "Reevaluación");
 
 /**
+ * La marca de cada evaluación: círculo lleno la inicial y rombo hueco cada reevaluación (ADR 0015). Se distinguen
+ * por la forma, no por el color (un solo tono para todo el gráfico).
+ */
+function Marca({ punto, cx, cy, activa }: { punto: PuntoNivel; cx: number; cy: number; activa: boolean }) {
+  if (punto.tipo === "inicial") {
+    return <circle cx={cx} cy={cy} r={activa ? 5 : 4} fill="var(--serie-1)" stroke="var(--superficie)" strokeWidth={2} />;
+  }
+  const r = activa ? 6 : 5;
+  return (
+    <path
+      d={`M${cx},${cy - r} L${cx + r},${cy} L${cx},${cy + r} L${cx - r},${cy} Z`}
+      fill="var(--superficie)"
+      stroke="var(--serie-1)"
+      strokeWidth={2}
+      strokeLinejoin="round"
+    />
+  );
+}
+
+/** Leyenda de las marcas, con las mismas formas que el gráfico. */
+function LeyendaMarcas() {
+  return (
+    <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-tinta-suave">
+      <span className="inline-flex items-center gap-1.5">
+        <svg width={12} height={12} aria-hidden>
+          <circle cx={6} cy={6} r={4.5} fill="var(--serie-1)" />
+        </svg>
+        Evaluación inicial
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <svg width={14} height={14} aria-hidden>
+          <path d="M7,1.5 L12.5,7 L7,12.5 L1.5,7 Z" fill="var(--superficie)" stroke="var(--serie-1)" strokeWidth={2} strokeLinejoin="round" />
+        </svg>
+        Reevaluación
+      </span>
+    </p>
+  );
+}
+
+/**
  * Un panel (múltiplo pequeño) por serie: el nivel como escalón en el tiempo, con los seis niveles del MCER en el
  * eje (A1 abajo, C2 arriba). Un solo tono para todas: cada panel es una serie y su título la nombra.
  */
@@ -78,15 +118,7 @@ function PanelNivel({ serie, puntos, inicio, fin }: { serie: SerieNivel; puntos:
           )}
           <path d={camino} fill="none" stroke="var(--serie-1)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
           {tramos.map((t, i) => (
-            <circle
-              key={t.punto.fecha}
-              cx={x(t.desde)}
-              cy={y(t.indice)}
-              r={i === activo ? 5 : 4}
-              fill="var(--serie-1)"
-              stroke="var(--superficie)"
-              strokeWidth={2}
-            />
+            <Marca key={t.punto.fecha} punto={t.punto} cx={x(t.desde)} cy={y(t.indice)} activa={i === activo} />
           ))}
         </svg>
         {tramoActivo && activo !== null && (
@@ -115,6 +147,7 @@ export function GraficoNiveles({ puntos, desde, hoy }: { puntos: PuntoNivel[]; d
 
   return (
     <div className="flex flex-col gap-4">
+      {puntos.some((p) => p.tipo === "reevaluacion") && <LeyendaMarcas />}
       <div className="grid gap-4 sm:grid-cols-2">
         {series.map((s) => (
           <PanelNivel key={s} serie={s} puntos={puntos} inicio={inicio} fin={fin} />

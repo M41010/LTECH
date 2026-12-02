@@ -2,13 +2,27 @@
  * Decisiones de la interfaz que no dependen de React: qué hace «Sesión de hoy» y qué evaluación
  * corresponde a una sesión. Puras, para probarlas sin navegador.
  */
+import { recomendarSesion } from "@/lib/curriculo";
 import type { Evaluacion, Perfil, Sesion, TipoSesion, UnidadResumen } from "@/lib/tipos";
 
 export type AccionAbrir = { tipo: "abrir"; tipoSesion: TipoSesion; etiqueta: string; descripcion: string };
 
 export type AccionSesionDeHoy = { tipo: "continuar"; sesionId: string; etiqueta: string; descripcion: string } | AccionAbrir;
 
-type PerfilSesionDeHoy = Pick<Perfil, "evaluacionPendiente" | "sesionRecomendada" | "unidadActual">;
+type PerfilSesionDeHoy = Pick<Perfil, "evaluacionPendiente" | "sesionRecomendada" | "unidadActual"> &
+  Partial<Pick<Perfil, "reevaluacionPendiente" | "modo">>;
+
+/** La reevaluación periódica (ADR 0015): toca y es lo que recomienda la API. */
+export const tocaReevaluacion = (perfil: PerfilSesionDeHoy): boolean =>
+  Boolean(perfil.reevaluacionPendiente) && !perfil.evaluacionPendiente && perfil.sesionRecomendada.tipo === "evaluacion";
+
+/** Abrir la reevaluación (también antes de tiempo, desde el perfil). */
+export const ACCION_REEVALUACION: AccionAbrir = {
+  tipo: "abrir",
+  tipoSesion: "evaluacion",
+  etiqueta: "Empezar la reevaluación",
+  descripcion: "Una conversación corta con el tutor para ver cuánto has avanzado desde la última evaluación.",
+};
 
 const CONTINUAR: Record<TipoSesion, { etiqueta: string; descripcion: string }> = {
   evaluacion: { etiqueta: "Continuar la evaluación", descripcion: "Tienes la evaluación a medias: sigue donde la dejaste." },
@@ -52,16 +66,26 @@ export function accionAbrir(tipoSesion: TipoSesion, unidad: Pick<UnidadResumen, 
  */
 export function accionSesionDeHoy(perfil: PerfilSesionDeHoy, sesionEnCurso: Pick<Sesion, "id" | "tipo"> | null): AccionSesionDeHoy {
   if (sesionEnCurso) return { tipo: "continuar", sesionId: sesionEnCurso.id, ...CONTINUAR[sesionEnCurso.tipo] };
+  if (tocaReevaluacion(perfil)) return ACCION_REEVALUACION;
   const { tipo, unidad } = perfil.sesionRecomendada;
   return accionAbrir(tipo, tipo === "leccion" ? unidad : perfil.unidadActual);
 }
 
 /**
  * La otra opción a mano: con la lección recomendada, una conversación; con la conversación, una lección de la unidad
- * actual (si el idioma tiene currículo). Nada si hay una sesión en curso o falta la evaluación.
+ * actual (si el idioma tiene currículo); con la reevaluación, la sesión de siempre (no es obligatoria). Nada si hay
+ * una sesión en curso o falta la evaluación inicial.
  */
 export function otraSesionDeHoy(perfil: PerfilSesionDeHoy, sesionEnCurso: Pick<Sesion, "id"> | null): AccionAbrir | null {
   if (sesionEnCurso || perfil.evaluacionPendiente) return null;
+  if (tocaReevaluacion(perfil)) {
+    const habitual = recomendarSesion({
+      modo: perfil.modo ?? "perfeccionamiento",
+      evaluacionPendiente: false,
+      estadoUnidadActual: perfil.unidadActual?.estado ?? null,
+    });
+    return accionAbrir(habitual, perfil.unidadActual);
+  }
   const { tipo } = perfil.sesionRecomendada;
   if (tipo === "leccion") return accionAbrir("conversacion", perfil.unidadActual);
   if (tipo === "conversacion" && perfil.unidadActual) return accionAbrir("leccion", perfil.unidadActual);

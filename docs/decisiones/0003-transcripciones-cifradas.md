@@ -54,3 +54,8 @@ del idioma, no texto personal, y el índice único por `lower(expresion)` necesi
 - **Borrar una sesión borra lo que salió de ella** (`DELETE /api/sesiones/:id`, ver `docs/API.md`): su
   evaluación, las apariciones de errores (y los errores que solo venían de ella) y las tarjetas creadas en ella
   que aún no se han repasado.
+
+## Nota (2026-12-02, reevaluación mensual)
+
+`evaluaciones.comentario_cambios` (qué ha cambiado en una reevaluación, con citas de la prueba) se cifra como la
+justificación. Los niveles de partida (`evaluaciones.niveles_anteriores`) van en claro, como `niveles`. Ver ADR 0015.

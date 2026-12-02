@@ -71,3 +71,9 @@ que oye hacia frases bien formadas: no sirve para detectar errores de pronunciac
   recibir `503 voz_ocupada` tras 30 s de espera.
 - La lectura automática depende de que el navegador deje reproducir audio sin un clic justo antes; si no lo deja,
   la web lo dice y basta con pulsar «Escuchar».
+
+## Nota (2026-12-02, reevaluación mensual)
+
+Una evaluación sin voz sigue guardando `expresion_oral: null`, pero desde la ADR 0015 el **perfil** conserva el último
+nivel oral que tuvo (`nivelesDelHistorial`, núcleo), también al borrar evaluaciones. La comparación de la reevaluación
+la marca «no evaluada esta vez».

@@ -2,8 +2,11 @@
  * Textos y decisiones de la pantalla de inicio, sin React: «Sesión de hoy» (según `sesionRecomendada` de la API, o
  * continuar la que está en curso), la racha y los repasos pendientes.
  */
+import { recomendarSesion } from "@nucleo/curriculo";
+import { NOMBRES_DESTREZA } from "@nucleo/mcer";
 import type { Racha } from "@nucleo/progreso";
-import type { Idioma, Perfil, Sesion, TipoSesion, UnidadResumen } from "@nucleo/tipos";
+import { NOMBRES_CAMBIO } from "@nucleo/reevaluacion";
+import type { CambioDestreza, ComparacionEvaluacion, Idioma, Perfil, Sesion, TipoSesion, UnidadResumen } from "@nucleo/tipos";
 
 export type AccionAbrir = { tipo: "abrir"; tipoSesion: TipoSesion; etiqueta: string; descripcion: string };
 export type AccionSesionDeHoy = { tipo: "continuar"; sesionId: string; tipoSesion: TipoSesion; etiqueta: string; descripcion: string } | AccionAbrir;
@@ -38,25 +41,69 @@ export function accionAbrir(tipoSesion: TipoSesion, unidad: Pick<UnidadResumen, 
   }
 }
 
-type PerfilSesionDeHoy = Pick<Perfil, "evaluacionPendiente" | "sesionRecomendada" | "unidadActual">;
+type PerfilSesionDeHoy = Pick<Perfil, "evaluacionPendiente" | "sesionRecomendada" | "unidadActual"> &
+  Partial<Pick<Perfil, "reevaluacionPendiente" | "modo">>;
+
+/** Toca la reevaluación periódica (ADR 0015) y es lo que recomienda la API. */
+export const tocaReevaluacion = (perfil: PerfilSesionDeHoy): boolean =>
+  Boolean(perfil.reevaluacionPendiente) && !perfil.evaluacionPendiente && perfil.sesionRecomendada.tipo === "evaluacion";
+
+export const ACCION_REEVALUACION: AccionAbrir = {
+  tipo: "abrir",
+  tipoSesion: "evaluacion",
+  etiqueta: "Empezar",
+  descripcion: "Una conversación corta con el tutor para ver cuánto has avanzado desde la última evaluación.",
+};
 
 /**
  * «Sesión de hoy»: si hay una en curso, se continúa (la API devolvería esa misma al abrir otra); si no, la que
- * recomienda la API: la evaluación pendiente, la lección de la unidad actual o una conversación.
+ * recomienda la API: la evaluación pendiente, la reevaluación, la lección de la unidad actual o una conversación.
  */
 export function accionSesionDeHoy(perfil: PerfilSesionDeHoy, sesionEnCurso: Pick<Sesion, "id" | "tipo"> | null): AccionSesionDeHoy {
   if (sesionEnCurso) return { tipo: "continuar", sesionId: sesionEnCurso.id, tipoSesion: sesionEnCurso.tipo, ...CONTINUAR[sesionEnCurso.tipo] };
+  if (tocaReevaluacion(perfil)) return ACCION_REEVALUACION;
   const { tipo, unidad } = perfil.sesionRecomendada;
   return accionAbrir(tipo, tipo === "leccion" ? unidad : perfil.unidadActual);
 }
 
-/** La otra opción a mano (lección ↔ conversación). Nada si hay una en curso o falta la evaluación. */
+/**
+ * La otra opción a mano (lección ↔ conversación; con la reevaluación, la sesión de siempre). Nada si hay una en curso
+ * o falta la evaluación inicial.
+ */
 export function otraSesionDeHoy(perfil: PerfilSesionDeHoy, sesionEnCurso: Pick<Sesion, "id"> | null): AccionAbrir | null {
   if (sesionEnCurso || perfil.evaluacionPendiente) return null;
+  if (tocaReevaluacion(perfil)) {
+    const habitual = recomendarSesion({
+      modo: perfil.modo ?? "perfeccionamiento",
+      evaluacionPendiente: false,
+      estadoUnidadActual: perfil.unidadActual?.estado ?? null,
+    });
+    return accionAbrir(habitual, perfil.unidadActual);
+  }
   const { tipo } = perfil.sesionRecomendada;
   if (tipo === "leccion") return accionAbrir("conversacion", perfil.unidadActual);
   if (tipo === "conversacion" && perfil.unidadActual) return accionAbrir("leccion", perfil.unidadActual);
   return null;
+}
+
+/** Una fila de la comparación de una reevaluación (ADR 0015): nombre, «B1 → B2», flecha y lo que se lee en voz alta. */
+export type FilaComparacion = CambioDestreza & { nombre: string; niveles: string; flecha: string; etiqueta: string };
+
+const FLECHAS: Record<CambioDestreza["cambio"], string> = { sube: "↑", igual: "→", baja: "↓", no_evaluada: "–", sin_datos: "–" };
+
+/** Las filas de la comparación: las destrezas con algún nivel (antes o ahora) y, al final, el nivel global. */
+export function filasComparacion(comparacion: Pick<ComparacionEvaluacion, "destrezas" | "global">): FilaComparacion[] {
+  const fila = (nombre: string, c: CambioDestreza): FilaComparacion => ({
+    ...c,
+    nombre,
+    niveles: `${c.antes ?? "—"} → ${c.ahora ?? "—"}`,
+    flecha: `${FLECHAS[c.cambio]} ${NOMBRES_CAMBIO[c.cambio]}`,
+    etiqueta: `${nombre}: antes ${c.antes ?? "sin evaluar"}, ahora ${c.ahora ?? "sin evaluar"}; ${NOMBRES_CAMBIO[c.cambio]}`,
+  });
+  return [
+    ...comparacion.destrezas.filter((d) => d.antes !== null || d.ahora !== null).map((d) => fila(NOMBRES_DESTREZA[d.destreza], d)),
+    fila("Nivel global", comparacion.global),
+  ];
 }
 
 export const plural = (cantidad: number, singular: string, pluralTexto = `${singular}s`): string =>

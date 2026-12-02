@@ -119,7 +119,7 @@ describe("API del tutor: perfiles, sesiones, análisis y evaluación", { skip: S
       `SELECT pc.estado, pc.unidad_id = p.unidad_actual_id AS actual, s.version_prompt, s.modelo
        FROM progreso_curriculo pc JOIN perfiles_idioma p ON p.id = pc.perfil_id JOIN sesiones s ON s.perfil_id = p.id`,
     );
-    assert.deepEqual(rows, [{ estado: "en_curso", actual: true, version_prompt: "evaluacion/v1", modelo: "falso" }]);
+    assert.deepEqual(rows, [{ estado: "en_curso", actual: true, version_prompt: "evaluacion/v2", modelo: "falso" }]);
 
     assert.equal(await codigo(await pedir("/api/perfiles", { metodo: "POST", cuerpo: { idioma: "en" } })), "perfil_existente");
     const malo = await pedir("/api/perfiles", { metodo: "POST", cuerpo: { idioma: "xx", modo: "rapido" } });
@@ -537,7 +537,7 @@ describe("API del tutor: perfiles, sesiones, análisis y evaluación", { skip: S
     await leerSse(await enviar(sesion.id, "I think I have improved a lot."));
     const { evaluacion } = await json<{ evaluacion: Evaluacion }>(await finalizar(sesion.id));
     assert.equal(evaluacion.tipo, "reevaluacion");
-    assert.equal((await nivelesDe()).niveles.lectura, "B2");
+    assert.equal((await nivelesDe()).niveles.lectura, "C1", "los niveles de la reevaluación pasan al perfil");
 
     assert.equal((await pedir(`/api/sesiones/${sesion.id}`, { metodo: "DELETE" })).status, 204);
     assert.equal((await pool.query("SELECT 1 FROM evaluaciones WHERE id = $1", [evaluacion.id])).rowCount, 0);

@@ -15,8 +15,11 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
+  type DetallePerfil,
+  useAbrirSesion,
   useBorrarSesion,
   useDetallePerfil,
   useEvaluacionesPerfil,
@@ -46,6 +49,7 @@ import { Cargando, ErrorCarga, Hueco, mensajeDeError, Vacio } from "../Estados";
 import { FichaError } from "../FichaError";
 import { Pagina } from "../MarcoApp";
 import { NivelesPorDestreza, NivelGlobal } from "../Niveles";
+import { TablaComparacion } from "../resumen/ComparacionEvaluacion";
 import { Seccion } from "../resumen/ResumenConversacion";
 
 const TONO_ESTADO: Record<EstadoSesion, "neutro" | "acento" | "aviso" | "peligro" | "exito"> = {
@@ -168,10 +172,43 @@ function Historial({ perfilId }: { perfilId: string }) {
   );
 }
 
-function Evaluaciones({ perfilId }: { perfilId: string }) {
+/**
+ * Reevaluarse antes de tiempo (ADR 0015): con la fecha de la próxima. Solo si ya hay una evaluación, aún no toca (si
+ * toca, lo dice el aviso de arriba) y no hay otra sesión a medias.
+ */
+function ReevaluarAhora({ detalle }: { detalle: DetallePerfil }) {
+  const router = useRouter();
+  const abrir = useAbrirSesion();
+  const { perfil, sesionEnCurso } = detalle;
+  if (perfil.evaluacionPendiente || perfil.reevaluacionPendiente || sesionEnCurso || !perfil.proximaReevaluacion) return null;
+  return (
+    <div className="flex flex-col items-start gap-2 rounded-xl bg-hundido px-4 py-3">
+      <p className="text-sm text-tinta-suave">Próxima reevaluación: {fechaLarga(perfil.proximaReevaluacion)}.</p>
+      <Boton
+        variante="sutil"
+        tamano="pequeno"
+        onClick={() => abrir.mutate({ perfilId: perfil.id, tipo: "evaluacion" }, { onSuccess: ({ sesion }) => router.push(RUTAS.sesion(sesion.id)) })}
+        cargando={abrir.isPending}
+        textoCargando="Preparando la reevaluación…"
+        icono={<ClipboardCheck aria-hidden className="size-4" />}
+      >
+        Reevaluarme ahora
+      </Boton>
+      {abrir.isError && (
+        <p role="alert" className="text-sm font-semibold text-peligro">
+          {mensajeDeError(abrir.error)}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Evaluaciones({ detalle }: { detalle: DetallePerfil }) {
+  const perfilId = detalle.perfil.id;
   const evaluaciones = useEvaluacionesPerfil(perfilId);
   return (
     <Seccion titulo="Evaluaciones" icono={<Gauge className="size-4" />} cuenta={evaluaciones.data?.length}>
+      <ReevaluarAhora detalle={detalle} />
       {evaluaciones.isPending ? (
         <Cargando etiqueta="Cargando las evaluaciones…">
           <Hueco className="h-16" />
@@ -196,7 +233,14 @@ function Evaluaciones({ perfilId }: { perfilId: string }) {
                     <ChevronRight aria-hidden className="ml-auto size-5 text-tinta-suave transition-transform group-open:rotate-90" />
                   </summary>
                   <div className="flex flex-col gap-5 border-t border-linea px-5 py-5">
-                    <NivelesPorDestreza niveles={evaluacion.niveles} compacto />
+                    {evaluacion.comparacion ? (
+                      <>
+                        <TablaComparacion comparacion={evaluacion.comparacion} />
+                        <p className="leading-relaxed">{textoPlano(evaluacion.comparacion.comentario)}</p>
+                      </>
+                    ) : (
+                      <NivelesPorDestreza niveles={evaluacion.niveles} compacto />
+                    )}
                     {evaluacion.justificacion && <p className="leading-relaxed text-tinta-suave">{textoPlano(evaluacion.justificacion)}</p>}
                   </div>
                 </details>
@@ -323,7 +367,7 @@ export function PantallaPerfil({ perfilId }: { perfilId: string }) {
               <ChevronRight aria-hidden className="size-4" />
             </EnlaceBoton>
           </Seccion>
-          <Evaluaciones perfilId={perfilId} />
+          <Evaluaciones detalle={detalle.data} />
         </div>
       </div>
     </Pagina>

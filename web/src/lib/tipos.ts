@@ -54,6 +54,13 @@ export type GravedadError = (typeof GRAVEDADES_ERROR)[number];
 export const TIPOS_EVALUACION = ["inicial", "reevaluacion"] as const;
 export type TipoEvaluacion = (typeof TIPOS_EVALUACION)[number];
 
+/**
+ * Cómo ha cambiado el nivel de una destreza entre dos evaluaciones. `no_evaluada`: tenía nivel, pero esta vez no se
+ * midió (una oral sin voz; el perfil conserva el de antes). `sin_datos`: no tenía nivel antes.
+ */
+export const CAMBIOS_NIVEL = ["sube", "igual", "baja", "no_evaluada", "sin_datos"] as const;
+export type CambioNivel = (typeof CAMBIOS_NIVEL)[number];
+
 /** Estado de una unidad del currículo en un perfil. Sin progreso guardado, `pendiente`. */
 export const ESTADOS_UNIDAD = ["pendiente", "en_curso", "completada"] as const;
 export type EstadoUnidad = (typeof ESTADOS_UNIDAD)[number];
@@ -89,6 +96,13 @@ export interface Perfil {
   nivelGlobal: NivelMcer | null;
   fechaUltimaEvaluacion: string | null;
   evaluacionPendiente: boolean;
+  /**
+   * Toca la reevaluación periódica: han pasado `REEVALUACION_DIAS` desde la última evaluación y no está pospuesta
+   * (`reevaluacion.ts`). Siempre `false` mientras falte la inicial.
+   */
+  reevaluacionPendiente: boolean;
+  /** Desde cuándo toca la próxima reevaluación (con el aplazamiento, si lo hay); `null` sin ninguna evaluación. */
+  proximaReevaluacion: string | null;
   /** La unidad del currículo en la que está (`null` si el idioma no tiene currículo). */
   unidadActual: UnidadActual | null;
   /** Qué sesión toca hoy (`recomendarSesion` en `curriculo.ts`). */
@@ -237,12 +251,32 @@ export interface ResultadoLeccion {
   unidadSiguiente: UnidadResumen | null;
 }
 
+/** El nivel de una destreza (o el global) antes y después de una reevaluación. */
+export interface CambioDestreza {
+  antes: NivelMcer | null;
+  ahora: NivelMcer | null;
+  cambio: CambioNivel;
+}
+
+/** Qué ha cambiado en una reevaluación respecto a los niveles de los que partía (`reevaluacion.ts`). */
+export interface ComparacionEvaluacion {
+  /** Los niveles del perfil al hacer la reevaluación (los de la evaluación anterior). */
+  anteriores: Niveles;
+  /** Una por destreza, en el orden de `DESTREZAS`. */
+  destrezas: (CambioDestreza & { destreza: Destreza })[];
+  global: CambioDestreza;
+  /** En español, con ejemplos de la prueba: qué ha cambiado y en qué. */
+  comentario: string;
+}
+
 /** Resultado de una sesión de evaluación. */
 export interface Evaluacion {
   id: string;
   tipo: TipoEvaluacion;
   niveles: Niveles;
   justificacion: string;
+  /** Solo en una reevaluación (desde la fase 4); `null` en la inicial y en las reevaluaciones anteriores a ella. */
+  comparacion: ComparacionEvaluacion | null;
   creadaEn: string;
 }
 

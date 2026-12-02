@@ -16,6 +16,7 @@
     "src/lib/mcer.ts",
     "src/lib/fsrs.ts",
     "src/lib/curriculo.ts",
+    "src/lib/reevaluacion.ts",
     "src/lib/progreso.ts",
     "src/lib/enfasis.ts",
     "src/lib/markdown.ts",

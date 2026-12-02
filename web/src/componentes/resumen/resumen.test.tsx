@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { compararEvaluaciones } from "@/lib/reevaluacion";
 import type { Analisis, CategoriaError, ErrorRegistrado, Evaluacion } from "@/lib/tipos";
 import { ResumenConversacion } from "./ResumenConversacion";
 import { ResumenEvaluacion } from "./ResumenEvaluacion";
@@ -152,8 +153,36 @@ describe("ResumenEvaluacion", () => {
       vocabulario: "B2",
     },
     justificacion: "Lee con soltura textos técnicos; la gramática flojea en los tiempos perfectos.",
+    comparacion: null,
     creadaEn: "2026-12-02T10:30:00Z",
   };
+
+  it("en una reevaluación: antes → ahora por destreza, con flecha y palabra, y el comentario", () => {
+    const anteriores = { ...EVALUACION.niveles, lectura: "B2" as const, vocabulario: "C1" as const };
+    render(
+      <ResumenEvaluacion
+        evaluacion={{
+          ...EVALUACION,
+          tipo: "reevaluacion",
+          comparacion: {
+            ...compararEvaluaciones(anteriores, EVALUACION.niveles),
+            comentario: "Has avanzado en lectura: explicaste **el texto** sin ayuda.",
+          },
+        }}
+      />,
+    );
+    const cambios = screen.getByRole("region", { name: "Qué ha cambiado" });
+    const filas = within(cambios).getAllByRole("row");
+    const fila = (nombre: string) => filas.find((f) => f.textContent?.startsWith(nombre))?.textContent;
+    expect(fila("Comprensión lectora")).toBe("Comprensión lectoraB2ahoraC1sube");
+    expect(fila("Gramática")).toBe("GramáticaB1ahoraB1se mantiene");
+    expect(fila("Vocabulario")).toBe("VocabularioC1ahoraB2baja");
+    expect(fila("Nivel global")).toBe("Nivel globalB2ahoraB2se mantiene");
+    // Las orales, sin nivel ni antes ni ahora, no salen.
+    expect(fila("Comprensión oral")).toBeUndefined();
+    expect(within(cambios).getByText("el texto").tagName).toBe("STRONG");
+    expect(screen.queryByRole("region", { name: "Nivel por destreza" })).toBeNull();
+  });
 
   it("nivel global (mediana hacia abajo), por destreza con las orales pendientes de voz y la justificación", () => {
     render(<ResumenEvaluacion evaluacion={EVALUACION} />);

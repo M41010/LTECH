@@ -1,13 +1,18 @@
-import { Gauge, Quote } from "lucide-react";
+import { Gauge, Quote, TrendingUp } from "lucide-react";
 import { DESCRIPCIONES_NIVEL, nivelGlobal } from "@/lib/mcer";
 import type { Evaluacion } from "@/lib/tipos";
 import { Enfasis } from "../Enfasis";
 import { NivelesPorDestreza, NivelGlobal } from "../Niveles";
+import { TablaComparacion } from "./ComparacionEvaluacion";
 import { Seccion } from "./ResumenConversacion";
 
-/** Resultado de una evaluación: nivel global (mediana de las destrezas, `@/lib/mcer`), por destreza y por qué. */
+/**
+ * Resultado de una evaluación: nivel global (mediana de las destrezas, `@/lib/mcer`), por destreza y por qué. En una
+ * reevaluación (ADR 0015), primero qué ha cambiado: antes → ahora por destreza y el comentario del tutor.
+ */
 export function ResumenEvaluacion({ evaluacion }: { evaluacion: Evaluacion }) {
   const global = nivelGlobal(evaluacion.niveles);
+  const { comparacion } = evaluacion;
   return (
     <div className="flex flex-col gap-12">
       <div className="grid gap-8 rounded-2xl border border-linea bg-superficie p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-12 sm:p-8">
@@ -25,9 +30,18 @@ export function ResumenEvaluacion({ evaluacion }: { evaluacion: Evaluacion }) {
         )}
       </div>
 
-      <Seccion titulo="Nivel por destreza" icono={<Gauge className="size-4" />}>
-        <NivelesPorDestreza niveles={evaluacion.niveles} />
-      </Seccion>
+      {comparacion ? (
+        <Seccion titulo="Qué ha cambiado" icono={<TrendingUp className="size-4" />}>
+          <TablaComparacion comparacion={comparacion} />
+          <p className="text-lg leading-relaxed whitespace-pre-line">
+            <Enfasis texto={comparacion.comentario} />
+          </p>
+        </Seccion>
+      ) : (
+        <Seccion titulo="Nivel por destreza" icono={<Gauge className="size-4" />}>
+          <NivelesPorDestreza niveles={evaluacion.niveles} />
+        </Seccion>
+      )}
 
       {evaluacion.justificacion && (
         <Seccion titulo="Por qué" icono={<Quote className="size-4" />}>

@@ -2,12 +2,30 @@ import type { PerfilConRacha } from "@nucleo/progreso";
 import type { Idioma } from "@nucleo/tipos";
 import { useQueries } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { ArrowRight, BookOpen, ClipboardCheck, Flame, Layers, MessageCircle } from "lucide-react-native";
+import { tituloAvisoReevaluacion } from "@nucleo/reevaluacion";
+import { ArrowRight, BellRing, BookOpen, ClipboardCheck, Flame, Layers, MessageCircle } from "lucide-react-native";
 import { useEffect } from "react";
 import { View } from "react-native";
-import { type DetallePerfil, opcionesDetallePerfil, useAbrirSesion, useDetallePerfil, useIdiomas, usePerfiles } from "@/consultas";
+import {
+  type DetallePerfil,
+  opcionesDetallePerfil,
+  useAbrirSesion,
+  useDetallePerfil,
+  useIdiomas,
+  usePerfiles,
+  usePosponerReevaluacion,
+} from "@/consultas";
 import { mensajeDeError } from "@/logica/api";
-import { type AccionAbrir, accionSesionDeHoy, nombreIdioma, otraSesionDeHoy, saludo, textoPendientes, textoRacha } from "@/logica/inicio";
+import {
+  type AccionAbrir,
+  accionSesionDeHoy,
+  nombreIdioma,
+  otraSesionDeHoy,
+  saludo,
+  textoPendientes,
+  textoRacha,
+  tocaReevaluacion,
+} from "@/logica/inicio";
 import { tareaMasReciente } from "@/logica/recordatorio";
 import { actualizarRecordatorio } from "@/recordatorio";
 import { useApi, useSesion } from "@/sesion";
@@ -21,6 +39,7 @@ const formatoHoy = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "num
 function SesionDeHoy({ detalle }: { detalle: DetallePerfil }) {
   const { color } = useTema();
   const abrir = useAbrirSesion();
+  const posponer = usePosponerReevaluacion(detalle.perfil.id);
   const accion = accionSesionDeHoy(detalle.perfil, detalle.sesionEnCurso);
   const otra = otraSesionDeHoy(detalle.perfil, detalle.sesionEnCurso);
   const Icono = ICONOS[accion.tipoSesion];
@@ -29,9 +48,16 @@ function SesionDeHoy({ detalle }: { detalle: DetallePerfil }) {
     abrir.mutate({ perfilId: detalle.perfil.id, tipo: a.tipoSesion }, { onSuccess: ({ sesion }) => router.push(`/sesion/${sesion.id}`) });
   const pidiendo = abrir.isPending ? abrir.variables.tipo : null;
   const textoCargando = (tipo: string) => (tipo === "leccion" ? "Preparando la lección…" : "Preparando la sesión…");
+  const reevaluar = !detalle.sesionEnCurso && tocaReevaluacion(detalle.perfil);
+  const { fechaUltimaEvaluacion } = detalle.perfil;
 
   return (
     <View style={{ gap: esp.s }}>
+      {reevaluar ? (
+        <Resalte titulo={fechaUltimaEvaluacion ? tituloAvisoReevaluacion(new Date(fechaUltimaEvaluacion), new Date()) : "¿Vemos cuánto has avanzado?"}>
+          Una conversación corta con el tutor, como la primera evaluación. Al terminar verás qué ha subido y qué sigue igual.
+        </Resalte>
+      ) : null}
       {accion.tipo === "abrir" && accion.tipoSesion !== "evaluacion" ? <Etiqueta>Sesión de hoy</Etiqueta> : null}
       <Boton
         grande
@@ -44,9 +70,22 @@ function SesionDeHoy({ detalle }: { detalle: DetallePerfil }) {
       >
         {accion.etiqueta}
       </Boton>
-      <Texto suave tamano={tam.etiqueta}>
-        {accion.descripcion}
-      </Texto>
+      {reevaluar ? (
+        <Boton
+          variante="secundario"
+          alPulsar={() => posponer.mutate()}
+          cargando={posponer.isPending}
+          textoCargando="Guardando…"
+          desactivado={abrir.isPending}
+          icono={<BellRing color={color.tinta} size={20} />}
+        >
+          Recordármelo en una semana
+        </Boton>
+      ) : (
+        <Texto suave tamano={tam.etiqueta}>
+          {accion.descripcion}
+        </Texto>
+      )}
       {otra ? (
         <Boton
           variante="sutil"
@@ -60,6 +99,7 @@ function SesionDeHoy({ detalle }: { detalle: DetallePerfil }) {
         </Boton>
       ) : null}
       {abrir.isError ? <Aviso tipo="error">{mensajeDeError(abrir.error)}</Aviso> : null}
+      {posponer.isError ? <Aviso tipo="error">{mensajeDeError(posponer.error)}</Aviso> : null}
     </View>
   );
 }

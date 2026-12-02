@@ -156,6 +156,7 @@ export const CIFRADAS = {
   tareaManana: columna("sesiones", "tarea_manana"),
   analisis: columna("analisis_sesion", "datos", { columnaId: "sesion_id" }),
   justificacion: columna("evaluaciones", "justificacion"),
+  comentarioCambios: columna("evaluaciones", "comentario_cambios"),
   errorDicho: columna("errores", "dicho"),
   errorCorreccion: columna("errores", "correccion"),
   errorExplicacion: columna("errores", "explicacion", { antesEnClaro: true }),

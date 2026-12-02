@@ -26,6 +26,8 @@ const PERFIL: Perfil = {
   nivelGlobal: "B1",
   fechaUltimaEvaluacion: "2026-11-20T10:00:00Z",
   evaluacionPendiente: false,
+  reevaluacionPendiente: false,
+  proximaReevaluacion: null,
   unidadActual: null,
   sesionRecomendada: { tipo: "conversacion", unidad: null },
   creadoEn: "2026-06-01T10:00:00Z",
@@ -126,6 +128,11 @@ describe("PantallaProgreso", () => {
     expect(global?.textContent).toContain("Nivel global");
     expect(global?.textContent).toContain("Ahora B1");
     expect(within(nivel).getByText(/Sin evaluar en este periodo: comprensión oral, expresión oral/)).toBeTruthy();
+    // Las reevaluaciones se distinguen (rombo hueco) y la leyenda lo explica.
+    expect(within(nivel).getByText("Evaluación inicial", { selector: "p > span" })).toBeTruthy();
+    expect(within(nivel).getByText("Reevaluación", { selector: "p > span" })).toBeTruthy();
+    expect(global?.querySelectorAll("svg[width] > circle[r]").length).toBe(1);
+    expect(global?.querySelectorAll("svg[width] > path[fill='var(--superficie)']").length).toBe(1);
     const tablaNiveles = within(nivel).getByRole("table", { name: "Evaluaciones: nivel global y por destreza" });
     expect(within(tablaNiveles).getAllByRole("row")).toHaveLength(3);
 

@@ -5,6 +5,7 @@
  */
 import { ordenarUnidades, recomendarSesion, siguienteUnidad, unidadTrasCompletar } from "@nucleo/curriculo";
 import { nivelGlobal } from "@nucleo/mcer";
+import { compararEvaluaciones, posponerHasta, proximaReevaluacion, reevaluacionPendiente } from "@nucleo/reevaluacion";
 import {
   DESTREZAS,
   type ErrorRegistrado,
@@ -46,11 +47,14 @@ export type FilaPerfil = {
   /** La unidad actual con su estado (subconsulta: así `FOR UPDATE` sigue bloqueando solo el perfil). */
   unidad_actual: UnidadActual | null;
   fecha_ultima_evaluacion: Date | null;
+  /** «Recordármelo en una semana» (ADR 0015). */
+  reevaluacion_pospuesta_hasta: Date | null;
   creado_en: Date;
 };
 
 export const COLUMNAS_PERFIL = `p.id, p.idioma_codigo, p.modo, p.nivel_comprension_oral, p.nivel_expresion_oral, p.nivel_lectura,
-  p.nivel_escritura, p.nivel_gramatica, p.nivel_vocabulario, p.unidad_actual_id, p.fecha_ultima_evaluacion, p.creado_en,
+  p.nivel_escritura, p.nivel_gramatica, p.nivel_vocabulario, p.unidad_actual_id, p.fecha_ultima_evaluacion,
+  p.reevaluacion_pospuesta_hasta, p.creado_en,
   (SELECT json_build_object('id', u.id, 'clave', u.clave, 'nivel', u.nivel, 'titulo', u.titulo,
             'estado', COALESCE(pc.estado, 'pendiente'))
    FROM unidades_curriculo u
@@ -63,12 +67,29 @@ export function nivelesDe(fila: FilaPerfil): Niveles {
 
 const resumenUnidad = ({ id, clave, nivel, titulo }: UnidadResumen): UnidadResumen => ({ id, clave, nivel, titulo });
 
-export function aPerfil(fila: FilaPerfil): Perfil {
+/** Lo que, además de la fila, decide cómo se ve un perfil: cada cuántos días toca reevaluarse y qué hora es. */
+export type ReglasPerfil = { diasReevaluacion: number; ahora?: Date };
+
+/** Los datos de la reevaluación periódica de una fila (para `reevaluacion.ts` del núcleo). */
+export const datosReevaluacion = (fila: FilaPerfil, dias: number) => ({
+  fechaUltimaEvaluacion: fila.fecha_ultima_evaluacion,
+  pospuestaHasta: fila.reevaluacion_pospuesta_hasta,
+  dias,
+});
+
+export function aPerfil(fila: FilaPerfil, { diasReevaluacion, ahora = new Date() }: ReglasPerfil): Perfil {
   const niveles = nivelesDe(fila);
   // Sin ninguna evaluación terminada, toca hacer la inicial.
   const evaluacionPendiente = fila.fecha_ultima_evaluacion === null;
+  const datos = datosReevaluacion(fila, diasReevaluacion);
+  const pendiente = reevaluacionPendiente(datos, ahora);
   const unidadActual = fila.unidad_actual;
-  const tipo = recomendarSesion({ modo: fila.modo, evaluacionPendiente, estadoUnidadActual: unidadActual?.estado ?? null });
+  const tipo = recomendarSesion({
+    modo: fila.modo,
+    evaluacionPendiente,
+    reevaluacionPendiente: pendiente,
+    estadoUnidadActual: unidadActual?.estado ?? null,
+  });
   return {
     id: fila.id,
     idioma: fila.idioma_codigo,
@@ -77,6 +98,8 @@ export function aPerfil(fila: FilaPerfil): Perfil {
     nivelGlobal: nivelGlobal(niveles),
     fechaUltimaEvaluacion: fila.fecha_ultima_evaluacion?.toISOString() ?? null,
     evaluacionPendiente,
+    reevaluacionPendiente: pendiente,
+    proximaReevaluacion: proximaReevaluacion(datos)?.toISOString() ?? null,
     unidadActual,
     sesionRecomendada: { tipo, unidad: tipo === "leccion" && unidadActual ? resumenUnidad(unidadActual) : null },
     creadoEn: fila.creado_en.toISOString(),
@@ -94,12 +117,45 @@ export async function buscarPerfil(db: Consultor, usuarioId: string, perfilId: s
   return fila;
 }
 
-export async function listarPerfiles(db: Consultor, usuarioId: string): Promise<Perfil[]> {
+export async function listarPerfiles(db: Consultor, usuarioId: string, reglas: ReglasPerfil): Promise<Perfil[]> {
   const { rows } = await db.query<FilaPerfil>(
     `SELECT ${COLUMNAS_PERFIL} FROM perfiles_idioma p WHERE p.usuario_id = $1 ORDER BY p.creado_en`,
     [usuarioId],
   );
-  return rows.map(aPerfil);
+  return rows.map((fila) => aPerfil(fila, reglas));
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Reevaluación periódica (ADR 0015)
+// ---------------------------------------------------------------------------------------------------------
+
+const fechaLegible = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "UTC" });
+
+/**
+ * «Recordármelo en una semana»: la reevaluación deja de tocar hasta dentro de `DIAS_POSPONER_REEVALUACION` días.
+ * Si ya estaba pospuesta, no cambia nada (un doble clic no la aplaza dos semanas). `409 evaluacion_pendiente` sin
+ * ninguna evaluación y `409 reevaluacion_no_pendiente` si aún no toca.
+ */
+export async function posponerReevaluacion(pool: Pool, usuarioId: string, perfilId: string, reglas: ReglasPerfil): Promise<FilaPerfil> {
+  const ahora = reglas.ahora ?? new Date();
+  return enTransaccion(pool, async (cliente) => {
+    const perfil = await buscarPerfil(cliente, usuarioId, perfilId, true);
+    if (perfil.fecha_ultima_evaluacion === null) {
+      throw new ErrorApi(409, "evaluacion_pendiente", "Todavía no has hecho la evaluación inicial: hazla primero para saber tu nivel.");
+    }
+    if (perfil.reevaluacion_pospuesta_hasta && perfil.reevaluacion_pospuesta_hasta > ahora) return perfil;
+    const datos = datosReevaluacion(perfil, reglas.diasReevaluacion);
+    if (!reevaluacionPendiente(datos, ahora)) {
+      const proxima = proximaReevaluacion(datos);
+      throw new ErrorApi(
+        409,
+        "reevaluacion_no_pendiente",
+        `Aún no toca reevaluarte${proxima ? `: la próxima es el ${fechaLegible.format(proxima)}` : ""}. Si quieres, puedes hacerla antes desde tu perfil.`,
+      );
+    }
+    await cliente.query("UPDATE perfiles_idioma SET reevaluacion_pospuesta_hasta = $2 WHERE id = $1", [perfil.id, posponerHasta(ahora)]);
+    return buscarPerfil(cliente, usuarioId, perfil.id);
+  });
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -326,17 +382,30 @@ export async function tarjetasPendientes(db: Consultor, perfilId: string, ahora:
   return rows;
 }
 
-type FilaEvaluacion = { id: string; tipo: TipoEvaluacion; niveles: Niveles; justificacion: string; creada_en: Date };
+export type FilaEvaluacion = {
+  id: string;
+  tipo: TipoEvaluacion;
+  niveles: Niveles;
+  justificacion: string;
+  /** Solo en las reevaluaciones desde la fase 4 (ADR 0015), con su comentario cifrado. */
+  niveles_anteriores: Niveles | null;
+  comentario_cambios: string | null;
+  creada_en: Date;
+};
 
 export const aEvaluacion = (f: FilaEvaluacion): Evaluacion => ({
   id: f.id,
   tipo: f.tipo,
   niveles: f.niveles,
   justificacion: CIFRADAS.justificacion.descifrar(f.id, f.justificacion),
+  comparacion:
+    f.niveles_anteriores && f.comentario_cambios !== null
+      ? { ...compararEvaluaciones(f.niveles_anteriores, f.niveles), comentario: CIFRADAS.comentarioCambios.descifrar(f.id, f.comentario_cambios) }
+      : null,
   creadaEn: f.creada_en.toISOString(),
 });
 
-export const COLUMNAS_EVALUACION = "id, tipo, niveles, justificacion, creada_en";
+export const COLUMNAS_EVALUACION = "id, tipo, niveles, justificacion, niveles_anteriores, comentario_cambios, creada_en";
 
 export async function listarEvaluaciones(db: Consultor, perfilId: string): Promise<Evaluacion[]> {
   const { rows } = await db.query<FilaEvaluacion>(

@@ -100,6 +100,15 @@ export const esquemaResultadoEvaluacion = z.object({
 });
 export type ResultadoEvaluacion = z.infer<typeof esquemaResultadoEvaluacion>;
 
+/**
+ * Resultado de una reevaluación (`evaluacion/v3.resultado`, ADR 0015): lo mismo y el comentario de qué ha cambiado
+ * respecto a los niveles anteriores, con ejemplos (se guarda cifrado). La comparación por destreza no la decide el
+ * modelo: la calcula la API con los niveles.
+ */
+export const esquemaResultadoReevaluacion = esquemaResultadoEvaluacion.extend({
+  comentarioCambios: texto(3000),
+});
+
 // Comprobación en tiempo de compilación: los esquemas dan los tipos del contrato (núcleo).
 type Igual<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 const _analisisCoincide: Igual<z.infer<typeof esquemaAnalisis>, Analisis> = true;

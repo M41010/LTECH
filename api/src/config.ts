@@ -4,6 +4,7 @@
  */
 import { isIP } from "node:net";
 import { z } from "zod";
+import { DIAS_REEVALUACION_POR_DEFECTO } from "@nucleo/reevaluacion";
 import { leerClaveCifrado } from "./cifrado.js";
 
 const interruptor = z.enum(["0", "1"], { error: "debe ser 0 o 1" }).default("0").transform((v) => v === "1");
@@ -97,6 +98,8 @@ const esquemaEntorno = z
       .optional(),
     VOZ_MAX_MB_AUDIO: entero(1, 50).default(10),
     VOZ_PETICIONES_DIARIAS: entero(1, 100_000).default(600),
+    // ---- Reevaluación periódica (ADR 0015) ----
+    REEVALUACION_DIAS: entero(1, 365).default(DIAS_REEVALUACION_POR_DEFECTO),
     ERRORES_SESIONES_PARA_SUPERAR: z.coerce
       .number({ error: "debe ser un número" })
       .int("debe ser un número entero")
@@ -139,6 +142,8 @@ export type Config = {
   ia: ConfigIA;
   /** Sesiones analizadas seguidas sin que aparezca un error para darlo por superado (ADR 0005). */
   erroresSesionesParaSuperar: number;
+  /** Días entre una evaluación y la reevaluación siguiente (REEVALUACION_DIAS, ADR 0015). */
+  diasReevaluacion: number;
   /** Límites de uso de la IA por usuario: llamadas al día, llamadas a la vez y mensajes de contexto por turno. */
   limitesIA: { llamadasDiarias: number; concurrencia: number; mensajesContexto: number };
   /** Servicio de voz: `null` sin VOZ_URL (voz desactivada). */
@@ -174,6 +179,7 @@ export function cargarConfig(entorno: NodeJS.ProcessEnv = process.env): Config {
     origenesPermitidos: e.ORIGENES_PERMITIDOS,
     ia: configIA(e),
     erroresSesionesParaSuperar: e.ERRORES_SESIONES_PARA_SUPERAR,
+    diasReevaluacion: e.REEVALUACION_DIAS,
     limitesIA: {
       llamadasDiarias: e.IA_LLAMADAS_DIARIAS,
       concurrencia: e.IA_CONCURRENCIA_POR_USUARIO,
