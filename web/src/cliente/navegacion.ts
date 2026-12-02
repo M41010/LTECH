@@ -14,6 +14,8 @@ export const RUTAS = {
   nuevoPerfil: "/perfiles/nuevo",
   perfil: (id: string) => `/perfiles/${encodeURIComponent(id)}`,
   errores: (id: string) => `/perfiles/${encodeURIComponent(id)}/errores`,
+  repaso: (id: string) => `/perfiles/${encodeURIComponent(id)}/repaso`,
+  vocabulario: (id: string) => `/perfiles/${encodeURIComponent(id)}/vocabulario`,
   sesion: (id: string) => `/sesion/${encodeURIComponent(id)}`,
   resumen: (id: string) => `/sesion/${encodeURIComponent(id)}/resumen`,
 } as const;

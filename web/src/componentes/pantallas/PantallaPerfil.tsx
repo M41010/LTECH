@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ChevronRight, ClipboardCheck, Gauge, History, MessageCircle, Trash2, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ChevronRight, ClipboardCheck, Gauge, History, MessageCircle, Repeat, Trash2, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -18,6 +18,7 @@ import {
   NOMBRES_MODO,
   NOMBRES_TIPO_SESION,
   nombreIdioma,
+  plural,
 } from "@/cliente/formato";
 import { RUTAS } from "@/cliente/navegacion";
 import { textoPlano } from "@/lib/enfasis";
@@ -210,7 +211,7 @@ export function PantallaPerfil({ perfilId }: { perfilId: string }) {
     );
   }
 
-  const { perfil, erroresFrecuentes } = detalle.data;
+  const { perfil, erroresFrecuentes, vocabularioPendiente } = detalle.data;
   const idioma = idiomas.data?.find((i) => i.codigo === perfil.idioma);
 
   return (
@@ -240,6 +241,24 @@ export function PantallaPerfil({ perfilId }: { perfilId: string }) {
           <Historial perfilId={perfilId} />
         </div>
         <div className="flex flex-col gap-12">
+          <Seccion titulo="Vocabulario" icono={<Repeat className="size-4" />}>
+            {vocabularioPendiente > 0 ? (
+              <div className="flex flex-col items-start gap-2">
+                <EnlaceBoton href={RUTAS.repaso(perfilId)} icono={<Repeat aria-hidden className="size-4" />}>
+                  Repasar ({vocabularioPendiente})
+                </EnlaceBoton>
+                <p className="text-sm text-tinta-suave">
+                  {plural(vocabularioPendiente, "expresión toca", "expresiones tocan")} repasar ahora. Unos minutos bastan.
+                </p>
+              </div>
+            ) : (
+              <p className="text-tinta-suave">Vocabulario al día: no hay nada que repasar ahora.</p>
+            )}
+            <EnlaceBoton href={RUTAS.vocabulario(perfilId)} variante="sutil" className="self-start">
+              Ver todo el vocabulario
+              <ChevronRight aria-hidden className="size-4" />
+            </EnlaceBoton>
+          </Seccion>
           <Seccion titulo="Errores más frecuentes" icono={<TriangleAlert className="size-4" />}>
             {erroresFrecuentes.length === 0 ? (
               <Vacio titulo="Ningún error activo">Los errores que repitas aparecerán aquí.</Vacio>

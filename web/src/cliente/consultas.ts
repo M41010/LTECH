@@ -5,9 +5,10 @@
  * entidades vienen del núcleo (`@/lib/tipos`); aquí solo se describen los envoltorios de cada respuesta.
  *
  * Claves: todo lo de un perfil cuelga de `["perfil", id]`, así que invalidar esa clave refresca a la vez
- * el detalle, las sesiones, los errores y las evaluaciones.
+ * el detalle, las sesiones, los errores, las evaluaciones y las tarjetas de vocabulario.
  */
-import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import type { Nota } from "@/lib/fsrs";
 import type {
   Analisis,
   ErrorRegistrado,
@@ -18,6 +19,7 @@ import type {
   Modo,
   Perfil,
   Sesion,
+  TarjetaVocabulario,
   TipoSesion,
   Usuario,
 } from "@/lib/tipos";
@@ -72,6 +74,23 @@ export interface DetalleSesion {
    */
   evaluacion?: Evaluacion | null;
 }
+export interface RespuestaPendientes {
+  /** Las que vencen ya, las más atrasadas primero (como mucho, el límite pedido). */
+  tarjetas: TarjetaVocabulario[];
+  /** Todas las que vencen ya. */
+  total: number;
+}
+export interface RespuestaTarjetas {
+  tarjetas: TarjetaVocabulario[];
+  total: number;
+  pagina: number;
+  porPagina: number;
+}
+export interface RespuestaRepaso {
+  tarjeta: TarjetaVocabulario;
+  proximoRepaso: string;
+  intervaloDias: number;
+}
 export type RespuestaFinalizar =
   | { sesion: Sesion; analisis: Analisis; evaluacion?: undefined }
   | { sesion: Sesion; evaluacion: Evaluacion; analisis?: undefined };
@@ -87,6 +106,9 @@ export const claves = {
   sesionesPerfil: (id: string) => ["perfil", id, "sesiones"] as const,
   erroresPerfil: (id: string, estado: EstadoError) => ["perfil", id, "errores", estado] as const,
   evaluacionesPerfil: (id: string) => ["perfil", id, "evaluaciones"] as const,
+  tarjetasPerfil: (id: string) => ["perfil", id, "tarjetas"] as const,
+  tarjetasPendientes: (id: string) => ["perfil", id, "tarjetas", "pendientes"] as const,
+  listaTarjetas: (id: string, busqueda: string, pagina: number) => ["perfil", id, "tarjetas", "lista", busqueda, pagina] as const,
   sesion: (id: string) => ["sesion", id] as const,
   /** Resultado de `finalizar` en una evaluación, guardado para el resumen. */
   evaluacionDeSesion: (id: string) => ["sesion", id, "evaluacion"] as const,
@@ -161,6 +183,35 @@ export const useSesion = (sesionId: string) =>
   useQuery({
     queryKey: claves.sesion(sesionId),
     queryFn: ({ signal }) => api.get<DetalleSesion>(`/sesiones/${id(sesionId)}`, signal),
+  });
+
+/** Cuántas tarjetas trae cada tanda de repaso. */
+export const TARJETAS_POR_TANDA = 20;
+/** Tarjetas por página en la lista del vocabulario. */
+export const TARJETAS_POR_PAGINA = 50;
+
+/**
+ * Las tarjetas que tocan ahora. La pantalla de repaso copia la tanda al empezar: aunque esta consulta se
+ * vuelva a pedir, la tanda en curso no cambia.
+ */
+export const useTarjetasPendientes = (perfilId: string) =>
+  useQuery({
+    queryKey: claves.tarjetasPendientes(perfilId),
+    queryFn: ({ signal }) =>
+      api.get<RespuestaPendientes>(`/perfiles/${id(perfilId)}/tarjetas/pendientes?limite=${TARJETAS_POR_TANDA}`, signal),
+    staleTime: 0,
+  });
+
+export const useTarjetas = (perfilId: string, busqueda: string, pagina: number) =>
+  useQuery({
+    queryKey: claves.listaTarjetas(perfilId, busqueda, pagina),
+    queryFn: ({ signal }) => {
+      const query = new URLSearchParams({ pagina: String(pagina), porPagina: String(TARJETAS_POR_PAGINA) });
+      if (busqueda) query.set("busqueda", busqueda);
+      return api.get<RespuestaTarjetas>(`/perfiles/${id(perfilId)}/tarjetas?${query.toString()}`, signal);
+    },
+    // Al escribir en la búsqueda o cambiar de página, la lista anterior se queda hasta que llega la nueva.
+    placeholderData: keepPreviousData,
   });
 
 // ---- Cuenta ----
@@ -240,6 +291,41 @@ export function useFinalizarSesion(sesionId: string) {
       if (respuesta.evaluacion) cliente.setQueryData(claves.evaluacionDeSesion(sesionId), respuesta.evaluacion);
       return invalidarPerfil(cliente, sesion.perfilId);
     },
+  });
+}
+
+/**
+ * Tras repasar o borrar tarjetas cambian el número de pendientes del perfil y la lista. Se marcan como
+ * desfasadas sin pedirlas ya (`refetchType: "none"`): se vuelven a pedir al volver a la pantalla que las usa.
+ */
+function invalidarTarjetas(cliente: QueryClient, perfilId: string): Promise<void> {
+  return Promise.all([
+    cliente.invalidateQueries({ queryKey: claves.perfil(perfilId), exact: true, refetchType: "none" }),
+    cliente.invalidateQueries({ queryKey: claves.tarjetasPerfil(perfilId), refetchType: "none" }),
+  ]).then(() => undefined);
+}
+
+/** Repasar una tarjeta. `venceVisto` hace que un reintento de un repaso ya guardado no cuente dos veces. */
+export function useRepasarTarjeta(perfilId: string) {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: ({ tarjeta, nota }: { tarjeta: TarjetaVocabulario; nota: Nota }) =>
+      api.post<RespuestaRepaso>(`/tarjetas/${id(tarjeta.id)}/repaso`, { nota, venceVisto: tarjeta.vence }),
+    onSettled: () => invalidarTarjetas(cliente, perfilId),
+  });
+}
+
+export function useBorrarTarjeta(perfilId: string) {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: (tarjeta: Pick<TarjetaVocabulario, "id">) => api.delete(`/tarjetas/${id(tarjeta.id)}`),
+    // La lista y el número de pendientes que se ven se vuelven a pedir ya; el resto, cuando se abra.
+    onSuccess: () =>
+      Promise.all([
+        invalidarTarjetas(cliente, perfilId),
+        cliente.invalidateQueries({ queryKey: claves.perfil(perfilId), exact: true }),
+        cliente.invalidateQueries({ queryKey: [...claves.tarjetasPerfil(perfilId), "lista"] }),
+      ]),
   });
 }
 

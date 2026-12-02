@@ -2,6 +2,7 @@
  * Cómo se enseñan fechas, duraciones y nombres en la interfaz. Todo en español y con la zona horaria del
  * navegador.
  */
+import type { EstadoTarjeta } from "@/lib/fsrs";
 import type { CategoriaError, EstadoSesion, GravedadError, Idioma, Modo, TipoSesion } from "@/lib/tipos";
 
 const formatoFecha = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric" });
@@ -70,6 +71,13 @@ export const NOMBRES_GRAVEDAD: Readonly<Record<GravedadError, string>> = {
   menor: "Menor",
   repetido: "Repetido",
   cambia_sentido: "Cambia el sentido",
+};
+
+export const NOMBRES_ESTADO_TARJETA: Readonly<Record<EstadoTarjeta, string>> = {
+  nueva: "Nueva",
+  aprendiendo: "Aprendiendo",
+  repaso: "En repaso",
+  reaprendiendo: "Reaprendiendo",
 };
 
 /** Nombre del idioma de un perfil, o su código en mayúsculas si aún no han llegado los idiomas. */
