@@ -1,4 +1,4 @@
-# 0011. La lección del día y el avance por el currículo
+# 0012. La lección del día y el avance por el currículo
 
 - **Fecha:** 2026-12-02
 - **Estado:** aceptada

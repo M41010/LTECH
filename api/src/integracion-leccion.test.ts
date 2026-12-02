@@ -1,5 +1,5 @@
 /**
- * Pruebas de integración de la lección del día y del currículo (ADR 0011) con PostgreSQL real y el proveedor de IA
+ * Pruebas de integración de la lección del día y del currículo (ADR 0012) con PostgreSQL real y el proveedor de IA
  * falso: recomendación de la sesión de hoy, lección como primer mensaje (cifrada), práctica, análisis con el
  * veredicto de la unidad, avance del currículo, elección de unidad a mano y aislamiento entre usuarios. Solo corren
  * si TEST_DATABASE_URL está definida.

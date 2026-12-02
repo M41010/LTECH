@@ -119,7 +119,7 @@ las generales (válidas para cualquier idioma) y después las propias del idioma
 ### Currículo
 
 Las unidades de cada idioma están en `api/datos/idiomas/<codigo>.json` (ADR 0007). Cada perfil tiene una **unidad
-actual** (`Perfil.unidadActual`) y, como mucho, una unidad `en_curso` ([ADR 0011](decisiones/0011-leccion-del-dia.md)):
+actual** (`Perfil.unidadActual`) y, como mucho, una unidad `en_curso` ([ADR 0012](decisiones/0012-leccion-del-dia.md)):
 
 - Al crear el perfil, la primera unidad del idioma pasa a `en_curso` y a ser la actual.
 - Al analizar una lección con los objetivos cumplidos, su unidad pasa a `completada`. Si era la actual, pasa a
@@ -156,7 +156,7 @@ Es solo una recomendación: cualquier tipo se puede abrir con `POST /api/sesione
 - Las tarjetas de vocabulario creadas en la sesión que **no se han repasado nunca**. Las ya repasadas se conservan
   (son trabajo del alumno, con su historial de repaso) pero dejan de estar enlazadas a la sesión.
 - **No** deshace el progreso del currículo: si era una lección que completó su unidad, la unidad sigue `completada`
-  y la actual no cambia (se puede volver a ella con `PUT /api/perfiles/:id/unidad-actual`). Ver ADR 0011.
+  y la actual no cambia (se puede volver a ella con `PUT /api/perfiles/:id/unidad-actual`). Ver ADR 0012.
 
 ### Lección del día
 

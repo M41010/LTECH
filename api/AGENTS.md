@@ -26,7 +26,7 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
   a la IA nunca van dentro de una transacción.
 - `src/dominio/`: lógica pura y probada sin base de datos (`contexto.ts`: variables de los prompts y
   transcripción; `errores.ts`: `registrarErrores`, normalización de claves de error; `tarjetas.ts`: filas de tarjetas ↔ FSRS del
-  núcleo y lo que se guarda de cada repaso; `leccion.ts`: la lección generada → primer mensaje del tutor, ADR 0011).
+  núcleo y lo que se guarda de cada repaso; `leccion.ts`: la lección generada → primer mensaje del tutor, ADR 0012).
 - `src/ia/`: `proveedor.ts` (interfaz y errores), `anthropic.ts`, `ollama.ts`, `falso.ts`, `index.ts` (elige por
   `IA_PROVEEDOR`), `esquemas.ts` (zod de las salidas estructuradas y su JSON Schema), `prompts.ts` (cargador) y
   `prompts/<uso>/vN.md`. Ver ADR 0001. La versión activa de cada prompt está en `PROMPTS` (`prompts.ts`).

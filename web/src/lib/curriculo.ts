@@ -1,5 +1,5 @@
 /**
- * Currículo: qué unidad toca trabajar ahora y qué sesión toca hoy (ADR 0011). Las unidades de cada idioma vienen
+ * Currículo: qué unidad toca trabajar ahora y qué sesión toca hoy (ADR 0012). Las unidades de cada idioma vienen
  * de `api/datos/idiomas/<codigo>.json` (ADR 0007); aquí solo se decide el orden. Núcleo compartido (ADR 0002).
  */
 import { compararNiveles } from "./mcer";

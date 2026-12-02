@@ -1,5 +1,5 @@
 /**
- * Perfiles de idioma: consultas, conversión a los tipos del contrato (`docs/API.md`), el currículo (ADR 0011) y el
+ * Perfiles de idioma: consultas, conversión a los tipos del contrato (`docs/API.md`), el currículo (ADR 0012) y el
  * contexto que necesitan los prompts (idioma, errores, tarjetas, unidad). Todas las consultas filtran por el usuario de la
  * sesión: un perfil ajeno es, para quien pregunta, un perfil que no existe (404).
  */
@@ -147,7 +147,7 @@ export async function crearPerfil(db: Consultor, usuarioId: string, idioma: stri
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// Currículo (ADR 0011)
+// Currículo (ADR 0012)
 // ---------------------------------------------------------------------------------------------------------
 
 type FilaUnidadCurriculo = FilaUnidad & { objetivos: string[]; estado: EstadoUnidad };
