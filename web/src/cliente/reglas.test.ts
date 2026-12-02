@@ -30,6 +30,13 @@ describe("accionSesionDeHoy", () => {
     expect(accionSesionDeHoy(evaluacionPendiente, null)).toMatchObject({ tipo: "abrir", tipoSesion: "evaluacion" });
   });
 
+  it("con la reevaluación periódica pendiente, la reevaluación (no la evaluación inicial)", () => {
+    const reevaluar = { ...toca("leccion"), reevaluacionPendiente: true, sesionRecomendada: { tipo: "evaluacion" as const, unidad: null } };
+    expect(accionSesionDeHoy(reevaluar, null)).toMatchObject({ tipo: "abrir", tipoSesion: "evaluacion", etiqueta: "Empezar la reevaluación" });
+    expect(accionSesionDeHoy(reevaluar, { id: "s1", tipo: "evaluacion" })).toMatchObject({ tipo: "continuar" });
+    expect(accionSesionDeHoy(evaluacionPendiente, null)).toMatchObject({ etiqueta: "Hacer la evaluación" });
+  });
+
   it("si no, abre la que recomienda la API y dice qué toca", () => {
     expect(accionSesionDeHoy(toca("leccion"), null)).toMatchObject({
       tipo: "abrir",
@@ -51,6 +58,19 @@ describe("otraSesionDeHoy", () => {
     expect(otraSesionDeHoy(toca("conversacion"), null)).toMatchObject({ tipoSesion: "leccion", etiqueta: "Lección: Saludos y presentaciones" });
   });
 
+  it("con la reevaluación pendiente, ofrece la sesión de siempre como alternativa", () => {
+    const reevaluar = (modo: "desde_cero" | "perfeccionamiento", unidad: UnidadActual | null = SALUDOS) => ({
+      ...toca("conversacion", unidad),
+      modo,
+      reevaluacionPendiente: true,
+      sesionRecomendada: { tipo: "evaluacion" as const, unidad: null },
+    });
+    expect(otraSesionDeHoy(reevaluar("desde_cero"), null)).toMatchObject({ tipoSesion: "leccion", etiqueta: "Lección: Saludos y presentaciones" });
+    expect(otraSesionDeHoy(reevaluar("perfeccionamiento"), null)).toMatchObject({ tipoSesion: "conversacion" });
+    expect(otraSesionDeHoy(reevaluar("desde_cero", { ...SALUDOS, estado: "completada" }), null)).toMatchObject({ tipoSesion: "conversacion" });
+    expect(otraSesionDeHoy(reevaluar("desde_cero"), { id: "s1" })).toBeNull();
+  });
+
   it("nada con una sesión en curso, con la evaluación pendiente o sin currículo", () => {
     expect(otraSesionDeHoy(toca("leccion"), { id: "s1" })).toBeNull();
     expect(otraSesionDeHoy(evaluacionPendiente, null)).toBeNull();
@@ -70,6 +90,7 @@ const evaluacion = (id: string, creadaEn: string): Evaluacion => ({
     vocabulario: "B2",
   },
   justificacion: "",
+  comparacion: null,
   creadaEn,
 });
 

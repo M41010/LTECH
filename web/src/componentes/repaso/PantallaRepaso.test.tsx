@@ -20,6 +20,8 @@ const PERFIL: Perfil = {
   nivelGlobal: "B2",
   fechaUltimaEvaluacion: "2026-11-30T10:00:00Z",
   evaluacionPendiente: false,
+  reevaluacionPendiente: false,
+  proximaReevaluacion: null,
   unidadActual: null,
   sesionRecomendada: { tipo: "conversacion", unidad: null },
   creadoEn: "2026-11-30T10:00:00Z",

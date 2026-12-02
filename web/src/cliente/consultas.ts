@@ -109,6 +109,7 @@ export interface RespuestaCurriculo {
   /** Todas las del idioma, en el orden del currículo. */
   unidades: UnidadCurriculo[];
 }
+/** Respuesta de `PUT …/unidad-actual` y de `POST …/reevaluacion/posponer`: el perfil al día. */
 export interface RespuestaUnidadActual {
   perfil: Perfil;
 }
@@ -340,6 +341,15 @@ export function useElegirUnidad(perfilId: string) {
   const cliente = useQueryClient();
   return useMutation({
     mutationFn: (unidadId: string) => api.put<RespuestaUnidadActual>(`/perfiles/${id(perfilId)}/unidad-actual`, { unidadId }),
+    onSuccess: () => invalidarPerfil(cliente, perfilId),
+  });
+}
+
+/** «Recordármelo en una semana» (ADR 0015): cambian el perfil (la sesión de hoy) y el inicio. */
+export function usePosponerReevaluacion(perfilId: string) {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<RespuestaUnidadActual>(`/perfiles/${id(perfilId)}/reevaluacion/posponer`),
     onSuccess: () => invalidarPerfil(cliente, perfilId),
   });
 }
