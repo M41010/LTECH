@@ -80,8 +80,7 @@ services:
       ORIGENES_PERMITIDOS: ${ORIGENES_PERMITIDOS:-http://localhost:3300,http://127.0.0.1:3300}
       PROXY_DE_CONFIANZA: ${PROXY_DE_CONFIANZA:-0}
       ERRORES_SESIONES_PARA_SUPERAR: ${ERRORES_SESIONES_PARA_SUPERAR:-5}
-    ports:
-      - "127.0.0.1:${API_PORT:-4300}:4000"
+    # Sin puerto publicado: la web la alcanza por la red de Docker. En desarrollo se publica (compose.dev.yaml).
     # default: la web y la salida a internet (Anthropic). interna: base de datos, Ollama y voz.
     networks:
       - default

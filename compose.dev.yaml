@@ -24,6 +24,9 @@ services:
       target: desarrollo
     image: ltech-api:dev
     read_only: false
+    # Solo en desarrollo, para llamar a la API directamente. 4250: en Windows, Hyper-V suele reservar 4281–4780.
+    ports:
+      - "127.0.0.1:${API_PORT:-4250}:4000"
     develop:
       watch:
         - action: sync
