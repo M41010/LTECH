@@ -29,7 +29,8 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
 - `src/ia/`: `proveedor.ts` (interfaz y errores), `anthropic.ts`, `ollama.ts`, `falso.ts`, `index.ts` (elige por
   `IA_PROVEEDOR`), `esquemas.ts` (zod de las salidas estructuradas y su JSON Schema), `prompts.ts` (cargador) y
   `prompts/<uso>/vN.md`. Ver ADR 0001. La versión activa de cada prompt está en `PROMPTS` (`prompts.ts`).
-- `src/cifrado.ts`: AES-256-GCM de las transcripciones (ADR 0003). `cifrar()`/`descifrar()` usan la clave que
+- `src/cifrado.ts`: AES-256-GCM con AAD `tabla:columna:id` (formato `v2`; `v1` solo se lee) y la lista
+  `CIFRADAS` de columnas cifradas (ADR 0003). `src/recifrado.ts` pasa a `v2` al arrancar lo que quede. Usan la clave que
   `server.ts` fija al arrancar.
 - `src/config.ts`: variables de entorno validadas con zod. `src/errores.ts`: `ErrorApi` y `validar()`.
   `src/registro.ts`: registros de peticiones y de seguridad (sin datos personales).

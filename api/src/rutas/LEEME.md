@@ -20,4 +20,6 @@ Pautas para un router nuevo:
 - Valida cuerpo, parámetros y query con `validar(esquemaZod, …)` (lanza `400 datos_invalidos` con `campos`).
 - Para otros errores, `throw new ErrorApi(estado, codigo, mensaje)`: Express 5 recoge las promesas rechazadas
   y el manejador de `app.ts` responde con la forma de `docs/API.md`.
-- El texto personal se guarda con `cifrar()` y se lee con `descifrar()` (`src/cifrado.ts`, ADR 0003).
+- El texto personal se guarda y se lee con su columna de `CIFRADAS` (`src/cifrado.ts`, ADR 0003):
+  `CIFRADAS.mensaje.cifrar(id, texto)`. El id de la fila va en el cifrado (AAD), así que al insertar se genera
+  antes con `randomUUID()`. Una columna cifrada nueva se añade a `CIFRADAS`.

@@ -6,7 +6,8 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import type { Analisis, ErrorRegistrado, Evaluacion, Mensaje, Perfil, Sesion } from "@nucleo/tipos";
-import { cifrar, iniciarCifrado } from "./cifrado.js";
+import { randomUUID } from "node:crypto";
+import { CIFRADAS, COLUMNAS_CIFRADAS, iniciarCifrado } from "./cifrado.js";
 import { migrar, type Pool } from "./db.js";
 import { crearProveedorFalso } from "./ia/falso.js";
 import { errorIA, MENSAJES_IA, type PeticionConversacion, type ProveedorIA } from "./ia/proveedor.js";
@@ -247,10 +248,17 @@ describe("API del tutor: perfiles, sesiones, análisis y evaluación", { skip: S
 
   it("un error activo que no aparece en K sesiones analizadas pasa a superado", async () => {
     // Un error guardado que ya lleva K - 1 = 1 sesión sin aparecer.
+    const id = randomUUID();
     await pool.query(
-      `INSERT INTO errores (perfil_id, categoria_id, clave_patron, dicho, correccion, explicacion, sesiones_sin_aparecer)
-       SELECT $1, id, 'en.articulos', $2, $3, 'z', 1 FROM categorias_error WHERE clave = 'gramatica' AND idioma_codigo IS NULL`,
-      [perfil.id, cifrar("The security is important."), cifrar("Security is important.")],
+      `INSERT INTO errores (id, perfil_id, categoria_id, clave_patron, dicho, correccion, explicacion, sesiones_sin_aparecer)
+       SELECT $1, $2, id, 'en.articulos', $3, $4, $5, 1 FROM categorias_error WHERE clave = 'gramatica' AND idioma_codigo IS NULL`,
+      [
+        id,
+        perfil.id,
+        CIFRADAS.errorDicho.cifrar(id, "The security is important."),
+        CIFRADAS.errorCorreccion.cifrar(id, "Security is important."),
+        CIFRADAS.errorExplicacion.cifrar(id, "Sin artículo con sustantivos abstractos."),
+      ],
     );
     const { sesion } = await json<{ sesion: Sesion }>(await abrir(perfil.id), 201);
     await leerSse(await enviar(sesion.id, "Hello"));
@@ -364,10 +372,12 @@ describe("API del tutor: perfiles, sesiones, análisis y evaluación", { skip: S
     const { sesion } = await json<{ sesion: Sesion }>(await abrir(perfil.id));
     const { rows } = await pool.query<{ n: number }>("SELECT count(*)::int AS n FROM mensajes_sesion WHERE sesion_id = $1", [sesion.id]);
     const relleno = MAX_MENSAJES_SESION - (rows[0]?.n ?? 0) - 1;
+    const ids = Array.from({ length: relleno }, () => randomUUID());
     await pool.query(
-      `INSERT INTO mensajes_sesion (sesion_id, orden, rol, contenido)
-       SELECT $1, 1000 + g, CASE WHEN g % 2 = 0 THEN 'usuario' ELSE 'tutor' END, $3 FROM generate_series(1, $2) g`,
-      [sesion.id, relleno, cifrar("relleno")],
+      `INSERT INTO mensajes_sesion (id, sesion_id, orden, rol, contenido)
+       SELECT f.id, $1, 1000 + f.g, CASE WHEN f.g % 2 = 0 THEN 'usuario' ELSE 'tutor' END, f.contenido
+       FROM unnest($2::uuid[], $3::text[]) WITH ORDINALITY AS f(id, contenido, g)`,
+      [sesion.id, ids, ids.map((id) => CIFRADAS.mensaje.cifrar(id, "relleno"))],
     );
     assert.equal(await codigo(await enviar(sesion.id, "uno más")), "limite_mensajes");
     await pool.query("DELETE FROM mensajes_sesion WHERE sesion_id = $1 AND orden >= 1000", [sesion.id]);
@@ -424,7 +434,7 @@ describe("API del tutor: perfiles, sesiones, análisis y evaluación", { skip: S
   });
 
   it("cifrado efectivo: el texto de las sesiones no aparece en claro en la base de datos", async () => {
-    const tablas = ["mensajes_sesion", "sesiones", "analisis_sesion", "errores", "apariciones_error", "evaluaciones"];
+    const tablas = ["mensajes_sesion", "sesiones", "analisis_sesion", "errores", "apariciones_error", "evaluaciones", "tarjetas_vocabulario"];
     const volcado: string[] = [];
     for (const tabla of tablas) {
       const { rows } = await pool.query<{ fila: string }>(`SELECT t::text AS fila FROM ${tabla} t`);
@@ -432,11 +442,42 @@ describe("API del tutor: perfiles, sesiones, análisis y evaluación", { skip: S
       volcado.push(...rows.map((r) => r.fila));
     }
     const texto = volcado.join("\n");
-    for (const claro of [SECRETO, "Zanahoria", "I work here since 2019", "I've been working here", "Habéis hablado", "Escribe cinco frases", "Entiende sin problema", "Hi! Great to see you", "tutor personal de"]) {
+    for (const claro of [
+      SECRETO, "Zanahoria", "I work here since 2019", "I've been working here", "Habéis hablado", "Escribe cinco frases",
+      "Entiende sin problema", "Hi! Great to see you", "tutor personal de",
+      // Explicaciones de los errores y ejemplos de las tarjetas (ADR 0003, nota de la revisión de seguridad).
+      "empezó en el pasado", "se parece a la española", "rolling out the new version", "look into the incident",
+    ]) {
       assert.ok(!texto.includes(claro), `«${claro}» aparece en claro`);
     }
-    // Y sí está cifrado con el formato v1.
-    const { rows } = await pool.query<{ contenido: string }>("SELECT contenido FROM mensajes_sesion LIMIT 1");
-    assert.match(rows[0]?.contenido ?? "", /^v1:/);
+    // Y sí está cifrado con el formato v2 (con AAD) en todas las columnas cifradas.
+    for (const columna of COLUMNAS_CIFRADAS) {
+      const { rows } = await pool.query<{ valor: string }>(
+        `SELECT ${columna.columna} AS valor FROM ${columna.tabla} WHERE ${columna.columna} IS NOT NULL`,
+      );
+      for (const { valor } of rows) assert.match(valor, /^v2:/, `${columna.tabla}.${columna.columna}`);
+    }
+    // Las expresiones y traducciones de las tarjetas van en claro a propósito (índice único y repaso; ADR 0003).
+    assert.ok(texto.includes("to roll out"));
+  });
+
+  it("un valor cifrado copiado a otra fila no se descifra: 500 sin datos, no el texto de otra fila", async () => {
+    const { sesiones } = await json<{ sesiones: Sesion[] }>(await pedir(`/api/perfiles/${perfil.id}/sesiones`));
+    const sesionId = sesiones.find((s) => s.estado === "analizada" && s.tipo === "conversacion")?.id ?? "";
+    const { rows } = await pool.query<{ id: string; contenido: string }>(
+      "SELECT id, contenido FROM mensajes_sesion WHERE sesion_id = $1 ORDER BY orden LIMIT 2",
+      [sesionId],
+    );
+    const [primero, segundo] = rows;
+    assert.ok(primero && segundo);
+    try {
+      await pool.query("UPDATE mensajes_sesion SET contenido = $2 WHERE id = $1", [segundo.id, primero.contenido]);
+      const r = await pedir(`/api/sesiones/${sesionId}`);
+      assert.equal(r.status, 500);
+      assert.equal(await codigo(r), "error_interno");
+    } finally {
+      await pool.query("UPDATE mensajes_sesion SET contenido = $2 WHERE id = $1", [segundo.id, segundo.contenido]);
+    }
+    assert.equal((await pedir(`/api/sesiones/${sesionId}`)).status, 200);
   });
 });

@@ -5,9 +5,10 @@
  *
  * Las llamadas a la IA nunca se hacen dentro de una transacción: pueden tardar.
  */
+import { randomUUID } from "node:crypto";
 import { tarjetaNueva } from "@nucleo/fsrs";
 import type { Analisis, EstadoSesion, Evaluacion, Mensaje, Sesion, TipoSesion } from "@nucleo/tipos";
-import { cifrar, descifrar } from "../cifrado.js";
+import { CIFRADAS } from "../cifrado.js";
 import { enTransaccion, type Pool } from "../db.js";
 import {
   mensajesParaIA,
@@ -83,8 +84,8 @@ export const aSesion = (f: FilaSesion): Sesion => ({
   iniciadaEn: f.iniciada_en.toISOString(),
   finalizadaEn: f.finalizada_en?.toISOString() ?? null,
   duracionSegundos: f.duracion_segundos,
-  resumen: f.resumen === null ? null : descifrar(f.resumen),
-  tareaManana: f.tarea_manana === null ? null : descifrar(f.tarea_manana),
+  resumen: f.resumen === null ? null : CIFRADAS.resumen.descifrar(f.id, f.resumen),
+  tareaManana: f.tarea_manana === null ? null : CIFRADAS.tareaManana.descifrar(f.id, f.tarea_manana),
 });
 
 type FilaMensaje = { id: string; orden: number; rol: "usuario" | "tutor"; contenido: string; creado_en: Date };
@@ -93,7 +94,7 @@ const aMensaje = (f: FilaMensaje): Mensaje => ({
   id: f.id,
   orden: f.orden,
   rol: f.rol,
-  contenido: descifrar(f.contenido),
+  contenido: CIFRADAS.mensaje.descifrar(f.id, f.contenido),
   creadoEn: f.creado_en.toISOString(),
 });
 
@@ -118,11 +119,13 @@ async function mensajesDe(db: Consultor, sesionId: string): Promise<Mensaje[]> {
 }
 
 async function insertarMensaje(db: Consultor, sesionId: string, rol: "usuario" | "tutor", contenido: string): Promise<Mensaje> {
+  // El id se elige aquí: el cifrado lo lleva en sus datos asociados.
+  const id = randomUUID();
   const { rows } = await db.query<FilaMensaje>(
-    `INSERT INTO mensajes_sesion (sesion_id, orden, rol, contenido)
-     VALUES ($1, (SELECT COALESCE(max(orden) + 1, 0) FROM mensajes_sesion WHERE sesion_id = $1), $2, $3)
+    `INSERT INTO mensajes_sesion (id, sesion_id, orden, rol, contenido)
+     VALUES ($1, $2, (SELECT COALESCE(max(orden) + 1, 0) FROM mensajes_sesion WHERE sesion_id = $2), $3, $4)
      RETURNING id, orden, rol, contenido, creado_en`,
-    [sesionId, rol, cifrar(contenido)],
+    [id, sesionId, rol, CIFRADAS.mensaje.cifrar(id, contenido)],
   );
   return aMensaje(rows[0] as FilaMensaje);
 }
@@ -158,7 +161,7 @@ export async function sesionesDestacadas(db: Consultor, perfilId: string): Promi
 
 async function analisisDe(db: Consultor, sesionId: string): Promise<Analisis | null> {
   const { rows } = await db.query<{ datos: string }>("SELECT datos FROM analisis_sesion WHERE sesion_id = $1", [sesionId]);
-  return rows[0] ? esquemaAnalisis.parse(JSON.parse(descifrar(rows[0].datos))) : null;
+  return rows[0] ? esquemaAnalisis.parse(JSON.parse(CIFRADAS.analisis.descifrar(sesionId, rows[0].datos))) : null;
 }
 
 export type DetalleSesion = { sesion: Sesion; mensajes: Mensaje[]; analisis: Analisis | null; evaluacion: Evaluacion | null };
@@ -243,10 +246,11 @@ export async function abrirSesion(
     );
     if (enCurso[0]) return { tipo: "existente", fila: enCurso[0] } as const;
     const { sistema, version } = await prepararSistema(cliente, usuario, perfil, tipo, ahora);
+    const id = randomUUID();
     const { rows } = await cliente.query<FilaSesion>(
-      `INSERT INTO sesiones AS s (perfil_id, tipo, unidad_id, version_prompt, prompt_sistema)
-       VALUES ($1, $2, $3, $4, $5) RETURNING ${COLUMNAS_SESION}`,
-      [perfil.id, tipo, tipo === "conversacion" ? perfil.unidad_actual_id : null, version, cifrar(sistema)],
+      `INSERT INTO sesiones AS s (id, perfil_id, tipo, unidad_id, version_prompt, prompt_sistema)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${COLUMNAS_SESION}`,
+      [id, perfil.id, tipo, tipo === "conversacion" ? perfil.unidad_actual_id : null, version, CIFRADAS.promptSistema.cifrar(id, sistema)],
     );
     return { tipo: "creada", fila: rows[0] as FilaSesion, sistema } as const;
   });
@@ -306,7 +310,7 @@ export async function empezarTurno(
       mensajeUsuario = await insertarMensaje(cliente, sesionId, "usuario", contenido);
       mensajes.push(mensajeUsuario);
     }
-    return { mensajeUsuario, sistema: descifrar(sistemaCifrado), historial: transcripcion(mensajes) };
+    return { mensajeUsuario, sistema: CIFRADAS.promptSistema.descifrar(sesionId, sistemaCifrado), historial: transcripcion(mensajes) };
   });
 }
 
@@ -399,10 +403,11 @@ async function evaluar(
 
   return enTransaccion(pool, async (cliente) => {
     await sesionParaCerrar(cliente, usuarioId, sesionId);
+    const id = randomUUID();
     const { rows } = await cliente.query<Parameters<typeof aEvaluacion>[0]>(
-      `INSERT INTO evaluaciones (perfil_id, sesion_id, tipo, niveles, justificacion, modelo, version_prompt)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ${COLUMNAS_EVALUACION}`,
-      [perfil.id, sesionId, tipo, JSON.stringify(niveles), cifrar(justificacion), resultado.modelo, prompt.version],
+      `INSERT INTO evaluaciones (id, perfil_id, sesion_id, tipo, niveles, justificacion, modelo, version_prompt)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ${COLUMNAS_EVALUACION}`,
+      [id, perfil.id, sesionId, tipo, JSON.stringify(niveles), CIFRADAS.justificacion.cifrar(id, justificacion), resultado.modelo, prompt.version],
     );
     await cliente.query(
       `UPDATE perfiles_idioma SET nivel_comprension_oral = $2, nivel_expresion_oral = $3, nivel_lectura = $4,
@@ -418,7 +423,11 @@ async function evaluar(
 async function marcarAnalizada(db: Consultor, sesionId: string, resumen: string | null, tareaManana: string | null): Promise<Sesion> {
   const { rows } = await db.query<FilaSesion>(
     `UPDATE sesiones s SET estado = 'analizada', resumen = $2, tarea_manana = $3 WHERE s.id = $1 RETURNING ${COLUMNAS_SESION}`,
-    [sesionId, resumen === null ? null : cifrar(resumen), tareaManana === null ? null : cifrar(tareaManana)],
+    [
+      sesionId,
+      resumen === null ? null : CIFRADAS.resumen.cifrar(sesionId, resumen),
+      tareaManana === null ? null : CIFRADAS.tareaManana.cifrar(sesionId, tareaManana),
+    ],
   );
   return aSesion(rows[0] as FilaSesion);
 }
@@ -467,13 +476,14 @@ async function analizar(
 
     for (const expresion of salida.expresionesNuevas) {
       const t = tarjetaNueva(ahora);
+      const id = randomUUID();
       await cliente.query(
-        `INSERT INTO tarjetas_vocabulario (perfil_id, expresion, traduccion, ejemplo, sesion_origen_id, estado, estabilidad,
+        `INSERT INTO tarjetas_vocabulario (id, perfil_id, expresion, traduccion, ejemplo, sesion_origen_id, estado, estabilidad,
            dificultad, vence, ultimo_repaso, repeticiones, lapsos)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
          ON CONFLICT (perfil_id, lower(expresion)) DO NOTHING`,
-        [perfil.id, expresion.expresion, expresion.traduccion, expresion.ejemplo, sesionId, t.estado, t.estabilidad, t.dificultad,
-          t.vence, t.ultimoRepaso, t.repeticiones, t.lapsos],
+        [id, perfil.id, expresion.expresion, expresion.traduccion, CIFRADAS.tarjetaEjemplo.cifrar(id, expresion.ejemplo), sesionId,
+          t.estado, t.estabilidad, t.dificultad, t.vence, t.ultimoRepaso, t.repeticiones, t.lapsos],
       );
     }
 
@@ -484,7 +494,7 @@ async function analizar(
        ON CONFLICT (sesion_id) DO UPDATE SET datos = EXCLUDED.datos, modelo = EXCLUDED.modelo,
          version_prompt = EXCLUDED.version_prompt, tokens_entrada = EXCLUDED.tokens_entrada,
          tokens_salida = EXCLUDED.tokens_salida, creado_en = now()`,
-      [sesionId, cifrar(JSON.stringify(analisis)), resultado.modelo, prompt.version, resultado.tokens.entrada, resultado.tokens.salida],
+      [sesionId, CIFRADAS.analisis.cifrar(sesionId, JSON.stringify(analisis)), resultado.modelo, prompt.version, resultado.tokens.entrada, resultado.tokens.salida],
     );
     const sesion = await marcarAnalizada(cliente, sesionId, salida.resumen, salida.tareaManana);
     return { sesion, analisis };
@@ -516,29 +526,46 @@ async function aplicarOperacion(
       if (!ejemplo) return;
       const categoriaId = idCategoria.get(ejemplo.categoria) ?? idCategoria.get("gramatica");
       if (categoriaId === undefined) throw new Error("Falta la categoría general «gramatica»");
-      const valores = [categoriaId, cifrar(ejemplo.dicho), cifrar(ejemplo.correccion), ejemplo.explicacion, operacion.detectados.length, operacion.ahora];
-      let errorId: string;
+      const errorId = operacion.tipo === "crear" ? randomUUID() : operacion.id;
+      const valores = [
+        errorId,
+        categoriaId,
+        CIFRADAS.errorDicho.cifrar(errorId, ejemplo.dicho),
+        CIFRADAS.errorCorreccion.cifrar(errorId, ejemplo.correccion),
+        CIFRADAS.errorExplicacion.cifrar(errorId, ejemplo.explicacion),
+        operacion.detectados.length,
+        operacion.ahora,
+      ];
       if (operacion.tipo === "crear") {
-        const { rows } = await db.query<{ id: string }>(
-          `INSERT INTO errores (perfil_id, clave_patron, categoria_id, dicho, correccion, explicacion, veces_visto, primera_vez, ultima_vez)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8) RETURNING id`,
-          [perfilId, operacion.clavePatron, ...valores],
+        await db.query(
+          `INSERT INTO errores (id, categoria_id, dicho, correccion, explicacion, veces_visto, primera_vez, ultima_vez, perfil_id, clave_patron)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $7, $8, $9)`,
+          [...valores, perfilId, operacion.clavePatron],
         );
-        errorId = (rows[0] as { id: string }).id;
       } else {
         // El ejemplo guardado pasa a ser el más reciente: es el que el tutor le recordará.
         await db.query(
           `UPDATE errores SET categoria_id = $2, dicho = $3, correccion = $4, explicacion = $5, veces_visto = veces_visto + $6,
              ultima_vez = $7, sesiones_sin_aparecer = 0, estado = 'activo', superado_en = NULL
            WHERE id = $1`,
-          [operacion.id, ...valores],
+          valores,
         );
-        errorId = operacion.id;
       }
       for (const d of operacion.detectados) {
+        const id = randomUUID();
         await db.query(
-          "INSERT INTO apariciones_error (error_id, sesion_id, dicho, correccion, gravedad) VALUES ($1, $2, $3, $4, $5)",
-          [errorId, sesionId, cifrar(d.dicho), cifrar(d.correccion), d.gravedad],
+          `INSERT INTO apariciones_error (id, error_id, sesion_id, dicho, correccion, explicacion, gravedad, creada_en)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+          [
+            id,
+            errorId,
+            sesionId,
+            CIFRADAS.aparicionDicho.cifrar(id, d.dicho),
+            CIFRADAS.aparicionCorreccion.cifrar(id, d.correccion),
+            CIFRADAS.aparicionExplicacion.cifrar(id, d.explicacion),
+            d.gravedad,
+            operacion.ahora,
+          ],
         );
       }
     }

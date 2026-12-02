@@ -10,6 +10,7 @@ import { cargarListaContrasenas } from "./contrasenas.js";
 import { crearPool, migrar } from "./db.js";
 import { crearProveedorIA, describirIA } from "./ia/index.js";
 import { cargarPromptsActivos } from "./ia/prompts.js";
+import { migrarCifrado } from "./recifrado.js";
 import { cargarSemillas, leerSemillas } from "./semillas.js";
 
 const MS_ENTRE_PURGAS = 60 * 60 * 1000;
@@ -28,6 +29,9 @@ async function arrancar(): Promise<void> {
   const pool = crearPool(config.urlBaseDatos);
   const aplicadas = await migrar(pool);
   if (aplicadas.length) console.log(`Migraciones aplicadas: ${aplicadas.join(", ")}`);
+  // Lo cifrado en v1 o guardado en claro antes de cifrarse pasa a v2 (ADR 0003). Sin nada pendiente, no hace nada.
+  const recifrados = await migrarCifrado(pool);
+  if (Object.keys(recifrados).length) console.log(`Valores pasados a cifrado v2: ${JSON.stringify(recifrados)}`);
   await cargarSemillas(pool, semillas);
   console.log(`Idiomas cargados: ${semillas.idiomas.map((i) => i.codigo).join(", ")}`);
 
