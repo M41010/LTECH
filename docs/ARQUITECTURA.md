@@ -7,7 +7,7 @@ navegador ──► web (Next.js, :3000; publicado en 127.0.0.1:3300) ──/api
                                                               │
                                                               ├──► Anthropic (Claude)  si IA_PROVEEDOR=anthropic
                                                               ├──► ollama (:11434)     si IA_PROVEEDOR=ollama
-                                                              └──► voz (fase 2, red interna)
+                                                              └──► voz (:8000, red interna; perfil voz)
 movil (Expo, fase 2) ──────────────────────────────────────► api
 ```
 
@@ -17,8 +17,8 @@ movil (Expo, fase 2) ───────────────────�
 | `web/` | Next.js 16 + React 19 + Tailwind 4 + TanStack Query. | Vitest |
 | `web/src/lib/` | **Núcleo**: tipos, MCER, FSRS, currículo. Sin DOM, Node ni red (`tsconfig.nucleo.json`). | Vitest |
 | `movil/` | Expo (fase 2). Importa el núcleo como `@nucleo/…`. | — |
-| `voz/` | Python 3.12 + uv, faster-whisper y Piper (fase 2). Solo lo llama la API. | — |
-| `scripts/` | `ci.mjs` (lint, tipos y pruebas de todo) y `db/permisos.sql`. | — |
+| `voz/` | Python 3.12 + uv, faster-whisper y Piper (fase 2). Solo lo llama la API. | pytest |
+| `scripts/` | `ci.mjs` (lint, tipos y pruebas de todo, también `voz/` con uv) y `db/permisos.sql`. | — |
 
 ## El núcleo compartido
 
@@ -108,3 +108,16 @@ Las transcripciones se cifran en la aplicación ([ADR 0003](decisiones/0003-tran
 mensajes, el *system prompt* de la sesión, el resumen y la tarea, el análisis, el `dicho`/`correccion` de los
 errores y sus apariciones (con su explicación), la justificación de las evaluaciones y el ejemplo de las tarjetas.
 Cada valor va atado a su fila con AAD (`tabla:columna:id`): copiado a otra fila o columna, no se descifra.
+
+## Voz (fase 2)
+
+`voz/` es un servicio aparte en Python ([ADR 0011](decisiones/0011-servicio-de-voz.md)), opcional (perfil `voz`
+de compose) y solo en la red `interna`: sin puerto publicado ni salida a internet. Los modelos (Whisper `small`
+y una voz de Piper por idioma) van dentro de la imagen, descargados al construirla y comprobados con SHA-256.
+
+- `POST /transcribir?idioma=…` recibe el audio en el cuerpo, comprueba por su contenido que es WebM, Ogg, WAV o
+  M4A, lo decodifica en memoria y devuelve el texto con segmentos, palabras y confianzas.
+- `POST /sintetizar` recibe `{ texto, idioma, voz?, formato? }` y devuelve WAV u Ogg/Opus.
+- El audio y el texto no tocan el disco ni los registros. Contrato completo: `voz/README.md`.
+
+La API todavía no lo llama: la integración (con `VOZ_URL`) llegará en otra PR.

@@ -2,6 +2,7 @@
 #   node scripts/preparar-env.mjs     (la primera vez: crea .env con secretos aleatorios)
 #   docker compose up --build
 # Con el modelo local:  docker compose --profile ollama up --build   (e IA_PROVEEDOR=ollama en .env)
+# Con el servicio de voz: docker compose --profile voz up --build      (la imagen pesa ~1,3 GB con los modelos)
 name: ltech
 
 # Registro de cada contenedor con tope: 5 archivos de 10 MB.
@@ -181,6 +182,43 @@ services:
     networks:
       - default
       - interna
+
+  # Voz (opcional, fase 2): docker compose --profile voz up --build. Transcripción (faster-whisper) y
+  # síntesis (Piper). Los modelos van dentro de la imagen (se descargan al construirla); en funcionamiento
+  # está solo en la red interna: sin salida a internet ni puerto publicado. La API la alcanzará en VOZ_URL.
+  voz:
+    profiles: ["voz"]
+    <<: *endurecido
+    build:
+      context: ./voz
+      target: produccion
+      args:
+        VOZ_MODELO_WHISPER: ${VOZ_MODELO_WHISPER:-small}
+    image: ltech-voz
+    init: true
+    restart: unless-stopped
+    # El audio y el texto solo pasan por la memoria: /tmp es tmpfs y lo demás, de solo lectura.
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: ${VOZ_MEMORIA:-3g}
+    cpus: ${VOZ_CPUS:-4}
+    pids_limit: 128
+    environment:
+      VOZ_MODELO_WHISPER: ${VOZ_MODELO_WHISPER:-small}
+      VOZ_HAZ: ${VOZ_HAZ:-5}
+      VOZ_MAX_MB_AUDIO: ${VOZ_MAX_MB_AUDIO:-10}
+      VOZ_MAX_SEGUNDOS_AUDIO: ${VOZ_MAX_SEGUNDOS_AUDIO:-120}
+      VOZ_MAX_CARACTERES: ${VOZ_MAX_CARACTERES:-1000}
+      VOZ_CONCURRENCIA: ${VOZ_CONCURRENCIA:-1}
+    networks:
+      - interna
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/salud', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 60s
 
 networks:
   default:

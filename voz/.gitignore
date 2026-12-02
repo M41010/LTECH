@@ -1,0 +1,4 @@
+# Modelos descargados en local para la prueba de ida y vuelta (uv run python -m voz.descargar --destino modelos)
+modelos/
+.pytest_cache/
+.ruff_cache/

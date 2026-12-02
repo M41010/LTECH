@@ -15,6 +15,11 @@
   vuelve a los niveles de la anterior), los ejemplos de errores que salieron de ella (un error que solo venía de
   ella desaparece; el resto toma como ejemplo su aparición anterior) y las tarjetas creadas en ella que aún no has
   repasado. Las que ya has repasado se quedan, sin enlace a la sesión. Detalle en `docs/API.md`.
+- **Voz (fase 2, opcional):** lo que dices en voz alta es tan personal como lo que escribes. El servicio `voz`
+  transcribe y sintetiza en tu equipo, sin salida a internet (los modelos van dentro de la imagen), solo en
+  memoria (nada en disco) y sin escribir el audio ni el texto en los registros, que solo apuntan duración,
+  tamaño, idioma y tiempos. Comprueba el tipo real del audio por su contenido y limita tamaño, duración y
+  longitud del texto ([ADR 0011](docs/decisiones/0011-servicio-de-voz.md)).
 - **Infraestructura:** contenedores sin capacidades (`cap_drop: ALL`), `no-new-privileges`, sistema de archivos de
   solo lectura, base de datos en una red interna sin puertos publicados, la API entra con una cuenta de
   PostgreSQL sin privilegios de superusuario, y los puertos se publican solo en `127.0.0.1`. Las imágenes
@@ -42,6 +47,9 @@ después, si quieres, ábrela a más gente; comprueba que `GET /api/auth/estado-
 | `anthropic` | Se envían a la API de Anthropic para generar las respuestas y el análisis. Revisa su política de retención de datos. |
 | `ollama` | En tu equipo; no salen de él. |
 | `falso` | En ningún sitio: respuestas fijas para pruebas. |
+
+El audio de la voz no sale nunca del equipo: lo procesa el servicio `voz`, sin acceso a internet. Lo que la
+API haga después con el texto transcrito sigue la tabla de arriba.
 
 ## Límite de intentos al entrar
 
