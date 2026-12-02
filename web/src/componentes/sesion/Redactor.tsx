@@ -70,6 +70,7 @@ export const Redactor = forwardRef<HTMLTextAreaElement, PropsRedactor>(function 
           }}
           lang={lang}
           rows={1}
+          autoFocus
           value={valor}
           onChange={(evento) => alCambiar(evento.target.value)}
           onKeyDown={(evento) => {

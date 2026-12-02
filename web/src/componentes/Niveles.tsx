@@ -14,7 +14,7 @@ function textoNivel(destreza: Destreza, nivel: NivelMcer | null): string {
 }
 
 /** Seis marcas (A1…C2) llenas hasta el nivel. Decorativa: el nivel se lee en texto al lado. */
-function Escala({ nivel, oral }: { nivel: NivelMcer | null; oral: boolean }) {
+function Escala({ nivel, oral, compacto }: { nivel: NivelMcer | null; oral: boolean; compacto: boolean }) {
   const hasta = nivel ? indiceNivel(nivel) : -1;
   return (
     <span aria-hidden className="flex gap-1">
@@ -22,7 +22,7 @@ function Escala({ nivel, oral }: { nivel: NivelMcer | null; oral: boolean }) {
         <span
           key={n}
           className={[
-            "h-2 w-5 rounded-full sm:w-6",
+            compacto ? "h-2 w-4 rounded-full" : "h-2 w-5 rounded-full sm:w-6",
             i <= hasta ? "bg-acento" : oral ? "border border-dashed border-linea-fuerte" : "bg-hundido",
           ].join(" ")}
         />
@@ -39,20 +39,20 @@ export function NivelesPorDestreza({ niveles, compacto = false }: { niveles: Niv
         const nivel = niveles[destreza];
         const oral = ORALES.has(destreza);
         return (
-          <div key={destreza} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[11rem_auto_minmax(0,1fr)]">
+          <div key={destreza} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,11rem)_auto_minmax(0,1fr)]">
             <dt className={`text-sm ${nivel ? "text-tinta" : "text-tinta-suave"}`}>{NOMBRES_DESTREZA[destreza]}</dt>
             <dd className="col-start-2 row-start-1 text-right sm:col-start-3 sm:text-left">
               {nivel ? (
                 <span className="cifra text-lg">{nivel}</span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-sm text-tinta-suave">
+                <span className="inline-flex items-center gap-1 text-sm whitespace-nowrap text-tinta-suave">
                   {oral && <Mic aria-hidden className="size-3.5" />}
                   {textoNivel(destreza, nivel)}
                 </span>
               )}
             </dd>
             <dd className="col-span-2 sm:col-span-1 sm:col-start-2 sm:row-start-1">
-              <Escala nivel={nivel} oral={oral} />
+              <Escala nivel={nivel} oral={oral} compacto={compacto} />
             </dd>
           </div>
         );

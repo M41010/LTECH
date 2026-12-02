@@ -108,10 +108,15 @@ body {
   line-height: 1;
 }
 
-/* Foco siempre visible al navegar con teclado. */
-:focus-visible {
-  outline: 2px solid var(--acento);
-  outline-offset: 2px;
+/*
+ * Foco siempre visible al navegar con teclado. En la capa base para que un componente que pinta su propio
+ * foco (la caja del chat lo marca en el borde del contenedor) pueda quitarlo con `outline-none`.
+ */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+  }
 }
 
 /* Diálogos propios (<dialog>): fondo velado y entrada suave. */

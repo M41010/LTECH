@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { partirEnfasis, textoPlano } from "./enfasis";
 
 const t = (texto: string) => ({ tipo: "texto", texto }) as const;
-const c = (texto: string) => ({ tipo: "cursiva", texto }) as const;
+const c = (texto: string) => ({ tipo: "cursiva", hijos: [t(texto)] }) as const;
 
 describe("partirEnfasis", () => {
   it("texto sin marcadores: un solo segmento", () => {
@@ -27,6 +27,13 @@ describe("partirEnfasis", () => {
   it("cursiva dentro de negrita", () => {
     expect(partirEnfasis("**muy *poco* claro**")).toEqual([
       { tipo: "negrita", hijos: [t("muy "), c("poco"), t(" claro")] },
+    ]);
+  });
+
+  it("negrita dentro de cursiva, como corrige el tutor", () => {
+    expect(partirEnfasis('*(Small fix: "we **found** it".)* So?')).toEqual([
+      { tipo: "cursiva", hijos: [t('(Small fix: "we '), { tipo: "negrita", hijos: [t("found")] }, t(' it".)')] },
+      t(" So?"),
     ]);
   });
 
