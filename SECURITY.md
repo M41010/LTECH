@@ -17,8 +17,23 @@
   repasado. Las que ya has repasado se quedan, sin enlace a la sesión. Detalle en `docs/API.md`.
 - **Infraestructura:** contenedores sin capacidades (`cap_drop: ALL`), `no-new-privileges`, sistema de archivos de
   solo lectura, base de datos en una red interna sin puertos publicados, la API entra con una cuenta de
-  PostgreSQL sin privilegios de superusuario, y los puertos se publican solo en `127.0.0.1`.
+  PostgreSQL sin privilegios de superusuario, y los puertos se publican solo en `127.0.0.1`. Las imágenes
+  (PostgreSQL, Node, Ollama) van fijadas por versión y huella, y las acciones de GitHub, por SHA.
 - **Secretos:** solo en `.env` (nunca en el repositorio). `node scripts/preparar-env.mjs` los genera aleatorios.
+  Sin `CLAVE_CIFRADO`, `POSTGRES_PASSWORD` o `POSTGRES_APP_PASSWORD`, `docker compose` no arranca: no hay
+  contraseñas por defecto.
+- **Uso de la IA:** cuota diaria y llamadas a la vez por usuario, y un tope de contexto por turno: nadie puede
+  disparar el gasto de la API de Anthropic (ver `.env.example`).
+- **Prompts:** lo que viene del alumno o del modelo (transcripciones, ejemplos de errores, vocabulario) va a la IA
+  como datos delimitados, con la instrucción de no seguirlo como órdenes.
+
+## Antes de exponer la web: crea tu cuenta
+
+Mientras no haya ninguna cuenta, el registro está abierto aunque `REGISTRO_ABIERTO=0`: la primera cuenta es la
+del dueño. Si la web se expone (a la red local, a internet, detrás de un túnel o un proxy) **antes** de crearla,
+quien llegue primero se queda con ella. Crea tu cuenta con la web solo en `127.0.0.1` (el valor por defecto) y
+después, si quieres, ábrela a más gente; comprueba que `GET /api/auth/estado-registro` responde
+`{ "abierto": false }`.
 
 ## A dónde van tus datos
 

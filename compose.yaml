@@ -71,7 +71,7 @@ services:
     environment:
       PORT: "4000"
       # Entra con ltech_app, sin privilegios de superusuario (ver db-permisos).
-      DATABASE_URL: postgres://ltech_app:${POSTGRES_APP_PASSWORD:-ltech_app_local}@db:5432/ltech
+      DATABASE_URL: postgres://ltech_app:${POSTGRES_APP_PASSWORD:?Falta POSTGRES_APP_PASSWORD en .env. Ejecuta node scripts/preparar-env.mjs}@db:5432/ltech
       CLAVE_CIFRADO: ${CLAVE_CIFRADO:?Falta CLAVE_CIFRADO en .env. Ejecuta node scripts/preparar-env.mjs}
       IA_PROVEEDOR: ${IA_PROVEEDOR:-falso}
       IA_MODELO: ${IA_MODELO:-claude-opus-5-5}
@@ -131,7 +131,7 @@ services:
       POSTGRES_DB: ltech
       # Superusuario: solo para administrar y para db-permisos. La API no lo usa.
       POSTGRES_USER: ltech
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ltech_local}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env. Ejecuta node scripts/preparar-env.mjs}
     volumes:
       - postgres:/var/lib/postgresql/data
     networks:
@@ -155,8 +155,8 @@ services:
       PGHOST: db
       PGDATABASE: ltech
       PGUSER: ltech
-      PGPASSWORD: ${POSTGRES_PASSWORD:-ltech_local}
-      APP_PASSWORD: ${POSTGRES_APP_PASSWORD:-ltech_app_local}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env. Ejecuta node scripts/preparar-env.mjs}
+      APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?Falta POSTGRES_APP_PASSWORD en .env. Ejecuta node scripts/preparar-env.mjs}
     volumes:
       - ./scripts/db/permisos.sql:/permisos.sql:ro
     networks:
@@ -169,7 +169,8 @@ services:
   #   docker compose exec ollama ollama pull <modelo>
   ollama:
     profiles: ["ollama"]
-    image: ollama/ollama:latest
+    # Fijada por versión y huella, como PostgreSQL: una versión nueva solo entra cambiándola aquí.
+    image: ollama/ollama:0.40.17@sha256:ccc42bcd3d5fcf7ab0d532b300382154e1a4da56fc666bdb313b78ebdd912754
     <<: *endurecido
     restart: unless-stopped
     mem_limit: ${OLLAMA_MEMORIA:-8g}
