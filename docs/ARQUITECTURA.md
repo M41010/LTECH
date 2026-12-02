@@ -65,6 +65,23 @@ Reglas: sin dependencias de npm, sin DOM, sin Node, sin red. `npm run nucleo` en
 En la API, `src/rutas/` valida y responde, `src/servicios/` hace las consultas y orquesta la IA (nunca dentro de
 una transacción), y `src/dominio/` tiene la lógica pura.
 
+## Repaso de vocabulario
+
+Las expresiones nuevas del análisis se guardan como tarjetas (`tarjetas_vocabulario`) con el estado inicial de FSRS.
+Una tarjeta está **pendiente** cuando `vence <= ahora`; ese criterio es el mismo en la lista de pendientes y en el
+contador del perfil (`api/src/servicios/tarjetas.ts`).
+
+1. La web pide una tanda (`GET /api/perfiles/:id/tarjetas/pendientes`, 20 por defecto) y la copia al empezar: el
+   repaso en curso no cambia aunque la consulta se vuelva a pedir.
+2. Al ver la respuesta, la web calcula con `repasar` del núcleo el intervalo de cada nota, solo para enseñarlo.
+3. Cada nota va a `POST /api/tarjetas/:id/repaso`. La API bloquea la tarjeta (`FOR UPDATE`), aplica `repasar`
+   con su propia hora (`api/src/dominio/tarjetas.ts`), guarda el estado y apunta el repaso en `repasos_tarjeta`
+   para poder ajustar los parámetros más adelante (ADR 0006). La web manda también el `vence` que vio: si ya no
+   coincide, el repaso ya se había guardado (`409 tarjeta_ya_repasada`) y un reintento tras un fallo de red no
+   cuenta dos veces.
+4. La lógica de la pantalla (fases, atajos 1–4 y espacio, qué hacer con cada error) es un reducer puro en
+   `web/src/cliente/repaso.ts`.
+
 ## IA
 
 `api/src/ia/`: una interfaz `ProveedorIA` con dos operaciones (`conversar` en streaming y `generarEstructurado`

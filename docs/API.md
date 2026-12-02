@@ -23,7 +23,7 @@ Siempre con esta forma, y `mensaje` en español, concreto: qué ha pasado y qué
 | 403 | `origen_no_permitido`, `registro_cerrado` |
 | 404 | `no_encontrado` (también si el recurso es de otro usuario o el id no es un UUID) |
 | 413 | `datos_invalidos` (el cuerpo pasa de 16 KB) |
-| 409 | `correo_en_uso`, `perfil_existente`, `sesion_cerrada`, `sesion_ocupada`, `sesion_vacia`, `limite_mensajes` |
+| 409 | `correo_en_uso`, `perfil_existente`, `sesion_cerrada`, `sesion_ocupada`, `sesion_vacia`, `limite_mensajes`, `tarjeta_ya_repasada` |
 | 429 | `demasiados_intentos` (con cabecera `Retry-After`) |
 | 502 | `ia_no_disponible` (el proveedor no responde, límite de uso, clave o modelo no válidos), `ia_respuesta_invalida` (respuesta cortada o con un formato que no valida), `ia_rechazo` (el modelo se niega a responder) |
 | 500 | `error_interno` (nunca con detalles internos) |
@@ -59,7 +59,13 @@ interface ErrorRegistrado {
   id: string; categoria: string; clavePatron: string; dicho: string; correccion: string; explicacion: string;
   vecesVisto: number; primeraVez: string; ultimaVez: string; estado: EstadoError;
 }
-interface TarjetaVocabulario { id: string; expresion: string; traduccion: string; ejemplo: string; vence: string }
+type EstadoTarjeta = "nueva" | "aprendiendo" | "repaso" | "reaprendiendo"; // FSRS, ADR 0009
+interface TarjetaVocabulario {
+  id: string; expresion: string; traduccion: string; ejemplo: string; estado: EstadoTarjeta;
+  vence: string;                 // cuándo toca repasarla
+  estabilidad: number; dificultad: number; ultimoRepaso: string | null; repeticiones: number; lapsos: number; // estado FSRS
+  creadaEn: string;
+}
 ```
 
 ## Salud
@@ -90,10 +96,12 @@ las generales (válidas para cualquier idioma) y después las propias del idioma
 |---|---|---|
 | `GET /api/perfiles` | — | `200 { perfiles: Perfil[] }` |
 | `POST /api/perfiles` | `{ idioma, modo? }` (`modo` por defecto, el del idioma) | `201 { perfil, sesion, mensajes: Mensaje[] }`: crea el perfil (con la primera unidad del currículo en curso) y abre la **evaluación inicial** (sesión `evaluacion`, ya con el primer mensaje del tutor en `mensajes`). `400` si el idioma no existe o no está activo; `409 perfil_existente` si ya hay uno de ese idioma. Si la IA falla al saludar (`502`), el perfil queda creado y la evaluación se abre después con `POST /api/sesiones`. |
-| `GET /api/perfiles/:id` | — | `200 { perfil, erroresFrecuentes: ErrorRegistrado[] (máx. 5 activos), vocabularioPendiente: number, ultimaSesion: Sesion \| null, sesionEnCurso: Sesion \| null }`. `vocabularioPendiente`: tarjetas que ya vencen; `ultimaSesion`: la más reciente que no está en curso. |
+| `GET /api/perfiles/:id` | — | `200 { perfil, erroresFrecuentes: ErrorRegistrado[] (máx. 5 activos), vocabularioPendiente: number, ultimaSesion: Sesion \| null, sesionEnCurso: Sesion \| null }`. `vocabularioPendiente`: tarjetas que vencen ya (`vence <= ahora`, el mismo criterio que `…/tarjetas/pendientes`); `ultimaSesion`: la más reciente que no está en curso. |
 | `GET /api/perfiles/:id/sesiones` | — | `200 { sesiones: Sesion[] }` (las más recientes primero, máx. 50) |
 | `GET /api/perfiles/:id/errores?estado=activo\|superado` | — | `200 { errores: ErrorRegistrado[] }` (por `vecesVisto` desc.; sin `estado`, todos) |
 | `GET /api/perfiles/:id/evaluaciones` | — | `200 { evaluaciones: Evaluacion[] }` (las más recientes primero) |
+| `GET /api/perfiles/:id/tarjetas/pendientes?limite=20` | — | `200 { tarjetas: TarjetaVocabulario[], total: number }`: las que vencen ya, las más atrasadas primero (`vence`, luego `id`), como mucho `limite` (1–100, por defecto 20); `total` cuenta todas las pendientes. |
+| `GET /api/perfiles/:id/tarjetas?busqueda=&pagina=1&porPagina=50` | — | `200 { tarjetas: TarjetaVocabulario[], total, pagina, porPagina }`: todas las del perfil por orden alfabético de `expresion`. `busqueda` (hasta 200 caracteres) filtra por `expresion` o `traduccion`, sin distinguir mayúsculas y con `%` y `_` como texto normal. `pagina` desde 1; `porPagina` 1–100 (por defecto 50); `total` cuenta todas las que encajan. |
 
 `Perfil.evaluacionPendiente` es `true` mientras el perfil no tenga ninguna evaluación terminada.
 
@@ -163,3 +171,17 @@ interface Evaluacion { id: string; tipo: "inicial" | "reevaluacion"; niveles: Ni
 
 `tipo` es `inicial` si el perfil no tenía ninguna evaluación. Los niveles pasan al perfil (`Perfil.niveles`); las
 destrezas orales quedan en `null` hasta la fase 2 (voz).
+
+## Vocabulario
+
+Las tarjetas salen del análisis de las conversaciones (`expresionesNuevas`) y se planifican con FSRS-6 del núcleo
+(`web/src/lib/fsrs.ts`, ADR 0006 y 0009). Las listas de un perfil están en `/api/perfiles/:id/tarjetas…`.
+
+| Método y ruta | Cuerpo | Respuesta |
+|---|---|---|
+| `POST /api/tarjetas/:id/repaso` | `{ nota: 1 | 2 | 3 | 4, venceVisto?: string }` | `200 { tarjeta: TarjetaVocabulario, proximoRepaso: string, intervaloDias: number }`. Aplica `repasar` del núcleo con la hora de la API, en una transacción (la tarjeta se bloquea con `FOR UPDATE`), guarda el estado nuevo y apunta el repaso en `repasos_tarjeta` (nota, estabilidad y dificultad de antes y días transcurridos). `proximoRepaso` es el nuevo `vence`; `intervaloDias`, fraccionario en los pasos de aprendizaje (10 min = 0,00694…). Se puede repasar una tarjeta que aún no vence (repaso anticipado). `400 datos_invalidos` si la nota no es 1–4. `venceVisto` es el `vence` de la tarjeta cuando se enseñó: si ya no coincide, ese repaso ya se guardó (un reintento tras un fallo de red, otra pestaña) y la respuesta es `409 tarjeta_ya_repasada` sin repasar otra vez. |
+| `DELETE /api/tarjetas/:id` | — | `204` (borra la tarjeta y sus repasos). Si la expresión vuelve a salir en un análisis, se crea como nueva. |
+
+Notas: 1 = otra vez, 2 = difícil, 3 = bien, 4 = fácil. Una tarjeta de otro usuario es `404 no_encontrado`. La web
+calcula con el mismo `repasar` el intervalo que daría cada nota para enseñarlo en los botones; el que vale es el
+de la respuesta.

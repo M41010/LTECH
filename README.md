@@ -100,8 +100,10 @@ The codebase, commits and docs are in Spanish (the author's working language); t
 
 1. **MVP (done)** — monorepo, Docker Compose, auth, full data model, text sessions, placement test,
    post-session analysis, mistake tracking, seed data for 4 languages.
+   - **Ahead of phase 3 (done)** — flashcard reviews: a card-by-card review screen (Again / Hard / Good / Easy,
+     keyboard 1–4, each button showing the interval FSRS would give) and a searchable vocabulary list.
 2. Voice (faster-whisper + Piper) and the Expo mobile app with daily reminder.
-3. Full IT/FR/DE curriculum, flashcard reviews, progress dashboard (level over time, overcome vs active mistakes,
+3. Full IT/FR/DE curriculum, progress dashboard (level over time, overcome vs active mistakes,
    streak).
 4. Monthly reassessment and multi-user readiness.
 
