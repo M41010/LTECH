@@ -35,8 +35,9 @@ Adding a language is data, not code: one JSON file with its error categories and
 
 ```
 browser ──► web (Next.js 16) ──/api/* rewrite──► api (Express 5) ──► PostgreSQL (internal network)
-                                                     ├──► Claude (Anthropic API)   IA_PROVEEDOR=anthropic
-                                                     └──► Ollama (local model)     IA_PROVEEDOR=ollama
+                ▲                                    ├──► Claude (Anthropic API)   IA_PROVEEDOR=anthropic
+mobile app ─────┘ (Bearer token)                     ├──► Ollama (local model)     IA_PROVEEDOR=ollama
+                                                     └──► voz (Whisper + Piper)    optional, internal network
 ```
 
 | Folder | What it is |
@@ -45,7 +46,7 @@ browser ──► web (Next.js 16) ──/api/* rewrite──► api (Express 5)
 | `web/` | Next.js 16 + React 19 + Tailwind 4 + TanStack Query. Tests with Vitest. |
 | `web/src/lib/` | **Shared core** — contract types, CEFR helpers, FSRS-6, curriculum helpers. No DOM, no Node, no network, no dependencies; used by the web, the API and the mobile app. |
 | `movil/` | Expo SDK 58 + Expo Router app: today's session, streamed tutor chat, flashcard reviews and a daily local reminder. Bearer-token sessions kept in the OS keystore. Logic tested with Vitest. |
-| `voz/` | Python voice service (phase 2). |
+| `voz/` | Python 3.12 voice service: speech-to-text with faster-whisper and text-to-speech with Piper, models baked into the image, no internet access. Only the API calls it. Tests with pytest. |
 
 - **Pluggable AI provider** (`api/src/ia/`): Claude (default `claude-opus-5-5`, structured outputs, prompt
   caching, server-side refusal fallbacks), Ollama for a free local model, and a deterministic fake provider for
@@ -98,7 +99,11 @@ docker compose --profile voz up -d --build   # builds the voice image (~1.3 GB, 
 
 The chat shows the microphone once the voice service answers (`GET /api/capacidades`). Browsers only allow the
 microphone on `localhost` or over HTTPS. See [ADR 0011](docs/decisiones/0011-servicio-de-voz.md) and
-[ADR 0013](docs/decisiones/0013-integracion-de-la-voz.md).
+[ADR 0013](docs/decisiones/0013-integracion-de-la-voz.md). Without the `voz` profile the API simply reports no
+voice and the chat stays text-only; `VOZ_URL=` (empty) in `.env` turns voice off entirely.
+
+**Mobile app** (Expo): see [movil/README.md](movil/README.md) to run it against your local stack with Expo Go or a
+development build.
 
 ## Development
 
@@ -106,7 +111,7 @@ microphone on `localhost` or over HTTPS. See [ADR 0011](docs/decisiones/0011-ser
 docker compose -f compose.yaml -f compose.dev.yaml up --build --watch   # hot reload
 node scripts/ci.mjs                 # lint, types and tests of every folder
 node scripts/ci.mjs --api-db        # plus API tests against a throwaway PostgreSQL
-node scripts/prueba-humo.mjs URL    # end-to-end smoke test against a disposable stack
+node scripts/prueba-humo.mjs URL    # end-to-end smoke test (assessment, chat, lesson, review, progress) against a disposable stack
 ```
 
 The codebase, commits and docs are in Spanish (the author's working language); this README is the exception.
@@ -122,6 +127,9 @@ The codebase, commits and docs are in Spanish (the author's working language); t
      by guided practice; the analysis decides whether the unit's objectives were met and moves you to the next
      unit. In English, curriculum units pick the register to practise.
 2. Voice (faster-whisper + Piper) and the Expo mobile app with daily reminder.
+   - **Voice (done)** — a separate local service (`voz/`, ADR 0011) and its integration in the web chat (ADR 0013):
+     dictation with editable transcripts and low-confidence words highlighted, cautious pronunciation notes in the
+     analysis, and *Listen* / *Read replies aloud* for the tutor's messages. The mobile app is text-only for now.
    - **Mobile app (done)** — Expo SDK 58 app (`movil/`): home with each language's level, streak, "today's
      session" and due reviews; the text session with the tutor streamed over SSE (`expo/fetch`), resend after a
      failure, end-of-session summary; big-button FSRS reviews; and a daily **local** notification at the time you
@@ -129,13 +137,15 @@ The codebase, commits and docs are in Spanish (the author's working language); t
      typed per client and exempt from the `Origin` check only when no cookie is present (no ambient credentials, no
      CSRF) — see ADR 0014.
 3. Full IT/FR/DE curriculum and progress dashboard.
+   - **IT/FR/DE curriculum A1–B1 (done)** — ten units per level for each language, each with its objectives;
+     English has B2 and C1 registers. B2 and above for Italian, French and German are still to come.
    - **Progress dashboard (done)** — day streak (current and best, counted in your own time zone), a 90-day
      activity calendar, level per skill over time on a CEFR A1–C2 step axis, active vs overcome mistakes per week,
      the most frequent mistake categories, and flashcards by FSRS state with the review success rate. Hand-made SVG
      charts (no charting library), colour-blind-checked palette for light and dark mode, tooltips that also work
      with the keyboard, and a data table behind every chart. Every number comes from plain SQL over unencrypted
      columns: nothing is decrypted to count.
-4. Monthly reassessment and multi-user readiness.
+4. Monthly reassessment and multi-user readiness (in progress: invitations and open registration are not done yet).
    - **Monthly reassessment (done)** — 30 days after the last assessment (`REEVALUACION_DIAS`), today's session
      becomes the reassessment, with a "Start" / "Remind me in a week" prompt on the web and the app (it can also be
      taken early). The examiner starts from your previous levels; the result compares each skill before → now

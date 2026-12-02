@@ -3,7 +3,9 @@
 Next.js 16 + React 19 + Tailwind 4 + TanStack Query + lucide-react. Pruebas con Vitest.
 
 **Next.js 16 no es el que recuerdas.** Antes de escribir código, lee la guía de la versión instalada en
-`node_modules/next/dist/docs/` (rutas, `proxy`, `rewrites`, caché, `params` asíncronos, etc.).
+`node_modules/next/dist/docs/` (rutas, `proxy`, `rewrites`, caché, `params` asíncronos, etc.). Esta guía es la que
+sustituye al bloque `nextjs-agent-rules` que `next dev` escribiría aquí: está desactivado con `agentRules: false` en
+`next.config.ts` para que `next dev` no modifique este archivo.
 
 ```powershell
 npm ci

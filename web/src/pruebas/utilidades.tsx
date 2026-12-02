@@ -6,10 +6,21 @@
  * porque fuera de Next no hay router.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, configure, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, vi } from "vitest";
 import { crearCliente } from "@/componentes/Proveedores";
+
+/*
+ * Plazos de las pruebas de componentes. Nada de lo que esperan depende del tiempo: el `fetch` falso responde al
+ * momento y los `findBy…`/`waitFor` esperan a que React pinte. Pero los plazos por defecto (1 s para `findBy…`, 5 s
+ * por prueba) son de reloj, y una prueba de jsdom que tarda 1–1,5 s con la máquina libre (escribir con `userEvent`,
+ * consultas por rol) pasa de 5 s con la máquina cargada (otra suite en paralelo): fallaba sin motivo, y la prueba
+ * cortada seguía escribiendo en el documento de la siguiente («sAtnaante» en el campo Nombre) y la hacía fallar
+ * también. Estos plazos solo sirven para no colgarse si algo no llega nunca.
+ */
+configure({ asyncUtilTimeout: 10_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 afterEach(() => {
   cleanup();

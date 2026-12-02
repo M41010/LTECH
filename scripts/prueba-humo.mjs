@@ -1,15 +1,20 @@
 #!/usr/bin/env node
 // Prueba de humo de principio a fin, a través de la web (rewrite /api/*), contra un stack levantado:
-// registro → perfil de inglés → evaluación inicial → conversación por SSE → análisis → errores.
-// Node sin dependencias.
+// registro → perfil de inglés → evaluación inicial → conversación por SSE → análisis → errores →
+// perfil de italiano → evaluación → lección del día → finalizar (avance del currículo) → repaso de una
+// tarjeta → panel de progreso → salir. Node sin dependencias. Pensada para IA_PROVEEDOR=falso (respuestas fijas).
 //
 //   node scripts/prueba-humo.mjs [URL_WEB]          (por defecto http://127.0.0.1:3300)
 //
 // Crea una cuenta: úsalo contra un stack desechable, no contra el tuyo (el registro se cierra tras la
-// primera cuenta). Por ejemplo, con un proyecto aparte y sus volúmenes borrados al final:
-//   docker compose -p ltech-humo --env-file .env.humo up -d --build --wait
+// primera cuenta). Por ejemplo, con un proyecto aparte y sus volúmenes borrados al final. .env.humo lleva secretos
+// aleatorios, REGISTRO_ABIERTO=1, WEB_PORT=3301, ORIGENES_PERMITIDOS=http://127.0.0.1:3301 y VOZ_URL= (vacía).
+// compose.yaml fija los nombres de las imágenes (ltech-web, ltech-api): para no pisar las de tu stack, dales otro
+// nombre con un archivo aparte (humo.yaml: services: { web: { image: ltech-humo-web }, api: { image: ltech-humo-api } }):
+//   docker compose -p ltech-humo -f compose.yaml -f humo.yaml --env-file .env.humo up -d --build --wait
 //   node scripts/prueba-humo.mjs http://127.0.0.1:3301
-//   docker compose -p ltech-humo down -v
+//   docker compose -p ltech-humo -f compose.yaml -f humo.yaml down -v
+//   docker image rm ltech-humo-web ltech-humo-api
 const BASE = (process.argv[2] ?? "http://127.0.0.1:3300").replace(/\/$/, "");
 let cookie = "";
 
@@ -100,6 +105,53 @@ console.log(`✔ análisis: ${analisis.errores.length} errores, ${analisis.expre
 const { errores } = await json("GET", `/perfiles/${perfil.id}/errores?estado=activo`);
 const detalle = await json("GET", `/perfiles/${perfil.id}`);
 console.log(`✔ errores activos guardados: ${errores.length}; vocabulario pendiente: ${detalle.vocabularioPendiente}`);
+
+// ---- Lección del día (italiano, desde cero): evaluación → lección → finalizar ----
+const { perfil: italiano, sesion: evaluacionIt } = await json("POST", "/perfiles", { idioma: "it" });
+await conversar(evaluacionIt.id, "Ciao! Mi chiamo Ana e sono spagnola. Abito in Irlanda.");
+await json("POST", `/sesiones/${evaluacionIt.id}/finalizar`);
+const { perfil: italianoEvaluado } = await json("GET", `/perfiles/${italiano.id}`);
+const recomendada = italianoEvaluado.sesionRecomendada;
+if (recomendada?.tipo !== "leccion" || !recomendada.unidad) {
+  falla(`tras la evaluación de italiano la sesión de hoy debería ser una lección y es ${JSON.stringify(recomendada)}`);
+}
+console.log(`✔ perfil de italiano (${italiano.modo}) evaluado; toca la lección «${recomendada.unidad.titulo}»`);
+
+const { sesion: leccion, mensajes: mensajesLeccion } = await json("POST", "/sesiones", {
+  perfilId: italiano.id,
+  tipo: "leccion",
+});
+if (leccion.tipo !== "leccion" || !mensajesLeccion[0]?.contenido) falla("la lección no trae su primer mensaje");
+console.log(`✔ lección abierta (${mensajesLeccion[0].contenido.length} caracteres de lección)`);
+await conversar(leccion.id, "Io sono Ana. Tu sei Marco? Lei è la professoressa.");
+const finLeccion = await json("POST", `/sesiones/${leccion.id}/finalizar`);
+if (!finLeccion.leccion || typeof finLeccion.leccion.objetivosCumplidos !== "boolean") {
+  falla(`finalizar la lección no devuelve su resultado: ${JSON.stringify(finLeccion).slice(0, 300)}`);
+}
+console.log(
+  `✔ lección finalizada: objetivos ${finLeccion.leccion.objetivosCumplidos ? "cumplidos" : "sin cumplir"}; ` +
+    `siguiente unidad: ${finLeccion.leccion.unidadSiguiente?.titulo ?? "ninguna"}`,
+);
+
+// ---- Repaso de una tarjeta (las del análisis de la conversación de inglés) ----
+const { tarjetas, total } = await json("GET", `/perfiles/${perfil.id}/tarjetas/pendientes?limite=5`);
+if (!tarjetas.length) falla("no hay tarjetas pendientes tras el análisis: el repaso no se puede probar");
+const tarjeta = tarjetas[0];
+const repaso = await json("POST", `/tarjetas/${tarjeta.id}/repaso`, { nota: 3, venceVisto: tarjeta.vence });
+if (!(new Date(repaso.proximoRepaso) > new Date(tarjeta.vence))) falla("el repaso no ha movido el vencimiento");
+const repetido = await api("POST", `/tarjetas/${tarjeta.id}/repaso`, { nota: 3, venceVisto: tarjeta.vence });
+if (repetido.status !== 409) falla(`repetir el mismo repaso debería dar 409 y da ${repetido.status}`);
+console.log(`✔ repaso: «${tarjeta.expresion}» (${total} pendientes) → ${repaso.tarjeta.estado}; el reintento da 409`);
+
+// ---- Progreso ----
+const progreso = await json("GET", `/perfiles/${perfil.id}/progreso?zona=Europe%2FDublin`);
+if (progreso.actividad.totalSesiones < 2) falla(`el progreso cuenta ${progreso.actividad.totalSesiones} sesiones`);
+if (progreso.vocabulario.repasos < 1) falla("el progreso no cuenta el repaso de hoy");
+if (progreso.actividad.racha.actual < 1) falla("la racha debería ser de al menos un día");
+console.log(
+  `✔ progreso: ${progreso.actividad.totalSesiones} sesiones, racha de ${progreso.actividad.racha.actual} día(s), ` +
+    `${progreso.niveles.length} evaluación(es), ${progreso.vocabulario.repasos} repaso(s)`,
+);
 
 await json("POST", "/auth/salir", undefined, [204]);
 const r = await api("GET", "/auth/yo");

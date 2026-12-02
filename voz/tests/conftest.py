@@ -41,13 +41,16 @@ def wav_tono(segundos: float, frecuencia: int = 16000, tono: float = 440.0) -> b
 class TranscriptorFalso:
     nombre_modelo: str = "falso"
     llamadas: list[tuple[int, str]] = field(default_factory=list)
+    # Se marca al empezar a transcribir (con el turno ya cogido); con `espera`, no termina hasta que la marquen.
+    dentro: threading.Event = field(default_factory=threading.Event)
     espera: threading.Event | None = None
     fallar: bool = False
 
     def transcribir(self, muestras: np.ndarray, idioma: str) -> Transcripcion:
         self.llamadas.append((len(muestras), idioma))
+        self.dentro.set()
         if self.espera is not None:
-            self.espera.wait(5)
+            self.espera.wait()
         if self.fallar:
             raise RuntimeError(TEXTO_SECRETO)
         palabras = (Palabra(0.0, 0.5, "mi", 0.91), Palabra(0.5, 1.0, "contraseña", 0.42))
@@ -129,7 +132,8 @@ def arrancar() -> Iterator:
     def _arrancar(**cambios: object) -> Cliente:
         transcriptor, sintetizador = TranscriptorFalso(), SintetizadorFalso()
         servidor = crear_servidor(config_pruebas(**cambios), transcriptor, sintetizador, host="127.0.0.1")
-        threading.Thread(target=servidor.serve_forever, daemon=True).start()
+        # Con el intervalo por defecto (0,5 s), cada shutdown() del final esperaría medio segundo.
+        threading.Thread(target=servidor.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
         servidores.append(servidor)
         return Cliente(servidor.server_address[1], transcriptor, sintetizador)
 
