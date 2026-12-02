@@ -102,9 +102,9 @@ las generales (válidas para cualquier idioma) y después las propias del idioma
 | Método y ruta | Cuerpo | Respuesta |
 |---|---|---|
 | `POST /api/sesiones` | `{ perfilId, tipo: "conversacion" \| "evaluacion" }` | `201 { sesion, mensajes: Mensaje[] }` con el saludo del tutor. Si ya hay una en curso del mismo perfil (de cualquier tipo) se devuelve esa (`200`). Si la IA falla al saludar, `502` y no queda ninguna sesión creada. |
-| `GET /api/sesiones/:id` | — | `200 { sesion, mensajes: Mensaje[], analisis: Analisis \| null }` |
+| `GET /api/sesiones/:id` | — | `200 { sesion, mensajes: Mensaje[], analisis: Analisis \| null, evaluacion: Evaluacion \| null }`: `analisis` en una conversación ya analizada; `evaluacion` en una evaluación ya finalizada; si no, `null`. |
 | `POST /api/sesiones/:id/mensajes` | `{ contenido }` (1–4000 caracteres, no solo espacios) | **SSE** (`text/event-stream`), ver abajo. Antes de empezar: `409 sesion_cerrada` si la sesión no está en curso, `409 sesion_ocupada` si el tutor aún responde al mensaje anterior, `409 limite_mensajes` si la sesión llega a 200 mensajes. |
-| `POST /api/sesiones/:id/finalizar` | — | `200 { sesion, analisis: Analisis }` (conversación) o `200 { sesion, evaluacion: Evaluacion }` (evaluación). Tarda: la web muestra un estado de espera. La sesión deja de admitir mensajes en cuanto se pide. Si la IA falla (`502`), queda en `fallida` y se puede volver a pedir; si ya estaba `analizada`, devuelve el resultado guardado. `409 sesion_vacia` si el usuario no ha escrito nada; `409 sesion_ocupada` si el tutor está respondiendo. |
+| `POST /api/sesiones/:id/finalizar` | — | `200 { sesion, analisis: Analisis }` (conversación) o `200 { sesion, evaluacion: Evaluacion }` (evaluación). Tarda: la web muestra un estado de espera. La sesión deja de admitir mensajes en cuanto se pide. Si la IA falla (`502`), queda en `fallida` y se puede volver a pedir: se reintenta el análisis o la evaluación sin duplicar nada (no se guarda nada hasta que la IA responde bien). Si ya estaba `analizada`, devuelve el resultado guardado (`200`, idempotente). `409 sesion_vacia` si el usuario no ha escrito nada; `409 sesion_ocupada` si el tutor está respondiendo. |
 | `DELETE /api/sesiones/:id` | — | `204` (borra la sesión, sus mensajes y su análisis; los contadores de errores no se recalculan) |
 
 ### Streaming de la respuesta del tutor (SSE)
@@ -124,7 +124,9 @@ data: {"codigo":"ia_no_disponible","mensaje":"…"}
 ```
 
 Siempre termina con `fin` o `error`. El mensaje del usuario se guarda antes de llamar a la IA; si la IA falla,
-el usuario puede reenviar (los mensajes seguidos del usuario se le pasan a la IA como uno solo). Si el cliente se
+el usuario puede reenviar. Si reenvía **el mismo texto** y el último mensaje de la sesión es ese mensaje suyo sin
+respuesta, se reutiliza (el `mensajeUsuario` del `fin` es el ya guardado, con su `id` y `orden`) en lugar de
+guardarlo dos veces. Si escribe otra cosa, se guarda como mensaje nuevo y la IA recibe los dos como uno solo. Si el cliente se
 desconecta, la API cancela la llamada a la IA y no guarda la respuesta a medias. Cada 15 s se manda un comentario
 SSE (`: latido`) para que ningún proxy cierre la conexión.
 

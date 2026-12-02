@@ -161,9 +161,17 @@ async function analisisDe(db: Consultor, sesionId: string): Promise<Analisis | n
   return rows[0] ? esquemaAnalisis.parse(JSON.parse(descifrar(rows[0].datos))) : null;
 }
 
-export async function detalleSesion(db: Consultor, usuarioId: string, sesionId: string): Promise<{ sesion: Sesion; mensajes: Mensaje[]; analisis: Analisis | null }> {
+export type DetalleSesion = { sesion: Sesion; mensajes: Mensaje[]; analisis: Analisis | null; evaluacion: Evaluacion | null };
+
+/** La sesión con sus mensajes y su resultado: el análisis (conversación) o la evaluación, si ya se finalizó. */
+export async function detalleSesion(db: Consultor, usuarioId: string, sesionId: string): Promise<DetalleSesion> {
   const fila = await buscarSesion(db, usuarioId, sesionId);
-  return { sesion: aSesion(fila), mensajes: await mensajesDe(db, sesionId), analisis: await analisisDe(db, sesionId) };
+  const [mensajes, analisis, evaluacion] = await Promise.all([
+    mensajesDe(db, sesionId),
+    fila.tipo === "conversacion" ? analisisDe(db, sesionId) : Promise.resolve(null),
+    fila.tipo === "evaluacion" ? evaluacionDeSesion(db, sesionId) : Promise.resolve(null),
+  ]);
+  return { sesion: aSesion(fila), mensajes, analisis, evaluacion };
 }
 
 /** Borra la sesión con sus mensajes, su análisis y sus apariciones de errores (en cascada). */
@@ -266,6 +274,9 @@ export async function abrirSesion(
 /**
  * Guarda el mensaje del usuario (antes de llamar a la IA) y devuelve lo que hace falta para el turno: el
  * system prompt de la sesión y el historial completo. 409 si la sesión no está en curso o llega al límite.
+ *
+ * Reenvío tras un fallo de la IA: si el último mensaje de la sesión es del usuario, sigue sin respuesta y tiene
+ * el mismo contenido, se reutiliza en lugar de guardarlo dos veces.
  */
 export async function empezarTurno(
   pool: Pool,
@@ -278,17 +289,24 @@ export async function empezarTurno(
     if (sesion.estado !== "en_curso" || sesion.tipo === "leccion") {
       throw new ErrorApi(409, "sesion_cerrada", "Esta sesión ya ha terminado. Empieza una nueva para seguir practicando.");
     }
-    const { rows } = await cliente.query<{ n: number; prompt_sistema: string | null }>(
-      `SELECT (SELECT count(*)::int FROM mensajes_sesion WHERE sesion_id = $1) AS n, prompt_sistema FROM sesiones WHERE id = $1`,
-      [sesionId],
-    );
-    const { n = 0, prompt_sistema: sistemaCifrado = null } = rows[0] ?? {};
-    if (n + 2 > MAX_MENSAJES_SESION) {
-      throw new ErrorApi(409, "limite_mensajes", "Esta sesión ha llegado al máximo de mensajes. Termínala para ver el análisis y empieza otra.");
-    }
+    const { rows } = await cliente.query<{ prompt_sistema: string | null }>("SELECT prompt_sistema FROM sesiones WHERE id = $1", [sesionId]);
+    const sistemaCifrado = rows[0]?.prompt_sistema;
     if (!sistemaCifrado) throw new Error(`La sesión ${sesionId} no tiene system prompt`);
-    const mensajeUsuario = await insertarMensaje(cliente, sesionId, "usuario", contenido);
-    return { mensajeUsuario, sistema: descifrar(sistemaCifrado), historial: transcripcion(await mensajesDe(cliente, sesionId)) };
+
+    const mensajes = await mensajesDe(cliente, sesionId);
+    const ultimo = mensajes.at(-1);
+    let mensajeUsuario: Mensaje;
+    if (ultimo?.rol === "usuario" && ultimo.contenido === contenido) {
+      mensajeUsuario = ultimo;
+    } else {
+      // Este mensaje y la respuesta del tutor tienen que caber.
+      if (mensajes.length + 2 > MAX_MENSAJES_SESION) {
+        throw new ErrorApi(409, "limite_mensajes", "Esta sesión ha llegado al máximo de mensajes. Termínala para ver el análisis y empieza otra.");
+      }
+      mensajeUsuario = await insertarMensaje(cliente, sesionId, "usuario", contenido);
+      mensajes.push(mensajeUsuario);
+    }
+    return { mensajeUsuario, sistema: descifrar(sistemaCifrado), historial: transcripcion(mensajes) };
   });
 }
 

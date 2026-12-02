@@ -151,6 +151,12 @@ describe("API del tutor: perfiles, sesiones, análisis y evaluación", { skip: S
     // Volver a finalizar devuelve lo guardado.
     const otraVez = await json<{ evaluacion: Evaluacion }>(await finalizar(sesion.id));
     assert.equal(otraVez.evaluacion.id, r.evaluacion.id);
+    assert.equal((await pool.query("SELECT 1 FROM evaluaciones")).rowCount, 1, "sin duplicar");
+
+    // GET de la sesión devuelve su evaluación (y ningún análisis).
+    const detalleSesion = await json<{ analisis: Analisis | null; evaluacion: Evaluacion | null }>(await pedir(`/api/sesiones/${sesion.id}`));
+    assert.equal(detalleSesion.analisis, null);
+    assert.deepEqual(detalleSesion.evaluacion, r.evaluacion);
 
     const detalle = await json<{ perfil: Perfil; ultimaSesion: Sesion | null; sesionEnCurso: Sesion | null; vocabularioPendiente: number }>(await pedir(`/api/perfiles/${perfil.id}`));
     assert.equal(detalle.perfil.nivelGlobal, "B1", "mediana hacia abajo de B1, B1, B2, B2");
@@ -266,9 +272,10 @@ describe("API del tutor: perfiles, sesiones, análisis y evaluación", { skip: S
     } finally {
       prueba.estado.fallar = null;
     }
-    const detalle = await json<{ sesion: Sesion; analisis: Analisis | null }>(await pedir(`/api/sesiones/${sesion.id}`));
+    const detalle = await json<{ sesion: Sesion; analisis: Analisis | null; evaluacion: Evaluacion | null }>(await pedir(`/api/sesiones/${sesion.id}`));
     assert.equal(detalle.sesion.estado, "fallida");
     assert.equal(detalle.analisis, null);
+    assert.equal(detalle.evaluacion, null);
     assert.equal(await codigo(await enviar(sesion.id, "otra")), "sesion_cerrada");
 
     const r = await json<{ sesion: Sesion; analisis: Analisis }>(await finalizar(sesion.id));
@@ -276,6 +283,10 @@ describe("API del tutor: perfiles, sesiones, análisis y evaluación", { skip: S
     const conAnalisis = await json<{ analisis: Analisis | null; mensajes: Mensaje[] }>(await pedir(`/api/sesiones/${sesion.id}`));
     assert.deepEqual(conAnalisis.analisis, r.analisis);
     assert.equal(conAnalisis.mensajes.length, 3);
+    // El reintento no duplica nada, y otra llamada devuelve lo guardado.
+    assert.deepEqual(await json<{ analisis: Analisis }>(await finalizar(sesion.id)), r);
+    assert.equal((await pool.query("SELECT 1 FROM apariciones_error WHERE sesion_id = $1", [sesion.id])).rowCount, 2);
+    assert.equal((await pool.query("SELECT 1 FROM analisis_sesion WHERE sesion_id = $1", [sesion.id])).rowCount, 1);
   });
 
   it("si la IA falla durante el turno: evento error, el mensaje del usuario queda guardado y se puede reenviar", async () => {
@@ -291,10 +302,29 @@ describe("API del tutor: perfiles, sesiones, análisis y evaluación", { skip: S
     assert.equal(eventos[0]?.datos.codigo, "ia_no_disponible");
     assert.match(String(eventos[0]?.datos.mensaje), /no está disponible/);
 
-    const reenvio = await leerSse(await enviar(sesion.id, "second try"));
+    // Reenviar el mismo texto reutiliza el mensaje ya guardado: no se duplica.
+    const reenvio = await leerSse(await enviar(sesion.id, "first try"));
     assert.equal(reenvio.at(-1)?.evento, "fin");
-    const { mensajes } = await json<{ mensajes: Mensaje[] }>(await pedir(`/api/sesiones/${sesion.id}`));
-    assert.deepEqual(mensajes.map((m) => [m.orden, m.rol]), [[0, "tutor"], [1, "usuario"], [2, "usuario"], [3, "tutor"]]);
+    const fin = reenvio.at(-1)?.datos as { mensajeUsuario: Mensaje; mensajeTutor: Mensaje };
+    assert.equal(fin.mensajeUsuario.orden, 1);
+    assert.equal(fin.mensajeTutor.orden, 2);
+    let mensajes = (await json<{ mensajes: Mensaje[] }>(await pedir(`/api/sesiones/${sesion.id}`))).mensajes;
+    assert.deepEqual(mensajes.map((m) => [m.orden, m.rol]), [[0, "tutor"], [1, "usuario"], [2, "tutor"]]);
+
+    // Si falla y se escribe otra cosa, quedan los dos mensajes del usuario (la IA los recibe como uno).
+    prueba.estado.fallar = "conversar";
+    try {
+      await leerSse(await enviar(sesion.id, "third try"));
+    } finally {
+      prueba.estado.fallar = null;
+    }
+    await leerSse(await enviar(sesion.id, "fourth try"));
+    // Con respuesta del tutor, el mismo texto otra vez es un mensaje nuevo.
+    await leerSse(await enviar(sesion.id, "fourth try"));
+    mensajes = (await json<{ mensajes: Mensaje[] }>(await pedir(`/api/sesiones/${sesion.id}`))).mensajes;
+    assert.deepEqual(mensajes.slice(3).map((m) => [m.rol, m.rol === "usuario" ? m.contenido : "…"]), [
+      ["usuario", "third try"], ["usuario", "fourth try"], ["tutor", "…"], ["usuario", "fourth try"], ["tutor", "…"],
+    ]);
   });
 
   it("si el cliente se desconecta, se cancela la llamada y no se guarda respuesta; un turno a la vez", async () => {
@@ -336,8 +366,8 @@ describe("API del tutor: perfiles, sesiones, análisis y evaluación", { skip: S
     const relleno = MAX_MENSAJES_SESION - (rows[0]?.n ?? 0) - 1;
     await pool.query(
       `INSERT INTO mensajes_sesion (sesion_id, orden, rol, contenido)
-       SELECT $1, 1000 + g, 'usuario', 'v1:AAAAAAAAAAAAAAAA:AAAAAAAAAAAAAAAAAAAAAA==' FROM generate_series(1, $2) g`,
-      [sesion.id, relleno],
+       SELECT $1, 1000 + g, CASE WHEN g % 2 = 0 THEN 'usuario' ELSE 'tutor' END, $3 FROM generate_series(1, $2) g`,
+      [sesion.id, relleno, cifrar("relleno")],
     );
     assert.equal(await codigo(await enviar(sesion.id, "uno más")), "limite_mensajes");
     await pool.query("DELETE FROM mensajes_sesion WHERE sesion_id = $1 AND orden >= 1000", [sesion.id]);
