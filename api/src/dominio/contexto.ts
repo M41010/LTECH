@@ -126,14 +126,34 @@ export function formatearTranscripcion(mensajes: readonly MensajeTranscripcion[]
     .join("\n\n");
 }
 
+/** Nota que sustituye a los mensajes que no se mandan a la IA en una sesión larga. */
+export const MENSAJES_OMITIDOS = "[Se omiten aquí mensajes anteriores de esta sesión para no alargar el contexto.]";
+
+/**
+ * Lo que se manda de una sesión larga: el saludo del tutor (que abre el tema) y los últimos `max` mensajes,
+ * empezando por uno del alumno para que los turnos sigan alternándose. Si se quita algo, el primero de los que
+ * quedan lleva delante `MENSAJES_OMITIDOS`. Sin `max`, todo.
+ */
+export function recortarHistorial(historial: readonly MensajeTranscripcion[], max?: number): MensajeTranscripcion[] {
+  if (max === undefined || historial.length <= max + 1) return [...historial];
+  const [saludo, ...resto] = historial;
+  let cola = resto.slice(-max);
+  while (cola.length && cola[0]?.rol !== "usuario") cola = cola.slice(1);
+  const [primero, ...siguientes] = cola;
+  if (!saludo || !primero) return [...historial];
+  const conSaludo = saludo.rol === "tutor" ? [saludo] : [];
+  return [...conSaludo, { rol: primero.rol, contenido: `${MENSAJES_OMITIDOS}\n\n${primero.contenido}` }, ...siguientes];
+}
+
 /**
  * Historial tal como se manda a la IA: empieza con la marca `INICIO_SESION` (la API de mensajes exige que el
  * primero sea del usuario) y une los mensajes seguidos del mismo rol (p. ej. si el usuario reenvía tras un
- * fallo de la IA), porque los turnos deben alternarse.
+ * fallo de la IA), porque los turnos deben alternarse. Con `max`, solo el saludo y los últimos `max` mensajes
+ * (`recortarHistorial`): el coste de cada turno no crece sin límite con la sesión.
  */
-export function mensajesParaIA(historial: readonly MensajeTranscripcion[]): MensajeIA[] {
+export function mensajesParaIA(historial: readonly MensajeTranscripcion[], max?: number): MensajeIA[] {
   const resultado: MensajeIA[] = [{ rol: "usuario", contenido: INICIO_SESION }];
-  for (const m of historial) {
+  for (const m of recortarHistorial(historial, max)) {
     const ultimo = resultado[resultado.length - 1];
     if (ultimo && ultimo.rol === m.rol) ultimo.contenido += `\n\n${m.contenido}`;
     else resultado.push({ rol: m.rol, contenido: m.contenido });

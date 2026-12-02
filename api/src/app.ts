@@ -10,10 +10,12 @@ import type { Pool } from "./db.js";
 import { camposDeZod, cuerpoError, ErrorApi } from "./errores.js";
 import { registrarErrorInterno, registrarPeticion } from "./registro.js";
 import { crearRutasAuth } from "./rutas/auth.js";
+import { LIMITES_IA_POR_DEFECTO, LimitesIA, type OpcionesLimitesIA } from "./ia/limites.js";
 import type { ProveedorIA } from "./ia/proveedor.js";
 import { crearRutasIdiomas } from "./rutas/idiomas.js";
 import { crearRutasPerfiles } from "./rutas/perfiles.js";
 import { crearRutasSesiones } from "./rutas/sesiones.js";
+import { type Dependencias, MENSAJES_CONTEXTO_POR_DEFECTO } from "./servicios/sesiones.js";
 import { crearRutasTarjetas } from "./rutas/tarjetas.js";
 
 // Mensajes de validación de zod en español para lo que no tenga uno propio.
@@ -31,6 +33,8 @@ export type OpcionesApp = {
   ia: ProveedorIA;
   /** Sesiones analizadas seguidas sin aparecer para dar un error por superado (ADR 0005). */
   erroresSesionesParaSuperar?: number;
+  /** Límites de uso de la IA por usuario (IA_LLAMADAS_DIARIAS, IA_CONCURRENCIA_POR_USUARIO, IA_MENSAJES_CONTEXTO). */
+  limitesIA?: Partial<OpcionesLimitesIA & { mensajesContexto: number }>;
 };
 
 /** HSTS con `COOKIE_SEGURA=1`: un año. Sin `includeSubDomains`, para no imponer HTTPS a otros servicios del dominio. */
@@ -48,6 +52,7 @@ export function crearApp({
   limitador = new LimitadorIntentos(),
   ia,
   erroresSesionesParaSuperar = 5,
+  limitesIA = {},
 }: OpcionesApp): Express {
   const app = express();
   app.disable("x-powered-by");
@@ -104,7 +109,13 @@ export function crearApp({
 
   app.use("/api/auth", crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura }));
   app.use("/api/idiomas", crearRutasIdiomas(pool));
-  const dependencias = { pool, ia, erroresSesionesParaSuperar };
+  const dependencias: Dependencias = {
+    pool,
+    ia,
+    erroresSesionesParaSuperar,
+    limitesIA: new LimitesIA(pool, { ...LIMITES_IA_POR_DEFECTO, ...limitesIA }),
+    mensajesContexto: limitesIA.mensajesContexto ?? MENSAJES_CONTEXTO_POR_DEFECTO,
+  };
   app.use("/api/perfiles", crearRutasPerfiles(dependencias));
   app.use("/api/sesiones", crearRutasSesiones(dependencias));
   app.use("/api/tarjetas", crearRutasTarjetas(pool));

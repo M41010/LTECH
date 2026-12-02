@@ -239,6 +239,18 @@ export const MIGRATIONS: readonly Migracion[] = [
       -- código: ver migrarCifrado en src/recifrado.ts (ADR 0003).
     `,
   },
+  {
+    id: "004_uso_ia",
+    sql: `
+      -- Llamadas a la IA por usuario y día (UTC), para la cuota diaria (IA_LLAMADAS_DIARIAS; ver src/ia/limites.ts).
+      CREATE TABLE uso_ia (
+        usuario_id uuid NOT NULL REFERENCES usuarios (id) ON DELETE CASCADE,
+        dia date NOT NULL,
+        llamadas integer NOT NULL CHECK (llamadas >= 0),
+        PRIMARY KEY (usuario_id, dia)
+      );
+    `,
+  },
 ];
 
 /**

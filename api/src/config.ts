@@ -19,6 +19,13 @@ const origen = z.string().transform((texto, ctx) => {
   return z.NEVER;
 });
 
+const entero = (min: number, max: number) =>
+  z.coerce
+    .number({ error: "debe ser un número" })
+    .int("debe ser un número entero")
+    .min(min, `como mínimo ${min}`)
+    .max(max, `como mucho ${max}`);
+
 /** Nombres de rangos que entiende Express (proxy-addr). */
 const RANGOS_CON_NOMBRE = new Set(["loopback", "linklocal", "uniquelocal"]);
 
@@ -79,6 +86,10 @@ const esquemaEntorno = z
       .default("http://ollama:11434")
       .pipe(z.url({ protocol: /^https?$/, error: "debe ser una URL http(s), por ejemplo http://ollama:11434" })),
     OLLAMA_MODELO: z.string().trim().optional(),
+    // ---- Límites de uso de la IA (src/ia/limites.ts) ----
+    IA_LLAMADAS_DIARIAS: entero(1, 100_000).default(300),
+    IA_CONCURRENCIA_POR_USUARIO: entero(1, 10).default(2),
+    IA_MENSAJES_CONTEXTO: entero(4, 400).default(40),
     ERRORES_SESIONES_PARA_SUPERAR: z.coerce
       .number({ error: "debe ser un número" })
       .int("debe ser un número entero")
@@ -121,6 +132,8 @@ export type Config = {
   ia: ConfigIA;
   /** Sesiones analizadas seguidas sin que aparezca un error para darlo por superado (ADR 0005). */
   erroresSesionesParaSuperar: number;
+  /** Límites de uso de la IA por usuario: llamadas al día, llamadas a la vez y mensajes de contexto por turno. */
+  limitesIA: { llamadasDiarias: number; concurrencia: number; mensajesContexto: number };
 };
 
 /** Lee y valida la configuración. Lanza un Error con todas las variables que fallan, una por línea. */
@@ -143,6 +156,11 @@ export function cargarConfig(entorno: NodeJS.ProcessEnv = process.env): Config {
     origenesPermitidos: e.ORIGENES_PERMITIDOS,
     ia: configIA(e),
     erroresSesionesParaSuperar: e.ERRORES_SESIONES_PARA_SUPERAR,
+    limitesIA: {
+      llamadasDiarias: e.IA_LLAMADAS_DIARIAS,
+      concurrencia: e.IA_CONCURRENCIA_POR_USUARIO,
+      mensajesContexto: e.IA_MENSAJES_CONTEXTO,
+    },
   };
 }
 

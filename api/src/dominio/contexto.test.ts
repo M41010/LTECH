@@ -10,7 +10,9 @@ import {
   formatearTranscripcion,
   formatearUnidad,
   INICIO_SESION,
+  MENSAJES_OMITIDOS,
   mensajesParaIA,
+  recortarHistorial,
   nivelesLegibles,
   proporcionEspanol,
   tarjetasDeHoy,
@@ -133,5 +135,27 @@ describe("contexto: variables de los prompts", () => {
     assert.match(textoAnalisis, /con el prefijo `en\.`/);
     assert.match(textoAnalisis, /- gramatica: Gramática/);
     assert.equal((textoAnalisis.match(/^- en\.e\d+:/gm) ?? []).length, 12, "al análisis van todos los activos (hasta 30), no solo 5");
+  });
+});
+
+describe("contexto de cada turno: tope de mensajes", () => {
+  const historial = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ rol: (i % 2 === 0 ? "tutor" : "usuario"), contenido: `m${i}` }));
+  const ultimos = (m: { contenido: string }[]) => m.map((x) => x.contenido.split("\n\n").at(-1));
+
+  it("sin tope o con pocos mensajes, todo", () => {
+    assert.deepEqual(recortarHistorial(historial(7)), historial(7));
+    assert.deepEqual(recortarHistorial(historial(5), 4), historial(5));
+  });
+
+  it("con tope: el saludo y los últimos, empezando por el alumno y avisando de lo omitido", () => {
+    const recortado = recortarHistorial(historial(21), 6);
+    assert.deepEqual(ultimos(recortado), ["m0", "m15", "m16", "m17", "m18", "m19", "m20"]);
+    assert.equal(recortado[1]?.rol, "usuario");
+    assert.ok(recortado[1]?.contenido.startsWith(MENSAJES_OMITIDOS));
+    // Los turnos siguen alternándose al mandarlos a la IA.
+    assert.deepEqual(mensajesParaIA(historial(21), 6).map((m) => m.rol), ["usuario", "tutor", "usuario", "tutor", "usuario", "tutor", "usuario", "tutor"]);
+    // Si la cola empieza por el tutor, se quita ese mensaje para empezar por el alumno.
+    assert.deepEqual(ultimos(recortarHistorial(historial(20), 6)), ["m0", "m15", "m16", "m17", "m18", "m19"]);
   });
 });

@@ -51,6 +51,7 @@ async function arrancar(): Promise<void> {
     proxiesDeConfianza: config.proxiesDeConfianza,
     ia,
     erroresSesionesParaSuperar: config.erroresSesionesParaSuperar,
+    limitesIA: config.limitesIA,
   });
   console.log(`Proveedor de IA: ${describirIA(config.ia)}`);
   // Sin app.listen: su callback también se llama si no puede abrir el puerto, y diría «escuchando» sin estarlo.

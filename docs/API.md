@@ -25,7 +25,7 @@ Siempre con esta forma, y `mensaje` en español, concreto: qué ha pasado y qué
 | 404 | `no_encontrado` (también si el recurso es de otro usuario o el id no es un UUID) |
 | 413 | `datos_invalidos` (el cuerpo pasa de 16 KB) |
 | 409 | `correo_en_uso`, `perfil_existente`, `sesion_cerrada`, `sesion_ocupada`, `sesion_vacia`, `limite_mensajes`, `tarjeta_ya_repasada` |
-| 429 | `demasiados_intentos` (con cabecera `Retry-After`) |
+| 429 | `demasiados_intentos` (con cabecera `Retry-After`); `cuota_ia_agotada` (el usuario ha llegado a `IA_LLAMADAS_DIARIAS` llamadas a la IA hoy; `Retry-After` hasta las 00:00 UTC); `ia_ocupada` (ya tiene `IA_CONCURRENCIA_POR_USUARIO` llamadas a la IA en marcha) |
 | 502 | `ia_no_disponible` (el proveedor no responde, límite de uso, clave o modelo no válidos), `ia_respuesta_invalida` (respuesta cortada o con un formato que no valida), `ia_rechazo` (el modelo se niega a responder) |
 | 500 | `error_interno` (nunca con detalles internos) |
 
@@ -151,6 +151,16 @@ respuesta, se reutiliza (el `mensajeUsuario` del `fin` es el ya guardado, con su
 guardarlo dos veces. Si escribe otra cosa, se guarda como mensaje nuevo y la IA recibe los dos como uno solo. Si el cliente se
 desconecta, la API cancela la llamada a la IA y no guarda la respuesta a medias. Cada 15 s se manda un comentario
 SSE (`: latido`) para que ningún proxy cierre la conexión.
+
+### Límites de uso de la IA
+
+Cada llamada a la IA (el saludo al abrir una sesión o crear un perfil, cada turno y cada `finalizar`) pasa antes
+por dos límites por usuario: como mucho `IA_CONCURRENCIA_POR_USUARIO` a la vez (`429 ia_ocupada`) y
+`IA_LLAMADAS_DIARIAS` al día UTC (`429 cuota_ia_agotada`, con `Retry-After`). En un turno se comprueban antes de
+guardar el mensaje (la respuesta es JSON, no SSE); al abrir, la sesión no llega a crearse; al finalizar, la sesión
+no cambia de estado. En `POST /api/perfiles`, el perfil sí queda creado y la evaluación se abre después. En cada
+turno, la IA recibe el saludo del tutor y como mucho los últimos `IA_MENSAJES_CONTEXTO` mensajes. Si el cliente
+se desconecta mientras se abre o se finaliza una sesión, también se cancela la llamada a la IA.
 
 Cabeceras de la respuesta: `Content-Type: text/event-stream; charset=utf-8`, `X-Accel-Buffering: no` y
 `Cache-Control: no-cache, no-transform` (sin `no-transform`, la compresión del servidor de Next.js puede retener los trozos y la respuesta

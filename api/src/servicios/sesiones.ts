@@ -22,6 +22,7 @@ import { erroresSuperados, type ErrorGuardado, type OperacionError, prepararDete
 import { ErrorApi } from "../errores.js";
 import { esquemaAnalisis, esquemaResultadoEvaluacion, esquemaSalidaAnalisis } from "../ia/esquemas.js";
 import { cargarPrompt, PROMPTS, rellenarPrompt } from "../ia/prompts.js";
+import type { LimitesIA } from "../ia/limites.js";
 import { consumirConversacion, IAAbortada, type ProveedorIA } from "../ia/proveedor.js";
 import {
   aEvaluacion,
@@ -49,7 +50,14 @@ export type Dependencias = {
   ia: ProveedorIA;
   /** Sesiones analizadas seguidas sin aparecer para dar un error por superado (ADR 0005). */
   erroresSesionesParaSuperar: number;
+  /** Concurrencia y cuota diaria de llamadas a la IA por usuario. */
+  limitesIA: LimitesIA;
+  /** Mensajes de la sesión que se mandan como mucho en cada turno (además del saludo). */
+  mensajesContexto: number;
 };
+
+/** IA_MENSAJES_CONTEXTO por defecto: unos 20 intercambios, de sobra para seguir el hilo. */
+export const MENSAJES_CONTEXTO_POR_DEFECTO = 40;
 
 export type UsuarioTutor = { id: string; nombre: string };
 
@@ -309,13 +317,15 @@ async function prepararSistema(
 
 /**
  * Abre una sesión con el saludo del tutor. Si el perfil ya tiene una en curso, la devuelve (`nueva: false`).
- * Si la IA falla al saludar, la sesión recién creada se borra y se lanza el error: se puede reintentar.
+ * Si la IA falla al saludar (o se agota la cuota, o se cancela con `señal`), la sesión recién creada se borra y
+ * se lanza el error: se puede reintentar.
  */
 export async function abrirSesion(
-  { pool, ia }: Dependencias,
+  { pool, ia, limitesIA }: Dependencias,
   usuario: UsuarioTutor,
   perfilId: string,
   tipo: TipoSesionAbrible,
+  señal?: AbortSignal,
 ): Promise<{ sesion: Sesion; mensajes: Mensaje[]; nueva: boolean }> {
   const ahora = new Date();
   const preparada = await enTransaccion(pool, async (cliente) => {
@@ -341,14 +351,18 @@ export async function abrirSesion(
   }
 
   const { fila: creada, sistema } = preparada;
+  let liberar: (() => void) | undefined;
   try {
-    const saludo = await consumirConversacion(ia.conversar({ sistema, mensajes: mensajesParaIA([]), esfuerzo: "low" }));
+    liberar = await limitesIA.reservar(usuario.id);
+    const saludo = await consumirConversacion(ia.conversar({ sistema, mensajes: mensajesParaIA([]), esfuerzo: "low", señal }));
     const mensaje = await insertarMensaje(pool, creada.id, "tutor", saludo.texto);
     await pool.query("UPDATE sesiones SET modelo = $2 WHERE id = $1", [creada.id, saludo.modelo]);
     return { sesion: aSesion(creada), mensajes: [mensaje], nueva: true };
   } catch (error) {
     await pool.query("DELETE FROM sesiones WHERE id = $1", [creada.id]).catch(() => undefined);
     throw error;
+  } finally {
+    liberar?.();
   }
 }
 
@@ -415,8 +429,13 @@ export type ResultadoFinalizar = { sesion: Sesion; analisis: Analisis } | { sesi
  * Termina la sesión y la analiza (conversación) o la evalúa (evaluación). Si la IA falla, la sesión queda en
  * `fallida` y se puede volver a llamar. Si ya estaba analizada, devuelve el resultado guardado.
  */
-export async function finalizarSesion(deps: Dependencias, usuarioId: string, sesionId: string): Promise<ResultadoFinalizar> {
-  const { pool, ia } = deps;
+export async function finalizarSesion(
+  deps: Dependencias,
+  usuarioId: string,
+  sesionId: string,
+  señal?: AbortSignal,
+): Promise<ResultadoFinalizar> {
+  const { pool, limitesIA } = deps;
   const fila = await buscarSesion(pool, usuarioId, sesionId);
   if (fila.tipo === "leccion") {
     throw new ErrorApi(409, "sesion_cerrada", "Las lecciones no se finalizan desde aquí.");
@@ -428,6 +447,24 @@ export async function finalizarSesion(deps: Dependencias, usuarioId: string, ses
     throw new ErrorApi(409, "sesion_vacia", "Todavía no has escrito nada en esta sesión. Contesta al tutor al menos una vez antes de terminarla.");
   }
 
+  // Antes de tocar nada: sin cuota o con otra llamada en marcha, la sesión se queda como estaba.
+  const liberar = await limitesIA.reservar(usuarioId);
+  try {
+    return await cerrarYAnalizar(deps, usuarioId, fila, mensajes, señal);
+  } finally {
+    liberar();
+  }
+}
+
+async function cerrarYAnalizar(
+  deps: Dependencias,
+  usuarioId: string,
+  fila: FilaSesion,
+  mensajes: readonly Mensaje[],
+  señal: AbortSignal | undefined,
+): Promise<ResultadoFinalizar> {
+  const { pool, ia } = deps;
+  const sesionId = fila.id;
   // Se cierra ya: no admite más mensajes aunque el análisis falle. Si se reintenta, se conserva la hora del cierre.
   await pool.query(
     `UPDATE sesiones SET estado = 'finalizada', finalizada_en = COALESCE(finalizada_en, now()),
@@ -438,8 +475,8 @@ export async function finalizarSesion(deps: Dependencias, usuarioId: string, ses
   const perfil = await buscarPerfil(pool, usuarioId, fila.perfil_id);
   try {
     return fila.tipo === "evaluacion"
-      ? await evaluar(pool, ia, usuarioId, sesionId, perfil, mensajes)
-      : await analizar(deps, usuarioId, sesionId, perfil, mensajes);
+      ? await evaluar(pool, ia, usuarioId, sesionId, perfil, mensajes, señal)
+      : await analizar(deps, usuarioId, sesionId, perfil, mensajes, señal);
   } catch (error) {
     if (!(error instanceof IAAbortada)) {
       await pool.query("UPDATE sesiones SET estado = 'fallida' WHERE id = $1 AND estado = 'finalizada'", [sesionId]).catch(() => undefined);
@@ -474,12 +511,13 @@ async function evaluar(
   sesionId: string,
   perfil: FilaPerfil,
   mensajes: readonly Mensaje[],
+  señal?: AbortSignal,
 ): Promise<ResultadoFinalizar> {
   const idioma = await idiomaContexto(pool, perfil.idioma_codigo);
   const tipo = await tipoEvaluacion(pool, perfil.id);
   const prompt = cargarPrompt(PROMPTS.evaluacionResultado);
   const variables = variablesResultadoEvaluacion({ idioma, modo: perfil.modo, tipo, niveles: nivelesDe(perfil), mensajes: transcripcion(mensajes) });
-  const resultado = await ia.generarEstructurado({ prompt: rellenarPrompt(prompt, variables), esquema: esquemaResultadoEvaluacion, esfuerzo: "high" });
+  const resultado = await ia.generarEstructurado({ prompt: rellenarPrompt(prompt, variables), esquema: esquemaResultadoEvaluacion, esfuerzo: "high", señal });
   const { niveles, justificacion } = resultado.datos;
 
   return enTransaccion(pool, async (cliente) => {
@@ -521,6 +559,7 @@ async function analizar(
   sesionId: string,
   perfil: FilaPerfil,
   mensajes: readonly Mensaje[],
+  señal?: AbortSignal,
 ): Promise<ResultadoFinalizar> {
   const idioma = await idiomaContexto(pool, perfil.idioma_codigo);
   const categorias = await categoriasDeIdioma(pool, idioma.codigo);
@@ -533,7 +572,7 @@ async function analizar(
     erroresActivos: await erroresActivosContexto(pool, perfil.id),
     mensajes: transcripcion(mensajes),
   });
-  const resultado = await ia.generarEstructurado({ prompt: rellenarPrompt(prompt, variables), esquema: esquemaSalidaAnalisis, esfuerzo: "high" });
+  const resultado = await ia.generarEstructurado({ prompt: rellenarPrompt(prompt, variables), esquema: esquemaSalidaAnalisis, esfuerzo: "high", señal });
   const salida = resultado.datos;
   const ahora = new Date();
   const idCategoria = new Map(categorias.map((c) => [c.clave, c.id]));
