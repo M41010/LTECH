@@ -1,0 +1,265 @@
+"use client";
+
+import { ArrowLeft, ChevronRight, ClipboardCheck, Gauge, History, MessageCircle, Trash2, TriangleAlert } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import {
+  useBorrarSesion,
+  useDetallePerfil,
+  useEvaluacionesPerfil,
+  useIdiomas,
+  useSesionesPerfil,
+} from "@/cliente/consultas";
+import {
+  duracion,
+  fechaLarga,
+  fechaRelativa,
+  NOMBRES_ESTADO_SESION,
+  NOMBRES_MODO,
+  NOMBRES_TIPO_SESION,
+  nombreIdioma,
+} from "@/cliente/formato";
+import { RUTAS } from "@/cliente/navegacion";
+import { textoPlano } from "@/lib/enfasis";
+import { nivelGlobal } from "@/lib/mcer";
+import type { EstadoSesion, Sesion } from "@/lib/tipos";
+import { Boton, EnlaceBoton } from "../Boton";
+import { BotonSesionDeHoy } from "../BotonSesionDeHoy";
+import { Etiqueta } from "../Correccion";
+import { AccionesDialogo, Dialogo } from "../Dialogo";
+import { Cargando, ErrorCarga, Hueco, mensajeDeError, Vacio } from "../Estados";
+import { FichaError } from "../FichaError";
+import { Pagina } from "../MarcoApp";
+import { NivelesPorDestreza, NivelGlobal } from "../Niveles";
+import { Seccion } from "../resumen/ResumenConversacion";
+
+const TONO_ESTADO: Record<EstadoSesion, "neutro" | "acento" | "aviso" | "peligro" | "exito"> = {
+  en_curso: "acento",
+  finalizada: "aviso",
+  analizada: "neutro",
+  fallida: "peligro",
+};
+
+function FilaSesion({ sesion, alBorrar }: { sesion: Sesion; alBorrar: (sesion: Sesion) => void }) {
+  const enCurso = sesion.estado === "en_curso";
+  const href = enCurso ? RUTAS.sesion(sesion.id) : RUTAS.resumen(sesion.id);
+  const Icono = sesion.tipo === "evaluacion" ? ClipboardCheck : MessageCircle;
+  const minutos = duracion(sesion.duracionSegundos);
+  return (
+    <li className="group relative flex items-start gap-3 rounded-xl border border-transparent px-3 py-3.5 transition-colors hover:border-linea hover:bg-superficie sm:gap-4">
+      <Icono aria-hidden className="mt-1 size-5 shrink-0 text-tinta-suave" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {/* El enlace cubre toda la fila; el botón de borrar queda por encima. */}
+          <Link href={href} className="font-semibold after:absolute after:inset-0 after:rounded-xl">
+            {NOMBRES_TIPO_SESION[sesion.tipo]} · {fechaRelativa(sesion.iniciadaEn)}
+          </Link>
+          {sesion.estado !== "analizada" && <Etiqueta tono={TONO_ESTADO[sesion.estado]}>{NOMBRES_ESTADO_SESION[sesion.estado]}</Etiqueta>}
+          {minutos && <span className="text-sm text-tinta-suave">{minutos}</span>}
+        </div>
+        {sesion.resumen && <p className="line-clamp-2 text-sm leading-relaxed text-tinta-suave">{textoPlano(sesion.resumen)}</p>}
+      </div>
+      <button
+        type="button"
+        onClick={() => alBorrar(sesion)}
+        aria-label={`Borrar la ${NOMBRES_TIPO_SESION[sesion.tipo].toLowerCase()} del ${fechaLarga(sesion.iniciadaEn)}`}
+        className="relative z-[1] inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-tinta-suave opacity-100 transition hover:bg-peligro-suave hover:text-peligro focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+      >
+        <Trash2 aria-hidden className="size-4" />
+      </button>
+      <ChevronRight aria-hidden className="mt-1 hidden size-5 shrink-0 text-tinta-suave sm:block" />
+    </li>
+  );
+}
+
+function Historial({ perfilId }: { perfilId: string }) {
+  const sesiones = useSesionesPerfil(perfilId);
+  const borrar = useBorrarSesion();
+  const [aBorrar, setABorrar] = useState<Sesion | null>(null);
+
+  const cerrar = () => {
+    borrar.reset();
+    setABorrar(null);
+  };
+
+  return (
+    <Seccion titulo="Historial" icono={<History className="size-4" />} cuenta={sesiones.data?.length}>
+      {sesiones.isPending ? (
+        <Cargando etiqueta="Cargando el historial…">
+          <div className="flex flex-col gap-2">
+            {[0, 1, 2].map((i) => (
+              <Hueco key={i} className="h-16" />
+            ))}
+          </div>
+        </Cargando>
+      ) : sesiones.isError ? (
+        <ErrorCarga error={sesiones.error} reintentar={() => sesiones.refetch()} />
+      ) : sesiones.data.length === 0 ? (
+        <Vacio titulo="Todavía no hay sesiones">Tu primera conversación aparecerá aquí, con su resumen.</Vacio>
+      ) : (
+        <ul className="-mx-3 flex flex-col">
+          {sesiones.data.map((sesion) => (
+            <FilaSesion key={sesion.id} sesion={sesion} alBorrar={setABorrar} />
+          ))}
+        </ul>
+      )}
+
+      <Dialogo
+        abierto={aBorrar !== null}
+        alCerrar={cerrar}
+        rol="alertdialog"
+        titulo="¿Borrar esta sesión?"
+        descripcion={
+          aBorrar && (
+            <>
+              <span className="block">
+                Se borrará la {NOMBRES_TIPO_SESION[aBorrar.tipo].toLowerCase()} del {fechaLarga(aBorrar.iniciadaEn)}: la
+                conversación y su análisis. No se puede deshacer.
+              </span>
+              <span className="mt-2 block">Los errores y el vocabulario que ya se registraron se quedan como están.</span>
+            </>
+          )
+        }
+      >
+        {borrar.isError && (
+          <p role="alert" className="font-semibold text-peligro">
+            {mensajeDeError(borrar.error)}
+          </p>
+        )}
+        <AccionesDialogo>
+          <Boton variante="secundario" onClick={cerrar} autoFocus>
+            Cancelar
+          </Boton>
+          <Boton
+            variante="peligro"
+            cargando={borrar.isPending}
+            textoCargando="Borrando…"
+            icono={<Trash2 aria-hidden className="size-4" />}
+            onClick={() => aBorrar && borrar.mutate(aBorrar, { onSuccess: cerrar })}
+          >
+            Borrar la sesión
+          </Boton>
+        </AccionesDialogo>
+      </Dialogo>
+    </Seccion>
+  );
+}
+
+function Evaluaciones({ perfilId }: { perfilId: string }) {
+  const evaluaciones = useEvaluacionesPerfil(perfilId);
+  return (
+    <Seccion titulo="Evaluaciones" icono={<Gauge className="size-4" />} cuenta={evaluaciones.data?.length}>
+      {evaluaciones.isPending ? (
+        <Cargando etiqueta="Cargando las evaluaciones…">
+          <Hueco className="h-16" />
+        </Cargando>
+      ) : evaluaciones.isError ? (
+        <ErrorCarga error={evaluaciones.error} reintentar={() => evaluaciones.refetch()} />
+      ) : evaluaciones.data.length === 0 ? (
+        <Vacio titulo="Sin evaluaciones todavía">Al terminar la evaluación inicial verás aquí tu nivel por destrezas.</Vacio>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {evaluaciones.data.map((evaluacion) => {
+            const global = nivelGlobal(evaluacion.niveles);
+            return (
+              <li key={evaluacion.id}>
+                <details className="group rounded-xl border border-linea bg-superficie">
+                  <summary className="flex cursor-pointer list-none items-center gap-4 rounded-xl px-5 py-4 marker:hidden">
+                    <span className="cifra w-12 text-3xl text-acento-tinta">{global ?? "—"}</span>
+                    <span className="flex flex-col">
+                      <span className="font-semibold">{evaluacion.tipo === "inicial" ? "Evaluación inicial" : "Reevaluación"}</span>
+                      <span className="text-sm text-tinta-suave">{fechaLarga(evaluacion.creadaEn)}</span>
+                    </span>
+                    <ChevronRight aria-hidden className="ml-auto size-5 text-tinta-suave transition-transform group-open:rotate-90" />
+                  </summary>
+                  <div className="flex flex-col gap-5 border-t border-linea px-5 py-5">
+                    <NivelesPorDestreza niveles={evaluacion.niveles} compacto />
+                    {evaluacion.justificacion && <p className="leading-relaxed text-tinta-suave">{textoPlano(evaluacion.justificacion)}</p>}
+                  </div>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Seccion>
+  );
+}
+
+export function PantallaPerfil({ perfilId }: { perfilId: string }) {
+  const detalle = useDetallePerfil(perfilId);
+  const idiomas = useIdiomas();
+
+  if (detalle.isPending) {
+    return (
+      <Pagina>
+        <Cargando etiqueta="Cargando el idioma…">
+          <div className="flex flex-col gap-6">
+            <Hueco className="h-12 w-64" />
+            <Hueco className="h-64 rounded-2xl" />
+          </div>
+        </Cargando>
+      </Pagina>
+    );
+  }
+  if (detalle.isError) {
+    return (
+      <Pagina>
+        <ErrorCarga titulo="No se ha podido cargar este idioma" error={detalle.error} reintentar={() => detalle.refetch()} />
+      </Pagina>
+    );
+  }
+
+  const { perfil, erroresFrecuentes } = detalle.data;
+  const idioma = idiomas.data?.find((i) => i.codigo === perfil.idioma);
+
+  return (
+    <Pagina>
+      <header className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2">
+          <Link href={RUTAS.inicio} className="inline-flex items-center gap-1.5 self-start text-sm text-tinta-suave hover:text-tinta">
+            <ArrowLeft aria-hidden className="size-4" />
+            Inicio
+          </Link>
+          <h1 className="titulo text-5xl">{nombreIdioma(perfil.idioma, idiomas.data)}</h1>
+          <p className="text-tinta-suave">
+            {NOMBRES_MODO[perfil.modo].nombre}
+            {perfil.fechaUltimaEvaluacion && ` · Última evaluación: ${fechaLarga(perfil.fechaUltimaEvaluacion)}`}
+          </p>
+        </div>
+        <BotonSesionDeHoy detalle={detalle.data} />
+      </header>
+
+      <section aria-label="Niveles" className="grid gap-8 rounded-2xl border border-linea bg-superficie p-6 sm:p-8 md:grid-cols-[auto_minmax(0,1fr)] md:gap-14">
+        <NivelGlobal nivel={perfil.nivelGlobal} tamano="enorme" />
+        <NivelesPorDestreza niveles={perfil.niveles} />
+      </section>
+
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="flex flex-col gap-12">
+          <Historial perfilId={perfilId} />
+        </div>
+        <div className="flex flex-col gap-12">
+          <Seccion titulo="Errores más frecuentes" icono={<TriangleAlert className="size-4" />}>
+            {erroresFrecuentes.length === 0 ? (
+              <Vacio titulo="Ningún error activo">Los errores que repitas aparecerán aquí.</Vacio>
+            ) : (
+              <ul className="flex flex-col gap-3">
+                {erroresFrecuentes.map((error) => (
+                  <li key={error.id}>
+                    <FichaError error={error} categorias={idioma?.categoriasError} lang={perfil.idioma} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <EnlaceBoton href={RUTAS.errores(perfilId)} variante="sutil" className="self-start">
+              Ver todos los errores
+              <ChevronRight aria-hidden className="size-4" />
+            </EnlaceBoton>
+          </Seccion>
+          <Evaluaciones perfilId={perfilId} />
+        </div>
+      </div>
+    </Pagina>
+  );
+}

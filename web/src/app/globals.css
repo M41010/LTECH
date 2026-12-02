@@ -4,7 +4,11 @@
  * Paleta de LTECH: sobria, para leer y escribir mucho rato. Fondo de papel cálido, tinta casi negra y un
  * único acento (azul petróleo). Los colores se definen como variables en :root y cambian con el modo
  * oscuro del sistema; Tailwind los expone como utilidades (bg-fondo, text-tinta, border-linea…).
- * Contraste: tinta y tinta-suave sobre fondo y superficie superan 4,5:1 en los dos modos.
+ * Contraste: tinta y tinta-suave sobre fondo y superficie superan 4,5:1 en los dos modos; los colores de
+ * estado (exito, aviso, peligro) también, sobre su fondo suave.
+ *
+ * Además del acento, un «resalte» cálido (el de un subrayador sobre papel) solo para lo que hay que hacer:
+ * la tarea para mañana.
  */
 :root {
   color-scheme: light;
@@ -14,13 +18,19 @@
   --tinta: #1c1d1f;
   --tinta-suave: #55585e;
   --linea: #dedbd2;
+  --linea-fuerte: #c4c0b4;
   --acento: #1f6f78;
   --acento-tinta: #17565d;
   --acento-suave: #e3f0f0;
   --sobre-acento: #ffffff;
   --exito: #2d6a3e;
+  --exito-suave: #e6f1e8;
   --aviso: #8a5a00;
+  --aviso-suave: #f8eed8;
   --peligro: #a3321f;
+  --peligro-suave: #f8e7e3;
+  --resalte: #f4e6bf;
+  --resalte-tinta: #5c4200;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -32,31 +42,44 @@
     --tinta: #ebeae6;
     --tinta-suave: #a7a9ad;
     --linea: #2f3236;
+    --linea-fuerte: #464a50;
     --acento: #5fb3bb;
     --acento-tinta: #86c8ce;
     --acento-suave: #18302f;
     --sobre-acento: #0b1415;
     --exito: #79c08c;
+    --exito-suave: #1a2c20;
     --aviso: #e0b25a;
+    --aviso-suave: #2e2616;
     --peligro: #f08a76;
+    --peligro-suave: #33201c;
+    --resalte: #3a3119;
+    --resalte-tinta: #f1d68f;
   }
 }
 
 @theme inline {
   --font-sans: var(--fuente-texto), ui-sans-serif, system-ui, sans-serif;
+  --font-titulos: var(--fuente-titulos), ui-serif, Georgia, serif;
   --color-fondo: var(--fondo);
   --color-superficie: var(--superficie);
   --color-hundido: var(--hundido);
   --color-tinta: var(--tinta);
   --color-tinta-suave: var(--tinta-suave);
   --color-linea: var(--linea);
+  --color-linea-fuerte: var(--linea-fuerte);
   --color-acento: var(--acento);
   --color-acento-tinta: var(--acento-tinta);
   --color-acento-suave: var(--acento-suave);
   --color-sobre-acento: var(--sobre-acento);
   --color-exito: var(--exito);
+  --color-exito-suave: var(--exito-suave);
   --color-aviso: var(--aviso);
+  --color-aviso-suave: var(--aviso-suave);
   --color-peligro: var(--peligro);
+  --color-peligro-suave: var(--peligro-suave);
+  --color-resalte: var(--resalte);
+  --color-resalte-tinta: var(--resalte-tinta);
 }
 
 body {
@@ -67,10 +90,97 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Foco siempre visible al navegar con teclado. */
-:focus-visible {
-  outline: 2px solid var(--acento);
-  outline-offset: 2px;
+/* Títulos en la serifa, con el tamaño óptico automático. */
+.titulo {
+  font-family: var(--font-titulos);
+  font-optical-sizing: auto;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* Cifras de nivel («B2»): serifa, con números y mayúsculas alineados. */
+.cifra {
+  font-family: var(--font-titulos);
+  font-optical-sizing: auto;
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+}
+
+/*
+ * Foco siempre visible al navegar con teclado. En la capa base para que un componente que pinta su propio
+ * foco (la caja del chat lo marca en el borde del contenedor) pueda quitarlo con `outline-none`.
+ */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+  }
+}
+
+/* Diálogos propios (<dialog>): fondo velado y entrada suave. */
+dialog.dialogo::backdrop {
+  background: color-mix(in srgb, var(--tinta) 35%, transparent);
+}
+dialog.dialogo[open] {
+  animation: aparecer 160ms ease-out;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Los tres puntos de «el tutor está escribiendo». */
+@keyframes latido {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.punto-escribiendo {
+  animation: latido 1.2s infinite ease-in-out;
+}
+
+/* El cursor que sigue al texto del tutor mientras llega. */
+@keyframes parpadeo {
+  50% {
+    opacity: 0;
+  }
+}
+.cursor-streaming::after {
+  content: "";
+  display: inline-block;
+  width: 0.45ch;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--acento);
+  animation: parpadeo 1s steps(1) infinite;
+}
+
+/* Barra de progreso indeterminada de la espera del análisis. */
+@keyframes recorrido {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+.progreso-indeterminado {
+  animation: recorrido 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
