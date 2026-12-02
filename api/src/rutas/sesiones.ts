@@ -19,7 +19,7 @@ import {
   finalizarSesion,
   guardarRespuesta,
 } from "../servicios/sesiones.js";
-import { idDeRuta } from "./comun.js";
+import { idDeRuta, señalDeCierre } from "./comun.js";
 
 export const LONGITUD_MAXIMA_MENSAJE = 4000;
 /** Un comentario SSE cada cierto tiempo para que ningún proxy cierre la conexión por inactividad. */
@@ -62,7 +62,7 @@ function escribirEvento(res: Response, evento: string, datos: unknown): void {
 }
 
 export function crearRutasSesiones(deps: Dependencias): Router {
-  const { pool, ia } = deps;
+  const { pool, ia, limitesIA, mensajesContexto } = deps;
   const router = express.Router();
   const ocupadas = new SesionesOcupadas();
   router.use(requiereSesion(pool));
@@ -70,7 +70,7 @@ export function crearRutasSesiones(deps: Dependencias): Router {
   router.post("/", async (req, res) => {
     const usuario = usuarioDe(req);
     const { perfilId, tipo } = validar(esquemaAbrir, req.body);
-    const { sesion, mensajes, nueva } = await abrirSesion(deps, usuario, perfilId, tipo);
+    const { sesion, mensajes, nueva } = await abrirSesion(deps, usuario, perfilId, tipo, señalDeCierre(res));
     res.status(nueva ? 201 : 200).json({ sesion, mensajes });
   });
 
@@ -88,7 +88,7 @@ export function crearRutasSesiones(deps: Dependencias): Router {
     const id = idDeRuta(req.params.id, errorNoEncontrada);
     ocupadas.ocupar(id);
     try {
-      res.json(await finalizarSesion(deps, usuario.id, id));
+      res.json(await finalizarSesion(deps, usuario.id, id, señalDeCierre(res)));
     } finally {
       ocupadas.liberar(id);
     }
@@ -110,8 +110,11 @@ export function crearRutasSesiones(deps: Dependencias): Router {
     });
     ocupadas.ocupar(id);
     let latido: NodeJS.Timeout | undefined;
+    let liberarIA: (() => void) | undefined;
     try {
-      // Hasta aquí, los errores (404, 409…) son respuestas JSON normales.
+      // Hasta aquí, los errores (404, 409, 429…) son respuestas JSON normales. La cuota va antes de guardar el
+      // mensaje: sin cuota, no queda un mensaje sin respuesta.
+      liberarIA = await limitesIA.reservar(usuario.id);
       const { mensajeUsuario, sistema, historial } = await empezarTurno(pool, usuario.id, id, contenido);
       if (cancelar.signal.aborted) return;
 
@@ -127,7 +130,7 @@ export function crearRutasSesiones(deps: Dependencias): Router {
 
       let mensajeTutor: Mensaje;
       try {
-        const turno = ia.conversar({ sistema, mensajes: mensajesParaIA(historial), esfuerzo: "low", señal: cancelar.signal });
+        const turno = ia.conversar({ sistema, mensajes: mensajesParaIA(historial, mensajesContexto), esfuerzo: "low", señal: cancelar.signal });
         const resultado = await consumirConversacion(turno, (texto) => escribirEvento(res, "delta", { texto }));
         mensajeTutor = await guardarRespuesta(pool, usuario.id, id, resultado.texto, resultado.modelo);
       } catch (error) {
@@ -146,6 +149,7 @@ export function crearRutasSesiones(deps: Dependencias): Router {
       escribirEvento(res, "fin", fin);
     } finally {
       if (latido) clearInterval(latido);
+      liberarIA?.();
       ocupadas.liberar(id);
       if (res.headersSent && !res.writableEnded) res.end();
     }

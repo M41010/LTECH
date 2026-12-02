@@ -9,7 +9,7 @@ dependencies = [
   "faster-whisper>=1.2.1",
   "av>=19",
   "numpy>=2",
-  # GPL-3.0-or-later: ver ADR 0010 (el servicio es un programa aparte de la API, que le habla por HTTP).
+  # GPL-3.0-or-later: ver ADR 0011 (el servicio es un programa aparte de la API, que le habla por HTTP).
   "piper-tts>=1.8",
 ]
 

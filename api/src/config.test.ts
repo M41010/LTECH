@@ -38,3 +38,20 @@ describe("configuración de la IA", () => {
     assert.equal(cargarConfig({ ...BASE, ERRORES_SESIONES_PARA_SUPERAR: "3" }).erroresSesionesParaSuperar, 3);
   });
 });
+
+describe("configuración de los proxies de confianza (ADR 0010)", () => {
+  it("por defecto, loopback y redes privadas; 0 = ninguno", () => {
+    assert.deepEqual(cargarConfig(BASE).proxiesDeConfianza, ["loopback", "uniquelocal"]);
+    assert.deepEqual(cargarConfig({ ...BASE, PROXIES_DE_CONFIANZA: "0" }).proxiesDeConfianza, []);
+    assert.deepEqual(
+      cargarConfig({ ...BASE, PROXIES_DE_CONFIANZA: "loopback, 172.18.0.0/16 ,10.0.0.2,fd00::/8" }).proxiesDeConfianza,
+      ["loopback", "172.18.0.0/16", "10.0.0.2", "fd00::/8"],
+    );
+  });
+
+  it("nunca confía en todo ni acepta valores raros", () => {
+    for (const malo of ["1", "true", "*", "0.0.0.0/0", "172.18.0.0/33", "300.1.1.1", "loopback,quizas"]) {
+      assert.throws(() => cargarConfig({ ...BASE, PROXIES_DE_CONFIANZA: malo }), /PROXIES_DE_CONFIANZA/, malo);
+    }
+  });
+});

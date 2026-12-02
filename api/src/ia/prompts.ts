@@ -15,10 +15,10 @@ import { fileURLToPath } from "node:url";
 
 /** Versiones activas. Un cambio de comportamiento es un archivo nuevo y se cambia aquí. */
 export const PROMPTS = {
-  tutor: "tutor/v1",
+  tutor: "tutor/v2",
   evaluacion: "evaluacion/v1",
   evaluacionResultado: "evaluacion/v1.resultado",
-  analisis: "analisis/v1",
+  analisis: "analisis/v2",
 } as const;
 
 export type Prompt = {

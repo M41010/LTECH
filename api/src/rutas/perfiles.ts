@@ -19,7 +19,7 @@ import {
 } from "../servicios/perfiles.js";
 import { abrirSesion, type Dependencias, listarSesiones, sesionesDestacadas } from "../servicios/sesiones.js";
 import { contarPendientes, listarPendientes, listarTarjetas } from "../servicios/tarjetas.js";
-import { idDeRuta } from "./comun.js";
+import { idDeRuta, señalDeCierre } from "./comun.js";
 
 const esquemaCrear = z.object({
   idioma: z.string({ error: "Elige un idioma." }).trim().toLowerCase().regex(/^[a-z]{2,3}$/, "Elige un idioma de la lista."),
@@ -67,7 +67,7 @@ export function crearRutasPerfiles(deps: Dependencias): Router {
     const perfil = await enTransaccion(pool, (cliente) => crearPerfil(cliente, usuario.id, idioma, modo));
     // Fuera de la transacción: el saludo de la evaluación llama a la IA. Si falla, el perfil queda creado y la
     // evaluación se puede abrir después con POST /api/sesiones.
-    const { sesion, mensajes } = await abrirSesion(deps, usuario, perfil.id, "evaluacion");
+    const { sesion, mensajes } = await abrirSesion(deps, usuario, perfil.id, "evaluacion", señalDeCierre(res));
     res.status(201).json({ perfil: aPerfil(perfil), sesion, mensajes });
   });
 

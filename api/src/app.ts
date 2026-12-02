@@ -5,15 +5,17 @@
 import type { Server } from "node:http";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
-import { comprobarOrigen, LimitadorIntentos } from "./auth.js";
+import { comprobarOrigen, LimitadorIntentos, nombreCookieSesion } from "./auth.js";
 import type { Pool } from "./db.js";
 import { camposDeZod, cuerpoError, ErrorApi } from "./errores.js";
 import { registrarErrorInterno, registrarPeticion } from "./registro.js";
 import { crearRutasAuth } from "./rutas/auth.js";
+import { LIMITES_IA_POR_DEFECTO, LimitesIA, type OpcionesLimitesIA } from "./ia/limites.js";
 import type { ProveedorIA } from "./ia/proveedor.js";
 import { crearRutasIdiomas } from "./rutas/idiomas.js";
 import { crearRutasPerfiles } from "./rutas/perfiles.js";
 import { crearRutasSesiones } from "./rutas/sesiones.js";
+import { type Dependencias, MENSAJES_CONTEXTO_POR_DEFECTO } from "./servicios/sesiones.js";
 import { crearRutasTarjetas } from "./rutas/tarjetas.js";
 
 // Mensajes de validación de zod en español para lo que no tenga uno propio.
@@ -24,14 +26,19 @@ export type OpcionesApp = {
   origenesPermitidos: readonly string[];
   registroAbierto?: boolean;
   cookieSegura?: boolean;
-  /** Si delante hay un proxy que escribe X-Forwarded-For con la IP real (PROXY_DE_CONFIANZA=1). */
-  proxyDeConfianza?: boolean;
+  /** Desde dónde se cree X-Forwarded-For (PROXIES_DE_CONFIANZA, ADR 0010); vacía o sin poner, de ningún sitio. */
+  proxiesDeConfianza?: readonly string[];
   limitador?: LimitadorIntentos;
   /** Proveedor de IA del tutor (ADR 0001). */
   ia: ProveedorIA;
   /** Sesiones analizadas seguidas sin aparecer para dar un error por superado (ADR 0005). */
   erroresSesionesParaSuperar?: number;
+  /** Límites de uso de la IA por usuario (IA_LLAMADAS_DIARIAS, IA_CONCURRENCIA_POR_USUARIO, IA_MENSAJES_CONTEXTO). */
+  limitesIA?: Partial<OpcionesLimitesIA & { mensajesContexto: number }>;
 };
+
+/** HSTS con `COOKIE_SEGURA=1`: un año. Sin `includeSubDomains`, para no imponer HTTPS a otros servicios del dominio. */
+export const HSTS = "max-age=31536000";
 
 /** Ruta sin query para el registro de peticiones: la query podría llevar datos. */
 const rutaSinQuery = (req: Request) => req.originalUrl.split("?")[0] ?? "";
@@ -41,15 +48,19 @@ export function crearApp({
   origenesPermitidos,
   registroAbierto = false,
   cookieSegura = false,
-  proxyDeConfianza = false,
+  proxiesDeConfianza = [],
   limitador = new LimitadorIntentos(),
   ia,
   erroresSesionesParaSuperar = 5,
+  limitesIA = {},
 }: OpcionesApp): Express {
   const app = express();
   app.disable("x-powered-by");
-  // Sin proxy de confianza, X-Forwarded-For lo podría escribir el propio cliente: no se cree.
-  app.set("trust proxy", proxyDeConfianza ? 1 : false);
+  // X-Forwarded-For solo se cree si la conexión llega de una dirección de confianza (en Docker, la web, que pone
+  // la IP del socket: web/ip-real.cjs). Nunca `true`: entonces lo podría escribir cualquier cliente.
+  app.set("trust proxy", proxiesDeConfianza.length ? [...proxiesDeConfianza] : false);
+  // Nombre de la cookie de sesión (con HTTPS, `__Host-ltech_sesion`); lo lee `tokenDePeticion`.
+  app.locals.cookieSesion = nombreCookieSesion(cookieSegura);
 
   // Registro de cada petición al terminar: método, ruta, estado, duración y código de error. Nada más.
   app.use((req, res, next) => {
@@ -78,6 +89,9 @@ export function crearApp({
       "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
       "Cache-Control": "no-store",
     });
+    // Con HTTPS, que el navegador no vuelva a intentar HTTP (las respuestas de /api/* no pasan por las cabeceras
+    // de next.config, así que la API pone la suya).
+    if (cookieSegura) res.set("Strict-Transport-Security", HSTS);
     next();
   });
 
@@ -95,7 +109,13 @@ export function crearApp({
 
   app.use("/api/auth", crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura }));
   app.use("/api/idiomas", crearRutasIdiomas(pool));
-  const dependencias = { pool, ia, erroresSesionesParaSuperar };
+  const dependencias: Dependencias = {
+    pool,
+    ia,
+    erroresSesionesParaSuperar,
+    limitesIA: new LimitesIA(pool, { ...LIMITES_IA_POR_DEFECTO, ...limitesIA }),
+    mensajesContexto: limitesIA.mensajesContexto ?? MENSAJES_CONTEXTO_POR_DEFECTO,
+  };
   app.use("/api/perfiles", crearRutasPerfiles(dependencias));
   app.use("/api/sesiones", crearRutasSesiones(dependencias));
   app.use("/api/tarjetas", crearRutasTarjetas(pool));
@@ -156,6 +176,18 @@ function aRespuesta(error: unknown): Respuesta | undefined {
  * que la web guarda las conexiones.
  */
 export const MS_MANTENER_CONEXION = 65_000;
+
+/** Mensaje claro cuando la API no puede abrir su puerto (ocupado, reservado por Hyper-V en Windows, sin permiso). */
+export function mensajeErrorPuerto(error: unknown, puerto: number): string {
+  const codigo = (error as { code?: unknown } | null)?.code;
+  const motivo =
+    codigo === "EADDRINUSE"
+      ? "ya lo está usando otro proceso"
+      : codigo === "EACCES"
+        ? "el sistema no deja usarlo (en Windows, Hyper-V suele reservar 4281–4780)"
+        : `error ${typeof codigo === "string" ? codigo : "desconocido"}`;
+  return `La API no puede escuchar en el puerto ${puerto}: ${motivo}. Cambia PORT o libera el puerto y vuelve a arrancar.`;
+}
 
 export function mantenerConexiones<T extends Server>(servidor: T): T {
   servidor.keepAliveTimeout = MS_MANTENER_CONEXION;

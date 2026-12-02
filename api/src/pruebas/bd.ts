@@ -58,7 +58,7 @@ export async function levantar(opciones: Omit<OpcionesApp, "ia"> & Partial<Pick<
 
 /** `nombre=valor` de la cookie de sesión de una respuesta, para mandarla en la siguiente petición. */
 export function cookieDe(respuesta: Response): string {
-  const cabecera = respuesta.headers.getSetCookie().find((c) => c.startsWith("ltech_sesion="));
+  const cabecera = respuesta.headers.getSetCookie().find((c) => /^(__Host-)?ltech_sesion=[^;]/.test(c));
   if (!cabecera) throw new Error("La respuesta no trae la cookie ltech_sesion");
   return cabecera.split(";")[0] ?? "";
 }

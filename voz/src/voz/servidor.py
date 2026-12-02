@@ -6,7 +6,7 @@
 - ``POST /sintetizar``: ``{ "texto", "idioma", "voz"?, "formato"? }`` → audio WAV u Ogg/Opus.
 
 Usa la biblioteca estándar (``http.server``), como el servicio de análisis de ATIAS: el cliente es uno
-solo y conocido, y no hace falta un framework (ADR 0010). El audio y el texto no se escriben en disco ni
+solo y conocido, y no hace falta un framework (ADR 0011). El audio y el texto no se escriben en disco ni
 en los registros: solo el idioma, los tamaños, la duración y los tiempos.
 """
 

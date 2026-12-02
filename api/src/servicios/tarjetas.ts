@@ -6,9 +6,13 @@
 import type { Nota } from "@nucleo/fsrs";
 import type { TarjetaVocabulario } from "@nucleo/tipos";
 import { enTransaccion, type Pool } from "../db.js";
-import { aplicarRepaso, aTarjeta, COLUMNAS_TARJETA, type FilaTarjeta, patronBusqueda } from "../dominio/tarjetas.js";
+import { CIFRADAS } from "../cifrado.js";
+import { aplicarRepaso, aTarjeta as aTarjetaGuardada, COLUMNAS_TARJETA, type FilaTarjeta, patronBusqueda } from "../dominio/tarjetas.js";
 import { ErrorApi } from "../errores.js";
 import type { Consultor } from "./perfiles.js";
+
+/** La tarjeta del contrato, con el ejemplo descifrado (va cifrado y atado a su fila: ADR 0003). */
+const aTarjeta = (f: FilaTarjeta): TarjetaVocabulario => aTarjetaGuardada({ ...f, ejemplo: CIFRADAS.tarjetaEjemplo.descifrar(f.id, f.ejemplo) });
 
 export const errorTarjetaNoEncontrada = () =>
   new ErrorApi(404, "no_encontrado", "No existe esa tarjeta. Puede que se haya borrado: vuelve a la lista de vocabulario.");

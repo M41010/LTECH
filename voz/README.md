@@ -2,7 +2,7 @@
 
 Servicio de voz de LTECH (fase 2): transcripción con [faster-whisper](https://github.com/SYSTRAN/faster-whisper)
 y síntesis con [Piper](https://github.com/OHF-Voice/piper1-gpl). Solo lo llama la API, por la red interna de
-Docker. Decisiones: [ADR 0010](../docs/decisiones/0010-servicio-de-voz.md).
+Docker. Decisiones: [ADR 0011](../docs/decisiones/0011-servicio-de-voz.md).
 
 ## Arrancar
 
@@ -91,7 +91,7 @@ Están en `src/voz/modelos.json`, con la revisión de Hugging Face fijada y la h
 | `fr_FR-siwis-medium` | CC BY 4.0 |
 | `de_DE-thorsten-medium` | CC0 |
 
-`piper-tts` es GPL-3.0-or-later (ver «Consecuencias» en el ADR 0010).
+`piper-tts` es GPL-3.0-or-later (ver «Consecuencias» en el ADR 0011).
 
 ## Desarrollo y pruebas
 

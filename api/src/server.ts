@@ -2,14 +2,16 @@
  * Arranque de la API: configuración, cifrado, lista de contraseñas, migraciones, semillas de idiomas y escucha.
  * Cualquier fallo aquí detiene el proceso con un mensaje claro: mejor no arrancar que arrancar a medias.
  */
-import { crearApp, mantenerConexiones } from "./app.js";
-import { purgarSesionesCaducadas } from "./auth.js";
+import { createServer } from "node:http";
+import { crearApp, mantenerConexiones, mensajeErrorPuerto } from "./app.js";
+import { obtenerHashFicticio, purgarSesionesCaducadas } from "./auth.js";
 import { iniciarCifrado } from "./cifrado.js";
 import { cargarConfig } from "./config.js";
 import { cargarListaContrasenas } from "./contrasenas.js";
 import { crearPool, migrar } from "./db.js";
 import { crearProveedorIA, describirIA } from "./ia/index.js";
 import { cargarPromptsActivos } from "./ia/prompts.js";
+import { migrarCifrado } from "./recifrado.js";
 import { cargarSemillas, leerSemillas } from "./semillas.js";
 
 const MS_ENTRE_PURGAS = 60 * 60 * 1000;
@@ -19,6 +21,9 @@ async function arrancar(): Promise<void> {
   iniciarCifrado(config.claveCifrado);
   // Ya: si falta en la imagen, mejor no arrancar que fallar al crear una cuenta.
   cargarListaContrasenas();
+  // El hash contra el que se compara un correo que no existe, ya calculado: si no, el primer intento con un correo
+  // inexistente tardaría el doble (dos scrypt) y diría que el correo no existe.
+  await obtenerHashFicticio();
   // Las semillas se validan antes de tocar la base de datos.
   const semillas = leerSemillas();
   // Los prompts también: si falta uno o tiene una variable mal escrita, no se arranca.
@@ -28,6 +33,9 @@ async function arrancar(): Promise<void> {
   const pool = crearPool(config.urlBaseDatos);
   const aplicadas = await migrar(pool);
   if (aplicadas.length) console.log(`Migraciones aplicadas: ${aplicadas.join(", ")}`);
+  // Lo cifrado en v1 o guardado en claro antes de cifrarse pasa a v2 (ADR 0003). Sin nada pendiente, no hace nada.
+  const recifrados = await migrarCifrado(pool);
+  if (Object.keys(recifrados).length) console.log(`Valores pasados a cifrado v2: ${JSON.stringify(recifrados)}`);
   await cargarSemillas(pool, semillas);
   console.log(`Idiomas cargados: ${semillas.idiomas.map((i) => i.codigo).join(", ")}`);
 
@@ -40,14 +48,24 @@ async function arrancar(): Promise<void> {
     origenesPermitidos: config.origenesPermitidos,
     registroAbierto: config.registroAbierto,
     cookieSegura: config.cookieSegura,
-    proxyDeConfianza: config.proxyDeConfianza,
+    proxiesDeConfianza: config.proxiesDeConfianza,
     ia,
     erroresSesionesParaSuperar: config.erroresSesionesParaSuperar,
+    limitesIA: config.limitesIA,
   });
   console.log(`Proveedor de IA: ${describirIA(config.ia)}`);
-  const servidor = mantenerConexiones(
-    app.listen(config.puerto, () => console.log(`API de LTECH escuchando en el puerto ${config.puerto}`)),
-  );
+  // Sin app.listen: su callback también se llama si no puede abrir el puerto, y diría «escuchando» sin estarlo.
+  const servidor = mantenerConexiones(createServer(app));
+  await new Promise<void>((resolve, reject) => {
+    servidor.once("error", reject);
+    servidor.listen(config.puerto, () => {
+      servidor.off("error", reject);
+      resolve();
+    });
+  }).catch((error: unknown) => {
+    throw new Error(mensajeErrorPuerto(error, config.puerto), { cause: error });
+  });
+  console.log(`API de LTECH escuchando en el puerto ${config.puerto}`);
 
   for (const senal of ["SIGTERM", "SIGINT"] as const) {
     process.once(senal, () => {

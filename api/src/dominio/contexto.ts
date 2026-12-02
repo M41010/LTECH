@@ -1,6 +1,6 @@
 /**
  * Contexto de los prompts (lógica pura): convierte los datos del perfil en las variables de texto de
- * `tutor/v1`, `evaluacion/v1`, `evaluacion/v1.resultado` y `analisis/v1`, y formatea la transcripción.
+ * `tutor/vN`, `evaluacion/vN`, `evaluacion/vN.resultado` y `analisis/vN`, y formatea la transcripción.
  *
  * Todo lo que va al *system prompt* de una sesión se calcula una vez al empezarla (la fecha incluida) y se
  * guarda: así no cambia entre turnos y la caché de prompts lo aprovecha.
@@ -77,15 +77,25 @@ export function tarjetasDeHoy<T extends Pick<TarjetaContexto, "vence">>(tarjetas
   return tarjetas.filter((t) => t.vence.getTime() < limite).sort((a, b) => a.vence.getTime() - b.vence.getTime()).slice(0, max);
 }
 
-/** Una línea por error: «- clave: «dicho» → «corrección»». */
+/** Bloques de datos de los prompts (tutor/v2, analisis/v2 y la transcripción). */
+const ETIQUETAS_DE_DATOS = ["transcripcion", "errores_del_alumno", "vocabulario_de_repaso"] as const;
+const ETIQUETA_DE_DATOS = new RegExp(`<(\\/?\\s*(?:${ETIQUETAS_DE_DATOS.join("|")})\\s*)>`, "gi");
+
+/**
+ * Desactiva las etiquetas de los bloques de datos dentro de un texto que viene del alumno o del modelo: así no
+ * puede cerrar el bloque en el que va y colar instrucciones fuera (`<transcripcion>` → `‹transcripcion›`).
+ */
+export const desactivarEtiquetas = (texto: string): string => texto.replace(ETIQUETA_DE_DATOS, "‹$1›");
+
+/** Una línea por error: «- clave: «dicho» → «corrección»». El texto va con las etiquetas de datos desactivadas. */
 export function formatearErrores(errores: readonly Pick<ErrorContexto, "clavePatron" | "dicho" | "correccion">[]): string {
   if (errores.length === 0) return "(ninguno registrado todavía)";
-  return errores.map((e) => `- ${e.clavePatron}: «${e.dicho}» → «${e.correccion}»`).join("\n");
+  return errores.map((e) => desactivarEtiquetas(`- ${e.clavePatron}: «${e.dicho}» → «${e.correccion}»`)).join("\n");
 }
 
 export function formatearVocabulario(tarjetas: readonly Pick<TarjetaContexto, "expresion" | "traduccion">[]): string {
   if (tarjetas.length === 0) return "(nada pendiente hoy)";
-  return tarjetas.map((t) => `- ${t.expresion} (${t.traduccion})`).join("\n");
+  return tarjetas.map((t) => desactivarEtiquetas(`- ${t.expresion} (${t.traduccion})`)).join("\n");
 }
 
 const APARTADOS_UNIDAD = [
@@ -122,18 +132,38 @@ export function fechaLegible(ahora: Date, zonaHoraria?: string): string {
  */
 export function formatearTranscripcion(mensajes: readonly MensajeTranscripcion[]): string {
   return mensajes
-    .map((m) => `${m.rol === "usuario" ? "Alumno" : "Tutor"}: ${m.contenido.replace(/<(\/?\s*transcripcion\s*)>/gi, "‹$1›")}`)
+    .map((m) => `${m.rol === "usuario" ? "Alumno" : "Tutor"}: ${desactivarEtiquetas(m.contenido)}`)
     .join("\n\n");
+}
+
+/** Nota que sustituye a los mensajes que no se mandan a la IA en una sesión larga. */
+export const MENSAJES_OMITIDOS = "[Se omiten aquí mensajes anteriores de esta sesión para no alargar el contexto.]";
+
+/**
+ * Lo que se manda de una sesión larga: el saludo del tutor (que abre el tema) y los últimos `max` mensajes,
+ * empezando por uno del alumno para que los turnos sigan alternándose. Si se quita algo, el primero de los que
+ * quedan lleva delante `MENSAJES_OMITIDOS`. Sin `max`, todo.
+ */
+export function recortarHistorial(historial: readonly MensajeTranscripcion[], max?: number): MensajeTranscripcion[] {
+  if (max === undefined || historial.length <= max + 1) return [...historial];
+  const [saludo, ...resto] = historial;
+  let cola = resto.slice(-max);
+  while (cola.length && cola[0]?.rol !== "usuario") cola = cola.slice(1);
+  const [primero, ...siguientes] = cola;
+  if (!saludo || !primero) return [...historial];
+  const conSaludo = saludo.rol === "tutor" ? [saludo] : [];
+  return [...conSaludo, { rol: primero.rol, contenido: `${MENSAJES_OMITIDOS}\n\n${primero.contenido}` }, ...siguientes];
 }
 
 /**
  * Historial tal como se manda a la IA: empieza con la marca `INICIO_SESION` (la API de mensajes exige que el
  * primero sea del usuario) y une los mensajes seguidos del mismo rol (p. ej. si el usuario reenvía tras un
- * fallo de la IA), porque los turnos deben alternarse.
+ * fallo de la IA), porque los turnos deben alternarse. Con `max`, solo el saludo y los últimos `max` mensajes
+ * (`recortarHistorial`): el coste de cada turno no crece sin límite con la sesión.
  */
-export function mensajesParaIA(historial: readonly MensajeTranscripcion[]): MensajeIA[] {
+export function mensajesParaIA(historial: readonly MensajeTranscripcion[], max?: number): MensajeIA[] {
   const resultado: MensajeIA[] = [{ rol: "usuario", contenido: INICIO_SESION }];
-  for (const m of historial) {
+  for (const m of recortarHistorial(historial, max)) {
     const ultimo = resultado[resultado.length - 1];
     if (ultimo && ultimo.rol === m.rol) ultimo.contenido += `\n\n${m.contenido}`;
     else resultado.push({ rol: m.rol, contenido: m.contenido });

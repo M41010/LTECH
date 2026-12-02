@@ -229,6 +229,28 @@ export const MIGRATIONS: readonly Migracion[] = [
       CREATE INDEX sesiones_perfil_en_curso ON sesiones (perfil_id) WHERE estado = 'en_curso';
     `,
   },
+  {
+    id: "003_cifrado_v2",
+    sql: `
+      -- Explicación de cada aparición, cifrada: al borrar una sesión, el error recupera como ejemplo la última
+      -- aparición que quede, con su explicación. Las apariciones anteriores a esta migración no la tienen.
+      ALTER TABLE apariciones_error ADD COLUMN explicacion text;
+      -- errores.explicacion, tarjetas_vocabulario.ejemplo y el resto pasan a v2 (con AAD) en el arranque, desde el
+      -- código: ver migrarCifrado en src/recifrado.ts (ADR 0003).
+    `,
+  },
+  {
+    id: "004_uso_ia",
+    sql: `
+      -- Llamadas a la IA por usuario y día (UTC), para la cuota diaria (IA_LLAMADAS_DIARIAS; ver src/ia/limites.ts).
+      CREATE TABLE uso_ia (
+        usuario_id uuid NOT NULL REFERENCES usuarios (id) ON DELETE CASCADE,
+        dia date NOT NULL,
+        llamadas integer NOT NULL CHECK (llamadas >= 0),
+        PRIMARY KEY (usuario_id, dia)
+      );
+    `,
+  },
 ];
 
 /**

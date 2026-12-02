@@ -106,11 +106,12 @@ Esquema completo en `api/src/db.ts` (array `MIGRATIONS`). Los idiomas y su curr�
 
 Las transcripciones se cifran en la aplicación ([ADR 0003](decisiones/0003-transcripciones-cifradas.md)): los
 mensajes, el *system prompt* de la sesión, el resumen y la tarea, el análisis, el `dicho`/`correccion` de los
-errores y sus apariciones, y la justificación de las evaluaciones.
+errores y sus apariciones (con su explicación), la justificación de las evaluaciones y el ejemplo de las tarjetas.
+Cada valor va atado a su fila con AAD (`tabla:columna:id`): copiado a otra fila o columna, no se descifra.
 
 ## Voz (fase 2)
 
-`voz/` es un servicio aparte en Python ([ADR 0010](decisiones/0010-servicio-de-voz.md)), opcional (perfil `voz`
+`voz/` es un servicio aparte en Python ([ADR 0011](decisiones/0011-servicio-de-voz.md)), opcional (perfil `voz`
 de compose) y solo en la red `interna`: sin puerto publicado ni salida a internet. Los modelos (Whisper `small`
 y una voz de Piper por idioma) van dentro de la imagen, descargados al construirla y comprobados con SHA-256.
 

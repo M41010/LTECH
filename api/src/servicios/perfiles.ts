@@ -16,7 +16,7 @@ import {
   type Perfil,
   type TipoEvaluacion,
 } from "@nucleo/tipos";
-import { descifrar } from "../cifrado.js";
+import { CIFRADAS } from "../cifrado.js";
 import type { Pool } from "../db.js";
 import type { ErrorContexto, IdiomaContexto, TarjetaContexto, UnidadContexto } from "../dominio/contexto.js";
 import { finDelDia, MAX_TARJETAS_CONTEXTO } from "../dominio/contexto.js";
@@ -158,9 +158,9 @@ const aErrorRegistrado = (f: FilaError): ErrorRegistrado => ({
   id: f.id,
   categoria: f.categoria,
   clavePatron: f.clave_patron,
-  dicho: descifrar(f.dicho),
-  correccion: descifrar(f.correccion),
-  explicacion: f.explicacion,
+  dicho: CIFRADAS.errorDicho.descifrar(f.id, f.dicho),
+  correccion: CIFRADAS.errorCorreccion.descifrar(f.id, f.correccion),
+  explicacion: CIFRADAS.errorExplicacion.descifrar(f.id, f.explicacion),
   vecesVisto: f.veces_visto,
   primeraVez: f.primera_vez.toISOString(),
   ultimaVez: f.ultima_vez.toISOString(),
@@ -183,8 +183,8 @@ export async function erroresActivosContexto(db: Consultor, perfilId: string): P
   const { rows } = await db.query<FilaError>(`${CONSULTA_ERRORES} AND e.estado = 'activo'`, [perfilId]);
   return rows.map((f) => ({
     clavePatron: f.clave_patron,
-    dicho: descifrar(f.dicho),
-    correccion: descifrar(f.correccion),
+    dicho: CIFRADAS.errorDicho.descifrar(f.id, f.dicho),
+    correccion: CIFRADAS.errorCorreccion.descifrar(f.id, f.correccion),
     vecesVisto: f.veces_visto,
     ultimaVez: f.ultima_vez,
   }));
@@ -206,7 +206,7 @@ export const aEvaluacion = (f: FilaEvaluacion): Evaluacion => ({
   id: f.id,
   tipo: f.tipo,
   niveles: f.niveles,
-  justificacion: descifrar(f.justificacion),
+  justificacion: CIFRADAS.justificacion.descifrar(f.id, f.justificacion),
   creadaEn: f.creada_en.toISOString(),
 });
 

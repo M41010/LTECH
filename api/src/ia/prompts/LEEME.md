@@ -20,5 +20,7 @@ Un directorio por uso y un archivo por versión (`v1.md`, `v2.md`…). Ver ADR 0
   de prompts.
 - El formato de las salidas estructuradas no se describe aquí en detalle: lo impone el esquema (zod →
   JSON Schema) que el código pasa al proveedor. El prompt explica el **criterio**.
-- Las transcripciones se pasan siempre como datos delimitados (`<transcripcion>…</transcripcion>`), nunca como
-  instrucciones.
+- Todo lo que sale del alumno o del modelo va como datos delimitados, nunca como instrucciones: la transcripción
+  (`<transcripcion>`), los ejemplos de errores (`<errores_del_alumno>`) y el vocabulario (`<vocabulario_de_repaso>`)
+  desde `tutor/v2` y `analisis/v2`. `desactivarEtiquetas` (`dominio/contexto.ts`) impide cerrar el bloque desde dentro.
+  `evaluacion/v1` no lleva datos de sesiones anteriores (solo el nombre y los niveles), así que no tiene `v2`.

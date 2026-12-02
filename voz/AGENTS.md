@@ -1,7 +1,7 @@
 # voz/
 
 Servicio Python 3.12 con uv: transcripción con faster-whisper y síntesis con Piper. Contrato y configuración en
-`README.md`; decisiones en `docs/decisiones/0010-servicio-de-voz.md`.
+`README.md`; decisiones en `docs/decisiones/0011-servicio-de-voz.md`.
 
 ## Mapa
 

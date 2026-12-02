@@ -4,7 +4,7 @@
  * - Contraseñas con scrypt (N=2^15, r=8, p=3), guardadas como `scrypt$N$r$p$sal$clave`.
  * - Sesión: token aleatorio de 32 bytes en la cookie `ltech_sesion`; en la base de datos, solo su SHA-256.
  *   Caduca tras 30 días sin uso y, siempre, a los 90 días de entrar. El uso se apunta como mucho cada minuto.
- * - Límite de intentos al entrar, en memoria, por IP y por correo.
+ * - Límite de intentos al entrar, en memoria, por (IP, correo), por IP y por correo (ADR 0010).
  * - Las peticiones que cambian datos exigen un `Origin` permitido.
  */
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
@@ -81,21 +81,61 @@ export const LIMITES_INTENTOS = {
   correo: 50,
 } as const;
 const MAX_ENTRADAS = 10_000;
+/** Cuánto se recuerda un par (IP, correo) que ha entrado bien. */
+export const DIAS_PAR_CONOCIDO = 30;
+const MS_PAR_CONOCIDO = DIAS_PAR_CONOCIDO * 86_400_000;
 
 type Intentos = { fallos: number; ultimoFallo: number; bloqueadoHasta: number };
 
 /**
- * Bloqueo temporal tras varios fallos, en memoria: sirve mientras haya una sola copia de la API.
- * Sin `PROXY_DE_CONFIANZA`, la IP es la de quien abre la conexión (en Docker, la web): entonces el límite por
- * IP actúa como límite global, que para una instancia personal es lo prudente.
+ * Bloqueo temporal tras varios fallos, en memoria: sirve mientras haya una sola copia de la API (ADR 0010).
+ *
+ * - El par (IP, correo) se bloquea siempre a los 5 fallos: quien prueba contraseñas desde una IP solo se bloquea a
+ *   sí mismo, durante 15 minutos.
+ * - La IP (20 fallos contra cualquier correo) y el correo (50 fallos desde cualquier IP) frenan a quien prueba
+ *   muchas cuentas o reparte el ataque. Pero no bloquean un **par conocido**: una IP desde la que ese correo ya
+ *   entró bien en los últimos 30 días. Así nadie puede dejar fuera al dueño de forma indefinida con fallos desde
+ *   su propia IP o desde muchas: desde su IP habitual, el dueño solo depende de sus propios 5 intentos.
  */
 export class LimitadorIntentos {
   private intentos = new Map<string, Intentos>();
+  /** `correo|ip` → hasta cuándo es conocido. */
+  private conocidos = new Map<string, number>();
 
   constructor(private ahora: () => number = Date.now) {}
 
   private claves(correo: string, ip: string): [string, number][] {
     return [[`p:${correo}|${ip}`, LIMITES_INTENTOS.par], [`i:${ip}`, LIMITES_INTENTOS.ip], [`c:${correo}`, LIMITES_INTENTOS.correo]];
+  }
+
+  /** Si este correo ha entrado bien desde esta IP hace menos de 30 días. */
+  esConocido(correo: string, ip: string): boolean {
+    const clave = `${correo}|${ip}`;
+    const hasta = this.conocidos.get(clave);
+    if (hasta === undefined) return false;
+    if (hasta <= this.ahora()) {
+      this.conocidos.delete(clave);
+      return false;
+    }
+    return true;
+  }
+
+  /** Apunta el par como conocido (al entrar bien o al crear la cuenta desde esa IP). */
+  recordar(correo: string, ip: string): void {
+    const clave = `${correo}|${ip}`;
+    this.conocidos.delete(clave);
+    // Tope de memoria: fuera el más antiguo (el orden del mapa es el de inserción).
+    if (this.conocidos.size >= MAX_ENTRADAS) {
+      const primero = this.conocidos.keys().next().value;
+      if (primero !== undefined) this.conocidos.delete(primero);
+    }
+    this.conocidos.set(clave, this.ahora() + MS_PAR_CONOCIDO);
+  }
+
+  /** Las claves que pueden bloquear este intento: para un par conocido, solo la del propio par. */
+  private clavesQueBloquean(correo: string, ip: string): [string, number][] {
+    const claves = this.claves(correo, ip);
+    return this.esConocido(correo, ip) ? claves.filter(([clave]) => clave.startsWith("p:")) : claves;
   }
 
   private actual(clave: string): Intentos | undefined {
@@ -113,7 +153,7 @@ export class LimitadorIntentos {
   /** Milisegundos que quedan de bloqueo para este correo e IP; 0 si no está bloqueado. */
   restante(correo: string, ip: string): number {
     const ahora = this.ahora();
-    return Math.max(0, ...this.claves(correo, ip).map(([clave]) => (this.actual(clave)?.bloqueadoHasta ?? 0) - ahora));
+    return Math.max(0, ...this.clavesQueBloquean(correo, ip).map(([clave]) => (this.actual(clave)?.bloqueadoHasta ?? 0) - ahora));
   }
 
   /**
@@ -147,6 +187,7 @@ export class LimitadorIntentos {
    * reservado): si no, quien tiene una cuenta podría vaciar su contador entrando y probar correos ajenos.
    */
   acertar(correo: string, ip: string): void {
+    this.recordar(correo, ip);
     for (const [clave, limite] of this.claves(correo, ip)) {
       if (!clave.startsWith("i:")) {
         this.intentos.delete(clave);
@@ -176,6 +217,13 @@ export class LimitadorIntentos {
 // ---------------------------------------------------------------------------------------------------------
 
 export const COOKIE_SESION = "ltech_sesion";
+/**
+ * Con HTTPS (`COOKIE_SEGURA=1`), la cookie lleva el prefijo `__Host-`: el navegador solo la acepta con `Secure`,
+ * `Path=/` y sin `Domain`, así que otro subdominio no puede fijarla ni pisarla. Sin HTTPS no se puede usar (el
+ * navegador la rechazaría), por eso el nombre depende de la configuración.
+ */
+export const COOKIE_SESION_SEGURA = `__Host-${COOKIE_SESION}`;
+export const nombreCookieSesion = (segura: boolean): string => (segura ? COOKIE_SESION_SEGURA : COOKIE_SESION);
 export const DIAS_INACTIVIDAD = 30;
 export const DIAS_MAXIMOS = 90;
 /** El último uso se apunta como mucho una vez por minuto, para no escribir en cada petición. */
@@ -205,8 +253,14 @@ export async function crearSesion(pool: Pick<Pool, "query">, usuarioId: string):
   return token;
 }
 
-export async function cerrarSesion(pool: Pool, token: string): Promise<void> {
+export async function cerrarSesion(pool: Pick<Pool, "query">, token: string): Promise<void> {
   await pool.query("DELETE FROM sesiones_auth WHERE token_hash = $1", [hashToken(token)]);
+}
+
+/** Cierra todas las sesiones del usuario (en todos los dispositivos). Devuelve cuántas había. */
+export async function cerrarTodasLasSesiones(pool: Pick<Pool, "query">, usuarioId: string): Promise<number> {
+  const { rowCount } = await pool.query("DELETE FROM sesiones_auth WHERE usuario_id = $1", [usuarioId]);
+  return rowCount ?? 0;
 }
 
 /** Borra las sesiones que ya no valen desde hace más de una semana. */
@@ -229,9 +283,13 @@ export function leerCookie(cabecera: string | undefined, nombre: string): string
   return undefined;
 }
 
-/** Token de sesión de la petición, solo si tiene la forma de uno nuestro (43 caracteres base64url). */
+/**
+ * Token de sesión de la petición, solo si tiene la forma de uno nuestro (43 caracteres base64url). El nombre de la
+ * cookie lo fija `crearApp` en `app.locals.cookieSesion`: con HTTPS solo vale la `__Host-`.
+ */
 export function tokenDePeticion(req: Request): string | undefined {
-  const token = leerCookie(req.headers.cookie, COOKIE_SESION);
+  const nombre = (req.app.locals.cookieSesion as string | undefined) ?? COOKIE_SESION;
+  const token = leerCookie(req.headers.cookie, nombre);
   return token && /^[A-Za-z0-9_-]{43}$/.test(token) ? token : undefined;
 }
 
