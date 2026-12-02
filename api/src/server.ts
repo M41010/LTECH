@@ -2,7 +2,8 @@
  * Arranque de la API: configuración, cifrado, lista de contraseñas, migraciones, semillas de idiomas y escucha.
  * Cualquier fallo aquí detiene el proceso con un mensaje claro: mejor no arrancar que arrancar a medias.
  */
-import { crearApp, mantenerConexiones } from "./app.js";
+import { createServer } from "node:http";
+import { crearApp, mantenerConexiones, mensajeErrorPuerto } from "./app.js";
 import { purgarSesionesCaducadas } from "./auth.js";
 import { iniciarCifrado } from "./cifrado.js";
 import { cargarConfig } from "./config.js";
@@ -49,9 +50,18 @@ async function arrancar(): Promise<void> {
     erroresSesionesParaSuperar: config.erroresSesionesParaSuperar,
   });
   console.log(`Proveedor de IA: ${describirIA(config.ia)}`);
-  const servidor = mantenerConexiones(
-    app.listen(config.puerto, () => console.log(`API de LTECH escuchando en el puerto ${config.puerto}`)),
-  );
+  // Sin app.listen: su callback también se llama si no puede abrir el puerto, y diría «escuchando» sin estarlo.
+  const servidor = mantenerConexiones(createServer(app));
+  await new Promise<void>((resolve, reject) => {
+    servidor.once("error", reject);
+    servidor.listen(config.puerto, () => {
+      servidor.off("error", reject);
+      resolve();
+    });
+  }).catch((error: unknown) => {
+    throw new Error(mensajeErrorPuerto(error, config.puerto), { cause: error });
+  });
+  console.log(`API de LTECH escuchando en el puerto ${config.puerto}`);
 
   for (const senal of ["SIGTERM", "SIGINT"] as const) {
     process.once(senal, () => {

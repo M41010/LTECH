@@ -157,6 +157,18 @@ function aRespuesta(error: unknown): Respuesta | undefined {
  */
 export const MS_MANTENER_CONEXION = 65_000;
 
+/** Mensaje claro cuando la API no puede abrir su puerto (ocupado, reservado por Hyper-V en Windows, sin permiso). */
+export function mensajeErrorPuerto(error: unknown, puerto: number): string {
+  const codigo = (error as { code?: unknown } | null)?.code;
+  const motivo =
+    codigo === "EADDRINUSE"
+      ? "ya lo está usando otro proceso"
+      : codigo === "EACCES"
+        ? "el sistema no deja usarlo (en Windows, Hyper-V suele reservar 4281–4780)"
+        : `error ${typeof codigo === "string" ? codigo : "desconocido"}`;
+  return `La API no puede escuchar en el puerto ${puerto}: ${motivo}. Cambia PORT o libera el puerto y vuelve a arrancar.`;
+}
+
 export function mantenerConexiones<T extends Server>(servidor: T): T {
   servidor.keepAliveTimeout = MS_MANTENER_CONEXION;
   servidor.headersTimeout = MS_MANTENER_CONEXION + 1000;
