@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const enDesarrollo = process.env.NODE_ENV === "development";
+/**
+ * Con HTTPS (COOKIE_SEGURA=1, el mismo interruptor que la cookie de la API), HSTS: el navegador no vuelve a
+ * intentar HTTP. Se decide al compilar (las cabeceras de next.config van al manifiesto de la build): en Docker
+ * llega como argumento de construcción (ver Dockerfile y compose.yaml).
+ */
+const conHttps = process.env.COOKIE_SEGURA === "1";
 
 /**
  * Qué puede cargar y ejecutar la página: solo lo que viene de la propia web (la API va por el mismo
@@ -30,6 +36,8 @@ const cabecerasDeSeguridad = [
   // El micrófono hará falta en la fase 2 (voz); hasta entonces, todo apagado.
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  // Un año y sin includeSubDomains, como la API: no impone HTTPS a otros servicios del dominio.
+  ...(conHttps ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),
 ];
 
 const nextConfig: NextConfig = {

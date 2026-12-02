@@ -216,6 +216,13 @@ export class LimitadorIntentos {
 // ---------------------------------------------------------------------------------------------------------
 
 export const COOKIE_SESION = "ltech_sesion";
+/**
+ * Con HTTPS (`COOKIE_SEGURA=1`), la cookie lleva el prefijo `__Host-`: el navegador solo la acepta con `Secure`,
+ * `Path=/` y sin `Domain`, así que otro subdominio no puede fijarla ni pisarla. Sin HTTPS no se puede usar (el
+ * navegador la rechazaría), por eso el nombre depende de la configuración.
+ */
+export const COOKIE_SESION_SEGURA = `__Host-${COOKIE_SESION}`;
+export const nombreCookieSesion = (segura: boolean): string => (segura ? COOKIE_SESION_SEGURA : COOKIE_SESION);
 export const DIAS_INACTIVIDAD = 30;
 export const DIAS_MAXIMOS = 90;
 /** El último uso se apunta como mucho una vez por minuto, para no escribir en cada petición. */
@@ -245,8 +252,14 @@ export async function crearSesion(pool: Pick<Pool, "query">, usuarioId: string):
   return token;
 }
 
-export async function cerrarSesion(pool: Pool, token: string): Promise<void> {
+export async function cerrarSesion(pool: Pick<Pool, "query">, token: string): Promise<void> {
   await pool.query("DELETE FROM sesiones_auth WHERE token_hash = $1", [hashToken(token)]);
+}
+
+/** Cierra todas las sesiones del usuario (en todos los dispositivos). Devuelve cuántas había. */
+export async function cerrarTodasLasSesiones(pool: Pick<Pool, "query">, usuarioId: string): Promise<number> {
+  const { rowCount } = await pool.query("DELETE FROM sesiones_auth WHERE usuario_id = $1", [usuarioId]);
+  return rowCount ?? 0;
 }
 
 /** Borra las sesiones que ya no valen desde hace más de una semana. */
@@ -269,9 +282,13 @@ export function leerCookie(cabecera: string | undefined, nombre: string): string
   return undefined;
 }
 
-/** Token de sesión de la petición, solo si tiene la forma de uno nuestro (43 caracteres base64url). */
+/**
+ * Token de sesión de la petición, solo si tiene la forma de uno nuestro (43 caracteres base64url). El nombre de la
+ * cookie lo fija `crearApp` en `app.locals.cookieSesion`: con HTTPS solo vale la `__Host-`.
+ */
 export function tokenDePeticion(req: Request): string | undefined {
-  const token = leerCookie(req.headers.cookie, COOKIE_SESION);
+  const nombre = (req.app.locals.cookieSesion as string | undefined) ?? COOKIE_SESION;
+  const token = leerCookie(req.headers.cookie, nombre);
   return token && /^[A-Za-z0-9_-]{43}$/.test(token) ? token : undefined;
 }
 

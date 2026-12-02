@@ -16,7 +16,8 @@ export type EventoSeguridad =
   | "acceso_bloqueado"
   | "cuenta_creada"
   | "registro_rechazado"
-  | "origen_rechazado";
+  | "origen_rechazado"
+  | "sesiones_cerradas";
 
 /** Etiqueta HKDF de la clave de las huellas: derivada de CLAVE_CIFRADO, distinta de la de cifrado. */
 export const ETIQUETA_HUELLA_CORREO = "huella-correo/v1";

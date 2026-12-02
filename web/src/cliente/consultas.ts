@@ -246,6 +246,11 @@ export function useSalir() {
   return useMutation({ mutationFn: () => api.post<void>("/auth/salir") });
 }
 
+/** Cierra la sesión en todos los dispositivos (también en este). */
+export function useSalirDeTodo() {
+  return useMutation({ mutationFn: () => api.post<void>("/auth/salir-de-todo") });
+}
+
 // ---- Cambios ----
 
 /** Tras crear, terminar o borrar sesiones, cambia el perfil (niveles, errores, última sesión) y el inicio. */

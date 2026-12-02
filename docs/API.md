@@ -4,7 +4,8 @@ Fuente de verdad entre `api/` y `web/`. Si cambia un endpoint, se cambia aquí e
 
 - Base: `/api` (la web reenvía `/api/*` a la API con un rewrite de Next, así la cookie es del mismo origen).
 - JSON en UTF-8. Fechas en ISO 8601 (UTC). Identificadores: UUID en texto.
-- Autenticación: cookie `ltech_sesion` (`HttpOnly`, `SameSite=Lax`, `Secure` si `COOKIE_SEGURA=1`, `Path=/`).
+- Autenticación: cookie `ltech_sesion` (`HttpOnly`, `SameSite=Lax`, `Path=/`). Con `COOKIE_SEGURA=1` (HTTPS) se llama
+  `__Host-ltech_sesion` y lleva `Secure`; la cookie sin prefijo no vale. Nada en la web depende del nombre.
 - Las peticiones que cambian datos (`POST`, `PUT`, `PATCH`, `DELETE`) deben traer un `Origin` permitido
   (`ORIGENES_PERMITIDOS`); si no, `403 origen_no_permitido`.
 
@@ -78,8 +79,9 @@ Sin autenticación.
 | Método y ruta | Cuerpo | Respuesta |
 |---|---|---|
 | `POST /api/auth/registro` | `{ correo, nombre, contrasena }` | `201 { usuario }` + cookie. `403 registro_cerrado` si `REGISTRO_ABIERTO` no es `1` y ya hay algún usuario. |
-| `POST /api/auth/entrar` | `{ correo, contrasena }` | `200 { usuario }` + cookie |
+| `POST /api/auth/entrar` | `{ correo, contrasena }` | `200 { usuario }` + cookie. Si la petición traía una cookie de sesión, esa sesión se cierra (igual al registrarse). `429 demasiados_intentos` según el límite de intentos (ADR 0010). |
 | `POST /api/auth/salir` | — | `204`, borra la cookie y la sesión |
+| `POST /api/auth/salir-de-todo` | — | `204`: cierra **todas** las sesiones del usuario (en todos los dispositivos, esta incluida) y borra la cookie. `401` sin sesión. |
 | `GET /api/auth/yo` | — | `200 { usuario }` o `401` |
 | `GET /api/auth/estado-registro` | — | `200 { abierto: boolean }` (sin autenticación; la web decide si muestra «Crear cuenta») |
 

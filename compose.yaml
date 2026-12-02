@@ -28,6 +28,9 @@ services:
     build:
       context: ./web
       target: produccion
+      # HSTS de la web con HTTPS: va en la build (cambiar COOKIE_SEGURA pide reconstruir: up --build).
+      args:
+        COOKIE_SEGURA: ${COOKIE_SEGURA:-0}
     image: ltech-web
     init: true
     restart: unless-stopped

@@ -4,7 +4,7 @@
  */
 import { createServer } from "node:http";
 import { crearApp, mantenerConexiones, mensajeErrorPuerto } from "./app.js";
-import { purgarSesionesCaducadas } from "./auth.js";
+import { obtenerHashFicticio, purgarSesionesCaducadas } from "./auth.js";
 import { iniciarCifrado } from "./cifrado.js";
 import { cargarConfig } from "./config.js";
 import { cargarListaContrasenas } from "./contrasenas.js";
@@ -21,6 +21,9 @@ async function arrancar(): Promise<void> {
   iniciarCifrado(config.claveCifrado);
   // Ya: si falta en la imagen, mejor no arrancar que fallar al crear una cuenta.
   cargarListaContrasenas();
+  // El hash contra el que se compara un correo que no existe, ya calculado: si no, el primer intento con un correo
+  // inexistente tardaría el doble (dos scrypt) y diría que el correo no existe.
+  await obtenerHashFicticio();
   // Las semillas se validan antes de tocar la base de datos.
   const semillas = leerSemillas();
   // Los prompts también: si falta uno o tiene una variable mal escrita, no se arranca.

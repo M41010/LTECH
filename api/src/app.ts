@@ -5,7 +5,7 @@
 import type { Server } from "node:http";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
-import { comprobarOrigen, LimitadorIntentos } from "./auth.js";
+import { comprobarOrigen, LimitadorIntentos, nombreCookieSesion } from "./auth.js";
 import type { Pool } from "./db.js";
 import { camposDeZod, cuerpoError, ErrorApi } from "./errores.js";
 import { registrarErrorInterno, registrarPeticion } from "./registro.js";
@@ -33,6 +33,9 @@ export type OpcionesApp = {
   erroresSesionesParaSuperar?: number;
 };
 
+/** HSTS con `COOKIE_SEGURA=1`: un año. Sin `includeSubDomains`, para no imponer HTTPS a otros servicios del dominio. */
+export const HSTS = "max-age=31536000";
+
 /** Ruta sin query para el registro de peticiones: la query podría llevar datos. */
 const rutaSinQuery = (req: Request) => req.originalUrl.split("?")[0] ?? "";
 
@@ -51,6 +54,8 @@ export function crearApp({
   // X-Forwarded-For solo se cree si la conexión llega de una dirección de confianza (en Docker, la web, que pone
   // la IP del socket: web/ip-real.cjs). Nunca `true`: entonces lo podría escribir cualquier cliente.
   app.set("trust proxy", proxiesDeConfianza.length ? [...proxiesDeConfianza] : false);
+  // Nombre de la cookie de sesión (con HTTPS, `__Host-ltech_sesion`); lo lee `tokenDePeticion`.
+  app.locals.cookieSesion = nombreCookieSesion(cookieSegura);
 
   // Registro de cada petición al terminar: método, ruta, estado, duración y código de error. Nada más.
   app.use((req, res, next) => {
@@ -79,6 +84,9 @@ export function crearApp({
       "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
       "Cache-Control": "no-store",
     });
+    // Con HTTPS, que el navegador no vuelva a intentar HTTP (las respuestas de /api/* no pasan por las cabeceras
+    // de next.config, así que la API pone la suya).
+    if (cookieSegura) res.set("Strict-Transport-Security", HSTS);
     next();
   });
 

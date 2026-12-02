@@ -6,7 +6,8 @@ import { z } from "zod";
 import {
   cerrarSesion,
   comprobarSesion,
-  COOKIE_SESION,
+  cerrarTodasLasSesiones,
+  nombreCookieSesion,
   crearSesion,
   DIAS_MAXIMOS,
   errorFinSesion,
@@ -73,9 +74,20 @@ export type OpcionesAuth = {
 export function crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura }: OpcionesAuth): Router {
   const router = express.Router();
   const opcionesCookie: CookieOptions = { httpOnly: true, sameSite: "lax", secure: cookieSegura, path: "/" };
+  // Con HTTPS, __Host-ltech_sesion (ver nombreCookieSesion).
+  const nombreCookie = nombreCookieSesion(cookieSegura);
 
   const ponerCookie = (res: Response, token: string) =>
-    res.cookie(COOKIE_SESION, token, { ...opcionesCookie, maxAge: DIAS_MAXIMOS * 86_400_000 });
+    res.cookie(nombreCookie, token, { ...opcionesCookie, maxAge: DIAS_MAXIMOS * 86_400_000 });
+
+  /**
+   * Al entrar (o crear una cuenta) con una cookie de sesión anterior en el navegador, esa sesión se cierra: no
+   * queda un token válido huérfano que nadie va a usar (y que alguien podría haber copiado).
+   */
+  const revocarAnterior = async (req: Request) => {
+    const anterior = tokenDePeticion(req);
+    if (anterior) await cerrarSesion(pool, anterior);
+  };
 
   /** Abierto si la configuración lo dice o si todavía no hay ninguna cuenta (la primera la crea el dueño). */
   const registroDisponible = async (consulta: Pick<Pool, "query"> = pool) => {
@@ -119,6 +131,7 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura 
       return aUsuario(fila);
     });
 
+    await revocarAnterior(req);
     const token = await crearSesion(pool, usuario.id);
     registrarSeguridad("cuenta_creada", { usuario: usuario.id });
     ponerCookie(res, token);
@@ -158,6 +171,7 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura 
       throw new ErrorApi(401, "credenciales_invalidas", "El correo o la contraseña no son correctos. Revísalos e inténtalo otra vez.");
     }
     limitador.acertar(email, ip);
+    await revocarAnterior(req);
     const token = await crearSesion(pool, fila.id);
     registrarSeguridad("acceso_correcto", { ...evento, usuario: fila.id });
     ponerCookie(res, token);
@@ -167,7 +181,17 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura 
   router.post("/salir", async (req, res) => {
     const token = tokenDePeticion(req);
     if (token) await cerrarSesion(pool, token);
-    res.clearCookie(COOKIE_SESION, opcionesCookie);
+    res.clearCookie(nombreCookie, opcionesCookie);
+    res.status(204).end();
+  });
+
+  /** Cierra todas las sesiones del usuario, en todos los dispositivos (también esta). */
+  router.post("/salir-de-todo", async (req, res) => {
+    const comprobacion = await comprobarSesion(pool, tokenDePeticion(req));
+    if (!comprobacion.usuario) throw errorFinSesion(comprobacion.fin);
+    const cerradas = await cerrarTodasLasSesiones(pool, comprobacion.usuario.id);
+    registrarSeguridad("sesiones_cerradas", { usuario: comprobacion.usuario.id, cerradas });
+    res.clearCookie(nombreCookie, opcionesCookie);
     res.status(204).end();
   });
 

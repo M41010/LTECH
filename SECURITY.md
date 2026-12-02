@@ -3,9 +3,10 @@
 ## Qué protege LTECH
 
 - **Cuentas:** contraseñas con scrypt (parámetros de OWASP) y lista local de contraseñas filtradas; sesiones con
-  token opaco en cookie `HttpOnly`/`SameSite=Lax` (y `Secure` con HTTPS), guardado solo como hash, con caducidad
-  por inactividad y máxima; comprobación de `Origin` en las peticiones que cambian datos; límite de intentos al
-  entrar. Ver [ADR 0004](docs/decisiones/0004-sesiones-de-usuario.md).
+  token opaco en cookie `HttpOnly`/`SameSite=Lax` (con HTTPS, `Secure` y prefijo `__Host-`, más HSTS en la web y
+  la API), guardado solo como hash, con caducidad por inactividad y máxima; al entrar se cierra la sesión anterior
+  del navegador, y «Salir en todos» cierra las de todos los dispositivos; comprobación de `Origin` en las
+  peticiones que cambian datos; límite de intentos al entrar. Ver [ADR 0004](docs/decisiones/0004-sesiones-de-usuario.md).
 - **Transcripciones:** son datos personales. Se cifran con AES-256-GCM en la API antes de guardarse
   ([ADR 0003](docs/decisiones/0003-transcripciones-cifradas.md)), atadas a su fila (un valor copiado a otra fila
   no se descifra), y nunca se escriben en los registros. También van cifradas las explicaciones de los errores y

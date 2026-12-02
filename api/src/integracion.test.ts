@@ -298,6 +298,55 @@ describe("API: autenticación, idiomas y errores", { skip: SIN_BD }, () => {
     assert.equal((await leerError(caducada)).codigo, "caducada");
   });
 
+  it("al entrar con una cookie anterior, esa sesión se cierra", async () => {
+    const anterior = cookieDe(await entrar(CUENTA.correo, CUENTA.contrasena));
+    const r = await api.pedir("/api/auth/entrar", { metodo: "POST", cuerpo: { correo: CUENTA.correo, contrasena: CUENTA.contrasena }, cookie: anterior });
+    assert.equal(r.status, 200);
+    assert.equal((await api.pedir("/api/auth/yo", { cookie: anterior })).status, 401);
+    assert.equal((await api.pedir("/api/auth/yo", { cookie: cookieDe(r) })).status, 200);
+  });
+
+  it("POST /api/auth/salir-de-todo cierra todas las sesiones del usuario, y solo las suyas", async () => {
+    const usuarioId = async (cookie: string) => ((await (await api.pedir("/api/auth/yo", { cookie })).json()) as { usuario: { id: string } }).usuario.id;
+    const a = cookieDe(await entrar(CUENTA.correo, CUENTA.contrasena));
+    const b = cookieDe(await entrar(CUENTA.correo, CUENTA.contrasena));
+    const otra = cookieDe(await entrar("otra@ejemplo.test", "verde-tren-lluvia-sol"));
+    const id = await usuarioId(a);
+    assert.equal((await api.pedir("/api/auth/salir-de-todo", { metodo: "POST" })).status, 401);
+    const r = await api.pedir("/api/auth/salir-de-todo", { metodo: "POST", cookie: a });
+    assert.equal(r.status, 204);
+    assert.match(r.headers.getSetCookie()[0] ?? "", /^ltech_sesion=;/);
+    for (const cookie of [a, b]) assert.equal((await api.pedir("/api/auth/yo", { cookie })).status, 401);
+    assert.equal((await pool.query("SELECT 1 FROM sesiones_auth WHERE usuario_id = $1", [id])).rowCount, 0);
+    assert.equal((await api.pedir("/api/auth/yo", { cookie: otra })).status, 200, "las de otra cuenta siguen");
+    // Exige Origin, como todo lo que cambia datos.
+    assert.equal((await api.pedir("/api/auth/salir-de-todo", { metodo: "POST", cookie: otra, origen: null })).status, 403);
+  });
+
+  it("con COOKIE_SEGURA=1: cookie __Host- con Secure, HSTS, y la cookie sin prefijo no vale", async () => {
+    const segura = await levantar({ pool, origenesPermitidos: ORIGENES, cookieSegura: true, limitador: new LimitadorIntentos() });
+    try {
+      const r = await segura.pedir("/api/auth/entrar", { metodo: "POST", cuerpo: { correo: CUENTA.correo, contrasena: CUENTA.contrasena } });
+      assert.equal(r.status, 200);
+      const cabecera = r.headers.getSetCookie()[0] ?? "";
+      assert.match(cabecera, /^__Host-ltech_sesion=[A-Za-z0-9_-]{43};/);
+      assert.match(cabecera, /; Secure/);
+      assert.match(cabecera, /Path=\//);
+      assert.doesNotMatch(cabecera, /Domain=/i);
+      assert.equal(r.headers.get("strict-transport-security"), "max-age=31536000");
+      const cookie = cookieDe(r);
+      assert.equal((await segura.pedir("/api/auth/yo", { cookie })).status, 200);
+      // El mismo token con el nombre sin prefijo (el que podría fijar otro subdominio) no cuenta.
+      assert.equal((await segura.pedir("/api/auth/yo", { cookie: cookie.replace("__Host-", "") })).status, 401);
+    } finally {
+      await segura.cerrar();
+    }
+    // Sin HTTPS, ni prefijo ni HSTS (el navegador rechazaría una cookie __Host- sin Secure).
+    const r = await entrar(CUENTA.correo, CUENTA.contrasena);
+    assert.match(r.headers.getSetCookie()[0] ?? "", /^ltech_sesion=/);
+    assert.equal(r.headers.get("strict-transport-security"), null);
+  });
+
   it("la sesión nueva caduca a los 90 días como máximo", async () => {
     const cookie = cookieDe(await entrar(CUENTA.correo, CUENTA.contrasena));
     const { rows } = await pool.query<{ dias: number }>(

@@ -25,6 +25,9 @@ CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
 
 FROM deps AS build
 ENV NEXT_TELEMETRY_DISABLED=1
+# HSTS en las cabeceras de la web si hay HTTPS (next.config.ts): se fija al compilar.
+ARG COOKIE_SEGURA=0
+ENV COOKIE_SEGURA=$COOKIE_SEGURA
 COPY . .
 RUN npm run build
 
