@@ -18,9 +18,11 @@ import type {
   Mensaje,
   Modo,
   Perfil,
+  ResultadoLeccion,
   Sesion,
   TarjetaVocabulario,
   TipoSesion,
+  UnidadCurriculo,
   Usuario,
 } from "@/lib/tipos";
 import { api } from "./api";
@@ -68,6 +70,8 @@ export interface DetalleSesion {
   sesion: Sesion;
   mensajes: Mensaje[];
   analisis: Analisis | null;
+  /** En una lección analizada, si se cumplieron los objetivos y qué unidad viene. */
+  leccion?: ResultadoLeccion | null;
   /**
    * No está en el contrato: la web lo usa si algún día la API lo manda. Mientras, la evaluación de una
    * sesión se saca de `finalizar` o de las evaluaciones del perfil (ver `evaluacionDeSesion`).
@@ -92,8 +96,16 @@ export interface RespuestaRepaso {
   intervaloDias: number;
 }
 export type RespuestaFinalizar =
-  | { sesion: Sesion; analisis: Analisis; evaluacion?: undefined }
-  | { sesion: Sesion; evaluacion: Evaluacion; analisis?: undefined };
+  | { sesion: Sesion; analisis: Analisis; leccion?: ResultadoLeccion; evaluacion?: undefined }
+  | { sesion: Sesion; evaluacion: Evaluacion; analisis?: undefined; leccion?: undefined };
+export interface RespuestaCurriculo {
+  unidadActualId: string | null;
+  /** Todas las del idioma, en el orden del currículo. */
+  unidades: UnidadCurriculo[];
+}
+export interface RespuestaUnidadActual {
+  perfil: Perfil;
+}
 
 // ---- Claves ----
 
@@ -106,6 +118,7 @@ export const claves = {
   sesionesPerfil: (id: string) => ["perfil", id, "sesiones"] as const,
   erroresPerfil: (id: string, estado: EstadoError) => ["perfil", id, "errores", estado] as const,
   evaluacionesPerfil: (id: string) => ["perfil", id, "evaluaciones"] as const,
+  curriculoPerfil: (id: string) => ["perfil", id, "curriculo"] as const,
   tarjetasPerfil: (id: string) => ["perfil", id, "tarjetas"] as const,
   tarjetasPendientes: (id: string) => ["perfil", id, "tarjetas", "pendientes"] as const,
   listaTarjetas: (id: string, busqueda: string, pagina: number) => ["perfil", id, "tarjetas", "lista", busqueda, pagina] as const,
@@ -177,6 +190,12 @@ export const useEvaluacionesPerfil = (perfilId: string | undefined) =>
     queryFn: ({ signal }) => api.get<RespuestaEvaluaciones>(`/perfiles/${id(perfilId ?? "")}/evaluaciones`, signal),
     select: (datos) => datos.evaluaciones,
     enabled: Boolean(perfilId),
+  });
+
+export const useCurriculo = (perfilId: string) =>
+  useQuery({
+    queryKey: claves.curriculoPerfil(perfilId),
+    queryFn: ({ signal }) => api.get<RespuestaCurriculo>(`/perfiles/${id(perfilId)}/curriculo`, signal),
   });
 
 export const useSesion = (sesionId: string) =>
@@ -272,12 +291,20 @@ export function useCrearPerfil() {
 export function useAbrirSesion() {
   const cliente = useQueryClient();
   return useMutation({
-    mutationFn: (datos: { perfilId: string; tipo: Exclude<TipoSesion, "leccion"> }) =>
-      api.post<RespuestaSesionCreada>("/sesiones", datos),
+    mutationFn: (datos: { perfilId: string; tipo: TipoSesion }) => api.post<RespuestaSesionCreada>("/sesiones", datos),
     onSuccess: ({ sesion, mensajes }) => {
       cliente.setQueryData<DetalleSesion>(claves.sesion(sesion.id), { sesion, mensajes, analisis: null });
       return invalidarPerfil(cliente, sesion.perfilId);
     },
+  });
+}
+
+/** Elegir a mano la unidad actual: cambian el perfil (unidad y sesión de hoy), el inicio y el currículo. */
+export function useElegirUnidad(perfilId: string) {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: (unidadId: string) => api.put<RespuestaUnidadActual>(`/perfiles/${id(perfilId)}/unidad-actual`, { unidadId }),
+    onSuccess: () => invalidarPerfil(cliente, perfilId),
   });
 }
 
@@ -292,6 +319,7 @@ export function useFinalizarSesion(sesionId: string) {
         mensajes: anterior?.mensajes ?? [],
         analisis: respuesta.analisis ?? anterior?.analisis ?? null,
         evaluacion: respuesta.evaluacion ?? anterior?.evaluacion ?? null,
+        leccion: respuesta.leccion ?? anterior?.leccion ?? null,
       }));
       if (respuesta.evaluacion) cliente.setQueryData(claves.evaluacionDeSesion(sesionId), respuesta.evaluacion);
       return invalidarPerfil(cliente, sesion.perfilId);

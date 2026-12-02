@@ -65,6 +65,10 @@ Decisiones: [docs/decisiones/](docs/decisiones/) · Seguridad y privacidad: [SEC
    evaluación inicial, análisis posterior, registro de errores y datos semilla de los 4 idiomas.
    - **Adelanto de la fase 3 (hecho)**: repaso de tarjetas, una a una (Otra vez / Difícil / Bien / Fácil, teclas
      1–4, con el intervalo que daría FSRS en cada botón), y la lista del vocabulario con búsqueda.
+   - **Adelanto de la fase 3 (hecho)**: la lección del día. En los idiomas `desde_cero`, la sesión de hoy es una
+     lección de la unidad actual del currículo (explicación, ejemplos, ejercicios con las soluciones plegadas y un
+     diálogo) seguida de práctica guiada; el análisis decide si se cumplieron los objetivos y pasa a la siguiente
+     unidad. En inglés, las unidades eligen el registro que se practica.
 2. Voz (faster-whisper + Piper) y app móvil (Expo) con la sesión diaria y recordatorio.
 3. Currículo completo de italiano, francés y alemán y panel de progreso.
 4. Reevaluación mensual y preparación para varios usuarios.

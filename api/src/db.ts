@@ -251,6 +251,16 @@ export const MIGRATIONS: readonly Migracion[] = [
       );
     `,
   },
+  {
+    id: "005_leccion_del_dia",
+    sql: `
+      -- Una lección usa dos prompts: el que genera la lección (primer mensaje del tutor) y el de la práctica
+      -- guiada (version_prompt). Se guarda la versión de los dos (ADR 0001 y 0011).
+      ALTER TABLE sesiones ADD COLUMN version_prompt_leccion text;
+      -- Como mucho una unidad en curso por perfil (la actual): elegir otra a mano devuelve la anterior a pendiente.
+      CREATE UNIQUE INDEX progreso_curriculo_una_en_curso ON progreso_curriculo (perfil_id) WHERE estado = 'en_curso';
+    `,
+  },
 ];
 
 /**

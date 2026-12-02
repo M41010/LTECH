@@ -2,7 +2,7 @@
  * `/api/sesiones`: abrir una sesión con el tutor, ver una, enviar mensajes (respuesta en streaming SSE),
  * finalizarla (análisis o evaluación) y borrarla (docs/API.md).
  */
-import type { EventoError, EventoFin, Mensaje } from "@nucleo/tipos";
+import { type EventoError, type EventoFin, type Mensaje, TIPOS_SESION } from "@nucleo/tipos";
 import express, { type Response, type Router } from "express";
 import { z } from "zod";
 import { requiereSesion, usuarioDe } from "../auth.js";
@@ -27,7 +27,7 @@ const MS_LATIDO = 15_000;
 
 const esquemaAbrir = z.object({
   perfilId: z.uuid({ error: "Indica el perfil (su id)." }),
-  tipo: z.enum(["conversacion", "evaluacion"], { error: "El tipo debe ser «conversacion» o «evaluacion»." }),
+  tipo: z.enum(TIPOS_SESION, { error: "El tipo debe ser «conversacion», «leccion» o «evaluacion»." }),
 });
 
 const esquemaMensaje = z.object({

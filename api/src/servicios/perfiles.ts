@@ -1,23 +1,27 @@
 /**
- * Perfiles de idioma: consultas, conversión a los tipos del contrato (`docs/API.md`) y el contexto que
- * necesitan los prompts (idioma, errores, tarjetas, unidad). Todas las consultas filtran por el usuario de la
+ * Perfiles de idioma: consultas, conversión a los tipos del contrato (`docs/API.md`), el currículo (ADR 0012) y el
+ * contexto que necesitan los prompts (idioma, errores, tarjetas, unidad). Todas las consultas filtran por el usuario de la
  * sesión: un perfil ajeno es, para quien pregunta, un perfil que no existe (404).
  */
-import { siguienteUnidad } from "@nucleo/curriculo";
+import { ordenarUnidades, recomendarSesion, siguienteUnidad, unidadTrasCompletar } from "@nucleo/curriculo";
 import { nivelGlobal } from "@nucleo/mcer";
 import {
   DESTREZAS,
   type ErrorRegistrado,
   type EstadoError,
+  type EstadoUnidad,
   type Evaluacion,
   type Modo,
   type NivelMcer,
   type Niveles,
   type Perfil,
   type TipoEvaluacion,
+  type UnidadActual,
+  type UnidadCurriculo,
+  type UnidadResumen,
 } from "@nucleo/tipos";
 import { CIFRADAS } from "../cifrado.js";
-import type { Pool } from "../db.js";
+import { enTransaccion, type Pool } from "../db.js";
 import type { ErrorContexto, IdiomaContexto, TarjetaContexto, UnidadContexto } from "../dominio/contexto.js";
 import { finDelDia, MAX_TARJETAS_CONTEXTO } from "../dominio/contexto.js";
 import { ErrorApi } from "../errores.js";
@@ -39,19 +43,32 @@ export type FilaPerfil = {
   nivel_gramatica: NivelMcer | null;
   nivel_vocabulario: NivelMcer | null;
   unidad_actual_id: string | null;
+  /** La unidad actual con su estado (subconsulta: así `FOR UPDATE` sigue bloqueando solo el perfil). */
+  unidad_actual: UnidadActual | null;
   fecha_ultima_evaluacion: Date | null;
   creado_en: Date;
 };
 
 export const COLUMNAS_PERFIL = `p.id, p.idioma_codigo, p.modo, p.nivel_comprension_oral, p.nivel_expresion_oral, p.nivel_lectura,
-  p.nivel_escritura, p.nivel_gramatica, p.nivel_vocabulario, p.unidad_actual_id, p.fecha_ultima_evaluacion, p.creado_en`;
+  p.nivel_escritura, p.nivel_gramatica, p.nivel_vocabulario, p.unidad_actual_id, p.fecha_ultima_evaluacion, p.creado_en,
+  (SELECT json_build_object('id', u.id, 'clave', u.clave, 'nivel', u.nivel, 'titulo', u.titulo,
+            'estado', COALESCE(pc.estado, 'pendiente'))
+   FROM unidades_curriculo u
+   LEFT JOIN progreso_curriculo pc ON pc.perfil_id = p.id AND pc.unidad_id = u.id
+   WHERE u.id = p.unidad_actual_id) AS unidad_actual`;
 
 export function nivelesDe(fila: FilaPerfil): Niveles {
   return Object.fromEntries(DESTREZAS.map((d) => [d, fila[`nivel_${d}`]])) as Niveles;
 }
 
+const resumenUnidad = ({ id, clave, nivel, titulo }: UnidadResumen): UnidadResumen => ({ id, clave, nivel, titulo });
+
 export function aPerfil(fila: FilaPerfil): Perfil {
   const niveles = nivelesDe(fila);
+  // Sin ninguna evaluación terminada, toca hacer la inicial.
+  const evaluacionPendiente = fila.fecha_ultima_evaluacion === null;
+  const unidadActual = fila.unidad_actual;
+  const tipo = recomendarSesion({ modo: fila.modo, evaluacionPendiente, estadoUnidadActual: unidadActual?.estado ?? null });
   return {
     id: fila.id,
     idioma: fila.idioma_codigo,
@@ -59,8 +76,9 @@ export function aPerfil(fila: FilaPerfil): Perfil {
     niveles,
     nivelGlobal: nivelGlobal(niveles),
     fechaUltimaEvaluacion: fila.fecha_ultima_evaluacion?.toISOString() ?? null,
-    // Sin ninguna evaluación terminada, toca hacer la inicial.
-    evaluacionPendiente: fila.fecha_ultima_evaluacion === null,
+    evaluacionPendiente,
+    unidadActual,
+    sesionRecomendada: { tipo, unidad: tipo === "leccion" && unidadActual ? resumenUnidad(unidadActual) : null },
     creadoEn: fila.creado_en.toISOString(),
   };
 }
@@ -122,12 +140,120 @@ export async function crearPerfil(db: Consultor, usuarioId: string, idioma: stri
     [idioma],
   );
   const primera = siguienteUnidad(unidades, { completadas: [] });
-  if (primera) {
-    await db.query("INSERT INTO progreso_curriculo (perfil_id, unidad_id, estado) VALUES ($1, $2, 'en_curso')", [perfil.id, primera.id]);
-    await db.query("UPDATE perfiles_idioma SET unidad_actual_id = $2 WHERE id = $1", [perfil.id, primera.id]);
-    perfil.unidad_actual_id = primera.id;
-  }
-  return perfil;
+  if (!primera) return perfil;
+  await db.query("INSERT INTO progreso_curriculo (perfil_id, unidad_id, estado) VALUES ($1, $2, 'en_curso')", [perfil.id, primera.id]);
+  await db.query("UPDATE perfiles_idioma SET unidad_actual_id = $2 WHERE id = $1", [perfil.id, primera.id]);
+  return buscarPerfil(db, usuarioId, perfil.id);
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Currículo (ADR 0012)
+// ---------------------------------------------------------------------------------------------------------
+
+type FilaUnidadCurriculo = FilaUnidad & { objetivos: string[]; estado: EstadoUnidad };
+
+/** Las unidades del idioma del perfil, en orden, con su estado (sin progreso guardado, `pendiente`). */
+export async function listarCurriculo(db: Consultor, perfil: Pick<FilaPerfil, "id" | "idioma_codigo">): Promise<UnidadCurriculo[]> {
+  const { rows } = await db.query<FilaUnidadCurriculo>(
+    `SELECT u.id, u.clave, u.nivel, u.orden, u.titulo, u.objetivos, COALESCE(pc.estado, 'pendiente') AS estado
+     FROM unidades_curriculo u
+     LEFT JOIN progreso_curriculo pc ON pc.perfil_id = $1 AND pc.unidad_id = u.id
+     WHERE u.idioma_codigo = $2`,
+    [perfil.id, perfil.idioma_codigo],
+  );
+  // El mismo orden que usa el núcleo para elegir la siguiente.
+  return ordenarUnidades(rows).map((u) => ({
+    id: u.id,
+    clave: u.clave,
+    nivel: u.nivel,
+    orden: u.orden,
+    titulo: u.titulo,
+    objetivos: u.objetivos,
+    estado: u.estado,
+  }));
+}
+
+/**
+ * Hace de `unidadId` la unidad actual del perfil. La que estaba en curso vuelve a `pendiente` (una sola en curso
+ * por perfil); la elegida pasa a `en_curso`, salvo que ya estuviera completada: entonces sigue `completada` (repasarla
+ * no borra el progreso) y, al terminar una lección suya con los objetivos cumplidos, se pasa a la siguiente
+ * pendiente. 400 si la unidad no es del idioma del perfil.
+ */
+export async function elegirUnidad(pool: Pool, usuarioId: string, perfilId: string, unidadId: string): Promise<FilaPerfil> {
+  return enTransaccion(pool, async (cliente) => {
+    const perfil = await buscarPerfil(cliente, usuarioId, perfilId, true);
+    const { rows } = await cliente.query("SELECT 1 FROM unidades_curriculo WHERE id = $1 AND idioma_codigo = $2", [unidadId, perfil.idioma_codigo]);
+    if (!rows.length) {
+      throw new ErrorApi(400, "datos_invalidos", "Hay datos que no son válidos. Revisa los campos marcados.", {
+        unidadId: "Esa unidad no es del currículo de este idioma. Elige una de la lista.",
+      });
+    }
+    await ponerEnCurso(cliente, perfil.id, unidadId);
+    return buscarPerfil(cliente, usuarioId, perfil.id);
+  });
+}
+
+/**
+ * `unidadId` pasa a ser la actual del perfil y la única `en_curso` (si ya estaba completada, sigue completada).
+ * Dentro de una transacción con el perfil bloqueado.
+ */
+async function ponerEnCurso(db: Consultor, perfilId: string, unidadId: string): Promise<void> {
+  await db.query(
+    `UPDATE progreso_curriculo SET estado = 'pendiente', actualizado_en = now()
+     WHERE perfil_id = $1 AND estado = 'en_curso' AND unidad_id <> $2`,
+    [perfilId, unidadId],
+  );
+  await db.query(
+    `INSERT INTO progreso_curriculo AS pc (perfil_id, unidad_id, estado) VALUES ($1, $2, 'en_curso')
+     ON CONFLICT (perfil_id, unidad_id) DO UPDATE SET estado = 'en_curso', actualizado_en = now()
+     WHERE pc.estado = 'pendiente'`,
+    [perfilId, unidadId],
+  );
+  await db.query("UPDATE perfiles_idioma SET unidad_actual_id = $2 WHERE id = $1", [perfilId, unidadId]);
+}
+
+/**
+ * Lo que una lección analizada cambia en el currículo. Si se cumplieron los objetivos, la unidad pasa a
+ * `completada` y, si era la actual del perfil, la siguiente (`unidadTrasCompletar` del núcleo) pasa a `en_curso` y
+ * a ser la actual; si no queda ninguna, la actual se queda como está (completada). Si no se cumplieron, no cambia
+ * nada. Devuelve el id de la unidad en curso tras la lección (`null` si el perfil no tiene o si ya no queda ninguna
+ * por hacer).
+ *
+ * Dentro de la transacción del análisis y con el perfil bloqueado (`FOR UPDATE`), para que dos lecciones o un
+ * cambio de unidad a mano no se pisen.
+ */
+export async function aplicarLeccion(db: Consultor, perfil: FilaPerfil, unidadId: string | null, cumplidos: boolean): Promise<string | null> {
+  if (!cumplidos || !unidadId) return perfil.unidad_actual_id;
+  await db.query(
+    `INSERT INTO progreso_curriculo (perfil_id, unidad_id, estado) VALUES ($1, $2, 'completada')
+     ON CONFLICT (perfil_id, unidad_id) DO UPDATE SET estado = 'completada', actualizado_en = now()`,
+    [perfil.id, unidadId],
+  );
+  if (perfil.unidad_actual_id !== null && perfil.unidad_actual_id !== unidadId) return perfil.unidad_actual_id;
+
+  const { rows } = await db.query<FilaUnidad & { estado: EstadoUnidad }>(
+    `SELECT u.id, u.clave, u.nivel, u.orden, u.titulo, COALESCE(pc.estado, 'pendiente') AS estado
+     FROM unidades_curriculo u
+     LEFT JOIN progreso_curriculo pc ON pc.perfil_id = $1 AND pc.unidad_id = u.id
+     WHERE u.idioma_codigo = $2`,
+    [perfil.id, perfil.idioma_codigo],
+  );
+  const siguiente = unidadTrasCompletar(rows, {
+    completadas: rows.filter((u) => u.estado === "completada").map((u) => u.clave),
+    nivel: nivelGlobal(nivelesDe(perfil)),
+  });
+  // Sin ninguna pendiente, la actual se queda (completada) y no hay «siguiente».
+  if (!siguiente) return null;
+  await ponerEnCurso(db, perfil.id, siguiente.id);
+  return siguiente.id;
+}
+
+/** Nombre y nivel de unas unidades por su id (las que ya no existen no aparecen). */
+export async function unidadesPorId(db: Consultor, ids: readonly (string | null)[]): Promise<Map<string, UnidadResumen>> {
+  const validos = [...new Set(ids.filter((id): id is string => id !== null))];
+  if (!validos.length) return new Map();
+  const { rows } = await db.query<UnidadResumen>("SELECT id, clave, nivel, titulo FROM unidades_curriculo WHERE id = ANY($1::uuid[])", [validos]);
+  return new Map(rows.map((u) => [u.id, u]));
 }
 
 // ---------------------------------------------------------------------------------------------------------

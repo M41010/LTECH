@@ -57,6 +57,7 @@ function Chat({ datos }: { datos: DetalleSesion }) {
   const caja = useRef<HTMLTextAreaElement>(null);
   const abierta = sesion.estado === "en_curso";
   const evaluacion = sesion.tipo === "evaluacion";
+  const leccion = sesion.tipo === "leccion";
   const respondiendo = estaRespondiendo(estado);
 
   const contenidoVisible = useMemo(
@@ -105,7 +106,13 @@ function Chat({ datos }: { datos: DetalleSesion }) {
             <div className="min-w-0">
               <h1 className="titulo truncate text-xl sm:text-2xl">{titulo}</h1>
               <p className="truncate text-xs text-tinta-suave">
-                {abierta ? (evaluacion ? "El tutor está valorando tu nivel" : "En curso") : `Terminada · ${fechaLarga(sesion.iniciadaEn)}`}
+                {abierta
+                  ? evaluacion
+                    ? "El tutor está valorando tu nivel"
+                    : leccion
+                      ? "Lee la lección y practícala con el tutor"
+                      : "En curso"
+                  : `Terminada · ${fechaLarga(sesion.iniciadaEn)}`}
               </p>
             </div>
           </div>
@@ -128,6 +135,13 @@ function Chat({ datos }: { datos: DetalleSesion }) {
           <p className="mb-8 rounded-xl bg-acento-suave px-4 py-3 text-sm leading-relaxed text-acento-tinta">
             Esto es una conversación normal: responde con naturalidad, sin diccionario. Cuando hayáis hablado un rato,
             pulsa «Terminar evaluación» y verás tu nivel por destrezas.
+          </p>
+        )}
+        {leccion && abierta && estado.mensajes.length <= 1 && (
+          <p className="mb-8 rounded-xl bg-acento-suave px-4 py-3 text-sm leading-relaxed text-acento-tinta">
+            Lee la lección y contesta aquí a los ejercicios: el tutor los corrige y después hacéis el diálogo. Las
+            soluciones están plegadas debajo de los ejercicios. Al terminar, el resumen te dirá si pasas a la siguiente
+            unidad.
           </p>
         )}
 

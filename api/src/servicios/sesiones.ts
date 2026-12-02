@@ -1,31 +1,45 @@
 /**
- * Sesiones con el tutor: abrirlas (con el saludo), guardar los turnos, finalizarlas (análisis o evaluación) y
- * borrarlas. Todo el texto personal se guarda cifrado (ADR 0003) y todo se comprueba contra el usuario de la
+ * Sesiones con el tutor: abrirlas (con el saludo o, en una lección, con la lección del día), guardar los turnos,
+ * finalizarlas (análisis, con el veredicto de la unidad en una lección, o evaluación) y borrarlas. Todo el texto personal se guarda cifrado (ADR 0003) y todo se comprueba contra el usuario de la
  * sesión: una sesión ajena es, para quien pregunta, una que no existe (404).
  *
  * Las llamadas a la IA nunca se hacen dentro de una transacción: pueden tardar.
  */
 import { randomUUID } from "node:crypto";
 import { tarjetaNueva } from "@nucleo/fsrs";
-import type { Analisis, EstadoSesion, Evaluacion, Mensaje, Sesion, TipoSesion } from "@nucleo/tipos";
+import type { Analisis, EstadoSesion, Evaluacion, Mensaje, ResultadoLeccion, Sesion, TipoSesion } from "@nucleo/tipos";
 import { CIFRADAS } from "../cifrado.js";
 import { enTransaccion, type Pool } from "../db.js";
 import {
   mensajesParaIA,
   type MensajeTranscripcion,
   variablesAnalisis,
+  variablesAnalisisLeccion,
   variablesEvaluacion,
+  variablesLeccion,
+  variablesPracticaLeccion,
   variablesResultadoEvaluacion,
   variablesTutor,
 } from "../dominio/contexto.js";
 import { erroresSuperados, type ErrorGuardado, type OperacionError, prepararDetectados, registrarErrores } from "../dominio/errores.js";
+import { formatearLeccion } from "../dominio/leccion.js";
 import { ErrorApi } from "../errores.js";
-import { esquemaAnalisis, esquemaResultadoEvaluacion, esquemaSalidaAnalisis } from "../ia/esquemas.js";
+import {
+  esquemaAnalisis,
+  esquemaLeccion,
+  esquemaLeccionGuardada,
+  esquemaResultadoEvaluacion,
+  esquemaSalidaAnalisis,
+  esquemaSalidaAnalisisLeccion,
+  type LeccionGuardada,
+  type SalidaAnalisis,
+} from "../ia/esquemas.js";
 import { cargarPrompt, PROMPTS, rellenarPrompt } from "../ia/prompts.js";
 import type { LimitesIA } from "../ia/limites.js";
 import { consumirConversacion, IAAbortada, type ProveedorIA } from "../ia/proveedor.js";
 import {
   aEvaluacion,
+  aplicarLeccion,
   buscarPerfil,
   categoriasDeIdioma,
   COLUMNAS_EVALUACION,
@@ -38,12 +52,13 @@ import {
   tarjetasPendientes,
   tipoEvaluacion,
   unidadContexto,
+  unidadesPorId,
 } from "./perfiles.js";
 
 /** Mensajes por sesión (de los dos), saludo incluido: unas 100 intervenciones del alumno. */
 export const MAX_MENSAJES_SESION = 200;
 
-export type TipoSesionAbrible = Extract<TipoSesion, "conversacion" | "evaluacion">;
+export type TipoSesionAbrible = TipoSesion;
 
 export type Dependencias = {
   pool: Pool;
@@ -79,10 +94,12 @@ type FilaSesion = {
   resumen: string | null;
   tarea_manana: string | null;
   version_prompt: string | null;
+  /** La unidad del currículo con la que se abrió (conversación o lección). */
+  unidad_id: string | null;
 };
 
 const COLUMNAS_SESION = `s.id, s.perfil_id, s.tipo, s.estado, s.iniciada_en, s.finalizada_en, s.duracion_segundos, s.resumen,
-  s.tarea_manana, s.version_prompt`;
+  s.tarea_manana, s.version_prompt, s.unidad_id`;
 
 export const aSesion = (f: FilaSesion): Sesion => ({
   id: f.id,
@@ -167,22 +184,52 @@ export async function sesionesDestacadas(db: Consultor, perfilId: string): Promi
   return { sesionEnCurso: enCurso ? aSesion(enCurso) : null, ultimaSesion: ultima ? aSesion(ultima) : null };
 }
 
-async function analisisDe(db: Consultor, sesionId: string): Promise<Analisis | null> {
+/** El análisis guardado y, en una lección, lo que se guardó de la unidad (mismo JSON cifrado). */
+type AnalisisGuardado = { analisis: Analisis; leccion: LeccionGuardada | null };
+
+async function analisisDe(db: Consultor, sesionId: string): Promise<AnalisisGuardado | null> {
   const { rows } = await db.query<{ datos: string }>("SELECT datos FROM analisis_sesion WHERE sesion_id = $1", [sesionId]);
-  return rows[0] ? esquemaAnalisis.parse(JSON.parse(CIFRADAS.analisis.descifrar(sesionId, rows[0].datos))) : null;
+  if (!rows[0]) return null;
+  const json = JSON.parse(CIFRADAS.analisis.descifrar(sesionId, rows[0].datos)) as { leccion?: unknown };
+  return {
+    analisis: esquemaAnalisis.parse(json),
+    leccion: json.leccion === undefined ? null : esquemaLeccionGuardada.parse(json.leccion),
+  };
 }
 
-export type DetalleSesion = { sesion: Sesion; mensajes: Mensaje[]; analisis: Analisis | null; evaluacion: Evaluacion | null };
+/** El resultado de una lección para el contrato: los id de las unidades, con su nombre. */
+async function aResultadoLeccion(db: Consultor, guardada: LeccionGuardada): Promise<ResultadoLeccion> {
+  const unidades = await unidadesPorId(db, [guardada.unidadId, guardada.unidadSiguienteId]);
+  const unidad = (id: string | null) => (id === null ? null : (unidades.get(id) ?? null));
+  return {
+    unidad: unidad(guardada.unidadId),
+    objetivosCumplidos: guardada.objetivosCumplidos,
+    porQue: guardada.porQue,
+    unidadSiguiente: unidad(guardada.unidadSiguienteId),
+  };
+}
 
-/** La sesión con sus mensajes y su resultado: el análisis (conversación) o la evaluación, si ya se finalizó. */
+export type DetalleSesion = {
+  sesion: Sesion;
+  mensajes: Mensaje[];
+  analisis: Analisis | null;
+  evaluacion: Evaluacion | null;
+  leccion: ResultadoLeccion | null;
+};
+
+/**
+ * La sesión con sus mensajes y su resultado, si ya se finalizó: el análisis (conversación y lección), la
+ * evaluación (evaluación) y lo que dijo el análisis de la unidad (lección).
+ */
 export async function detalleSesion(db: Consultor, usuarioId: string, sesionId: string): Promise<DetalleSesion> {
   const fila = await buscarSesion(db, usuarioId, sesionId);
-  const [mensajes, analisis, evaluacion] = await Promise.all([
+  const [mensajes, guardado, evaluacion] = await Promise.all([
     mensajesDe(db, sesionId),
-    fila.tipo === "conversacion" ? analisisDe(db, sesionId) : Promise.resolve(null),
+    fila.tipo === "evaluacion" ? Promise.resolve(null) : analisisDe(db, sesionId),
     fila.tipo === "evaluacion" ? evaluacionDeSesion(db, sesionId) : Promise.resolve(null),
   ]);
-  return { sesion: aSesion(fila), mensajes, analisis, evaluacion };
+  const leccion = fila.tipo === "leccion" && guardado?.leccion ? await aResultadoLeccion(db, guardado.leccion) : null;
+  return { sesion: aSesion(fila), mensajes, analisis: guardado?.analisis ?? null, evaluacion, leccion };
 }
 
 /**
@@ -279,14 +326,19 @@ async function recalcularError(db: Consultor, errorId: string): Promise<void> {
 // Abrir
 // ---------------------------------------------------------------------------------------------------------
 
-/** System prompt de una sesión nueva y la versión del prompt que usa. */
+/**
+ * System prompt de una sesión nueva y la versión del prompt que usa. En una lección, también el prompt que genera
+ * la lección (con el mismo contexto) y su versión.
+ */
+type SistemaPreparado = { sistema: string; version: string; leccion?: { prompt: string; version: string } };
+
 async function prepararSistema(
   db: Consultor,
   usuario: UsuarioTutor,
   perfil: FilaPerfil,
   tipo: TipoSesionAbrible,
   ahora: Date,
-): Promise<{ sistema: string; version: string }> {
+): Promise<SistemaPreparado> {
   const idioma = await idiomaContexto(db, perfil.idioma_codigo);
   const niveles = nivelesDe(perfil);
   if (tipo === "evaluacion") {
@@ -301,24 +353,38 @@ async function prepararSistema(
     });
     return { sistema: rellenarPrompt(prompt, variables), version: prompt.version };
   }
-  const prompt = cargarPrompt(PROMPTS.tutor);
-  const variables = variablesTutor({
+  const unidad = await unidadContexto(db, perfil.unidad_actual_id);
+  if (tipo === "leccion" && !unidad) {
+    throw new ErrorApi(409, "sin_unidad", "Este idioma no tiene ninguna unidad del currículo para hacer una lección. Empieza una conversación.");
+  }
+  const datos = {
     nombre: usuario.nombre,
     idioma,
     modo: perfil.modo,
     niveles,
     erroresActivos: await erroresActivosContexto(db, perfil.id),
     tarjetas: await tarjetasPendientes(db, perfil.id, ahora),
-    unidad: await unidadContexto(db, perfil.unidad_actual_id),
+    unidad,
     ahora,
-  });
-  return { sistema: rellenarPrompt(prompt, variables), version: prompt.version };
+  };
+  if (tipo === "leccion") {
+    const practica = cargarPrompt(PROMPTS.leccionPractica);
+    const leccion = cargarPrompt(PROMPTS.leccion);
+    return {
+      sistema: rellenarPrompt(practica, variablesPracticaLeccion(datos)),
+      version: practica.version,
+      leccion: { prompt: rellenarPrompt(leccion, variablesLeccion(datos)), version: leccion.version },
+    };
+  }
+  const prompt = cargarPrompt(PROMPTS.tutor);
+  return { sistema: rellenarPrompt(prompt, variablesTutor(datos)), version: prompt.version };
 }
 
 /**
- * Abre una sesión con el saludo del tutor. Si el perfil ya tiene una en curso, la devuelve (`nueva: false`).
- * Si la IA falla al saludar (o se agota la cuota, o se cancela con `señal`), la sesión recién creada se borra y
- * se lanza el error: se puede reintentar.
+ * Abre una sesión con el saludo del tutor o, en una lección, con la lección del día como primer mensaje. Si el
+ * perfil ya tiene una en curso, la devuelve (`nueva: false`). Si la IA falla al saludar o al generar la lección (o
+ * se agota la cuota, o se cancela con `señal`), la sesión recién creada se borra y se lanza el error: se puede
+ * reintentar.
  */
 export async function abrirSesion(
   { pool, ia, limitesIA }: Dependencias,
@@ -336,27 +402,43 @@ export async function abrirSesion(
       [perfil.id],
     );
     if (enCurso[0]) return { tipo: "existente", fila: enCurso[0] } as const;
-    const { sistema, version } = await prepararSistema(cliente, usuario, perfil, tipo, ahora);
+    const { sistema, version, leccion } = await prepararSistema(cliente, usuario, perfil, tipo, ahora);
     const id = randomUUID();
     const { rows } = await cliente.query<FilaSesion>(
-      `INSERT INTO sesiones AS s (id, perfil_id, tipo, unidad_id, version_prompt, prompt_sistema)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${COLUMNAS_SESION}`,
-      [id, perfil.id, tipo, tipo === "conversacion" ? perfil.unidad_actual_id : null, version, CIFRADAS.promptSistema.cifrar(id, sistema)],
+      `INSERT INTO sesiones AS s (id, perfil_id, tipo, unidad_id, version_prompt, version_prompt_leccion, prompt_sistema)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ${COLUMNAS_SESION}`,
+      [
+        id,
+        perfil.id,
+        tipo,
+        tipo === "evaluacion" ? null : perfil.unidad_actual_id,
+        version,
+        leccion?.version ?? null,
+        CIFRADAS.promptSistema.cifrar(id, sistema),
+      ],
     );
-    return { tipo: "creada", fila: rows[0] as FilaSesion, sistema } as const;
+    return { tipo: "creada", fila: rows[0] as FilaSesion, sistema, leccion } as const;
   });
 
   if (preparada.tipo === "existente") {
     return { sesion: aSesion(preparada.fila), mensajes: await mensajesDe(pool, preparada.fila.id), nueva: false };
   }
 
-  const { fila: creada, sistema } = preparada;
+  const { fila: creada, sistema, leccion } = preparada;
   let liberar: (() => void) | undefined;
   try {
     liberar = await limitesIA.reservar(usuario.id);
-    const saludo = await consumirConversacion(ia.conversar({ sistema, mensajes: mensajesParaIA([]), esfuerzo: "low", señal }));
-    const mensaje = await insertarMensaje(pool, creada.id, "tutor", saludo.texto);
-    await pool.query("UPDATE sesiones SET modelo = $2 WHERE id = $1", [creada.id, saludo.modelo]);
+    let primerMensaje: { texto: string; modelo: string };
+    if (leccion) {
+      // La lección sale estructurada (validada con zod) y se guarda como texto legible: es lo que ve el alumno y lo
+      // que la práctica tiene como primer mensaje del tutor en cada turno.
+      const generada = await ia.generarEstructurado({ prompt: leccion.prompt, esquema: esquemaLeccion, esfuerzo: "medium", señal });
+      primerMensaje = { texto: formatearLeccion(generada.datos), modelo: generada.modelo };
+    } else {
+      primerMensaje = await consumirConversacion(ia.conversar({ sistema, mensajes: mensajesParaIA([]), esfuerzo: "low", señal }));
+    }
+    const mensaje = await insertarMensaje(pool, creada.id, "tutor", primerMensaje.texto);
+    await pool.query("UPDATE sesiones SET modelo = $2 WHERE id = $1", [creada.id, primerMensaje.modelo]);
     return { sesion: aSesion(creada), mensajes: [mensaje], nueva: true };
   } catch (error) {
     await pool.query("DELETE FROM sesiones WHERE id = $1", [creada.id]).catch(() => undefined);
@@ -385,7 +467,7 @@ export async function empezarTurno(
 ): Promise<{ mensajeUsuario: Mensaje; sistema: string; historial: MensajeTranscripcion[] }> {
   return enTransaccion(pool, async (cliente) => {
     const sesion = await buscarSesion(cliente, usuarioId, sesionId, true);
-    if (sesion.estado !== "en_curso" || sesion.tipo === "leccion") {
+    if (sesion.estado !== "en_curso") {
       throw new ErrorApi(409, "sesion_cerrada", "Esta sesión ya ha terminado. Empieza una nueva para seguir practicando.");
     }
     const { rows } = await cliente.query<{ prompt_sistema: string | null }>("SELECT prompt_sistema FROM sesiones WHERE id = $1", [sesionId]);
@@ -423,11 +505,14 @@ export async function guardarRespuesta(pool: Pool, usuarioId: string, sesionId: 
 // Finalizar
 // ---------------------------------------------------------------------------------------------------------
 
-export type ResultadoFinalizar = { sesion: Sesion; analisis: Analisis } | { sesion: Sesion; evaluacion: Evaluacion };
+export type ResultadoFinalizar =
+  | { sesion: Sesion; analisis: Analisis }
+  | { sesion: Sesion; analisis: Analisis; leccion: ResultadoLeccion }
+  | { sesion: Sesion; evaluacion: Evaluacion };
 
 /**
- * Termina la sesión y la analiza (conversación) o la evalúa (evaluación). Si la IA falla, la sesión queda en
- * `fallida` y se puede volver a llamar. Si ya estaba analizada, devuelve el resultado guardado.
+ * Termina la sesión y la analiza (conversación y lección) o la evalúa (evaluación). Si la IA falla, la sesión queda
+ * en `fallida` y se puede volver a llamar. Si ya estaba analizada, devuelve el resultado guardado.
  */
 export async function finalizarSesion(
   deps: Dependencias,
@@ -437,9 +522,6 @@ export async function finalizarSesion(
 ): Promise<ResultadoFinalizar> {
   const { pool, limitesIA } = deps;
   const fila = await buscarSesion(pool, usuarioId, sesionId);
-  if (fila.tipo === "leccion") {
-    throw new ErrorApi(409, "sesion_cerrada", "Las lecciones no se finalizan desde aquí.");
-  }
   if (fila.estado === "analizada") return resultadoGuardado(pool, fila);
 
   const mensajes = await mensajesDe(pool, sesionId);
@@ -476,7 +558,7 @@ async function cerrarYAnalizar(
   try {
     return fila.tipo === "evaluacion"
       ? await evaluar(pool, ia, usuarioId, sesionId, perfil, mensajes, señal)
-      : await analizar(deps, usuarioId, sesionId, perfil, mensajes, señal);
+      : await analizar(deps, usuarioId, fila, perfil, mensajes, señal);
   } catch (error) {
     if (!(error instanceof IAAbortada)) {
       await pool.query("UPDATE sesiones SET estado = 'fallida' WHERE id = $1 AND estado = 'finalizada'", [sesionId]).catch(() => undefined);
@@ -490,8 +572,9 @@ async function resultadoGuardado(db: Consultor, fila: FilaSesion): Promise<Resul
     const evaluacion = await evaluacionDeSesion(db, fila.id);
     if (evaluacion) return { sesion: aSesion(fila), evaluacion };
   } else {
-    const analisis = await analisisDe(db, fila.id);
-    if (analisis) return { sesion: aSesion(fila), analisis };
+    const guardado = await analisisDe(db, fila.id);
+    if (guardado?.leccion) return { sesion: aSesion(fila), analisis: guardado.analisis, leccion: await aResultadoLeccion(db, guardado.leccion) };
+    if (guardado) return { sesion: aSesion(fila), analisis: guardado.analisis };
   }
   throw new Error(`La sesión ${fila.id} está analizada pero no tiene resultado guardado`);
 }
@@ -553,32 +636,64 @@ async function marcarAnalizada(db: Consultor, sesionId: string, resumen: string 
 
 type FilaErrorGuardado = { id: string; clave_patron: string; estado: "activo" | "superado"; sesiones_sin_aparecer: number };
 
-async function analizar(
-  { pool, ia, erroresSesionesParaSuperar }: Dependencias,
-  usuarioId: string,
-  sesionId: string,
+/** Lo que devuelve la IA al analizar: el análisis y, en una lección, el veredicto sobre la unidad. */
+type AnalisisIA = {
+  salida: SalidaAnalisis;
+  veredicto: { objetivosCumplidos: boolean; porQue: string } | null;
+  modelo: string;
+  version: string;
+  tokens: { entrada: number; salida: number };
+};
+
+async function pedirAnalisis(
+  { pool, ia }: Dependencias,
+  fila: FilaSesion,
   perfil: FilaPerfil,
+  categorias: readonly { clave: string; nombre: string }[],
   mensajes: readonly Mensaje[],
   señal?: AbortSignal,
-): Promise<ResultadoFinalizar> {
-  const idioma = await idiomaContexto(pool, perfil.idioma_codigo);
-  const categorias = await categoriasDeIdioma(pool, idioma.codigo);
-  const prompt = cargarPrompt(PROMPTS.analisis);
-  const variables = variablesAnalisis({
-    idioma,
+): Promise<AnalisisIA> {
+  const datos = {
+    idioma: await idiomaContexto(pool, perfil.idioma_codigo),
     modo: perfil.modo,
     niveles: nivelesDe(perfil),
     categorias,
     erroresActivos: await erroresActivosContexto(pool, perfil.id),
     mensajes: transcripcion(mensajes),
-  });
-  const resultado = await ia.generarEstructurado({ prompt: rellenarPrompt(prompt, variables), esquema: esquemaSalidaAnalisis, esfuerzo: "high", señal });
-  const salida = resultado.datos;
+  };
+  if (fila.tipo === "leccion") {
+    const prompt = cargarPrompt(PROMPTS.analisisLeccion);
+    const variables = variablesAnalisisLeccion({ ...datos, unidad: await unidadContexto(pool, fila.unidad_id) });
+    const r = await ia.generarEstructurado({ prompt: rellenarPrompt(prompt, variables), esquema: esquemaSalidaAnalisisLeccion, esfuerzo: "high", señal });
+    const { objetivosCumplidos, porQue, ...salida } = r.datos;
+    return { salida, veredicto: { objetivosCumplidos, porQue }, modelo: r.modelo, version: prompt.version, tokens: r.tokens };
+  }
+  const prompt = cargarPrompt(PROMPTS.analisis);
+  const r = await ia.generarEstructurado({ prompt: rellenarPrompt(prompt, variablesAnalisis(datos)), esquema: esquemaSalidaAnalisis, esfuerzo: "high", señal });
+  return { salida: r.datos, veredicto: null, modelo: r.modelo, version: prompt.version, tokens: r.tokens };
+}
+
+async function analizar(
+  deps: Dependencias,
+  usuarioId: string,
+  fila: FilaSesion,
+  perfil: FilaPerfil,
+  mensajes: readonly Mensaje[],
+  señal?: AbortSignal,
+): Promise<ResultadoFinalizar> {
+  const { pool, erroresSesionesParaSuperar } = deps;
+  const sesionId = fila.id;
+  const categorias = await categoriasDeIdioma(pool, perfil.idioma_codigo);
+  const resultado = await pedirAnalisis(deps, fila, perfil, categorias, mensajes, señal);
+  const { salida, veredicto } = resultado;
   const ahora = new Date();
   const idCategoria = new Map(categorias.map((c) => [c.clave, c.id]));
 
   return enTransaccion(pool, async (cliente) => {
     await sesionParaCerrar(cliente, usuarioId, sesionId);
+    // En una lección, el perfil bloqueado (después de la sesión, como al borrarla): dos lecciones a la vez o un
+    // cambio de unidad a mano no se pisan al mover el currículo.
+    const perfilBloqueado = veredicto ? await buscarPerfil(cliente, usuarioId, perfil.id, true) : null;
     // Bloqueados: dos análisis del mismo perfil a la vez no cuentan dos veces la misma ausencia.
     const { rows: guardados } = await cliente.query<FilaErrorGuardado>(
       "SELECT id, clave_patron, estado, sesiones_sin_aparecer FROM errores WHERE perfil_id = $1 ORDER BY primera_vez, id FOR UPDATE",
@@ -590,7 +705,7 @@ async function analizar(
       estado: f.estado,
       sesionesSinAparecer: f.sesiones_sin_aparecer,
     }));
-    const detectados = prepararDetectados(salida.errores, idioma.codigo, new Set(idCategoria.keys()), new Set(existentes.map((e) => e.clavePatron)));
+    const detectados = prepararDetectados(salida.errores, perfil.idioma_codigo, new Set(idCategoria.keys()), new Set(existentes.map((e) => e.clavePatron)));
     const operaciones = registrarErrores(existentes, detectados, erroresSesionesParaSuperar, ahora);
     for (const operacion of operaciones) await aplicarOperacion(cliente, perfil.id, sesionId, operacion, idCategoria);
 
@@ -608,16 +723,23 @@ async function analizar(
     }
 
     const analisis: Analisis = { ...salida, errores: detectados, erroresSuperados: erroresSuperados(operaciones) };
+    let leccion: LeccionGuardada | null = null;
+    if (veredicto && perfilBloqueado) {
+      const unidadSiguienteId = await aplicarLeccion(cliente, perfilBloqueado, fila.unidad_id, veredicto.objetivosCumplidos);
+      leccion = { unidadId: fila.unidad_id, ...veredicto, unidadSiguienteId };
+    }
+    // El veredicto de la lección va en el mismo JSON cifrado que el análisis (el `porQue` cita al alumno).
+    const datos = leccion ? { ...analisis, leccion } : analisis;
     await cliente.query(
       `INSERT INTO analisis_sesion (sesion_id, datos, modelo, version_prompt, tokens_entrada, tokens_salida)
        VALUES ($1, $2, $3, $4, $5, $6)
        ON CONFLICT (sesion_id) DO UPDATE SET datos = EXCLUDED.datos, modelo = EXCLUDED.modelo,
          version_prompt = EXCLUDED.version_prompt, tokens_entrada = EXCLUDED.tokens_entrada,
          tokens_salida = EXCLUDED.tokens_salida, creado_en = now()`,
-      [sesionId, CIFRADAS.analisis.cifrar(sesionId, JSON.stringify(analisis)), resultado.modelo, prompt.version, resultado.tokens.entrada, resultado.tokens.salida],
+      [sesionId, CIFRADAS.analisis.cifrar(sesionId, JSON.stringify(datos)), resultado.modelo, resultado.version, resultado.tokens.entrada, resultado.tokens.salida],
     );
     const sesion = await marcarAnalizada(cliente, sesionId, salida.resumen, salida.tareaManana);
-    return { sesion, analisis };
+    return leccion ? { sesion, analisis, leccion: await aResultadoLeccion(cliente, leccion) } : { sesion, analisis };
   });
 }
 

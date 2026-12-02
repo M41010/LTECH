@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ordenarUnidades, siguienteUnidad, unidadesPendientes, type Unidad } from "./curriculo";
+import {
+  ordenarUnidades,
+  recomendarSesion,
+  siguienteUnidad,
+  unidadesPendientes,
+  unidadTrasCompletar,
+  type Unidad,
+} from "./curriculo";
 
 const u = (clave: string, nivel: Unidad["nivel"], orden: number): Unidad => ({ clave, nivel, orden, titulo: clave });
 
@@ -72,5 +79,45 @@ describe("unidadesPendientes", () => {
       "b1-opinar",
       "c1-matices",
     ]);
+  });
+});
+
+describe("unidadTrasCompletar", () => {
+  it("la siguiente desde el nivel del perfil", () => {
+    expect(unidadTrasCompletar(UNIDADES, { completadas: ["a2-pasado"], nivel: "A2" })?.clave).toBe("b1-opinar");
+  });
+
+  it("si en su nivel o por encima no queda nada, la primera pendiente de cualquier nivel", () => {
+    const soloA1 = UNIDADES.filter((x) => x.nivel === "A1");
+    expect(unidadTrasCompletar(soloA1, { completadas: ["a1-saludar"], nivel: "B1" })?.clave).toBe("a1-numeros");
+  });
+
+  it("null si ya está todo hecho", () => {
+    expect(unidadTrasCompletar(UNIDADES, { completadas: UNIDADES.map((x) => x.clave), nivel: "A1" })).toBeNull();
+  });
+});
+
+describe("recomendarSesion", () => {
+  const desdeCero = { modo: "desde_cero", evaluacionPendiente: false } as const;
+
+  it("la evaluación mientras esté pendiente, sea cual sea el modo", () => {
+    expect(recomendarSesion({ ...desdeCero, evaluacionPendiente: true, estadoUnidadActual: "en_curso" })).toBe("evaluacion");
+    expect(recomendarSesion({ modo: "perfeccionamiento", evaluacionPendiente: true, estadoUnidadActual: null })).toBe("evaluacion");
+  });
+
+  it("desde cero: lección mientras la unidad actual no esté completada", () => {
+    expect(recomendarSesion({ ...desdeCero, estadoUnidadActual: "en_curso" })).toBe("leccion");
+    expect(recomendarSesion({ ...desdeCero, estadoUnidadActual: "pendiente" })).toBe("leccion");
+  });
+
+  it("desde cero con la unidad completada o sin currículo: conversación", () => {
+    expect(recomendarSesion({ ...desdeCero, estadoUnidadActual: "completada" })).toBe("conversacion");
+    expect(recomendarSesion({ ...desdeCero, estadoUnidadActual: null })).toBe("conversacion");
+  });
+
+  it("perfeccionamiento: conversación aunque tenga una unidad en curso", () => {
+    expect(recomendarSesion({ modo: "perfeccionamiento", evaluacionPendiente: false, estadoUnidadActual: "en_curso" })).toBe(
+      "conversacion",
+    );
   });
 });

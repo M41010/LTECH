@@ -40,6 +40,41 @@ export type SalidaAnalisis = z.infer<typeof esquemaSalidaAnalisis>;
 /** El `Analisis` completo tal como se guarda (cifrado) y se devuelve. */
 export const esquemaAnalisis = esquemaSalidaAnalisis.extend({ erroresSuperados: z.array(z.string()) });
 
+/**
+ * Lo que devuelve el modelo al analizar una lección: lo mismo que en una conversación y si el alumno ha demostrado
+ * los objetivos de la unidad (de eso depende que la unidad pase a `completada`).
+ */
+export const esquemaSalidaAnalisisLeccion = esquemaSalidaAnalisis.extend({
+  objetivosCumplidos: z.boolean(),
+  porQue: texto(1500),
+});
+export type SalidaAnalisisLeccion = z.infer<typeof esquemaSalidaAnalisisLeccion>;
+
+/**
+ * Lo que se guarda de una lección junto a su análisis (en el mismo JSON cifrado de `analisis_sesion`): el veredicto
+ * y qué unidades eran, por su id (el título se lee del currículo al responder).
+ */
+export const esquemaLeccionGuardada = z.object({
+  unidadId: z.uuid().nullable(),
+  objetivosCumplidos: z.boolean(),
+  porQue: z.string(),
+  unidadSiguienteId: z.uuid().nullable(),
+});
+export type LeccionGuardada = z.infer<typeof esquemaLeccionGuardada>;
+
+/** La lección del día (`leccion/vN`). La API la convierte en el primer mensaje del tutor (`dominio/leccion.ts`). */
+export const esquemaLeccion = z.object({
+  titulo: texto(200),
+  objetivo: texto(500),
+  explicacion: texto(4000),
+  ejemplos: z.array(z.object({ texto: texto(500), traduccion: texto(500) })).min(2).max(8),
+  ejercicios: z.array(z.object({ enunciado: texto(800), solucion: texto(800) })).min(3).max(12),
+  dialogo: z.array(z.object({ quien: texto(60), texto: texto(500) })).max(12),
+  conexionErrores: texto(1000),
+  propuesta: texto(800),
+});
+export type Leccion = z.infer<typeof esquemaLeccion>;
+
 const nivel = z.enum(NIVELES_MCER);
 
 /** Resultado de una evaluación por escrito: las destrezas orales no se pueden medir y van siempre a null. */

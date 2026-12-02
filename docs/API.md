@@ -24,7 +24,7 @@ Siempre con esta forma, y `mensaje` en español, concreto: qué ha pasado y qué
 | 403 | `origen_no_permitido`, `registro_cerrado` |
 | 404 | `no_encontrado` (también si el recurso es de otro usuario o el id no es un UUID) |
 | 413 | `datos_invalidos` (el cuerpo pasa de 16 KB) |
-| 409 | `correo_en_uso`, `perfil_existente`, `sesion_cerrada`, `sesion_ocupada`, `sesion_vacia`, `limite_mensajes`, `tarjeta_ya_repasada` |
+| 409 | `correo_en_uso`, `perfil_existente`, `sesion_cerrada`, `sesion_ocupada`, `sesion_vacia`, `limite_mensajes`, `tarjeta_ya_repasada`, `sin_unidad` |
 | 429 | `demasiados_intentos` (con cabecera `Retry-After`); `cuota_ia_agotada` (el usuario ha llegado a `IA_LLAMADAS_DIARIAS` llamadas a la IA hoy; `Retry-After` hasta las 00:00 UTC); `ia_ocupada` (ya tiene `IA_CONCURRENCIA_POR_USUARIO` llamadas a la IA en marcha) |
 | 502 | `ia_no_disponible` (el proveedor no responde, límite de uso, clave o modelo no válidos), `ia_respuesta_invalida` (respuesta cortada o con un formato que no valida), `ia_rechazo` (el modelo se niega a responder) |
 | 500 | `error_interno` (nunca con detalles internos) |
@@ -48,8 +48,15 @@ interface CategoriaError { clave: string; nombre: string; descripcion: string }
 interface Perfil {
   id: string; idioma: string; modo: Modo; niveles: Niveles;
   nivelGlobal: NivelMcer | null; fechaUltimaEvaluacion: string | null; evaluacionPendiente: boolean;
+  unidadActual: UnidadActual | null;       // null si el idioma no tiene currículo
+  sesionRecomendada: SesionRecomendada;    // «la sesión de hoy», ver «Currículo»
   creadoEn: string;
 }
+type EstadoUnidad = "pendiente" | "en_curso" | "completada";
+interface UnidadResumen { id: string; clave: string; nivel: NivelMcer; titulo: string }
+interface UnidadActual extends UnidadResumen { estado: EstadoUnidad }
+interface UnidadCurriculo extends UnidadResumen { orden: number; objetivos: string[]; estado: EstadoUnidad }
+interface SesionRecomendada { tipo: TipoSesion; unidad: UnidadResumen | null } // unidad solo en "leccion"
 interface Mensaje { id: string; orden: number; rol: "usuario" | "tutor"; contenido: string; creadoEn: string }
 interface Sesion {
   id: string; perfilId: string; tipo: TipoSesion; estado: EstadoSesion;
@@ -99,6 +106,8 @@ las generales (válidas para cualquier idioma) y después las propias del idioma
 | `GET /api/perfiles` | — | `200 { perfiles: Perfil[] }` |
 | `POST /api/perfiles` | `{ idioma, modo? }` (`modo` por defecto, el del idioma) | `201 { perfil, sesion, mensajes: Mensaje[] }`: crea el perfil (con la primera unidad del currículo en curso) y abre la **evaluación inicial** (sesión `evaluacion`, ya con el primer mensaje del tutor en `mensajes`). `400` si el idioma no existe o no está activo; `409 perfil_existente` si ya hay uno de ese idioma. Si la IA falla al saludar (`502`), el perfil queda creado y la evaluación se abre después con `POST /api/sesiones`. |
 | `GET /api/perfiles/:id` | — | `200 { perfil, erroresFrecuentes: ErrorRegistrado[] (máx. 5 activos), vocabularioPendiente: number, ultimaSesion: Sesion \| null, sesionEnCurso: Sesion \| null }`. `vocabularioPendiente`: tarjetas que vencen ya (`vence <= ahora`, el mismo criterio que `…/tarjetas/pendientes`); `ultimaSesion`: la más reciente que no está en curso. |
+| `GET /api/perfiles/:id/curriculo` | — | `200 { unidadActualId: string \| null, unidades: UnidadCurriculo[] }`: todas las unidades del idioma, en el orden del currículo (por nivel y luego por `orden`), con su estado para el perfil (sin progreso guardado, `pendiente`) y sus objetivos. |
+| `PUT /api/perfiles/:id/unidad-actual` | `{ unidadId }` | `200 { perfil }`: elige a mano la unidad actual (ver «Currículo»). `400 datos_invalidos` (campo `unidadId`) si no es un UUID o no es una unidad del idioma del perfil. |
 | `GET /api/perfiles/:id/sesiones` | — | `200 { sesiones: Sesion[] }` (las más recientes primero, máx. 50) |
 | `GET /api/perfiles/:id/errores?estado=activo\|superado` | — | `200 { errores: ErrorRegistrado[] }` (por `vecesVisto` desc.; sin `estado`, todos) |
 | `GET /api/perfiles/:id/evaluaciones` | — | `200 { evaluaciones: Evaluacion[] }` (las más recientes primero) |
@@ -107,14 +116,32 @@ las generales (válidas para cualquier idioma) y después las propias del idioma
 
 `Perfil.evaluacionPendiente` es `true` mientras el perfil no tenga ninguna evaluación terminada.
 
+### Currículo
+
+Las unidades de cada idioma están en `api/datos/idiomas/<codigo>.json` (ADR 0007). Cada perfil tiene una **unidad
+actual** (`Perfil.unidadActual`) y, como mucho, una unidad `en_curso` ([ADR 0012](decisiones/0012-leccion-del-dia.md)):
+
+- Al crear el perfil, la primera unidad del idioma pasa a `en_curso` y a ser la actual.
+- Al analizar una lección con los objetivos cumplidos, su unidad pasa a `completada`. Si era la actual, pasa a
+  `en_curso` (y a ser la actual) la siguiente sin completar desde el nivel global del perfil o, si en su nivel o por
+  encima no queda ninguna, la primera sin completar de cualquier nivel (`unidadTrasCompletar` del núcleo). Si no
+  queda ninguna, la actual se queda como está.
+- `PUT …/unidad-actual`: la elegida pasa a ser la actual y a `en_curso`, y la que estaba en curso vuelve a
+  `pendiente`. Si la elegida ya estaba `completada`, sigue `completada` (repasarla no borra el progreso).
+
+`Perfil.sesionRecomendada` («la sesión de hoy», `recomendarSesion` del núcleo): `evaluacion` mientras
+`evaluacionPendiente`; después, en modo `desde_cero`, `leccion` (con su `unidad`) si la unidad actual no está
+`completada`; en el resto (perfeccionamiento, o con la unidad actual completada o sin currículo), `conversacion`.
+Es solo una recomendación: cualquier tipo se puede abrir con `POST /api/sesiones`.
+
 ## Sesiones
 
 | Método y ruta | Cuerpo | Respuesta |
 |---|---|---|
-| `POST /api/sesiones` | `{ perfilId, tipo: "conversacion" \| "evaluacion" }` | `201 { sesion, mensajes: Mensaje[] }` con el saludo del tutor. Si ya hay una en curso del mismo perfil (de cualquier tipo) se devuelve esa (`200`). Si la IA falla al saludar, `502` y no queda ninguna sesión creada. |
-| `GET /api/sesiones/:id` | — | `200 { sesion, mensajes: Mensaje[], analisis: Analisis \| null, evaluacion: Evaluacion \| null }`: `analisis` en una conversación ya analizada; `evaluacion` en una evaluación ya finalizada; si no, `null`. |
+| `POST /api/sesiones` | `{ perfilId, tipo: "conversacion" \| "leccion" \| "evaluacion" }` | `201 { sesion, mensajes: Mensaje[] }` con el saludo del tutor o, en una `leccion`, con la lección del día como primer mensaje (ver abajo). Si ya hay una en curso del mismo perfil (de cualquier tipo) se devuelve esa (`200`). Si la IA falla al saludar o al generar la lección, `502` y no queda ninguna sesión creada. `409 sin_unidad` si se pide una lección y el perfil no tiene unidad actual. |
+| `GET /api/sesiones/:id` | — | `200 { sesion, mensajes: Mensaje[], analisis: Analisis \| null, evaluacion: Evaluacion \| null, leccion: ResultadoLeccion \| null }`: `analisis` en una conversación o una lección ya analizadas; `evaluacion` en una evaluación ya finalizada; `leccion` en una lección ya analizada; si no, `null`. |
 | `POST /api/sesiones/:id/mensajes` | `{ contenido }` (1–4000 caracteres, no solo espacios) | **SSE** (`text/event-stream`), ver abajo. Antes de empezar: `409 sesion_cerrada` si la sesión no está en curso, `409 sesion_ocupada` si el tutor aún responde al mensaje anterior, `409 limite_mensajes` si la sesión llega a 200 mensajes. |
-| `POST /api/sesiones/:id/finalizar` | — | `200 { sesion, analisis: Analisis }` (conversación) o `200 { sesion, evaluacion: Evaluacion }` (evaluación). Tarda: la web muestra un estado de espera. La sesión deja de admitir mensajes en cuanto se pide. Si la IA falla (`502`), queda en `fallida` y se puede volver a pedir: se reintenta el análisis o la evaluación sin duplicar nada (no se guarda nada hasta que la IA responde bien). Si ya estaba `analizada`, devuelve el resultado guardado (`200`, idempotente). `409 sesion_vacia` si el usuario no ha escrito nada; `409 sesion_ocupada` si el tutor está respondiendo. |
+| `POST /api/sesiones/:id/finalizar` | — | `200 { sesion, analisis: Analisis }` (conversación), `200 { sesion, analisis: Analisis, leccion: ResultadoLeccion }` (lección) o `200 { sesion, evaluacion: Evaluacion }` (evaluación). Tarda: la web muestra un estado de espera. La sesión deja de admitir mensajes en cuanto se pide. Si la IA falla (`502`), queda en `fallida` y se puede volver a pedir: se reintenta el análisis o la evaluación sin duplicar nada (no se guarda nada hasta que la IA responde bien). Si ya estaba `analizada`, devuelve el resultado guardado (`200`, idempotente). `409 sesion_vacia` si el usuario no ha escrito nada; `409 sesion_ocupada` si el tutor está respondiendo. |
 | `DELETE /api/sesiones/:id` | — | `204`. Borra, en una transacción, la sesión y lo que salió de ella (ver abajo). |
 
 ### Qué borra `DELETE /api/sesiones/:id`
@@ -128,6 +155,58 @@ las generales (válidas para cualquier idioma) y después las propias del idioma
   vacía.) El estado (`activo`/`superado`) no cambia.
 - Las tarjetas de vocabulario creadas en la sesión que **no se han repasado nunca**. Las ya repasadas se conservan
   (son trabajo del alumno, con su historial de repaso) pero dejan de estar enlazadas a la sesión.
+- **No** deshace el progreso del currículo: si era una lección que completó su unidad, la unidad sigue `completada`
+  y la actual no cambia (se puede volver a ella con `PUT /api/perfiles/:id/unidad-actual`). Ver ADR 0012.
+
+### Lección del día
+
+Una sesión `leccion` trabaja la unidad actual del perfil (se guarda en la sesión al abrirla):
+
+1. Al abrirla, la IA genera la lección (`leccion/vN`, salida estructurada validada con zod) con la unidad, los
+   errores activos, el vocabulario que toca repasar y la proporción de español según el nivel. La API la convierte
+   en texto legible (subconjunto de Markdown, ver abajo) y la guarda **cifrada** como primer mensaje del tutor.
+2. Después, la sesión sigue como una conversación (mismos turnos SSE) con el *system prompt* de la práctica
+   guiada (`leccion-practica/vN`): corregir los ejercicios, el diálogo y una producción libre.
+3. Al finalizarla, el análisis es el de una conversación (errores, expresiones, resumen, tarea) más el veredicto
+   sobre la unidad (`analisis-leccion/vN`), y el currículo avanza si se cumplieron los objetivos (ver «Currículo»).
+
+Formato del primer mensaje (el que pinta la web; nunca se interpreta HTML):
+
+```markdown
+## Título de la unidad
+
+**Objetivo:** …
+
+### Explicación
+…
+### Ejemplos
+- *frase* — traducción
+### Ejercicios
+1. enunciado
+<details>
+<summary>Soluciones</summary>
+
+1. solución
+</details>
+
+### Diálogo para practicar
+- **Quién:** réplica
+### Tus errores
+…
+```
+
+### Resultado de una lección (respuesta de `finalizar` y de `GET /api/sesiones/:id`)
+
+```ts
+interface ResultadoLeccion {
+  unidad: UnidadResumen | null;          // la unidad de la lección (null si ya no está en el currículo)
+  objetivosCumplidos: boolean;           // si es true, la unidad pasa a `completada`
+  porQue: string;                        // en español
+  unidadSiguiente: UnidadResumen | null; // la unidad en curso tras la lección; null si no queda ninguna por hacer
+}
+```
+
+Va cifrado junto con el análisis (`analisis_sesion.datos`).
 
 ### Streaming de la respuesta del tutor (SSE)
 
@@ -154,7 +233,7 @@ SSE (`: latido`) para que ningún proxy cierre la conexión.
 
 ### Límites de uso de la IA
 
-Cada llamada a la IA (el saludo al abrir una sesión o crear un perfil, cada turno y cada `finalizar`) pasa antes
+Cada llamada a la IA (el saludo o la lección al abrir una sesión o crear un perfil, cada turno y cada `finalizar`) pasa antes
 por dos límites por usuario: como mucho `IA_CONCURRENCIA_POR_USUARIO` a la vez (`429 ia_ocupada`) y
 `IA_LLAMADAS_DIARIAS` al día UTC (`429 cuota_ia_agotada`, con `Retry-After`). En un turno se comprueban antes de
 guardar el mensaje (la respuesta es JSON, no SSE); al abrir, la sesión no llega a crearse; al finalizar, la sesión

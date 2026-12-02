@@ -42,7 +42,7 @@ npm run lint
   valida con `volverSeguro` (solo rutas internas).
 - La lógica sin React va aparte y con pruebas: `cliente/chat.ts` (reducer del chat), `cliente/repaso.ts`
   (reducer del repaso, atajos e intervalos), `cliente/reglas.ts`,
-  `cliente/navegacion.ts`, `cliente/formularios.ts`, `lib/enfasis.ts`.
+  `cliente/navegacion.ts`, `cliente/formularios.ts`, `lib/enfasis.ts`, `lib/markdown.ts`.
 
 ## Interfaz
 
@@ -50,7 +50,8 @@ npm run lint
   cambian solos en modo oscuro. Títulos con la clase `titulo` (Newsreader) y niveles con `cifra`.
 - Iconos de lucide-react con `aria-hidden`; el texto va al lado o en `aria-label`.
 - Confirmaciones con `Dialogo` (sobre `<dialog>`), nunca `window.confirm`/`alert`.
-- Texto del tutor siempre con `<Enfasis>`: nada de `dangerouslySetInnerHTML`.
+- Texto del tutor siempre con `<Enfasis>` (una línea) o `<TextoRico>` (mensajes: encabezados, listas y plegables de
+  `lib/markdown.ts`): nada de `dangerouslySetInnerHTML`.
 - Cada consulta pinta sus tres estados: `Cargando` + `Hueco`, `ErrorCarga` (con reintentar) y `Vacio`.
 - Pruebas de componentes en `*.test.tsx` con `// @vitest-environment jsdom` y `vi.mock` de
   `next/navigation` y `next/link`.

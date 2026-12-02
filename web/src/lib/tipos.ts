@@ -50,6 +50,10 @@ export type GravedadError = (typeof GRAVEDADES_ERROR)[number];
 export const TIPOS_EVALUACION = ["inicial", "reevaluacion"] as const;
 export type TipoEvaluacion = (typeof TIPOS_EVALUACION)[number];
 
+/** Estado de una unidad del currículo en un perfil. Sin progreso guardado, `pendiente`. */
+export const ESTADOS_UNIDAD = ["pendiente", "en_curso", "completada"] as const;
+export type EstadoUnidad = (typeof ESTADOS_UNIDAD)[number];
+
 // ---- Entidades ----
 
 export interface Usuario {
@@ -81,7 +85,40 @@ export interface Perfil {
   nivelGlobal: NivelMcer | null;
   fechaUltimaEvaluacion: string | null;
   evaluacionPendiente: boolean;
+  /** La unidad del currículo en la que está (`null` si el idioma no tiene currículo). */
+  unidadActual: UnidadActual | null;
+  /** Qué sesión toca hoy (`recomendarSesion` en `curriculo.ts`). */
+  sesionRecomendada: SesionRecomendada;
   creadoEn: string;
+}
+
+/** Lo justo de una unidad del currículo para nombrarla. */
+export interface UnidadResumen {
+  id: string;
+  /** Identificador estable dentro del idioma (`a1-01-saludos-y-presentaciones`). */
+  clave: string;
+  nivel: NivelMcer;
+  titulo: string;
+}
+
+/** La unidad en la que está el perfil, con su estado. */
+export interface UnidadActual extends UnidadResumen {
+  estado: EstadoUnidad;
+}
+
+/** Una unidad del currículo con su estado para el perfil (`GET /api/perfiles/:id/curriculo`). */
+export interface UnidadCurriculo extends UnidadResumen {
+  /** Posición en el currículo del idioma (desde 1). */
+  orden: number;
+  objetivos: string[];
+  estado: EstadoUnidad;
+}
+
+/** «La sesión de hoy» de un perfil. */
+export interface SesionRecomendada {
+  tipo: TipoSesion;
+  /** En una lección, la unidad que se va a trabajar; en el resto, `null`. */
+  unidad: UnidadResumen | null;
 }
 
 export interface Mensaje {
@@ -169,6 +206,24 @@ export interface Analisis {
   expresionesNuevas: ExpresionNueva[];
   /** `clavePatron` de los errores que han pasado a superado con esta sesión. */
   erroresSuperados: string[];
+}
+
+/**
+ * Lo que dice el análisis de una lección sobre su unidad (respuesta de `finalizar` y de `GET /api/sesiones/:id`
+ * en una sesión `leccion`).
+ */
+export interface ResultadoLeccion {
+  /** La unidad que se trabajó (`null` si ya no está en el currículo). */
+  unidad: UnidadResumen | null;
+  /** Si demostró los objetivos de la unidad: entonces la unidad pasa a `completada`. */
+  objetivosCumplidos: boolean;
+  /** En español: por qué sí o por qué no. */
+  porQue: string;
+  /**
+   * La unidad en curso del perfil tras la lección: la siguiente si se completó la que estaba en curso; si no, la
+   * misma. `null` si no queda ninguna por hacer.
+   */
+  unidadSiguiente: UnidadResumen | null;
 }
 
 /** Resultado de una sesión de evaluación. */

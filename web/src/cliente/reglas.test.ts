@@ -1,34 +1,60 @@
 import { describe, expect, it } from "vitest";
-import type { Evaluacion } from "@/lib/tipos";
-import { accionSesionDeHoy, evaluacionDeSesion } from "./reglas";
+import type { Evaluacion, Perfil, UnidadActual } from "@/lib/tipos";
+import { accionSesionDeHoy, evaluacionDeSesion, otraSesionDeHoy } from "./reglas";
+
+const SALUDOS: UnidadActual = { id: "u1", clave: "a1-01", nivel: "A1", titulo: "Saludos y presentaciones", estado: "en_curso" };
+type PerfilHoy = Pick<Perfil, "evaluacionPendiente" | "sesionRecomendada" | "unidadActual">;
+const evaluacionPendiente: PerfilHoy = { evaluacionPendiente: true, sesionRecomendada: { tipo: "evaluacion", unidad: null }, unidadActual: SALUDOS };
+const toca = (tipo: "leccion" | "conversacion", unidadActual: UnidadActual | null = SALUDOS): PerfilHoy => ({
+  evaluacionPendiente: false,
+  sesionRecomendada: { tipo, unidad: tipo === "leccion" ? unidadActual : null },
+  unidadActual,
+});
 
 describe("accionSesionDeHoy", () => {
   it("continúa la sesión en curso, sea del tipo que sea", () => {
-    expect(accionSesionDeHoy({ evaluacionPendiente: true }, { id: "s1", tipo: "conversacion" })).toMatchObject({
+    expect(accionSesionDeHoy(evaluacionPendiente, { id: "s1", tipo: "conversacion" })).toMatchObject({
       tipo: "continuar",
       sesionId: "s1",
       etiqueta: "Continuar la sesión",
     });
-    expect(accionSesionDeHoy({ evaluacionPendiente: true }, { id: "s2", tipo: "evaluacion" })).toMatchObject({
+    expect(accionSesionDeHoy(evaluacionPendiente, { id: "s2", tipo: "evaluacion" })).toMatchObject({
       tipo: "continuar",
       sesionId: "s2",
       etiqueta: "Continuar la evaluación",
     });
+    expect(accionSesionDeHoy(toca("leccion"), { id: "s3", tipo: "leccion" })).toMatchObject({ etiqueta: "Continuar la lección" });
   });
 
   it("con la evaluación pendiente y nada en curso, abre la evaluación", () => {
-    expect(accionSesionDeHoy({ evaluacionPendiente: true }, null)).toMatchObject({
-      tipo: "abrir",
-      tipoSesion: "evaluacion",
-    });
+    expect(accionSesionDeHoy(evaluacionPendiente, null)).toMatchObject({ tipo: "abrir", tipoSesion: "evaluacion" });
   });
 
-  it("si no, abre una conversación", () => {
-    expect(accionSesionDeHoy({ evaluacionPendiente: false }, null)).toMatchObject({
+  it("si no, abre la que recomienda la API y dice qué toca", () => {
+    expect(accionSesionDeHoy(toca("leccion"), null)).toMatchObject({
+      tipo: "abrir",
+      tipoSesion: "leccion",
+      etiqueta: "Lección: Saludos y presentaciones",
+    });
+    expect(accionSesionDeHoy(toca("conversacion"), null)).toMatchObject({
       tipo: "abrir",
       tipoSesion: "conversacion",
-      etiqueta: "Sesión de hoy",
+      etiqueta: "Conversación",
     });
+    expect(accionSesionDeHoy(toca("conversacion", null), null).descripcion).toBe("Conversación con el tutor, adaptada a tu nivel y a tus errores.");
+  });
+});
+
+describe("otraSesionDeHoy", () => {
+  it("ofrece el otro tipo: conversación si toca lección, lección de la unidad actual si toca conversación", () => {
+    expect(otraSesionDeHoy(toca("leccion"), null)).toMatchObject({ tipoSesion: "conversacion", etiqueta: "Conversación" });
+    expect(otraSesionDeHoy(toca("conversacion"), null)).toMatchObject({ tipoSesion: "leccion", etiqueta: "Lección: Saludos y presentaciones" });
+  });
+
+  it("nada con una sesión en curso, con la evaluación pendiente o sin currículo", () => {
+    expect(otraSesionDeHoy(toca("leccion"), { id: "s1" })).toBeNull();
+    expect(otraSesionDeHoy(evaluacionPendiente, null)).toBeNull();
+    expect(otraSesionDeHoy(toca("conversacion", null), null)).toBeNull();
   });
 });
 

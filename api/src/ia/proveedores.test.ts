@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import Anthropic from "@anthropic-ai/sdk";
 import { ErrorApi } from "../errores.js";
 import { BETA_FALLBACK, crearProveedorAnthropic, traducirErrorAnthropic } from "./anthropic.js";
-import { esquemaResultadoEvaluacion, esquemaSalidaAnalisis } from "./esquemas.js";
+import { esquemaLeccion, esquemaResultadoEvaluacion, esquemaSalidaAnalisis, esquemaSalidaAnalisisLeccion } from "./esquemas.js";
 import { crearProveedorFalso, idiomaDelTexto, MODELO_FALSO } from "./falso.js";
 import { crearProveedorOllama } from "./ollama.js";
 import { consumirConversacion, IAAbortada, type ProveedorIA } from "./proveedor.js";
@@ -78,6 +78,15 @@ describe("proveedor falso", () => {
     const evaluacion = await ia.generarEstructurado({ prompt: "prueba de inglés", esquema: esquemaResultadoEvaluacion, esfuerzo: "high" });
     assert.equal(evaluacion.datos.niveles.comprension_oral, null);
     assert.equal(evaluacion.datos.niveles.lectura, "B2");
+  });
+
+  it("devuelve una lección en el idioma pedido y un análisis de lección con los objetivos cumplidos", async () => {
+    const leccion = await ia.generarEstructurado({ prompt: "profesor experto de alemán", esquema: esquemaLeccion, esfuerzo: "medium" });
+    assert.ok(leccion.datos.ejercicios.length >= 3);
+    assert.match(leccion.datos.ejemplos[0]?.texto ?? "", /ich heiße/);
+    const analisis = await ia.generarEstructurado({ prompt: "profesor experto de alemán", esquema: esquemaSalidaAnalisisLeccion, esfuerzo: "high" });
+    assert.equal(analisis.datos.objetivosCumplidos, true);
+    assert.ok(analisis.datos.errores.every((e) => e.clavePatron.startsWith("de.")));
   });
 
   it("respeta la señal de cancelación", async () => {

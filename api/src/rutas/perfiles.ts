@@ -1,6 +1,6 @@
 /**
- * `/api/perfiles`: los perfiles de idioma del usuario, su detalle, sus sesiones, errores, evaluaciones y tarjetas
- * de vocabulario (docs/API.md). Crear un perfil abre también la evaluación inicial.
+ * `/api/perfiles`: los perfiles de idioma del usuario, su detalle, su currículo (y elegir unidad), sus sesiones,
+ * errores, evaluaciones y tarjetas de vocabulario (docs/API.md). Crear un perfil abre también la evaluación inicial.
  */
 import { ESTADOS_ERROR, MODOS } from "@nucleo/tipos";
 import express, { type Router } from "express";
@@ -12,7 +12,9 @@ import {
   aPerfil,
   buscarPerfil,
   crearPerfil,
+  elegirUnidad,
   errorPerfilNoEncontrado,
+  listarCurriculo,
   listarErrores,
   listarEvaluaciones,
   listarPerfiles,
@@ -24,6 +26,10 @@ import { idDeRuta, señalDeCierre } from "./comun.js";
 const esquemaCrear = z.object({
   idioma: z.string({ error: "Elige un idioma." }).trim().toLowerCase().regex(/^[a-z]{2,3}$/, "Elige un idioma de la lista."),
   modo: z.enum(MODOS, { error: "El modo debe ser «perfeccionamiento» o «desde_cero»." }).optional(),
+});
+
+const esquemaUnidadActual = z.object({
+  unidadId: z.uuid({ error: "Elige una unidad del currículo." }),
 });
 
 const esquemaFiltroErrores = z.object({
@@ -79,6 +85,18 @@ export function crearRutasPerfiles(deps: Dependencias): Router {
       sesionesDestacadas(pool, perfil.id),
     ]);
     res.json({ perfil: aPerfil(perfil), erroresFrecuentes, vocabularioPendiente, ...destacadas });
+  });
+
+  router.get("/:id/curriculo", async (req, res) => {
+    const perfil = await perfilDe(usuarioDe(req).id, req.params.id);
+    res.json({ unidadActualId: perfil.unidad_actual_id, unidades: await listarCurriculo(pool, perfil) });
+  });
+
+  router.put("/:id/unidad-actual", async (req, res) => {
+    const usuario = usuarioDe(req);
+    const perfilId = idDeRuta(req.params.id, errorPerfilNoEncontrado);
+    const { unidadId } = validar(esquemaUnidadActual, req.body);
+    res.json({ perfil: aPerfil(await elegirUnidad(pool, usuario.id, perfilId, unidadId)) });
   });
 
   router.get("/:id/sesiones", async (req, res) => {

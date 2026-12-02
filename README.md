@@ -102,6 +102,10 @@ The codebase, commits and docs are in Spanish (the author's working language); t
    post-session analysis, mistake tracking, seed data for 4 languages.
    - **Ahead of phase 3 (done)** — flashcard reviews: a card-by-card review screen (Again / Hard / Good / Easy,
      keyboard 1–4, each button showing the interval FSRS would give) and a searchable vocabulary list.
+   - **Ahead of phase 3 (done)** — the daily lesson: in *from scratch* languages, today's session is a lesson on
+     the current curriculum unit (explanation, examples, exercises with folded solutions, a short dialogue) followed
+     by guided practice; the analysis decides whether the unit's objectives were met and moves you to the next
+     unit. In English, curriculum units pick the register to practise.
 2. Voice (faster-whisper + Piper) and the Expo mobile app with daily reminder.
 3. Full IT/FR/DE curriculum, progress dashboard (level over time, overcome vs active mistakes,
    streak).

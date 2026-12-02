@@ -4,8 +4,38 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { Analisis, CategoriaError, ErrorRegistrado, Evaluacion } from "@/lib/tipos";
 import { ResumenConversacion } from "./ResumenConversacion";
 import { ResumenEvaluacion } from "./ResumenEvaluacion";
+import { ResumenLeccion } from "./ResumenLeccion";
 
 afterEach(cleanup);
+
+describe("ResumenLeccion", () => {
+  const SALUDOS = { id: "u1", clave: "a1-01", nivel: "A1" as const, titulo: "Saludos y presentaciones" };
+  const NUMEROS = { id: "u2", clave: "a1-02", nivel: "A1" as const, titulo: "Números y datos personales" };
+
+  it("objetivos cumplidos: por qué y la unidad que viene", () => {
+    render(
+      <ResumenLeccion
+        perfilId="p1"
+        leccion={{ unidad: SALUDOS, objetivosCumplidos: true, porQue: "Se ha presentado **sin ayuda**.", unidadSiguiente: NUMEROS }}
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "Objetivos de la unidad cumplidos" })).toBeTruthy();
+    expect(screen.getByText("sin ayuda").tagName).toBe("STRONG");
+    expect(screen.getByText("Siguiente unidad: Números y datos personales (A1).")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Ver el currículo" }).getAttribute("href")).toBe("/perfiles/p1/curriculo");
+  });
+
+  it("sin cumplir: se repite la misma unidad", () => {
+    render(<ResumenLeccion leccion={{ unidad: SALUDOS, objetivosCumplidos: false, porQue: "Apenas ha practicado.", unidadSiguiente: SALUDOS }} />);
+    expect(screen.getByRole("heading", { name: "Objetivos de la unidad aún sin cumplir" })).toBeTruthy();
+    expect(screen.getByText("Siguiente lección: repetir «Saludos y presentaciones».")).toBeTruthy();
+  });
+
+  it("con el currículo terminado, lo dice", () => {
+    render(<ResumenLeccion leccion={{ unidad: SALUDOS, objetivosCumplidos: true, porQue: "Bien.", unidadSiguiente: null }} />);
+    expect(screen.getByText(/Has terminado todas las unidades/)).toBeTruthy();
+  });
+});
 
 const ANALISIS: Analisis = {
   resumen: "Hablamos de tu semana en el trabajo y de un **incidente** de seguridad.",

@@ -29,7 +29,8 @@ movil (Expo, fase 2) ───────────────────�
 | `tipos.ts` | Tipos del contrato (`docs/API.md`) y constantes con los valores de cada enumerado |
 | `mcer.ts` | Niveles MCER: orden, comparación, nivel global (mediana de las destrezas evaluadas, hacia abajo), cuánto explicar en español según el nivel |
 | `fsrs.ts` | Algoritmo FSRS-6 (repaso espaciado de las tarjetas; planificación en [ADR 0009](decisiones/0009-planificacion-fsrs.md)) |
-| `curriculo.ts` | Qué unidad del currículo toca según el progreso |
+| `curriculo.ts` | Qué unidad del currículo toca según el progreso y qué sesión toca hoy (`recomendarSesion`, [ADR 0012](decisiones/0012-leccion-del-dia.md)) |
+| `markdown.ts` | Subconjunto seguro de Markdown de los mensajes del tutor (encabezados, listas, plegables), en bloques; el énfasis lo hace `enfasis.ts` |
 
 En el navegador, `web/src/cliente/` tiene el cliente HTTP (`api.ts`, errores tipados `ErrorApi`) y el lector del
 streaming del tutor (`sse.ts`).
@@ -64,6 +65,29 @@ Reglas: sin dependencias de npm, sin DOM, sin Node, sin red. `npm run nucleo` en
 
 En la API, `src/rutas/` valida y responde, `src/servicios/` hace las consultas y orquesta la IA (nunca dentro de
 una transacción), y `src/dominio/` tiene la lógica pura.
+
+## La lección del día
+
+En los idiomas `desde_cero`, «la sesión de hoy» es una **lección** de la unidad actual mientras no esté completada;
+en `perfeccionamiento`, una conversación sobre la unidad (el registro) elegida. La API lo dice en
+`Perfil.sesionRecomendada` y la web lo usa en el botón «Sesión de hoy», que ofrece también el otro tipo
+([ADR 0012](decisiones/0012-leccion-del-dia.md)).
+
+1. **Abrir** (`POST /api/sesiones { tipo: "leccion" }`): con el mismo contexto que el tutor, una llamada estructurada
+   (`leccion/vN`) genera la lección (objetivo, explicación, ejemplos, ejercicios con soluciones, diálogo, conexión
+   con sus errores). `dominio/leccion.ts` la convierte en el subconjunto de Markdown que pinta la web y se guarda
+   cifrada como primer mensaje del tutor. El *system prompt* de la práctica (`leccion-practica/vN`) se guarda como
+   el del tutor; la sesión guarda su unidad y la versión de los dos prompts.
+2. **Practicar**: turnos SSE como en una conversación. Como el primer mensaje del tutor siempre va en el contexto
+   (`recortarHistorial`), el tutor tiene la lección delante en cada turno.
+3. **Finalizar**: `analisis-leccion/vN` devuelve el análisis de siempre más `objetivosCumplidos` y `porQue`. En la
+   misma transacción que los errores y las tarjetas, con el perfil bloqueado, `aplicarLeccion`
+   (`servicios/perfiles.ts`) marca la unidad como `completada` y pasa a la siguiente (`unidadTrasCompletar` del
+   núcleo). El veredicto se guarda cifrado con el análisis.
+
+En la web, `TextoRico` pinta los mensajes del tutor con `lib/markdown.ts` (bloques) y `Enfasis` (negrita y cursiva):
+siempre elementos de React, nunca HTML. `/perfiles/[id]/curriculo` enseña las unidades por nivel con su estado y
+deja elegir otra.
 
 ## Repaso de vocabulario
 
