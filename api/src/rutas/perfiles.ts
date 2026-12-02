@@ -1,6 +1,6 @@
 /**
- * `/api/perfiles`: los perfiles de idioma del usuario, su detalle, sus sesiones, errores y evaluaciones
- * (docs/API.md). Crear un perfil abre también la evaluación inicial.
+ * `/api/perfiles`: los perfiles de idioma del usuario, su detalle, sus sesiones, errores, evaluaciones y tarjetas
+ * de vocabulario (docs/API.md). Crear un perfil abre también la evaluación inicial.
  */
 import { ESTADOS_ERROR, MODOS } from "@nucleo/tipos";
 import express, { type Router } from "express";
@@ -11,7 +11,6 @@ import { validar } from "../errores.js";
 import {
   aPerfil,
   buscarPerfil,
-  contarVocabularioPendiente,
   crearPerfil,
   errorPerfilNoEncontrado,
   listarErrores,
@@ -19,6 +18,7 @@ import {
   listarPerfiles,
 } from "../servicios/perfiles.js";
 import { abrirSesion, type Dependencias, listarSesiones, sesionesDestacadas } from "../servicios/sesiones.js";
+import { contarPendientes, listarPendientes, listarTarjetas } from "../servicios/tarjetas.js";
 import { idDeRuta } from "./comun.js";
 
 const esquemaCrear = z.object({
@@ -28,6 +28,23 @@ const esquemaCrear = z.object({
 
 const esquemaFiltroErrores = z.object({
   estado: z.enum(ESTADOS_ERROR, { error: "El estado debe ser «activo» o «superado»." }).optional(),
+});
+
+/** Un entero de la query en [min, max]; sin valor, `porDefecto`. */
+const enteroQuery = (nombre: string, min: number, max: number, porDefecto: number) =>
+  z.coerce
+    .number({ error: `${nombre} debe ser un número.` })
+    .int(`${nombre} debe ser un número entero.`)
+    .min(min, `${nombre} debe ser ${min} o más.`)
+    .max(max, `${nombre} no puede pasar de ${max}.`)
+    .default(porDefecto);
+
+const esquemaPendientes = z.object({ limite: enteroQuery("El límite", 1, 100, 20) });
+
+const esquemaListaTarjetas = z.object({
+  busqueda: z.string({ error: "La búsqueda debe ser un texto." }).max(200, "La búsqueda no puede pasar de 200 caracteres.").optional(),
+  pagina: enteroQuery("La página", 1, 10_000, 1),
+  porPagina: enteroQuery("El tamaño de página", 1, 100, 50),
 });
 
 /** Máximo de errores frecuentes en el detalle del perfil. */
@@ -58,7 +75,7 @@ export function crearRutasPerfiles(deps: Dependencias): Router {
     const perfil = await perfilDe(usuarioDe(req).id, req.params.id);
     const [erroresFrecuentes, vocabularioPendiente, destacadas] = await Promise.all([
       listarErrores(pool, perfil.id, "activo", ERRORES_FRECUENTES),
-      contarVocabularioPendiente(pool, perfil.id),
+      contarPendientes(pool, perfil.id, new Date()),
       sesionesDestacadas(pool, perfil.id),
     ]);
     res.json({ perfil: aPerfil(perfil), erroresFrecuentes, vocabularioPendiente, ...destacadas });
@@ -78,6 +95,19 @@ export function crearRutasPerfiles(deps: Dependencias): Router {
   router.get("/:id/evaluaciones", async (req, res) => {
     const perfil = await perfilDe(usuarioDe(req).id, req.params.id);
     res.json({ evaluaciones: await listarEvaluaciones(pool, perfil.id) });
+  });
+
+  router.get("/:id/tarjetas/pendientes", async (req, res) => {
+    const perfil = await perfilDe(usuarioDe(req).id, req.params.id);
+    const { limite } = validar(esquemaPendientes, req.query);
+    res.json(await listarPendientes(pool, perfil.id, new Date(), limite));
+  });
+
+  router.get("/:id/tarjetas", async (req, res) => {
+    const perfil = await perfilDe(usuarioDe(req).id, req.params.id);
+    const consulta = validar(esquemaListaTarjetas, req.query);
+    const { tarjetas, total } = await listarTarjetas(pool, perfil.id, consulta);
+    res.json({ tarjetas, total, pagina: consulta.pagina, porPagina: consulta.porPagina });
   });
 
   return router;

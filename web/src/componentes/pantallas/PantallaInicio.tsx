@@ -106,19 +106,25 @@ function TarjetaIdioma({ perfil, idiomas }: { perfil: Perfil; idiomas: Idioma[] 
                 plural(activos.data.length, "error activo", "errores activos")
               )}
             </Dato>
-            <Dato icono={<Repeat aria-hidden className="size-4" />}>
-              {detalle.isPending ? (
+            {detalle.isPending ? (
+              <Dato icono={<Repeat aria-hidden className="size-4" />}>
                 <Hueco className="h-4 w-40" />
-              ) : detalle.data ? (
-                detalle.data.vocabularioPendiente === 0 ? (
-                  "Vocabulario al día"
-                ) : (
-                  `${plural(detalle.data.vocabularioPendiente, "expresión", "expresiones")} por repasar`
-                )
-              ) : (
-                "Vocabulario: no disponible"
-              )}
-            </Dato>
+              </Dato>
+            ) : !detalle.data ? (
+              <Dato icono={<Repeat aria-hidden className="size-4" />}>Vocabulario: no disponible</Dato>
+            ) : detalle.data.vocabularioPendiente > 0 ? (
+              <Dato icono={<Repeat aria-hidden className="size-4" />} href={RUTAS.repaso(perfil.id)}>
+                <span className="font-semibold text-acento-tinta">Repasar ({detalle.data.vocabularioPendiente})</span>
+                <span className="text-tinta-suave">
+                  {" "}
+                  · {plural(detalle.data.vocabularioPendiente, "expresión pendiente", "expresiones pendientes")}
+                </span>
+              </Dato>
+            ) : (
+              <Dato icono={<BookMarked aria-hidden className="size-4" />} href={RUTAS.vocabulario(perfil.id)}>
+                Vocabulario al día
+              </Dato>
+            )}
           </div>
         </div>
       </div>
@@ -187,11 +193,6 @@ export function PantallaInicio() {
           )}
         </section>
       )}
-
-      <p className="flex items-center gap-2 text-sm text-tinta-suave">
-        <BookMarked aria-hidden className="size-4" />
-        El repaso de vocabulario llega pronto; de momento, las expresiones nuevas se guardan tras cada sesión.
-      </p>
     </Pagina>
   );
 }

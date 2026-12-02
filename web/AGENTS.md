@@ -23,7 +23,7 @@ npm run lint
 - `src/cliente/`: `api.ts` (fetch con `credentials: "include"` y errores tipados), hooks de TanStack Query y el
   lector del streaming SSE.
 - `src/componentes/`: componentes de interfaz. Las pantallas están en `pantallas/`, `cuenta/`, `sesion/` y
-  `resumen/`; las piezas comunes (Boton, Campo, Dialogo, Estados, Niveles…) en la raíz.
+  `resumen/` y `repaso/`; las piezas comunes (Boton, Campo, Dialogo, Estados, Niveles…) en la raíz.
 - `src/pruebas/`: ayudas de las pruebas de componentes (`pintar`, `simularApi`).
 
 ## Rutas y datos
@@ -37,7 +37,8 @@ npm run lint
 - Un 401 de sesión en cualquier consulta o cambio lleva a `/entrar?volver=…` (`vigilarSesion` en
   `Proveedores`). Lo que no pasa por TanStack Query (el streaming) usa `useComprobarSesion()`. `volver` se
   valida con `volverSeguro` (solo rutas internas).
-- La lógica sin React va aparte y con pruebas: `cliente/chat.ts` (reducer del chat), `cliente/reglas.ts`,
+- La lógica sin React va aparte y con pruebas: `cliente/chat.ts` (reducer del chat), `cliente/repaso.ts`
+  (reducer del repaso, atajos e intervalos), `cliente/reglas.ts`,
   `cliente/navegacion.ts`, `cliente/formularios.ts`, `lib/enfasis.ts`.
 
 ## Interfaz
