@@ -7,7 +7,17 @@
  */
 import { randomUUID } from "node:crypto";
 import { tarjetaNueva } from "@nucleo/fsrs";
-import type { Analisis, EstadoSesion, Evaluacion, Mensaje, ResultadoLeccion, Sesion, TipoSesion } from "@nucleo/tipos";
+import type {
+  Analisis,
+  EstadoSesion,
+  Evaluacion,
+  Mensaje,
+  OrigenMensaje,
+  PalabraDudosa,
+  ResultadoLeccion,
+  Sesion,
+  TipoSesion,
+} from "@nucleo/tipos";
 import { CIFRADAS } from "../cifrado.js";
 import { enTransaccion, type Pool } from "../db.js";
 import {
@@ -23,6 +33,7 @@ import {
 } from "../dominio/contexto.js";
 import { erroresSuperados, type ErrorGuardado, type OperacionError, prepararDetectados, registrarErrores } from "../dominio/errores.js";
 import { formatearLeccion } from "../dominio/leccion.js";
+import { contarTurnosVoz, esquemaPalabrasDudosas } from "../dominio/voz.js";
 import { ErrorApi } from "../errores.js";
 import {
   esquemaAnalisis,
@@ -113,7 +124,9 @@ export const aSesion = (f: FilaSesion): Sesion => ({
   tareaManana: f.tarea_manana === null ? null : CIFRADAS.tareaManana.descifrar(f.id, f.tarea_manana),
 });
 
-type FilaMensaje = { id: string; orden: number; rol: "usuario" | "tutor"; contenido: string; creado_en: Date };
+type FilaMensaje = { id: string; orden: number; rol: "usuario" | "tutor"; contenido: string; creado_en: Date; origen: OrigenMensaje };
+
+const COLUMNAS_MENSAJE = "id, orden, rol, contenido, creado_en, origen";
 
 const aMensaje = (f: FilaMensaje): Mensaje => ({
   id: f.id,
@@ -121,7 +134,11 @@ const aMensaje = (f: FilaMensaje): Mensaje => ({
   rol: f.rol,
   contenido: CIFRADAS.mensaje.descifrar(f.id, f.contenido),
   creadoEn: f.creado_en.toISOString(),
+  origen: f.origen,
 });
+
+/** Lo que acompaña a un mensaje dictado por voz (ADR 0013): las palabras dudosas que siguen en el texto enviado. */
+export type DatosVozMensaje = { palabrasDudosas: readonly PalabraDudosa[] };
 
 /** La sesión si es de un perfil del usuario; si no, 404. Con `bloquear`, `FOR UPDATE` de la sesión. */
 async function buscarSesion(db: Consultor, usuarioId: string, sesionId: string, bloquear = false): Promise<FilaSesion> {
@@ -137,25 +154,43 @@ async function buscarSesion(db: Consultor, usuarioId: string, sesionId: string, 
 
 async function mensajesDe(db: Consultor, sesionId: string): Promise<Mensaje[]> {
   const { rows } = await db.query<FilaMensaje>(
-    "SELECT id, orden, rol, contenido, creado_en FROM mensajes_sesion WHERE sesion_id = $1 ORDER BY orden",
+    `SELECT ${COLUMNAS_MENSAJE} FROM mensajes_sesion WHERE sesion_id = $1 ORDER BY orden`,
     [sesionId],
   );
   return rows.map(aMensaje);
 }
 
-async function insertarMensaje(db: Consultor, sesionId: string, rol: "usuario" | "tutor", contenido: string): Promise<Mensaje> {
+/** Las palabras dudosas guardadas de los mensajes por voz de la sesión, por id de mensaje (para el análisis). */
+async function dudosasDe(db: Consultor, sesionId: string): Promise<Map<string, PalabraDudosa[]>> {
+  const { rows } = await db.query<{ id: string; palabras_dudosas: string }>(
+    "SELECT id, palabras_dudosas FROM mensajes_sesion WHERE sesion_id = $1 AND palabras_dudosas IS NOT NULL",
+    [sesionId],
+  );
+  return new Map(rows.map((f) => [f.id, esquemaPalabrasDudosas.parse(JSON.parse(CIFRADAS.palabrasDudosas.descifrar(f.id, f.palabras_dudosas)))]));
+}
+
+async function insertarMensaje(
+  db: Consultor,
+  sesionId: string,
+  rol: "usuario" | "tutor",
+  contenido: string,
+  voz?: DatosVozMensaje,
+): Promise<Mensaje> {
   // El id se elige aquí: el cifrado lo lleva en sus datos asociados.
   const id = randomUUID();
+  const dudosas = voz?.palabrasDudosas.length ? CIFRADAS.palabrasDudosas.cifrar(id, JSON.stringify(voz.palabrasDudosas)) : null;
   const { rows } = await db.query<FilaMensaje>(
-    `INSERT INTO mensajes_sesion (id, sesion_id, orden, rol, contenido)
-     VALUES ($1, $2, (SELECT COALESCE(max(orden) + 1, 0) FROM mensajes_sesion WHERE sesion_id = $2), $3, $4)
-     RETURNING id, orden, rol, contenido, creado_en`,
-    [id, sesionId, rol, CIFRADAS.mensaje.cifrar(id, contenido)],
+    `INSERT INTO mensajes_sesion (id, sesion_id, orden, rol, contenido, origen, palabras_dudosas)
+     VALUES ($1, $2, (SELECT COALESCE(max(orden) + 1, 0) FROM mensajes_sesion WHERE sesion_id = $2), $3, $4, $5, $6)
+     RETURNING ${COLUMNAS_MENSAJE}`,
+    [id, sesionId, rol, CIFRADAS.mensaje.cifrar(id, contenido), voz ? "voz" : "texto", dudosas],
   );
   return aMensaje(rows[0] as FilaMensaje);
 }
 
-const transcripcion = (mensajes: readonly Mensaje[]): MensajeTranscripcion[] => mensajes.map((m) => ({ rol: m.rol, contenido: m.contenido }));
+/** La transcripción para los prompts: con el origen de cada mensaje y, en los dictados, sus palabras dudosas. */
+const transcripcion = (mensajes: readonly Mensaje[], dudosas: ReadonlyMap<string, PalabraDudosa[]> = new Map()): MensajeTranscripcion[] =>
+  mensajes.map((m) => ({ rol: m.rol, contenido: m.contenido, origen: m.origen, palabrasDudosas: dudosas.get(m.id) }));
 
 // ---------------------------------------------------------------------------------------------------------
 // Consultas
@@ -458,12 +493,15 @@ export async function abrirSesion(
  *
  * Reenvío tras un fallo de la IA: si el último mensaje de la sesión es del usuario, sigue sin respuesta y tiene
  * el mismo contenido, se reutiliza en lugar de guardarlo dos veces.
+ *
+ * Con `voz`, el mensaje se guarda como dictado (`origen = 'voz'`) con sus palabras dudosas cifradas (ADR 0013).
  */
 export async function empezarTurno(
   pool: Pool,
   usuarioId: string,
   sesionId: string,
   contenido: string,
+  voz?: DatosVozMensaje,
 ): Promise<{ mensajeUsuario: Mensaje; sistema: string; historial: MensajeTranscripcion[] }> {
   return enTransaccion(pool, async (cliente) => {
     const sesion = await buscarSesion(cliente, usuarioId, sesionId, true);
@@ -484,7 +522,7 @@ export async function empezarTurno(
       if (mensajes.length + 2 > MAX_MENSAJES_SESION) {
         throw new ErrorApi(409, "limite_mensajes", "Esta sesión ha llegado al máximo de mensajes. Termínala para ver el análisis y empieza otra.");
       }
-      mensajeUsuario = await insertarMensaje(cliente, sesionId, "usuario", contenido);
+      mensajeUsuario = await insertarMensaje(cliente, sesionId, "usuario", contenido, voz);
       mensajes.push(mensajeUsuario);
     }
     return { mensajeUsuario, sistema: CIFRADAS.promptSistema.descifrar(sesionId, sistemaCifrado), historial: transcripcion(mensajes) };
@@ -524,10 +562,12 @@ export async function finalizarSesion(
   const fila = await buscarSesion(pool, usuarioId, sesionId);
   if (fila.estado === "analizada") return resultadoGuardado(pool, fila);
 
-  const mensajes = await mensajesDe(pool, sesionId);
-  if (!mensajes.some((m) => m.rol === "usuario")) {
+  const guardados = await mensajesDe(pool, sesionId);
+  if (!guardados.some((m) => m.rol === "usuario")) {
     throw new ErrorApi(409, "sesion_vacia", "Todavía no has escrito nada en esta sesión. Contesta al tutor al menos una vez antes de terminarla.");
   }
+  // Con el origen de cada mensaje y las palabras dudosas de los dictados (ADR 0013).
+  const mensajes = transcripcion(guardados, await dudosasDe(pool, sesionId));
 
   // Antes de tocar nada: sin cuota o con otra llamada en marcha, la sesión se queda como estaba.
   const liberar = await limitesIA.reservar(usuarioId);
@@ -542,7 +582,7 @@ async function cerrarYAnalizar(
   deps: Dependencias,
   usuarioId: string,
   fila: FilaSesion,
-  mensajes: readonly Mensaje[],
+  mensajes: readonly MensajeTranscripcion[],
   señal: AbortSignal | undefined,
 ): Promise<ResultadoFinalizar> {
   const { pool, ia } = deps;
@@ -593,15 +633,17 @@ async function evaluar(
   usuarioId: string,
   sesionId: string,
   perfil: FilaPerfil,
-  mensajes: readonly Mensaje[],
+  mensajes: readonly MensajeTranscripcion[],
   señal?: AbortSignal,
 ): Promise<ResultadoFinalizar> {
   const idioma = await idiomaContexto(pool, perfil.idioma_codigo);
   const tipo = await tipoEvaluacion(pool, perfil.id);
   const prompt = cargarPrompt(PROMPTS.evaluacionResultado);
-  const variables = variablesResultadoEvaluacion({ idioma, modo: perfil.modo, tipo, niveles: nivelesDe(perfil), mensajes: transcripcion(mensajes) });
+  const variables = variablesResultadoEvaluacion({ idioma, modo: perfil.modo, tipo, niveles: nivelesDe(perfil), mensajes });
   const resultado = await ia.generarEstructurado({ prompt: rellenarPrompt(prompt, variables), esquema: esquemaResultadoEvaluacion, esfuerzo: "high", señal });
-  const { niveles, justificacion } = resultado.datos;
+  const { justificacion } = resultado.datos;
+  // La expresión oral solo se puede estimar si hubo intervenciones por voz: sin ellas, null diga lo que diga el modelo.
+  const niveles = contarTurnosVoz(mensajes).voz > 0 ? resultado.datos.niveles : { ...resultado.datos.niveles, expresion_oral: null };
 
   return enTransaccion(pool, async (cliente) => {
     await sesionParaCerrar(cliente, usuarioId, sesionId);
@@ -650,7 +692,7 @@ async function pedirAnalisis(
   fila: FilaSesion,
   perfil: FilaPerfil,
   categorias: readonly { clave: string; nombre: string }[],
-  mensajes: readonly Mensaje[],
+  mensajes: readonly MensajeTranscripcion[],
   señal?: AbortSignal,
 ): Promise<AnalisisIA> {
   const datos = {
@@ -659,7 +701,7 @@ async function pedirAnalisis(
     niveles: nivelesDe(perfil),
     categorias,
     erroresActivos: await erroresActivosContexto(pool, perfil.id),
-    mensajes: transcripcion(mensajes),
+    mensajes,
   };
   if (fila.tipo === "leccion") {
     const prompt = cargarPrompt(PROMPTS.analisisLeccion);
@@ -678,7 +720,7 @@ async function analizar(
   usuarioId: string,
   fila: FilaSesion,
   perfil: FilaPerfil,
-  mensajes: readonly Mensaje[],
+  mensajes: readonly MensajeTranscripcion[],
   señal?: AbortSignal,
 ): Promise<ResultadoFinalizar> {
   const { pool, erroresSesionesParaSuperar } = deps;

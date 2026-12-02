@@ -7,8 +7,9 @@
  * guarda: así no cambia entre turnos y la caché de prompts lo aprovecha.
  */
 import { NOMBRES_DESTREZA, nivelGlobal, proporcionExplicacionEnEspanol } from "@nucleo/mcer";
-import { DESTREZAS, type Modo, type NivelMcer, type Niveles, type TipoEvaluacion } from "@nucleo/tipos";
+import { DESTREZAS, type Modo, type NivelMcer, type Niveles, type OrigenMensaje, type PalabraDudosa, type TipoEvaluacion } from "@nucleo/tipos";
 import type { MensajeIA } from "../ia/proveedor.js";
+import { contarTurnosVoz, lineasPronunciacion } from "./voz.js";
 
 /** Máximo de errores activos que se pasan al tutor y al análisis. */
 export const MAX_ERRORES_CONTEXTO = 5;
@@ -39,7 +40,13 @@ export type UnidadContexto = {
   objetivos: string[];
   contenido?: Partial<Record<"vocabulario" | "gramatica" | "funciones" | "situaciones" | "expresiones", string[]>>;
 };
-export type MensajeTranscripcion = { rol: "usuario" | "tutor"; contenido: string };
+export type MensajeTranscripcion = {
+  rol: "usuario" | "tutor";
+  contenido: string;
+  /** Si el alumno lo dictó por voz (ADR 0013). Sin él, escrito. */
+  origen?: OrigenMensaje;
+  palabrasDudosas?: readonly PalabraDudosa[];
+};
 
 // ---------------------------------------------------------------------------------------------------------
 // Piezas
@@ -79,7 +86,7 @@ export function tarjetasDeHoy<T extends Pick<TarjetaContexto, "vence">>(tarjetas
 }
 
 /** Bloques de datos de los prompts (tutor/v2, analisis/v2 y la transcripción). */
-const ETIQUETAS_DE_DATOS = ["transcripcion", "errores_del_alumno", "vocabulario_de_repaso"] as const;
+const ETIQUETAS_DE_DATOS = ["transcripcion", "errores_del_alumno", "vocabulario_de_repaso", "pronunciacion_dudosa"] as const;
 const ETIQUETA_DE_DATOS = new RegExp(`<(\\/?\\s*(?:${ETIQUETAS_DE_DATOS.join("|")})\\s*)>`, "gi");
 
 /**
@@ -130,11 +137,33 @@ export function fechaLegible(ahora: Date, zonaHoraria?: string): string {
  * Transcripción para el análisis o la evaluación: un turno por párrafo, con quién habla. Los prompts la meten
  * entre `<transcripcion>` y `</transcripcion>`: si el texto del alumno trae esas etiquetas, se desactivan para
  * que no pueda cerrar el bloque y colar instrucciones.
+ *
+ * Con `marcarVoz` (prompts desde `analisis/v3`, ADR 0013), las intervenciones dictadas van como
+ * «Alumno (por voz, n.º 2):», numeradas como en el bloque de pronunciación dudosa.
  */
-export function formatearTranscripcion(mensajes: readonly MensajeTranscripcion[]): string {
+export function formatearTranscripcion(mensajes: readonly MensajeTranscripcion[], { marcarVoz = false } = {}): string {
+  let porVoz = 0;
   return mensajes
-    .map((m) => `${m.rol === "usuario" ? "Alumno" : "Tutor"}: ${desactivarEtiquetas(m.contenido)}`)
+    .map((m) => {
+      let quien = m.rol === "usuario" ? "Alumno" : "Tutor";
+      if (marcarVoz && m.rol === "usuario" && m.origen === "voz") quien = `Alumno (por voz, n.º ${++porVoz})`;
+      return `${quien}: ${desactivarEtiquetas(m.contenido)}`;
+    })
     .join("\n\n");
+}
+
+/**
+ * Lo que saben de la voz los prompts de análisis y evaluación (desde `analisis/v3`, `analisis-leccion/v2` y
+ * `evaluacion/v2.resultado`): cuántas intervenciones fueron por voz y qué palabras entendió el reconocimiento con poca
+ * confianza, para el bloque `<pronunciacion_dudosa>`. Las palabras son del alumno: van con las etiquetas desactivadas.
+ */
+export function variablesVoz(mensajes: readonly MensajeTranscripcion[]): { turnos_voz: string; pronunciacion_dudosa: string } {
+  const { alumno, voz } = contarTurnosVoz(mensajes);
+  const lineas = lineasPronunciacion(mensajes);
+  return {
+    turnos_voz: voz === 0 ? "ninguna: todo fue por escrito" : `${voz} de ${alumno} intervenciones del alumno fueron por voz`,
+    pronunciacion_dudosa: lineas.length ? desactivarEtiquetas(lineas.join("\n")) : "(ninguna)",
+  };
 }
 
 /** Nota que sustituye a los mensajes que no se mandan a la IA en una sesión larga. */
@@ -234,7 +263,7 @@ export function variablesEvaluacion(d: DatosEvaluacion): Record<string, string> 
   };
 }
 
-/** Variables de `evaluacion/vN.resultado`. */
+/** Variables de `evaluacion/vN.resultado` (desde `v2`, con las de la voz). */
 export function variablesResultadoEvaluacion(
   d: Omit<DatosEvaluacion, "nombre" | "ahora" | "zonaHoraria"> & { mensajes: readonly MensajeTranscripcion[] },
 ): Record<string, string> {
@@ -243,7 +272,8 @@ export function variablesResultadoEvaluacion(
     modo: modoLegible(d.modo),
     tipo_evaluacion: tipoLegible(d.tipo),
     niveles_anteriores: nivelesAnteriores(d.tipo, d.niveles),
-    transcripcion: formatearTranscripcion(d.mensajes),
+    transcripcion: formatearTranscripcion(d.mensajes, { marcarVoz: true }),
+    ...variablesVoz(d.mensajes),
   };
 }
 
@@ -282,7 +312,7 @@ export function variablesAnalisisLeccion(d: DatosAnalisis & { unidad: UnidadCont
   return { ...variablesAnalisis(d), unidad: formatearUnidad(d.unidad) };
 }
 
-/** Variables de `analisis/vN`. */
+/** Variables de `analisis/vN` (desde `v3`, con las de la voz). */
 export function variablesAnalisis(d: DatosAnalisis): Record<string, string> {
   return {
     idioma: nombreIdioma(d.idioma),
@@ -292,6 +322,7 @@ export function variablesAnalisis(d: DatosAnalisis): Record<string, string> {
     categorias: formatearCategorias(d.categorias),
     // Más que al tutor: cuantas más claves conozca, más las reutiliza en lugar de inventar otras (ADR 0005).
     errores_activos: formatearErrores(erroresFrecuentes(d.erroresActivos, MAX_ERRORES_ANALISIS)),
-    transcripcion: formatearTranscripcion(d.mensajes),
+    transcripcion: formatearTranscripcion(d.mensajes, { marcarVoz: true }),
+    ...variablesVoz(d.mensajes),
   };
 }

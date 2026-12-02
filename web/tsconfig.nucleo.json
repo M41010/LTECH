@@ -18,6 +18,7 @@
     "src/lib/curriculo.ts",
     "src/lib/progreso.ts",
     "src/lib/enfasis.ts",
-    "src/lib/markdown.ts"
+    "src/lib/markdown.ts",
+    "src/lib/lectura.ts"
   ]
 }

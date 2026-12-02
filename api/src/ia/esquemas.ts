@@ -34,11 +34,17 @@ export const esquemaSalidaAnalisis = z.object({
   puntosFuertes: z.array(texto(500)).max(5),
   errores: z.array(esquemaErrorDetectado).max(30),
   expresionesNuevas: z.array(esquemaExpresionNueva).max(8),
+  /** Notas prudentes sobre las palabras dudosas de la voz (`analisis/v3`, ADR 0013); vacía si no hubo voz. */
+  pronunciacion: z.array(texto(500)).max(5),
 });
 export type SalidaAnalisis = z.infer<typeof esquemaSalidaAnalisis>;
 
 /** El `Analisis` completo tal como se guarda (cifrado) y se devuelve. */
-export const esquemaAnalisis = esquemaSalidaAnalisis.extend({ erroresSuperados: z.array(z.string()) });
+export const esquemaAnalisis = esquemaSalidaAnalisis.extend({
+  erroresSuperados: z.array(z.string()),
+  // Los análisis guardados antes de analisis/v3 no la tienen.
+  pronunciacion: z.array(z.string()).optional(),
+});
 
 /**
  * Lo que devuelve el modelo al analizar una lección: lo mismo que en una conversación y si el alumno ha demostrado
@@ -77,11 +83,14 @@ export type Leccion = z.infer<typeof esquemaLeccion>;
 
 const nivel = z.enum(NIVELES_MCER);
 
-/** Resultado de una evaluación por escrito: las destrezas orales no se pueden medir y van siempre a null. */
+/**
+ * Resultado de una evaluación (`evaluacion/v2.resultado`): la comprensión oral no se puede medir y va siempre a null; la
+ * expresión oral solo si hubo intervenciones por voz (si no, la API la deja en null diga lo que diga el modelo).
+ */
 export const esquemaResultadoEvaluacion = z.object({
   niveles: z.object({
     comprension_oral: z.null(),
-    expresion_oral: z.null(),
+    expresion_oral: nivel.nullable(),
     lectura: nivel,
     escritura: nivel,
     gramatica: nivel,

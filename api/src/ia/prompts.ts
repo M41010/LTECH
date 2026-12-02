@@ -17,13 +17,15 @@ import { fileURLToPath } from "node:url";
 export const PROMPTS = {
   tutor: "tutor/v2",
   evaluacion: "evaluacion/v1",
-  evaluacionResultado: "evaluacion/v1.resultado",
-  analisis: "analisis/v2",
+  /** Desde `v2`: estima la expresión oral si hubo intervenciones por voz (ADR 0013). */
+  evaluacionResultado: "evaluacion/v2.resultado",
+  /** Desde `v3`: notas prudentes de pronunciación con las palabras dudosas de la voz (ADR 0013). */
+  analisis: "analisis/v3",
   /** Genera la lección del día (primer mensaje del tutor en una sesión `leccion`). */
   leccion: "leccion/v2",
   /** *System prompt* de la práctica guiada que sigue a la lección. */
   leccionPractica: "leccion-practica/v1",
-  analisisLeccion: "analisis-leccion/v1",
+  analisisLeccion: "analisis-leccion/v2",
 } as const;
 
 export type Prompt = {

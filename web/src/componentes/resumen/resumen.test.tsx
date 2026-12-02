@@ -128,6 +128,14 @@ describe("ResumenConversacion", () => {
     expect(screen.getByText("Ni uno. Así da gusto.")).toBeTruthy();
     expect(screen.queryByRole("region", { name: /Expresiones nuevas/ })).toBeNull();
     expect(screen.queryByRole("region", { name: /Errores superados/ })).toBeNull();
+    expect(screen.queryByText(/Pronunciación/)).toBeNull();
+  });
+
+  it("con notas de pronunciación (sesión por voz), las enseña como pistas", () => {
+    render(<ResumenConversacion analisis={{ ...ANALISIS, pronunciacion: ["Puede que «*coffee*» no se entendiera bien."] }} />);
+    expect(screen.getByText("Pronunciación (por voz)")).toBeTruthy();
+    expect(screen.getByText(/Son pistas, no errores seguros/)).toBeTruthy();
+    expect(screen.getByText("coffee").tagName).toBe("EM");
   });
 });
 

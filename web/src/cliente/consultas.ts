@@ -12,6 +12,7 @@ import type { Nota } from "@/lib/fsrs";
 import type { Dia, PerfilConRacha, Progreso, Racha } from "@/lib/progreso";
 import type {
   Analisis,
+  Capacidades,
   ErrorRegistrado,
   EstadoError,
   Evaluacion,
@@ -118,6 +119,7 @@ export const claves = {
   yo: ["yo"] as const,
   estadoRegistro: ["estado-registro"] as const,
   idiomas: ["idiomas"] as const,
+  capacidades: ["capacidades"] as const,
   perfiles: ["perfiles"] as const,
   perfil: (id: string) => ["perfil", id] as const,
   sesionesPerfil: (id: string) => ["perfil", id, "sesiones"] as const,
@@ -153,6 +155,18 @@ export const useIdiomas = () =>
     queryFn: ({ signal }) => api.get<RespuestaIdiomas>("/idiomas", signal),
     staleTime: Infinity,
     select: (datos) => datos.idiomas,
+  });
+
+/**
+ * Lo que ofrece la instalación (`GET /api/capacidades`): con `voz`, el chat enseña el micrófono y «Escuchar». Si la
+ * consulta falla, se trata como sin voz: el chat sigue funcionando por escrito.
+ */
+export const useCapacidades = () =>
+  useQuery({
+    queryKey: claves.capacidades,
+    queryFn: ({ signal }) => api.get<Capacidades>("/capacidades", signal),
+    staleTime: 60_000,
+    retry: false,
   });
 
 export const usePerfiles = () =>

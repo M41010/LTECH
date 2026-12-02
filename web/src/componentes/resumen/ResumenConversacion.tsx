@@ -1,4 +1,4 @@
-import { BookPlus, PartyPopper, Sparkles, TriangleAlert } from "lucide-react";
+import { BookPlus, Mic, PartyPopper, Sparkles, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { NOMBRES_GRAVEDAD, nombreCategoria, patronLegible } from "@/cliente/formato";
 import type { Analisis, CategoriaError, ErrorRegistrado, GravedadError } from "@/lib/tipos";
@@ -93,6 +93,24 @@ export function ResumenConversacion({
                 <span aria-hidden className="mt-3 h-px w-4 shrink-0 bg-exito" />
                 <span>
                   <Enfasis texto={punto} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Seccion>
+      )}
+
+      {(analisis.pronunciacion?.length ?? 0) > 0 && (
+        <Seccion titulo="Pronunciación (por voz)" icono={<Mic className="size-4" />}>
+          <p className="mb-3 text-sm text-tinta-suave">
+            Son pistas, no errores seguros: salen de palabras que el reconocimiento de voz entendió con poca confianza.
+          </p>
+          <ul className="flex flex-col gap-3">
+            {analisis.pronunciacion?.map((nota, i) => (
+              <li key={i} className="flex gap-3 text-lg leading-relaxed">
+                <span aria-hidden className="mt-3 h-px w-4 shrink-0 bg-aviso" />
+                <span>
+                  <Enfasis texto={nota} />
                 </span>
               </li>
             ))}

@@ -261,6 +261,22 @@ export const MIGRATIONS: readonly Migracion[] = [
       CREATE UNIQUE INDEX progreso_curriculo_una_en_curso ON progreso_curriculo (perfil_id) WHERE estado = 'en_curso';
     `,
   },
+  {
+    id: "006_voz",
+    sql: `
+      -- Si el alumno dictó el mensaje por voz (ADR 0013). El audio no se guarda nunca: solo el texto que revisó y envió.
+      ALTER TABLE mensajes_sesion ADD COLUMN origen text NOT NULL DEFAULT 'texto' CHECK (origen IN ('texto', 'voz'));
+      -- Palabras que el reconocimiento entendió con poca confianza: JSON cifrado (v2, ADR 0003). NULL si no hay.
+      ALTER TABLE mensajes_sesion ADD COLUMN palabras_dudosas text;
+      -- Peticiones al servicio de voz por usuario y día (UTC), para su cuota (VOZ_PETICIONES_DIARIAS).
+      CREATE TABLE uso_voz (
+        usuario_id uuid NOT NULL REFERENCES usuarios (id) ON DELETE CASCADE,
+        dia date NOT NULL,
+        llamadas integer NOT NULL CHECK (llamadas >= 0),
+        PRIMARY KEY (usuario_id, dia)
+      );
+    `,
+  },
 ];
 
 /**

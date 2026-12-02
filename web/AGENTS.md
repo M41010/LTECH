@@ -41,7 +41,8 @@ npm run lint
   `Proveedores`). Lo que no pasa por TanStack Query (el streaming) usa `useComprobarSesion()`. `volver` se
   valida con `volverSeguro` (solo rutas internas).
 - La lógica sin React va aparte y con pruebas: `cliente/chat.ts` (reducer del chat), `cliente/repaso.ts`
-  (reducer del repaso, atajos e intervalos), `cliente/reglas.ts`,
+  (reducer del repaso, atajos e intervalos), `cliente/voz.ts` (grabación, palabras dudosas, preferencia de lectura y
+  reproductor por partes; ADR 0013), `lib/lectura.ts` (texto para leer en voz alta), `cliente/reglas.ts`,
   `cliente/navegacion.ts`, `cliente/formularios.ts`, `cliente/progreso.ts` (calendario, escalas, ejes y textos del
   panel de progreso), `lib/enfasis.ts`, `lib/markdown.ts`.
 - La zona horaria del navegador va en `?zona=` de la lista de perfiles, el detalle y el progreso; `simularApi` la

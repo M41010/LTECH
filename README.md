@@ -25,7 +25,10 @@ Adding a language is data, not code: one JSON file with its error categories and
    (each with a stable pattern key), new expressions, strengths, a summary and tomorrow's task. Repeated mistakes
    bump their counter; mistakes absent for 5 analysed sessions become *overcome*; new expressions become flashcards.
 4. **Assessment** — an adaptive written placement test when you create a profile (reassessment every 30 days in
-   phase 4). Speaking and listening stay *pending* until the voice service lands.
+   phase 4). Listening stays *pending*; speaking is estimated only if you answer by voice.
+5. **Voice (optional)** — dictate instead of typing: the transcript lands in the text box, editable, with the
+   words the recogniser was unsure about highlighted; the analysis adds cautious pronunciation notes from them. Every
+   tutor message has a *Listen* button, and *Read replies aloud* plays each new reply. Audio is never stored.
 
 ## Architecture
 
@@ -84,6 +87,16 @@ ANTHROPIC_API_KEY=sk-ant-...
 
 …and run `docker compose up -d` again. For a local model: `IA_PROVEEDOR=ollama`, `OLLAMA_MODELO=<model>`,
 `docker compose --profile ollama up -d` and `docker compose exec ollama ollama pull <model>`.
+
+**Voice** (speech-to-text with faster-whisper, text-to-speech with Piper, all local and offline):
+
+```bash
+docker compose --profile voz up -d --build   # builds the voice image (~1.3 GB, models included)
+```
+
+The chat shows the microphone once the voice service answers (`GET /api/capacidades`). Browsers only allow the
+microphone on `localhost` or over HTTPS. See [ADR 0011](docs/decisiones/0011-servicio-de-voz.md) and
+[ADR 0013](docs/decisiones/0013-integracion-de-la-voz.md).
 
 ## Development
 

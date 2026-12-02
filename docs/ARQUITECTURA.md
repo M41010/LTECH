@@ -178,4 +178,23 @@ y una voz de Piper por idioma) van dentro de la imagen, descargados al construir
 - `POST /sintetizar` recibe `{ texto, idioma, voz?, formato? }` y devuelve WAV u Ogg/Opus.
 - El audio y el texto no tocan el disco ni los registros. Contrato completo: `voz/README.md`.
 
-La API todavía no lo llama: la integración (con `VOZ_URL`) llegará en otra PR.
+### Integración en el chat ([ADR 0013](decisiones/0013-integracion-de-la-voz.md))
+
+La web nunca habla con `voz`: todo pasa por la API (`api/src/voz/servicio.ts` es el cliente HTTP, `api/src/rutas/voz.ts`
+las rutas y `api/src/dominio/voz.ts` la lógica pura). Sin `VOZ_URL`, la voz está desactivada.
+
+1. **¿Hay voz?** `GET /api/capacidades` → `{ voz }`, con caché corta de `/salud`. Sin voz, el chat es el de siempre.
+2. **Dictar:** la web graba con `MediaRecorder` (Opus en WebM u Ogg, o MP4; máx. 60 s) y manda el audio crudo a
+   `POST /api/sesiones/:id/transcripcion`. La API comprueba sesión, `Origin`, dueño, tipo y tamaño, cuenta un uso de
+   voz (`uso_voz`) y lo reenvía con el idioma del perfil. Devuelve el texto, la confianza media y las palabras
+   dudosas (confianza < 0,6). No se guarda nada.
+3. **Revisar y enviar:** el texto aparece editable en la caja con las dudosas marcadas (`cliente/voz.ts`,
+   `Redactor`). Al enviarlo, el mensaje va con `origen: "voz"` y las dudosas que sigan en el texto; se guardan
+   cifradas con el mensaje (`mensajes_sesion.origen`, `palabras_dudosas`).
+4. **Analizar:** `analisis/v3`, `analisis-leccion/v2` y `evaluacion/v2.resultado` reciben las intervenciones por voz
+   marcadas y las dudosas en `<pronunciacion_dudosa>`: notas prudentes de pronunciación (`Analisis.pronunciacion`) y
+   `expresion_oral` solo si hubo voz.
+5. **Escuchar:** `POST /api/sesiones/:id/mensajes/:mensajeId/audio?parte=N` lee un mensaje del tutor por partes
+   (`lib/lectura.ts`, núcleo: sin Markdown ni soluciones plegadas, ≤ 800 caracteres por parte). El reproductor de la
+   web (`ReproductorVoz`) lee uno a la vez y pide la parte siguiente mientras suena; con «Leer respuestas en voz alta»
+   (preferencia en `localStorage`), cada respuesta nueva suena al terminar el streaming.

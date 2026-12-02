@@ -20,6 +20,8 @@ const politicaDeContenido = [
   "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
+  // La lectura en voz alta reproduce el audio que devuelve la API desde una URL blob: (ADR 0013).
+  "media-src 'self' blob:",
   "font-src 'self'",
   "connect-src 'self'",
   "object-src 'none'",
@@ -33,8 +35,8 @@ const cabecerasDeSeguridad = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "same-origin" },
-  // El micrófono hará falta en la fase 2 (voz); hasta entonces, todo apagado.
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
+  // El micrófono, solo para la propia web (dictar en el chat, ADR 0013); ningún marco ajeno puede pedirlo. Lo demás, apagado.
+  { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=(), browsing-topics=()" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   // Un año y sin includeSubDomains, como la API: no impone HTTPS a otros servicios del dominio.
   ...(conHttps ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),

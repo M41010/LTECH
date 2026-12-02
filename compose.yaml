@@ -2,7 +2,7 @@
 #   node scripts/preparar-env.mjs     (la primera vez: crea .env con secretos aleatorios)
 #   docker compose up --build
 # Con el modelo local:  docker compose --profile ollama up --build   (e IA_PROVEEDOR=ollama en .env)
-# Con el servicio de voz: docker compose --profile voz up --build      (la imagen pesa ~1,3 GB con los modelos)
+# Con la voz (micrófono y lectura en voz alta): docker compose --profile voz up -d --build   (la imagen pesa ~1,3 GB)
 name: ltech
 
 # Registro de cada contenedor con tope: 5 archivos de 10 MB.
@@ -89,6 +89,11 @@ services:
       IA_LLAMADAS_DIARIAS: ${IA_LLAMADAS_DIARIAS:-300}
       IA_CONCURRENCIA_POR_USUARIO: ${IA_CONCURRENCIA_POR_USUARIO:-2}
       IA_MENSAJES_CONTEXTO: ${IA_MENSAJES_CONTEXTO:-40}
+      # Voz (ADR 0013). Con el perfil voz, la API alcanza el servicio aquí; sin él, /api/capacidades dice que no hay
+      # voz (el nombre «voz» no resuelve) y la web no enseña el micrófono. VOZ_URL= (vacía) en .env la apaga del todo.
+      VOZ_URL: ${VOZ_URL-http://voz:8000}
+      VOZ_MAX_MB_AUDIO: ${VOZ_MAX_MB_AUDIO:-10}
+      VOZ_PETICIONES_DIARIAS: ${VOZ_PETICIONES_DIARIAS:-600}
     # Sin puerto publicado: la web la alcanza por la red de Docker. En desarrollo se publica (compose.dev.yaml).
     # default: la web y la salida a internet (Anthropic). interna: base de datos, Ollama y voz.
     networks:
@@ -185,7 +190,7 @@ services:
 
   # Voz (opcional, fase 2): docker compose --profile voz up --build. Transcripción (faster-whisper) y
   # síntesis (Piper). Los modelos van dentro de la imagen (se descargan al construirla); en funcionamiento
-  # está solo en la red interna: sin salida a internet ni puerto publicado. La API la alcanzará en VOZ_URL.
+  # está solo en la red interna: sin salida a internet ni puerto publicado. La API la alcanza en VOZ_URL.
   voz:
     profiles: ["voz"]
     <<: *endurecido
