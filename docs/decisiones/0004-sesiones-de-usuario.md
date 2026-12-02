@@ -13,3 +13,8 @@
 - Las peticiones que cambian datos exigen un `Origin` permitido. Límite de intentos al entrar, por IP y por correo.
 - Registro: abierto si `REGISTRO_ABIERTO=1` o si todavía no hay ningún usuario. Así me creo la cuenta y queda
   cerrado hasta la fase 4 (varios usuarios).
+
+## Nota (2026-12-02, revisión de seguridad 1)
+
+El límite de intentos va ahora por (IP, correo), por IP y por correo, con la IP real del cliente y sin bloquear
+los pares (IP, correo) que ya entraron bien: ver [ADR 0010](0010-ip-real-y-limite-de-intentos.md).

@@ -3,16 +3,37 @@
 ## Qué protege LTECH
 
 - **Cuentas:** contraseñas con scrypt (parámetros de OWASP) y lista local de contraseñas filtradas; sesiones con
-  token opaco en cookie `HttpOnly`/`SameSite=Lax` (y `Secure` con HTTPS), guardado solo como hash, con caducidad
-  por inactividad y máxima; comprobación de `Origin` en las peticiones que cambian datos; límite de intentos al
-  entrar. Ver [ADR 0004](docs/decisiones/0004-sesiones-de-usuario.md).
+  token opaco en cookie `HttpOnly`/`SameSite=Lax` (con HTTPS, `Secure` y prefijo `__Host-`, más HSTS en la web y
+  la API), guardado solo como hash, con caducidad por inactividad y máxima; al entrar se cierra la sesión anterior
+  del navegador, y «Salir en todos» cierra las de todos los dispositivos; comprobación de `Origin` en las
+  peticiones que cambian datos; límite de intentos al entrar. Ver [ADR 0004](docs/decisiones/0004-sesiones-de-usuario.md).
 - **Transcripciones:** son datos personales. Se cifran con AES-256-GCM en la API antes de guardarse
-  ([ADR 0003](docs/decisiones/0003-transcripciones-cifradas.md)), nunca se escriben en los registros y se pueden
-  borrar sesión a sesión.
+  ([ADR 0003](docs/decisiones/0003-transcripciones-cifradas.md)), atadas a su fila (un valor copiado a otra fila
+  no se descifra), y nunca se escriben en los registros. También van cifradas las explicaciones de los errores y
+  los ejemplos de las tarjetas.
+- **Borrar una sesión es borrarla de verdad:** con ella se van sus mensajes, su análisis, su evaluación (el perfil
+  vuelve a los niveles de la anterior), los ejemplos de errores que salieron de ella (un error que solo venía de
+  ella desaparece; el resto toma como ejemplo su aparición anterior) y las tarjetas creadas en ella que aún no has
+  repasado. Las que ya has repasado se quedan, sin enlace a la sesión. Detalle en `docs/API.md`.
 - **Infraestructura:** contenedores sin capacidades (`cap_drop: ALL`), `no-new-privileges`, sistema de archivos de
   solo lectura, base de datos en una red interna sin puertos publicados, la API entra con una cuenta de
-  PostgreSQL sin privilegios de superusuario, y los puertos se publican solo en `127.0.0.1`.
+  PostgreSQL sin privilegios de superusuario, y los puertos se publican solo en `127.0.0.1`. Las imágenes
+  (PostgreSQL, Node, Ollama) van fijadas por versión y huella, y las acciones de GitHub, por SHA.
 - **Secretos:** solo en `.env` (nunca en el repositorio). `node scripts/preparar-env.mjs` los genera aleatorios.
+  Sin `CLAVE_CIFRADO`, `POSTGRES_PASSWORD` o `POSTGRES_APP_PASSWORD`, `docker compose` no arranca: no hay
+  contraseñas por defecto.
+- **Uso de la IA:** cuota diaria y llamadas a la vez por usuario, y un tope de contexto por turno: nadie puede
+  disparar el gasto de la API de Anthropic (ver `.env.example`).
+- **Prompts:** lo que viene del alumno o del modelo (transcripciones, ejemplos de errores, vocabulario) va a la IA
+  como datos delimitados, con la instrucción de no seguirlo como órdenes.
+
+## Antes de exponer la web: crea tu cuenta
+
+Mientras no haya ninguna cuenta, el registro está abierto aunque `REGISTRO_ABIERTO=0`: la primera cuenta es la
+del dueño. Si la web se expone (a la red local, a internet, detrás de un túnel o un proxy) **antes** de crearla,
+quien llegue primero se queda con ella. Crea tu cuenta con la web solo en `127.0.0.1` (el valor por defecto) y
+después, si quieres, ábrela a más gente; comprueba que `GET /api/auth/estado-registro` responde
+`{ "abierto": false }`.
 
 ## A dónde van tus datos
 
@@ -24,10 +45,21 @@
 
 ## Límite de intentos al entrar
 
-Va por correo y por IP. Con `docker compose`, la API solo recibe peticiones de la web (Next.js), que no
-garantiza un `X-Forwarded-For` fiable (lo conserva si el cliente lo manda). Por eso `PROXY_DE_CONFIANZA=0` es el
-valor seguro: el límite por IP cuenta todas las peticiones juntas (más estricto) y el límite por correo sigue
-protegiendo cada cuenta. Actívalo solo detrás de un proxy inverso que reescriba esa cabecera.
+Va por (IP, correo), por IP y por correo ([ADR 0010](docs/decisiones/0010-ip-real-y-limite-de-intentos.md)):
+
+- **La IP es la real.** La web (`web/ip-real.cjs`) borra cualquier `X-Forwarded-For`, `X-Real-IP` o `Forwarded`
+  que mande el cliente y pone la IP de quien abre la conexión; la API solo cree esa cabecera si la conexión llega
+  de la red de Docker o de loopback (`PROXIES_DE_CONFIANZA`, nunca «todo»). Antes, con `PROXY_DE_CONFIANZA=0`,
+  todas las peticiones parecían venir de la web: el límite por IP era **global**, y 20 intentos con correos
+  inventados dejaban fuera a todo el mundo, dueño incluido, durante 15 minutos (y otra vez, y otra). No era «más
+  estricto»: era un bloqueo de servicio al alcance de cualquiera.
+- **Un login correcto no se puede bloquear indefinidamente.** 5 fallos de un mismo correo desde una misma IP
+  bloquean ese par 15 minutos. Los límites por IP (20) y por correo (50, desde cualquier IP) no se aplican a una
+  IP desde la que ese correo ya entró bien en los últimos 30 días: desde tu IP habitual solo cuentan tus propios
+  fallos.
+- Detrás de otro proxy inverso (delante de la web), la web ve la IP de ese proxy: todos los clientes comparten
+  IP y queda la protección por (IP, correo) y por correo. En Docker Desktop pasa algo parecido con los puertos
+  publicados (la web ve la pasarela de Docker); como solo se publican en `127.0.0.1`, da igual.
 
 ## Guarda `CLAVE_CIFRADO`
 

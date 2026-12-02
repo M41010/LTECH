@@ -28,6 +28,9 @@ services:
     build:
       context: ./web
       target: produccion
+      # HSTS de la web con HTTPS: va en la build (cambiar COOKIE_SEGURA pide reconstruir: up --build).
+      args:
+        COOKIE_SEGURA: ${COOKIE_SEGURA:-0}
     image: ltech-web
     init: true
     restart: unless-stopped
@@ -68,7 +71,7 @@ services:
     environment:
       PORT: "4000"
       # Entra con ltech_app, sin privilegios de superusuario (ver db-permisos).
-      DATABASE_URL: postgres://ltech_app:${POSTGRES_APP_PASSWORD:-ltech_app_local}@db:5432/ltech
+      DATABASE_URL: postgres://ltech_app:${POSTGRES_APP_PASSWORD:?Falta POSTGRES_APP_PASSWORD en .env. Ejecuta node scripts/preparar-env.mjs}@db:5432/ltech
       CLAVE_CIFRADO: ${CLAVE_CIFRADO:?Falta CLAVE_CIFRADO en .env. Ejecuta node scripts/preparar-env.mjs}
       IA_PROVEEDOR: ${IA_PROVEEDOR:-falso}
       IA_MODELO: ${IA_MODELO:-claude-opus-5-5}
@@ -78,8 +81,13 @@ services:
       REGISTRO_ABIERTO: ${REGISTRO_ABIERTO:-0}
       COOKIE_SEGURA: ${COOKIE_SEGURA:-0}
       ORIGENES_PERMITIDOS: ${ORIGENES_PERMITIDOS:-http://localhost:3300,http://127.0.0.1:3300}
-      PROXY_DE_CONFIANZA: ${PROXY_DE_CONFIANZA:-0}
+      # Desde dónde cree la API X-Forwarded-For: la web (red del proyecto) y loopback. La web pone ahí la IP del
+      # socket y descarta la que diga el cliente (web/ip-real.cjs, ADR 0010).
+      PROXIES_DE_CONFIANZA: ${PROXIES_DE_CONFIANZA:-loopback,uniquelocal}
       ERRORES_SESIONES_PARA_SUPERAR: ${ERRORES_SESIONES_PARA_SUPERAR:-5}
+      IA_LLAMADAS_DIARIAS: ${IA_LLAMADAS_DIARIAS:-300}
+      IA_CONCURRENCIA_POR_USUARIO: ${IA_CONCURRENCIA_POR_USUARIO:-2}
+      IA_MENSAJES_CONTEXTO: ${IA_MENSAJES_CONTEXTO:-40}
     # Sin puerto publicado: la web la alcanza por la red de Docker. En desarrollo se publica (compose.dev.yaml).
     # default: la web y la salida a internet (Anthropic). interna: base de datos, Ollama y voz.
     networks:
@@ -123,7 +131,7 @@ services:
       POSTGRES_DB: ltech
       # Superusuario: solo para administrar y para db-permisos. La API no lo usa.
       POSTGRES_USER: ltech
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ltech_local}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env. Ejecuta node scripts/preparar-env.mjs}
     volumes:
       - postgres:/var/lib/postgresql/data
     networks:
@@ -147,8 +155,8 @@ services:
       PGHOST: db
       PGDATABASE: ltech
       PGUSER: ltech
-      PGPASSWORD: ${POSTGRES_PASSWORD:-ltech_local}
-      APP_PASSWORD: ${POSTGRES_APP_PASSWORD:-ltech_app_local}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env. Ejecuta node scripts/preparar-env.mjs}
+      APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?Falta POSTGRES_APP_PASSWORD en .env. Ejecuta node scripts/preparar-env.mjs}
     volumes:
       - ./scripts/db/permisos.sql:/permisos.sql:ro
     networks:
@@ -161,7 +169,8 @@ services:
   #   docker compose exec ollama ollama pull <modelo>
   ollama:
     profiles: ["ollama"]
-    image: ollama/ollama:latest
+    # Fijada por versión y huella, como PostgreSQL: una versión nueva solo entra cambiándola aquí.
+    image: ollama/ollama:0.40.17@sha256:ccc42bcd3d5fcf7ab0d532b300382154e1a4da56fc666bdb313b78ebdd912754
     <<: *endurecido
     restart: unless-stopped
     mem_limit: ${OLLAMA_MEMORIA:-8g}

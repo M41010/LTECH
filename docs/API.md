@@ -4,7 +4,8 @@ Fuente de verdad entre `api/` y `web/`. Si cambia un endpoint, se cambia aquí e
 
 - Base: `/api` (la web reenvía `/api/*` a la API con un rewrite de Next, así la cookie es del mismo origen).
 - JSON en UTF-8. Fechas en ISO 8601 (UTC). Identificadores: UUID en texto.
-- Autenticación: cookie `ltech_sesion` (`HttpOnly`, `SameSite=Lax`, `Secure` si `COOKIE_SEGURA=1`, `Path=/`).
+- Autenticación: cookie `ltech_sesion` (`HttpOnly`, `SameSite=Lax`, `Path=/`). Con `COOKIE_SEGURA=1` (HTTPS) se llama
+  `__Host-ltech_sesion` y lleva `Secure`; la cookie sin prefijo no vale. Nada en la web depende del nombre.
 - Las peticiones que cambian datos (`POST`, `PUT`, `PATCH`, `DELETE`) deben traer un `Origin` permitido
   (`ORIGENES_PERMITIDOS`); si no, `403 origen_no_permitido`.
 
@@ -24,7 +25,7 @@ Siempre con esta forma, y `mensaje` en español, concreto: qué ha pasado y qué
 | 404 | `no_encontrado` (también si el recurso es de otro usuario o el id no es un UUID) |
 | 413 | `datos_invalidos` (el cuerpo pasa de 16 KB) |
 | 409 | `correo_en_uso`, `perfil_existente`, `sesion_cerrada`, `sesion_ocupada`, `sesion_vacia`, `limite_mensajes`, `tarjeta_ya_repasada` |
-| 429 | `demasiados_intentos` (con cabecera `Retry-After`) |
+| 429 | `demasiados_intentos` (con cabecera `Retry-After`); `cuota_ia_agotada` (el usuario ha llegado a `IA_LLAMADAS_DIARIAS` llamadas a la IA hoy; `Retry-After` hasta las 00:00 UTC); `ia_ocupada` (ya tiene `IA_CONCURRENCIA_POR_USUARIO` llamadas a la IA en marcha) |
 | 502 | `ia_no_disponible` (el proveedor no responde, límite de uso, clave o modelo no válidos), `ia_respuesta_invalida` (respuesta cortada o con un formato que no valida), `ia_rechazo` (el modelo se niega a responder) |
 | 500 | `error_interno` (nunca con detalles internos) |
 
@@ -78,8 +79,9 @@ Sin autenticación.
 | Método y ruta | Cuerpo | Respuesta |
 |---|---|---|
 | `POST /api/auth/registro` | `{ correo, nombre, contrasena }` | `201 { usuario }` + cookie. `403 registro_cerrado` si `REGISTRO_ABIERTO` no es `1` y ya hay algún usuario. |
-| `POST /api/auth/entrar` | `{ correo, contrasena }` | `200 { usuario }` + cookie |
+| `POST /api/auth/entrar` | `{ correo, contrasena }` | `200 { usuario }` + cookie. Si la petición traía una cookie de sesión, esa sesión se cierra (igual al registrarse). `429 demasiados_intentos` según el límite de intentos (ADR 0010). |
 | `POST /api/auth/salir` | — | `204`, borra la cookie y la sesión |
+| `POST /api/auth/salir-de-todo` | — | `204`: cierra **todas** las sesiones del usuario (en todos los dispositivos, esta incluida) y borra la cookie. `401` sin sesión. |
 | `GET /api/auth/yo` | — | `200 { usuario }` o `401` |
 | `GET /api/auth/estado-registro` | — | `200 { abierto: boolean }` (sin autenticación; la web decide si muestra «Crear cuenta») |
 
@@ -113,7 +115,19 @@ las generales (válidas para cualquier idioma) y después las propias del idioma
 | `GET /api/sesiones/:id` | — | `200 { sesion, mensajes: Mensaje[], analisis: Analisis \| null, evaluacion: Evaluacion \| null }`: `analisis` en una conversación ya analizada; `evaluacion` en una evaluación ya finalizada; si no, `null`. |
 | `POST /api/sesiones/:id/mensajes` | `{ contenido }` (1–4000 caracteres, no solo espacios) | **SSE** (`text/event-stream`), ver abajo. Antes de empezar: `409 sesion_cerrada` si la sesión no está en curso, `409 sesion_ocupada` si el tutor aún responde al mensaje anterior, `409 limite_mensajes` si la sesión llega a 200 mensajes. |
 | `POST /api/sesiones/:id/finalizar` | — | `200 { sesion, analisis: Analisis }` (conversación) o `200 { sesion, evaluacion: Evaluacion }` (evaluación). Tarda: la web muestra un estado de espera. La sesión deja de admitir mensajes en cuanto se pide. Si la IA falla (`502`), queda en `fallida` y se puede volver a pedir: se reintenta el análisis o la evaluación sin duplicar nada (no se guarda nada hasta que la IA responde bien). Si ya estaba `analizada`, devuelve el resultado guardado (`200`, idempotente). `409 sesion_vacia` si el usuario no ha escrito nada; `409 sesion_ocupada` si el tutor está respondiendo. |
-| `DELETE /api/sesiones/:id` | — | `204` (borra la sesión, sus mensajes y su análisis; los contadores de errores no se recalculan) |
+| `DELETE /api/sesiones/:id` | — | `204`. Borra, en una transacción, la sesión y lo que salió de ella (ver abajo). |
+
+### Qué borra `DELETE /api/sesiones/:id`
+
+- La sesión, sus mensajes, su *system prompt*, su resumen y su análisis.
+- Su evaluación, si es una sesión `evaluacion`: los niveles del perfil vuelven a los de la evaluación anterior que
+  quede (y `fechaUltimaEvaluacion` a la suya); si no queda ninguna, a `null` y `evaluacionPendiente: true`.
+- Las apariciones de errores de la sesión. Un error que solo aparecía en ella se borra. Los demás toman como
+  ejemplo (`dicho`, `correccion`, `explicacion`) la última aparición que les quede y recalculan `vecesVisto`,
+  `primeraVez` y `ultimaVez`. (Si esa aparición es anterior a que se guardara su explicación, `explicacion` queda
+  vacía.) El estado (`activo`/`superado`) no cambia.
+- Las tarjetas de vocabulario creadas en la sesión que **no se han repasado nunca**. Las ya repasadas se conservan
+  (son trabajo del alumno, con su historial de repaso) pero dejan de estar enlazadas a la sesión.
 
 ### Streaming de la respuesta del tutor (SSE)
 
@@ -137,6 +151,16 @@ respuesta, se reutiliza (el `mensajeUsuario` del `fin` es el ya guardado, con su
 guardarlo dos veces. Si escribe otra cosa, se guarda como mensaje nuevo y la IA recibe los dos como uno solo. Si el cliente se
 desconecta, la API cancela la llamada a la IA y no guarda la respuesta a medias. Cada 15 s se manda un comentario
 SSE (`: latido`) para que ningún proxy cierre la conexión.
+
+### Límites de uso de la IA
+
+Cada llamada a la IA (el saludo al abrir una sesión o crear un perfil, cada turno y cada `finalizar`) pasa antes
+por dos límites por usuario: como mucho `IA_CONCURRENCIA_POR_USUARIO` a la vez (`429 ia_ocupada`) y
+`IA_LLAMADAS_DIARIAS` al día UTC (`429 cuota_ia_agotada`, con `Retry-After`). En un turno se comprueban antes de
+guardar el mensaje (la respuesta es JSON, no SSE); al abrir, la sesión no llega a crearse; al finalizar, la sesión
+no cambia de estado. En `POST /api/perfiles`, el perfil sí queda creado y la evaluación se abre después. En cada
+turno, la IA recibe el saludo del tutor y como mucho los últimos `IA_MENSAJES_CONTEXTO` mensajes. Si el cliente
+se desconecta mientras se abre o se finaliza una sesión, también se cancela la llamada a la IA.
 
 Cabeceras de la respuesta: `Content-Type: text/event-stream; charset=utf-8`, `X-Accel-Buffering: no` y
 `Cache-Control: no-cache, no-transform` (sin `no-transform`, la compresión del servidor de Next.js puede retener los trozos y la respuesta

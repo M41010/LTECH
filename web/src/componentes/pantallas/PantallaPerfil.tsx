@@ -115,9 +115,12 @@ function Historial({ perfilId }: { perfilId: string }) {
             <>
               <span className="block">
                 Se borrará la {NOMBRES_TIPO_SESION[aBorrar.tipo].toLowerCase()} del {fechaLarga(aBorrar.iniciadaEn)}: la
-                conversación y su análisis. No se puede deshacer.
+                conversación, su análisis o su evaluación. No se puede deshacer.
               </span>
-              <span className="mt-2 block">Los errores y el vocabulario que ya se registraron se quedan como están.</span>
+              <span className="mt-2 block">
+                También se borran los ejemplos de errores que salieron de ella y las tarjetas nuevas que aún no has
+                repasado. Si era una evaluación, tus niveles vuelven a los de la anterior.
+              </span>
             </>
           )
         }

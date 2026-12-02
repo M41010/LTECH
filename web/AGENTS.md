@@ -31,6 +31,9 @@ npm run lint
 - `src/app/(cuenta)/`: `/entrar` y `/registro`, sin sesión. `src/app/(app)/`: el resto, con `MarcoApp`.
 - Cada `page.tsx` es de servidor (título con `metadata`, `await params`) y pinta una pantalla de cliente
   que recibe el id por props. No hay `proxy`: la sesión la decide la API.
+- `ip-real.cjs` (raíz de `web/`) se carga con `node --require` antes que Next: borra las cabeceras de IP que
+  mande el cliente y pone `X-Forwarded-For` con la IP del socket, que la API usa para el límite de intentos (ADR
+  0010). Con `npm run dev` fuera de Docker no se carga (solo afecta a peticiones locales).
 - Datos solo con TanStack Query y los hooks de `src/cliente/consultas.ts` (claves en `claves`). Todo lo de
   un perfil cuelga de `["perfil", id]`: tras crear, terminar o borrar sesiones se invalida con
   `invalidarPerfil`.
