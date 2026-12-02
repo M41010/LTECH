@@ -5,6 +5,7 @@
 import type { AddressInfo } from "node:net";
 import { crearApp, type OpcionesApp } from "../app.js";
 import { crearPool, type Pool } from "../db.js";
+import { crearProveedorFalso } from "../ia/falso.js";
 
 export const URL_BD_PRUEBAS = process.env.TEST_DATABASE_URL;
 /** Para `describe(..., { skip })`: las pruebas con base de datos solo corren si hay una. */
@@ -25,17 +26,18 @@ export async function vaciarBaseDatos(pool: Pool): Promise<void> {
 export type Servidor = {
   url: string;
   /** fetch a la API con el Origin permitido y JSON. */
-  pedir: (ruta: string, opciones?: { metodo?: string; cuerpo?: unknown; cookie?: string; origen?: string | null }) => Promise<Response>;
+  pedir: (ruta: string, opciones?: { metodo?: string; cuerpo?: unknown; cookie?: string; origen?: string | null; señal?: AbortSignal }) => Promise<Response>;
   cerrar: () => Promise<void>;
 };
 
-export async function levantar(opciones: OpcionesApp): Promise<Servidor> {
-  const servidor = crearApp(opciones).listen(0);
+/** Sin `ia`, el proveedor falso (sin red). */
+export async function levantar(opciones: Omit<OpcionesApp, "ia"> & Partial<Pick<OpcionesApp, "ia">>): Promise<Servidor> {
+  const servidor = crearApp({ ...opciones, ia: opciones.ia ?? crearProveedorFalso() }).listen(0);
   await new Promise<void>((resolve) => servidor.once("listening", resolve));
   const url = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
   return {
     url,
-    pedir: (ruta, { metodo = "GET", cuerpo, cookie, origen = ORIGEN } = {}) => {
+    pedir: (ruta, { metodo = "GET", cuerpo, cookie, origen = ORIGEN, señal } = {}) => {
       const cabeceras: Record<string, string> = {};
       if (cuerpo !== undefined) cabeceras["content-type"] = "application/json";
       if (cookie) cabeceras.cookie = cookie;
@@ -43,6 +45,7 @@ export async function levantar(opciones: OpcionesApp): Promise<Servidor> {
       return fetch(`${url}${ruta}`, {
         method: metodo,
         headers: cabeceras,
+        signal: señal,
         body: cuerpo === undefined ? undefined : typeof cuerpo === "string" ? cuerpo : JSON.stringify(cuerpo),
       });
     },

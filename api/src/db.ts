@@ -219,6 +219,16 @@ export const MIGRATIONS: readonly Migracion[] = [
       );
     `,
   },
+  {
+    id: "002_prompt_sistema_de_la_sesion",
+    sql: `
+      -- System prompt con el que se abrió la sesión, cifrado (ADR 0003: lleva ejemplos de lo que dijo el alumno).
+      -- Se arma una vez al empezar y se reutiliza en cada turno: no cambia aunque cambien los errores o las
+      -- tarjetas, y la caché de prompts del proveedor lo aprovecha.
+      ALTER TABLE sesiones ADD COLUMN prompt_sistema text;
+      CREATE INDEX sesiones_perfil_en_curso ON sesiones (perfil_id) WHERE estado = 'en_curso';
+    `,
+  },
 ];
 
 /**

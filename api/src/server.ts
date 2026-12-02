@@ -8,6 +8,8 @@ import { iniciarCifrado } from "./cifrado.js";
 import { cargarConfig } from "./config.js";
 import { cargarListaContrasenas } from "./contrasenas.js";
 import { crearPool, migrar } from "./db.js";
+import { crearProveedorIA, describirIA } from "./ia/index.js";
+import { cargarPromptsActivos } from "./ia/prompts.js";
 import { cargarSemillas, leerSemillas } from "./semillas.js";
 
 const MS_ENTRE_PURGAS = 60 * 60 * 1000;
@@ -19,6 +21,9 @@ async function arrancar(): Promise<void> {
   cargarListaContrasenas();
   // Las semillas se validan antes de tocar la base de datos.
   const semillas = leerSemillas();
+  // Los prompts también: si falta uno o tiene una variable mal escrita, no se arranca.
+  cargarPromptsActivos();
+  const ia = crearProveedorIA(config.ia);
 
   const pool = crearPool(config.urlBaseDatos);
   const aplicadas = await migrar(pool);
@@ -36,7 +41,10 @@ async function arrancar(): Promise<void> {
     registroAbierto: config.registroAbierto,
     cookieSegura: config.cookieSegura,
     proxyDeConfianza: config.proxyDeConfianza,
+    ia,
+    erroresSesionesParaSuperar: config.erroresSesionesParaSuperar,
   });
+  console.log(`Proveedor de IA: ${describirIA(config.ia)}`);
   const servidor = mantenerConexiones(
     app.listen(config.puerto, () => console.log(`API de LTECH escuchando en el puerto ${config.puerto}`)),
   );
