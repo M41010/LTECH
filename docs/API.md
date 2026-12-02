@@ -103,9 +103,9 @@ las generales (válidas para cualquier idioma) y después las propias del idioma
 
 | Método y ruta | Cuerpo | Respuesta |
 |---|---|---|
-| `GET /api/perfiles` | — | `200 { perfiles: Perfil[] }` |
+| `GET /api/perfiles?zona=` | — | `200 { perfiles: PerfilConRacha[] }`: cada perfil con su `racha` (ver «Progreso»). `zona`: zona horaria IANA del usuario (por defecto `Europe/Dublin`); `400 datos_invalidos` (campo `zona`) si no es válida. |
 | `POST /api/perfiles` | `{ idioma, modo? }` (`modo` por defecto, el del idioma) | `201 { perfil, sesion, mensajes: Mensaje[] }`: crea el perfil (con la primera unidad del currículo en curso) y abre la **evaluación inicial** (sesión `evaluacion`, ya con el primer mensaje del tutor en `mensajes`). `400` si el idioma no existe o no está activo; `409 perfil_existente` si ya hay uno de ese idioma. Si la IA falla al saludar (`502`), el perfil queda creado y la evaluación se abre después con `POST /api/sesiones`. |
-| `GET /api/perfiles/:id` | — | `200 { perfil, erroresFrecuentes: ErrorRegistrado[] (máx. 5 activos), vocabularioPendiente: number, ultimaSesion: Sesion \| null, sesionEnCurso: Sesion \| null }`. `vocabularioPendiente`: tarjetas que vencen ya (`vence <= ahora`, el mismo criterio que `…/tarjetas/pendientes`); `ultimaSesion`: la más reciente que no está en curso. |
+| `GET /api/perfiles/:id?zona=` | — | `200 { perfil, erroresFrecuentes: ErrorRegistrado[] (máx. 5 activos), vocabularioPendiente: number, ultimaSesion: Sesion \| null, sesionEnCurso: Sesion \| null, racha: Racha }`. `racha` y `zona`, como en la lista. `vocabularioPendiente`: tarjetas que vencen ya (`vence <= ahora`, el mismo criterio que `…/tarjetas/pendientes`); `ultimaSesion`: la más reciente que no está en curso. |
 | `GET /api/perfiles/:id/curriculo` | — | `200 { unidadActualId: string \| null, unidades: UnidadCurriculo[] }`: todas las unidades del idioma, en el orden del currículo (por nivel y luego por `orden`), con su estado para el perfil (sin progreso guardado, `pendiente`) y sus objetivos. |
 | `PUT /api/perfiles/:id/unidad-actual` | `{ unidadId }` | `200 { perfil }`: elige a mano la unidad actual (ver «Currículo»). `400 datos_invalidos` (campo `unidadId`) si no es un UUID o no es una unidad del idioma del perfil. |
 | `GET /api/perfiles/:id/sesiones` | — | `200 { sesiones: Sesion[] }` (las más recientes primero, máx. 50) |
@@ -114,7 +114,58 @@ las generales (válidas para cualquier idioma) y después las propias del idioma
 | `GET /api/perfiles/:id/tarjetas/pendientes?limite=20` | — | `200 { tarjetas: TarjetaVocabulario[], total: number }`: las que vencen ya, las más atrasadas primero (`vence`, luego `id`), como mucho `limite` (1–100, por defecto 20); `total` cuenta todas las pendientes. |
 | `GET /api/perfiles/:id/tarjetas?busqueda=&pagina=1&porPagina=50` | — | `200 { tarjetas: TarjetaVocabulario[], total, pagina, porPagina }`: todas las del perfil por orden alfabético de `expresion`. `busqueda` (hasta 200 caracteres) filtra por `expresion` o `traduccion`, sin distinguir mayúsculas y con `%` y `_` como texto normal. `pagina` desde 1; `porPagina` 1–100 (por defecto 50); `total` cuenta todas las que encajan. |
 
+| `GET /api/perfiles/:id/progreso?zona=&desde=` | — | `200 Progreso`: el panel de progreso (ver «Progreso»). `desde` (`AAAA-MM-DD`, opcional) limita las series del periodo; `400 datos_invalidos` (campos `zona` o `desde`) si no son válidos. |
+
 `Perfil.evaluacionPendiente` es `true` mientras el perfil no tenga ninguna evaluación terminada.
+
+### Progreso
+
+Tipos en `web/src/lib/progreso.ts` (`@nucleo/progreso`). Todo se calcula en SQL con columnas en claro: nada cifrado.
+
+- **Días** de calendario en la zona `zona` (IANA, como `Europe/Madrid`; solo nombres, no desplazamientos como
+  `+01:00`), con formato `AAAA-MM-DD`. Una sesión cuenta en el día en que **empezó**, en esa zona.
+- Solo cuentan las sesiones **analizadas** (`estado: "analizada"`): ni las en curso, ni las que esperan o fallaron
+  el análisis. Las evaluaciones también son sesiones.
+- **Racha**: días seguidos con al menos una sesión analizada. `actual` cuenta hasta hoy o, si hoy aún no hay
+  sesión, hasta ayer (la racha sigue viva hasta que acaba el día); si el último día con sesión es anterior, `0`.
+
+```ts
+interface Racha { actual: number; maxima: number; hoy: boolean /* hoy ya hay sesión */; ultimoDia: string | null }
+interface PerfilConRacha extends Perfil { racha: Racha }
+interface Progreso {
+  zona: string; hoy: string; desde: string | null;
+  actividad: {
+    racha: Racha; totalSesiones: number; totalMinutos: number;              // de siempre
+    dias: { dia: string; sesiones: number; minutos: number }[];             // últimos 90 días, hoy incluido, también sin sesiones
+  };
+  niveles: { fecha: string; tipo: TipoEvaluacion; niveles: Niveles; global: NivelMcer | null }[]; // por fecha
+  errores: {
+    activos: number; superados: number;                                     // ahora
+    semanas: { semana: string /* lunes */; activos: number; superados: number }[];
+    categorias: { categoria: string; apariciones: number; errores: number }[];                 // máx. 6
+    superadosRecientes: { id: string; clavePatron: string; categoria: string; vecesVisto: number; superadoEn: string }[]; // máx. 5
+  };
+  vocabulario: {
+    total: number; porEstado: Record<EstadoTarjeta, number>;                // ahora
+    repasos: number; aciertos: number; tasaAcierto: number | null;          // del periodo; acierto = nota ≥ 3
+    repasosPorDia: { dia: string; repasos: number; aciertos: number }[];    // últimos 90 días
+  };
+}
+```
+
+Qué depende de `desde` (el periodo; sin él, todo el historial):
+
+- `niveles`: las evaluaciones del periodo **y la última anterior**, si la hay (el nivel del que se partía).
+- `errores.semanas`: una por semana (lunes a domingo, en la zona) desde la de `desde` o la de la creación del perfil,
+  la posterior, hasta la actual. Cada una cuenta los errores activos y superados al terminar la semana (la actual,
+  ahora). Se calcula con el estado de hoy de cada error (`primera_vez`, `superado_en`): un error que se superó y luego
+  volvió cuenta como activo desde su primera vez.
+- `errores.categorias` (por apariciones en el periodo), `errores.superadosRecientes` (superados en el periodo) y los
+  repasos de `vocabulario` (`repasos`, `aciertos`, `tasaAcierto`).
+
+No dependen del periodo: la racha, los totales de sesiones y minutos, los 90 días de `actividad.dias` y
+`vocabulario.repasosPorDia`, y los recuentos de ahora (`errores.activos`/`superados`, tarjetas por estado). Los
+repasos de una tarjeta borrada se borran con ella.
 
 ### Currículo
 

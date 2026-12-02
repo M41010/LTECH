@@ -71,6 +71,12 @@ Decisiones: [docs/decisiones/](docs/decisiones/) · Seguridad y privacidad: [SEC
      unidad. En inglés, las unidades eligen el registro que se practica.
 2. Voz (faster-whisper + Piper) y app móvil (Expo) con la sesión diaria y recordatorio.
 3. Currículo completo de italiano, francés y alemán y panel de progreso.
+   - **Panel de progreso (hecho)**: racha de días (actual y máxima, contada en tu zona horaria), mapa de actividad
+     de 90 días, nivel por destreza en el tiempo (escalón A1–C2), errores activos y superados por semana, categorías
+     más frecuentes y tarjetas por estado de FSRS con la tasa de acierto. Gráficos en SVG propio (sin librerías de
+     gráficos), paleta comprobada para daltonismo en modo claro y oscuro, tooltips que también funcionan con el
+     teclado y una tabla con los datos de cada gráfico. Todas las cifras salen de SQL sobre columnas en claro: no se
+     descifra nada para contar.
 4. Reevaluación mensual y preparación para varios usuarios.
 
 ## Licencia

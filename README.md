@@ -107,8 +107,13 @@ The codebase, commits and docs are in Spanish (the author's working language); t
      by guided practice; the analysis decides whether the unit's objectives were met and moves you to the next
      unit. In English, curriculum units pick the register to practise.
 2. Voice (faster-whisper + Piper) and the Expo mobile app with daily reminder.
-3. Full IT/FR/DE curriculum, progress dashboard (level over time, overcome vs active mistakes,
-   streak).
+3. Full IT/FR/DE curriculum and progress dashboard.
+   - **Progress dashboard (done)** — day streak (current and best, counted in your own time zone), a 90-day
+     activity calendar, level per skill over time on a CEFR A1–C2 step axis, active vs overcome mistakes per week,
+     the most frequent mistake categories, and flashcards by FSRS state with the review success rate. Hand-made SVG
+     charts (no charting library), colour-blind-checked palette for light and dark mode, tooltips that also work
+     with the keyboard, and a data table behind every chart. Every number comes from plain SQL over unencrypted
+     columns: nothing is decrypted to count.
 4. Monthly reassessment and multi-user readiness.
 
 ## License

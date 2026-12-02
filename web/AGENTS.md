@@ -42,7 +42,10 @@ npm run lint
   valida con `volverSeguro` (solo rutas internas).
 - La lógica sin React va aparte y con pruebas: `cliente/chat.ts` (reducer del chat), `cliente/repaso.ts`
   (reducer del repaso, atajos e intervalos), `cliente/reglas.ts`,
-  `cliente/navegacion.ts`, `cliente/formularios.ts`, `lib/enfasis.ts`, `lib/markdown.ts`.
+  `cliente/navegacion.ts`, `cliente/formularios.ts`, `cliente/progreso.ts` (calendario, escalas, ejes y textos del
+  panel de progreso), `lib/enfasis.ts`, `lib/markdown.ts`.
+- La zona horaria del navegador va en `?zona=` de la lista de perfiles, el detalle y el progreso; `simularApi` la
+  quita de la clave en las pruebas (cambia según la máquina).
 
 ## Interfaz
 
@@ -53,6 +56,8 @@ npm run lint
 - Texto del tutor siempre con `<Enfasis>` (una línea) o `<TextoRico>` (mensajes: encabezados, listas y plegables de
   `lib/markdown.ts`): nada de `dangerouslySetInnerHTML`.
 - Cada consulta pinta sus tres estados: `Cargando` + `Hueco`, `ErrorCarga` (con reintentar) y `Vacio`.
+- Gráficos en SVG propio (`componentes/progreso/`), sin librerías: colores de `--serie-*` y `--calor-*`
+  (validados en claro y oscuro), tooltip también con el teclado y una tabla o resumen con los mismos datos.
 - Pruebas de componentes en `*.test.tsx` con `// @vitest-environment jsdom` y `vi.mock` de
   `next/navigation` y `next/link`.
 

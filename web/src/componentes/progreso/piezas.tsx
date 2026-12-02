@@ -215,14 +215,14 @@ export function ListaBarras({
       {filas.map((f) => (
         <li key={f.clave} className="grid grid-cols-1 gap-1 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] sm:items-center sm:gap-4">
           <span className="truncate text-sm">{f.nombre}</span>
-          <span className="flex items-center gap-2">
-            {f.valor > 0 && (
-              <span
-                aria-hidden
-                className="h-3 shrink-0 rounded-r-[4px] bg-serie-1"
-                style={{ width: `calc((100% - 7rem) * ${f.valor / maximo})` }}
-              />
-            )}
+          {/*
+           * La barra en su pista y la cifra en una columna de ancho fijo: todas las pistas miden lo mismo (las barras
+           * se comparan) y la cifra nunca se sale de la tarjeta.
+           */}
+          <span className="grid grid-cols-[minmax(2rem,1fr)_10rem] items-center gap-2">
+            <span aria-hidden className="block">
+              {f.valor > 0 && <span className="block h-3 rounded-r-[4px] bg-serie-1" style={{ width: `${(f.valor / maximo) * 100}%` }} />}
+            </span>
             <span className="text-sm whitespace-nowrap text-tinta-suave tabular-nums">{f.texto}</span>
           </span>
         </li>
