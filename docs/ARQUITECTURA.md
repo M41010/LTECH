@@ -8,7 +8,7 @@ navegador ──► web (Next.js, :3000; publicado en 127.0.0.1:3300) ──/api
                                                               ├──► Anthropic (Claude)  si IA_PROVEEDOR=anthropic
                                                               ├──► ollama (:11434)     si IA_PROVEEDOR=ollama
                                                               └──► voz (:8000, red interna; perfil voz)
-movil (Expo, fase 2) ──────────────────────────────────────► api
+movil (Expo) ──Authorization: Bearer──► web (/api/*) ──────────► api
 ```
 
 | Carpeta | Qué es | Pruebas |
@@ -16,13 +16,13 @@ movil (Expo, fase 2) ───────────────────�
 | `api/` | Express 5 + `pg`, TypeScript ESM (resolución `bundler`: la ejecuta tsx y la empaqueta esbuild). Migraciones, autenticación, IA, sesiones, análisis. | `tsx --test` |
 | `web/` | Next.js 16 + React 19 + Tailwind 4 + TanStack Query. | Vitest |
 | `web/src/lib/` | **Núcleo**: tipos, MCER, FSRS, currículo. Sin DOM, Node ni red (`tsconfig.nucleo.json`). | Vitest |
-| `movil/` | Expo (fase 2). Importa el núcleo como `@nucleo/…`. | — |
+| `movil/` | Expo SDK 58 + Expo Router. Importa el núcleo como `@nucleo/…` (`metro.config.js`). | Vitest (lógica pura) |
 | `voz/` | Python 3.12 + uv, faster-whisper y Piper (fase 2). Solo lo llama la API. | pytest |
 | `scripts/` | `ci.mjs` (lint, tipos y pruebas de todo, también `voz/` con uv) y `db/permisos.sql`. | — |
 
 ## El núcleo compartido
 
-`web/src/lib/` contiene lógica pura que usan la web, la API y (en la fase 2) la app:
+`web/src/lib/` contiene lógica pura que usan la web, la API y la app:
 
 | Archivo | Contenido |
 |---|---|
@@ -43,7 +43,8 @@ Reglas: sin dependencias de npm, sin DOM, sin Node, sin red. `npm run nucleo` en
   producción lo empaqueta con esbuild. Por eso la imagen de la API se construye con la raíz del repositorio como
   contexto ([ADR 0002](decisiones/0002-nucleo-compartido-con-la-api.md)). `npm run tipos` en `api/` genera las
   declaraciones del núcleo con su propio tsconfig y comprueba la API contra ellas.
-- La app lo importará con `@nucleo/…` vía `metro.config.js`.
+- La app lo importa con `@nucleo/…`: `metro.config.js` resuelve el alias a `../web/src/lib`, y el `tsconfig` y Vitest
+  tienen el mismo.
 
 ## Una sesión con el tutor
 
@@ -139,6 +140,25 @@ con pruebas.
   El texto nunca va del color de la serie: las leyendas y los tooltips llevan una marca de color al lado.
 - **Periodo**: un selector (3 meses, 6 meses, 1 año, todo) manda `desde` y cambia el nivel, los errores y la tasa de
   acierto; mientras llega lo nuevo, lo anterior se queda atenuado (`keepPreviousData`).
+
+## La app móvil
+
+`movil/` (Expo SDK 58, Expo Router, rutas en `src/app/`) habla con la misma API a través de la web (que reenvía
+`/api/*`), con la dirección de `EXPO_PUBLIC_API_URL` o la que se escriba en la pantalla «Servidor».
+
+- **Sesión** ([ADR 0014](decisiones/0014-sesiones-de-la-app.md)): `POST /api/auth/entrar` con `cliente: "movil"` devuelve el
+  token en el cuerpo; la app lo guarda en `expo-secure-store` (Keychain/Keystore, solo en ese dispositivo) y lo manda
+  como `Authorization: Bearer`, nunca con cookies (`credentials: "omit"`). La API guarda el tipo de sesión (`web` o
+  `movil`) y cada token solo vale por su vía; sin cookies, no comprueba el `Origin`.
+- **Streaming del tutor**: `expo/fetch` da el cuerpo como `ReadableStream` y `src/logica/sse.ts` lo lee con un analizador
+  SSE incremental. Si el `fetch` no da el cuerpo en streaming, se lee entero al final (misma lógica; la respuesta
+  aparece de golpe).
+- **Recordatorio diario**: una notificación **local** de `expo-notifications` (disparador diario a la hora elegida, por
+  defecto 19:00). El permiso se pide después de explicar para qué. El texto lleva la tarea para mañana de la última
+  sesión si es de ayer o de hoy; se reprograma al terminar una sesión y al abrir el inicio. Sin push: nada sale del
+  teléfono.
+- **Lógica sin React** en `src/logica/` (cliente HTTP con `fetch` inyectado, SSE, reducers del chat y del repaso,
+  recordatorio, dirección del servidor, textos del inicio), probada con Vitest. Las pantallas solo la usan.
 
 ## IA
 

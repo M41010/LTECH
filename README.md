@@ -39,8 +39,9 @@ browser ──► web (Next.js 16) ──/api/* rewrite──► api (Express 5)
 |---|---|
 | `api/` | Express 5 + `pg`, TypeScript ESM. Migrations applied on boot, auth, encryption, AI provider abstraction, sessions, analysis. Tests with `tsx --test`. |
 | `web/` | Next.js 16 + React 19 + Tailwind 4 + TanStack Query. Tests with Vitest. |
-| `web/src/lib/` | **Shared core** — contract types, CEFR helpers, FSRS-6, curriculum helpers. No DOM, no Node, no network, no dependencies; used by the web, the API and (phase 2) the mobile app. |
-| `movil/`, `voz/` | Expo app and Python voice service (phase 2). |
+| `web/src/lib/` | **Shared core** — contract types, CEFR helpers, FSRS-6, curriculum helpers. No DOM, no Node, no network, no dependencies; used by the web, the API and the mobile app. |
+| `movil/` | Expo SDK 58 + Expo Router app: today's session, streamed tutor chat, flashcard reviews and a daily local reminder. Bearer-token sessions kept in the OS keystore. Logic tested with Vitest. |
+| `voz/` | Python voice service (phase 2). |
 
 - **Pluggable AI provider** (`api/src/ia/`): Claude (default `claude-opus-5-5`, structured outputs, prompt
   caching, server-side refusal fallbacks), Ollama for a free local model, and a deterministic fake provider for
@@ -107,6 +108,12 @@ The codebase, commits and docs are in Spanish (the author's working language); t
      by guided practice; the analysis decides whether the unit's objectives were met and moves you to the next
      unit. In English, curriculum units pick the register to practise.
 2. Voice (faster-whisper + Piper) and the Expo mobile app with daily reminder.
+   - **Mobile app (done)** — Expo SDK 58 app (`movil/`): home with each language's level, streak, "today's
+     session" and due reviews; the text session with the tutor streamed over SSE (`expo/fetch`), resend after a
+     failure, end-of-session summary; big-button FSRS reviews; and a daily **local** notification at the time you
+     choose, using yesterday's homework as its text. Sessions use a bearer token kept in the Keychain/Keystore,
+     typed per client and exempt from the `Origin` check only when no cookie is present (no ambient credentials, no
+     CSRF) — see ADR 0014.
 3. Full IT/FR/DE curriculum and progress dashboard.
    - **Progress dashboard (done)** — day streak (current and best, counted in your own time zone), a 90-day
      activity calendar, level per skill over time on a CEFR A1–C2 step axis, active vs overcome mistakes per week,
