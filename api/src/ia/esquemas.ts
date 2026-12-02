@@ -1,0 +1,91 @@
+/**
+ * Esquemas zod de las salidas estructuradas de la IA (`docs/API.md`): el análisis de una conversación y el
+ * resultado de una evaluación. Se pasan al proveedor como JSON Schema (`esquemaJson`) para que el modelo
+ * responda con esa forma, y su respuesta se valida siempre con zod, venga de donde venga.
+ */
+import { GRAVEDADES_ERROR, NIVELES_MCER, type Analisis, type Niveles } from "@nucleo/tipos";
+import { z } from "zod";
+
+const texto = (max: number) => z.string().trim().min(1).max(max);
+
+export const esquemaErrorDetectado = z.object({
+  clavePatron: texto(120),
+  categoria: texto(60),
+  dicho: texto(1000),
+  correccion: texto(1000),
+  explicacion: texto(1000),
+  gravedad: z.enum(GRAVEDADES_ERROR),
+  nuevo: z.boolean(),
+});
+
+export const esquemaExpresionNueva = z.object({
+  expresion: texto(200),
+  traduccion: texto(300),
+  ejemplo: texto(500),
+});
+
+/**
+ * Lo que devuelve el modelo al analizar una conversación. `erroresSuperados` no lo decide el modelo: lo
+ * calcula `registrarErrores` y se añade después para formar el `Analisis` del contrato.
+ */
+export const esquemaSalidaAnalisis = z.object({
+  resumen: texto(2000),
+  tareaManana: texto(1000),
+  puntosFuertes: z.array(texto(500)).max(5),
+  errores: z.array(esquemaErrorDetectado).max(30),
+  expresionesNuevas: z.array(esquemaExpresionNueva).max(8),
+});
+export type SalidaAnalisis = z.infer<typeof esquemaSalidaAnalisis>;
+
+/** El `Analisis` completo tal como se guarda (cifrado) y se devuelve. */
+export const esquemaAnalisis = esquemaSalidaAnalisis.extend({ erroresSuperados: z.array(z.string()) });
+
+const nivel = z.enum(NIVELES_MCER);
+
+/** Resultado de una evaluación por escrito: las destrezas orales no se pueden medir y van siempre a null. */
+export const esquemaResultadoEvaluacion = z.object({
+  niveles: z.object({
+    comprension_oral: z.null(),
+    expresion_oral: z.null(),
+    lectura: nivel,
+    escritura: nivel,
+    gramatica: nivel,
+    vocabulario: nivel,
+  }),
+  justificacion: texto(4000),
+});
+export type ResultadoEvaluacion = z.infer<typeof esquemaResultadoEvaluacion>;
+
+// Comprobación en tiempo de compilación: los esquemas dan los tipos del contrato (núcleo).
+type Igual<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+const _analisisCoincide: Igual<z.infer<typeof esquemaAnalisis>, Analisis> = true;
+const _nivelesEncajan: ResultadoEvaluacion["niveles"] extends Niveles ? true : false = true;
+void _analisisCoincide;
+void _nivelesEncajan;
+
+/** Palabras clave de JSON Schema que la salida estructurada de Anthropic no admite (se validan con zod). */
+const NO_ADMITIDAS = new Set(["minLength", "maxLength", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "maxItems", "pattern", "$schema"]);
+
+function limpiar(nodo: unknown): unknown {
+  if (Array.isArray(nodo)) return nodo.map(limpiar);
+  if (!nodo || typeof nodo !== "object") return nodo;
+  const limpio: Record<string, unknown> = {};
+  for (const [clave, valor] of Object.entries(nodo)) {
+    if (NO_ADMITIDAS.has(clave)) continue;
+    // minItems solo se admite con 0 o 1.
+    if (clave === "minItems" && typeof valor === "number" && valor > 1) continue;
+    limpio[clave] = limpiar(valor);
+  }
+  // Todo objeto debe cerrar sus propiedades.
+  if (limpio.type === "object") limpio.additionalProperties = false;
+  return limpio;
+}
+
+/**
+ * JSON Schema de un esquema zod, listo para `output_config.format` (Anthropic) o `format` (Ollama): sin las
+ * restricciones que no se admiten (longitudes, máximos…) y con `additionalProperties: false` en cada objeto.
+ * Lo quitado se sigue comprobando al validar con zod.
+ */
+export function esquemaJson(esquema: z.ZodType): Record<string, unknown> {
+  return limpiar(z.toJSONSchema(esquema, { target: "draft-7" })) as Record<string, unknown>;
+}

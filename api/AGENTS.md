@@ -1,12 +1,13 @@
 # api/
 
-Express 5 + PostgreSQL (`pg`), TypeScript, ESM (`"module": "NodeNext"`: los imports relativos llevan `.js`).
+Express 5 + PostgreSQL (`pg`), TypeScript, ESM. Resolución `bundler` (la ejecuta tsx y la empaqueta esbuild;
+ADR 0002), pero los imports relativos siguen llevando `.js`.
 
 ```powershell
 npm ci
-npm run dev        # tsx watch src/server.ts (necesita DATABASE_URL y CLAVE_CIFRADO)
+npm run dev        # tsx watch src/server.ts (necesita DATABASE_URL y CLAVE_CIFRADO; IA_PROVEEDOR=falso sin clave)
 npm test           # tsx --test; las pruebas con base de datos solo si TEST_DATABASE_URL está definida
-npm run tipos      # tsc --noEmit
+npm run tipos      # declaraciones del núcleo en .nucleo-tipos/ + tsc -p tsconfig.tipos.json
 npm run lint
 npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/…)
 ```
@@ -19,10 +20,13 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
   una transacción y apuntadas en `migraciones`. **Nunca se modifica una migración fusionada.**
 - `src/rutas/`: un router por recurso (`auth`, `idiomas`, `perfiles`, `sesiones`). Validación de cuerpo y
   parámetros con zod; errores con la forma de `docs/API.md`.
-- `src/dominio/`: lógica pura y probada sin base de datos (contexto del tutor, `registrarErrores`, normalización
-  de claves de error).
-- `src/ia/`: `proveedor.ts` (interfaz), `anthropic.ts`, `ollama.ts`, `falso.ts`, `esquemas.ts` (zod de las salidas
-  estructuradas) y `prompts/<uso>/vN.md`. Ver ADR 0001.
+- `src/servicios/`: consultas y orquestación de `perfiles` y `sesiones` (abrir, turnos, finalizar). Las llamadas
+  a la IA nunca van dentro de una transacción.
+- `src/dominio/`: lógica pura y probada sin base de datos (`contexto.ts`: variables de los prompts y
+  transcripción; `errores.ts`: `registrarErrores`, normalización de claves de error).
+- `src/ia/`: `proveedor.ts` (interfaz y errores), `anthropic.ts`, `ollama.ts`, `falso.ts`, `index.ts` (elige por
+  `IA_PROVEEDOR`), `esquemas.ts` (zod de las salidas estructuradas y su JSON Schema), `prompts.ts` (cargador) y
+  `prompts/<uso>/vN.md`. Ver ADR 0001. La versión activa de cada prompt está en `PROMPTS` (`prompts.ts`).
 - `src/cifrado.ts`: AES-256-GCM de las transcripciones (ADR 0003). `cifrar()`/`descifrar()` usan la clave que
   `server.ts` fija al arrancar.
 - `src/config.ts`: variables de entorno validadas con zod. `src/errores.ts`: `ErrorApi` y `validar()`.
@@ -31,8 +35,8 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
   `Origin` (ADR 0004). `src/contrasenas.ts`: política de contraseñas nuevas con la lista de `datos/`.
 - `src/semillas.ts` carga `datos/idiomas/<codigo>.json` (idiomas, categorías de error y currículo) y
   `datos/categorias-generales.json` (ADR 0007). Ver `datos/LEEME.md`.
-- Pruebas junto al código (`*.test.ts`). Las de integración (`integracion.test.ts`, utilidades en
-  `src/pruebas/`) vacían el esquema de `TEST_DATABASE_URL`: nunca la apuntes a una base con datos.
+- Pruebas junto al código (`*.test.ts`). Las de integración (`integracion.test.ts`, `integracion-tutor.test.ts`,
+  utilidades en `src/pruebas/`) vacían el esquema de `TEST_DATABASE_URL`: nunca la apuntes a una base con datos.
 - El núcleo compartido (`../web/src/lib`) se importa como `@nucleo/…` (ADR 0002).
 
 ## Reglas

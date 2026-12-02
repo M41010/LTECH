@@ -10,7 +10,10 @@ import type { Pool } from "./db.js";
 import { camposDeZod, cuerpoError, ErrorApi } from "./errores.js";
 import { registrarErrorInterno, registrarPeticion } from "./registro.js";
 import { crearRutasAuth } from "./rutas/auth.js";
+import type { ProveedorIA } from "./ia/proveedor.js";
 import { crearRutasIdiomas } from "./rutas/idiomas.js";
+import { crearRutasPerfiles } from "./rutas/perfiles.js";
+import { crearRutasSesiones } from "./rutas/sesiones.js";
 
 // Mensajes de validación de zod en español para lo que no tenga uno propio.
 z.config(z.locales.es());
@@ -23,6 +26,10 @@ export type OpcionesApp = {
   /** Si delante hay un proxy que escribe X-Forwarded-For con la IP real (PROXY_DE_CONFIANZA=1). */
   proxyDeConfianza?: boolean;
   limitador?: LimitadorIntentos;
+  /** Proveedor de IA del tutor (ADR 0001). */
+  ia: ProveedorIA;
+  /** Sesiones analizadas seguidas sin aparecer para dar un error por superado (ADR 0005). */
+  erroresSesionesParaSuperar?: number;
 };
 
 /** Ruta sin query para el registro de peticiones: la query podría llevar datos. */
@@ -35,6 +42,8 @@ export function crearApp({
   cookieSegura = false,
   proxyDeConfianza = false,
   limitador = new LimitadorIntentos(),
+  ia,
+  erroresSesionesParaSuperar = 5,
 }: OpcionesApp): Express {
   const app = express();
   app.disable("x-powered-by");
@@ -85,6 +94,9 @@ export function crearApp({
 
   app.use("/api/auth", crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura }));
   app.use("/api/idiomas", crearRutasIdiomas(pool));
+  const dependencias = { pool, ia, erroresSesionesParaSuperar };
+  app.use("/api/perfiles", crearRutasPerfiles(dependencias));
+  app.use("/api/sesiones", crearRutasSesiones(dependencias));
 
   app.use((_req, _res, next) => {
     next(new ErrorApi(404, "no_encontrado", "Esta dirección de la API no existe. Revisa la ruta y el método."));

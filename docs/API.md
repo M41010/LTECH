@@ -21,11 +21,11 @@ Siempre con esta forma, y `mensaje` en español, concreto: qué ha pasado y qué
 | 400 | `datos_invalidos` (con `campos: { [campo]: mensaje }`) |
 | 401 | `sin_sesion`, `caducada`, `inactividad`, `credenciales_invalidas` |
 | 403 | `origen_no_permitido`, `registro_cerrado` |
-| 404 | `no_encontrado` |
+| 404 | `no_encontrado` (también si el recurso es de otro usuario o el id no es un UUID) |
 | 413 | `datos_invalidos` (el cuerpo pasa de 16 KB) |
-| 409 | `correo_en_uso`, `perfil_existente`, `sesion_cerrada` |
+| 409 | `correo_en_uso`, `perfil_existente`, `sesion_cerrada`, `sesion_ocupada`, `sesion_vacia`, `limite_mensajes` |
 | 429 | `demasiados_intentos` (con cabecera `Retry-After`) |
-| 502 | `ia_no_disponible`, `ia_respuesta_invalida`, `ia_rechazo` |
+| 502 | `ia_no_disponible` (el proveedor no responde, límite de uso, clave o modelo no válidos), `ia_respuesta_invalida` (respuesta cortada o con un formato que no valida), `ia_rechazo` (el modelo se niega a responder) |
 | 500 | `error_interno` (nunca con detalles internos) |
 
 ## Tipos compartidos
@@ -89,20 +89,22 @@ las generales (válidas para cualquier idioma) y después las propias del idioma
 | Método y ruta | Cuerpo | Respuesta |
 |---|---|---|
 | `GET /api/perfiles` | — | `200 { perfiles: Perfil[] }` |
-| `POST /api/perfiles` | `{ idioma, modo? }` (`modo` por defecto, el del idioma) | `201 { perfil, sesion }`: crea el perfil y abre la **evaluación inicial** (sesión `evaluacion`, ya con el primer mensaje del tutor) |
-| `GET /api/perfiles/:id` | — | `200 { perfil, erroresFrecuentes: ErrorRegistrado[] (máx. 5 activos), vocabularioPendiente: number, ultimaSesion: Sesion \| null, sesionEnCurso: Sesion \| null }` |
+| `POST /api/perfiles` | `{ idioma, modo? }` (`modo` por defecto, el del idioma) | `201 { perfil, sesion, mensajes: Mensaje[] }`: crea el perfil (con la primera unidad del currículo en curso) y abre la **evaluación inicial** (sesión `evaluacion`, ya con el primer mensaje del tutor en `mensajes`). `400` si el idioma no existe o no está activo; `409 perfil_existente` si ya hay uno de ese idioma. Si la IA falla al saludar (`502`), el perfil queda creado y la evaluación se abre después con `POST /api/sesiones`. |
+| `GET /api/perfiles/:id` | — | `200 { perfil, erroresFrecuentes: ErrorRegistrado[] (máx. 5 activos), vocabularioPendiente: number, ultimaSesion: Sesion \| null, sesionEnCurso: Sesion \| null }`. `vocabularioPendiente`: tarjetas que ya vencen; `ultimaSesion`: la más reciente que no está en curso. |
 | `GET /api/perfiles/:id/sesiones` | — | `200 { sesiones: Sesion[] }` (las más recientes primero, máx. 50) |
-| `GET /api/perfiles/:id/errores?estado=activo\|superado` | — | `200 { errores: ErrorRegistrado[] }` (por `vecesVisto` desc.) |
-| `GET /api/perfiles/:id/evaluaciones` | — | `200 { evaluaciones: { id, tipo, niveles, justificacion, creadaEn }[] }` |
+| `GET /api/perfiles/:id/errores?estado=activo\|superado` | — | `200 { errores: ErrorRegistrado[] }` (por `vecesVisto` desc.; sin `estado`, todos) |
+| `GET /api/perfiles/:id/evaluaciones` | — | `200 { evaluaciones: Evaluacion[] }` (las más recientes primero) |
+
+`Perfil.evaluacionPendiente` es `true` mientras el perfil no tenga ninguna evaluación terminada.
 
 ## Sesiones
 
 | Método y ruta | Cuerpo | Respuesta |
 |---|---|---|
-| `POST /api/sesiones` | `{ perfilId, tipo: "conversacion" \| "evaluacion" }` | `201 { sesion, mensajes: Mensaje[] }` con el saludo del tutor. `409 sesion_cerrada` no aplica; si ya hay una en curso del mismo perfil se devuelve esa (`200`). |
-| `GET /api/sesiones/:id` | — | `200 { sesion, mensajes: Mensaje[], analisis: Analisis \| null }` |
-| `POST /api/sesiones/:id/mensajes` | `{ contenido }` (1–4000 caracteres) | **SSE** (`text/event-stream`), ver abajo |
-| `POST /api/sesiones/:id/finalizar` | — | `200 { sesion, analisis: Analisis }` (conversación) o `200 { sesion, evaluacion }` (evaluación). Tarda: la web muestra un estado de espera. |
+| `POST /api/sesiones` | `{ perfilId, tipo: "conversacion" \| "evaluacion" }` | `201 { sesion, mensajes: Mensaje[] }` con el saludo del tutor. Si ya hay una en curso del mismo perfil (de cualquier tipo) se devuelve esa (`200`). Si la IA falla al saludar, `502` y no queda ninguna sesión creada. |
+| `GET /api/sesiones/:id` | — | `200 { sesion, mensajes: Mensaje[], analisis: Analisis \| null, evaluacion: Evaluacion \| null }`: `analisis` en una conversación ya analizada; `evaluacion` en una evaluación ya finalizada; si no, `null`. |
+| `POST /api/sesiones/:id/mensajes` | `{ contenido }` (1–4000 caracteres, no solo espacios) | **SSE** (`text/event-stream`), ver abajo. Antes de empezar: `409 sesion_cerrada` si la sesión no está en curso, `409 sesion_ocupada` si el tutor aún responde al mensaje anterior, `409 limite_mensajes` si la sesión llega a 200 mensajes. |
+| `POST /api/sesiones/:id/finalizar` | — | `200 { sesion, analisis: Analisis }` (conversación) o `200 { sesion, evaluacion: Evaluacion }` (evaluación). Tarda: la web muestra un estado de espera. La sesión deja de admitir mensajes en cuanto se pide. Si la IA falla (`502`), queda en `fallida` y se puede volver a pedir: se reintenta el análisis o la evaluación sin duplicar nada (no se guarda nada hasta que la IA responde bien). Si ya estaba `analizada`, devuelve el resultado guardado (`200`, idempotente). `409 sesion_vacia` si el usuario no ha escrito nada; `409 sesion_ocupada` si el tutor está respondiendo. |
 | `DELETE /api/sesiones/:id` | — | `204` (borra la sesión, sus mensajes y su análisis; los contadores de errores no se recalculan) |
 
 ### Streaming de la respuesta del tutor (SSE)
@@ -122,10 +124,14 @@ data: {"codigo":"ia_no_disponible","mensaje":"…"}
 ```
 
 Siempre termina con `fin` o `error`. El mensaje del usuario se guarda antes de llamar a la IA; si la IA falla,
-el usuario puede reenviar.
+el usuario puede reenviar. Si reenvía **el mismo texto** y el último mensaje de la sesión es ese mensaje suyo sin
+respuesta, se reutiliza (el `mensajeUsuario` del `fin` es el ya guardado, con su `id` y `orden`) en lugar de
+guardarlo dos veces. Si escribe otra cosa, se guarda como mensaje nuevo y la IA recibe los dos como uno solo. Si el cliente se
+desconecta, la API cancela la llamada a la IA y no guarda la respuesta a medias. Cada 15 s se manda un comentario
+SSE (`: latido`) para que ningún proxy cierre la conexión.
 
-Cabeceras de la respuesta: `Content-Type: text/event-stream; charset=utf-8` y `Cache-Control: no-cache,
-no-transform` (sin `no-transform`, la compresión del servidor de Next.js puede retener los trozos y la respuesta
+Cabeceras de la respuesta: `Content-Type: text/event-stream; charset=utf-8`, `X-Accel-Buffering: no` y
+`Cache-Control: no-cache, no-transform` (sin `no-transform`, la compresión del servidor de Next.js puede retener los trozos y la respuesta
 llegaría de golpe al final). Si la petición falla antes de empezar el streaming (sesión cerrada, datos no válidos,
 sin sesión…), la respuesta es un error JSON normal con su código HTTP, no SSE.
 
@@ -145,8 +151,15 @@ interface Analisis {
 }
 ```
 
+La API ajusta lo que devuelve el modelo antes de guardarlo: `clavePatron` normalizada (minúsculas, `[a-z0-9.-]`,
+prefijo del idioma), `categoria` desconocida → `gramatica`, y `nuevo` según lo que de verdad estaba guardado. Las
+`expresionesNuevas` se convierten en tarjetas de vocabulario (sin duplicar una expresión que ya exista en el perfil).
+
 ### Evaluación (respuesta de `finalizar` en una sesión `evaluacion`)
 
 ```ts
 interface Evaluacion { id: string; tipo: "inicial" | "reevaluacion"; niveles: Niveles; justificacion: string; creadaEn: string }
 ```
+
+`tipo` es `inicial` si el perfil no tenía ninguna evaluación. Los niveles pasan al perfil (`Perfil.niveles`); las
+destrezas orales quedan en `null` hasta la fase 2 (voz).

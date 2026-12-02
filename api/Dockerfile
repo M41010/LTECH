@@ -39,6 +39,8 @@ COPY --from=build /app/api/node_modules ./node_modules
 COPY --from=build /app/api/dist ./dist
 # Idiomas, categorías y la lista de contraseñas filtradas (con su licencia): el código los busca en ../datos.
 COPY --from=build /app/api/datos ./datos
+# Prompts versionados: se leen en tiempo de ejecución, y desde dist/server.js se buscan en ../src/ia/prompts.
+COPY --from=build /app/api/src/ia/prompts ./src/ia/prompts
 USER node
 EXPOSE 4000
 CMD ["node", "--enable-source-maps", "dist/server.js"]

@@ -1,6 +1,7 @@
 # Contexto de la imagen de la API (raíz del repositorio): solo hacen falta api/ y web/src/lib/.
 **/node_modules
 **/dist
+**/.nucleo-tipos
 **/.next
 .git
 .github

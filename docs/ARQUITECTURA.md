@@ -13,7 +13,7 @@ movil (Expo, fase 2) ───────────────────�
 
 | Carpeta | Qué es | Pruebas |
 |---|---|---|
-| `api/` | Express 5 + `pg`, TypeScript ESM (NodeNext). Migraciones, autenticación, IA, sesiones, análisis. | `tsx --test` |
+| `api/` | Express 5 + `pg`, TypeScript ESM (resolución `bundler`: la ejecuta tsx y la empaqueta esbuild). Migraciones, autenticación, IA, sesiones, análisis. | `tsx --test` |
 | `web/` | Next.js 16 + React 19 + Tailwind 4 + TanStack Query. | Vitest |
 | `web/src/lib/` | **Núcleo**: tipos, MCER, FSRS, currículo. Sin DOM, Node ni red (`tsconfig.nucleo.json`). | Vitest |
 | `movil/` | Expo (fase 2). Importa el núcleo como `@nucleo/…`. | — |
@@ -39,21 +39,31 @@ Reglas: sin dependencias de npm, sin DOM, sin Node, sin red. `npm run nucleo` en
 - La web lo importa con `@/lib/…`.
 - La API lo importa con `@nucleo/…`: `tsx` lo resuelve con los `paths` de `api/tsconfig.json` y la build de
   producción lo empaqueta con esbuild. Por eso la imagen de la API se construye con la raíz del repositorio como
-  contexto ([ADR 0002](decisiones/0002-nucleo-compartido-con-la-api.md)).
+  contexto ([ADR 0002](decisiones/0002-nucleo-compartido-con-la-api.md)). `npm run tipos` en `api/` genera las
+  declaraciones del núcleo con su propio tsconfig y comprueba la API contra ellas.
 - La app lo importará con `@nucleo/…` vía `metro.config.js`.
 
 ## Una sesión con el tutor
 
 1. **Antes** (`POST /api/sesiones`): la API arma el contexto con el nivel, los 5 errores activos más vistos,
-   las tarjetas que vencen hoy y la unidad del currículo actual, y lo pasa al prompt versionado del tutor.
-2. **Durante** (`POST /api/sesiones/:id/mensajes`): turnos en streaming (SSE). El tutor no corta la fluidez por
-   fallos menores, pero corrige al momento los repetidos y los que cambian el sentido.
+   las tarjetas que vencen hoy y la unidad del currículo actual (`api/src/dominio/contexto.ts`), y lo pasa al
+   prompt versionado del tutor. Ese *system prompt* se guarda cifrado en la sesión (`sesiones.prompt_sistema`) y
+   se reutiliza en cada turno: no cambia durante la sesión y la caché de prompts lo aprovecha. El tutor saluda.
+2. **Durante** (`POST /api/sesiones/:id/mensajes`): turnos en streaming (SSE). El mensaje del usuario se guarda
+   antes de llamar a la IA; si el navegador se desconecta, se cancela la llamada. Un turno a la vez por sesión.
+   El tutor no corta la fluidez por fallos menores, pero corrige al momento los repetidos y los que cambian el
+   sentido.
 3. **Después** (`POST /api/sesiones/:id/finalizar`): una segunda llamada analiza la transcripción y devuelve JSON
-   validado con un esquema (zod). Se guarda, y `registrarErrores` (función pura) decide qué errores suben el
-   contador, cuáles son nuevos y cuáles pasan a `superado`
-   ([ADR 0005](decisiones/0005-regla-de-error-superado.md)).
+   validado con un esquema (zod). En una transacción, `registrarErrores` (función pura, `dominio/errores.ts`)
+   decide qué errores suben el contador, cuáles son nuevos y cuáles pasan a `superado`
+   ([ADR 0005](decisiones/0005-regla-de-error-superado.md)); cada aparición va a `apariciones_error` y las
+   expresiones nuevas a `tarjetas_vocabulario` (estado inicial de FSRS, `tarjetaNueva`). Si la IA falla, la
+   sesión queda `fallida` y se puede reintentar.
 4. **Evaluación**: al crear el perfil se abre una sesión `evaluacion`; al finalizarla, otra llamada estructurada
-   devuelve el nivel por destreza y se guarda en `evaluaciones`.
+   devuelve el nivel por destreza, se guarda en `evaluaciones` y pasa a los niveles del perfil.
+
+En la API, `src/rutas/` valida y responde, `src/servicios/` hace las consultas y orquesta la IA (nunca dentro de
+una transacción), y `src/dominio/` tiene la lógica pura.
 
 ## IA
 
@@ -62,10 +72,21 @@ con esquema) y tres adaptadores: `anthropic`, `ollama` y `falso` (determinista, 
 sin clave). Se elige con `IA_PROVEEDOR`. Los prompts están en `api/src/ia/prompts/<uso>/vN.md` y cada sesión
 guarda qué versión usó ([ADR 0001](decisiones/0001-proveedor-de-ia-intercambiable.md)).
 
+- **Anthropic**: SDK oficial, `IA_MODELO` (por defecto `claude-opus-5-5`), esfuerzo `low` en la conversación y
+  `high` en el análisis y la evaluación, salida estructurada con `output_config.format`, caché del *system prompt*
+  y *fallbacks* del servidor ante un rechazo (`fallbacks: "default"`).
+- **Ollama**: `/api/chat` con streaming NDJSON y `format` con el JSON Schema.
+- Toda salida estructurada se valida con zod (`ia/esquemas.ts`). Los fallos se traducen a `502 ia_no_disponible`,
+  `ia_respuesta_invalida` o `ia_rechazo`; en los registros solo queda el proveedor, el motivo y el estado HTTP.
+- Los prompts se cargan al arrancar (si falta uno o tiene una variable mal escrita, la API no arranca). La imagen
+  de producción los copia a `src/ia/prompts/`, donde los busca `dist/server.js`.
+
 ## Datos
 
 Esquema completo en `api/src/db.ts` (array `MIGRATIONS`). Los idiomas y su currículo son datos:
 `api/datos/idiomas/<codigo>.json`, cargados con un upsert al arrancar
 ([ADR 0007](decisiones/0007-idiomas-como-datos.md)). Añadir un idioma = añadir un JSON.
 
-Las transcripciones se cifran en la aplicación ([ADR 0003](decisiones/0003-transcripciones-cifradas.md)).
+Las transcripciones se cifran en la aplicación ([ADR 0003](decisiones/0003-transcripciones-cifradas.md)): los
+mensajes, el *system prompt* de la sesión, el resumen y la tarea, el análisis, el `dicho`/`correccion` de los
+errores y sus apariciones, y la justificación de las evaluaciones.

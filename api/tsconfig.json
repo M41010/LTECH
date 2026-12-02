@@ -1,9 +1,10 @@
 {
+  "//": "module preserve + bundler: la API la ejecuta tsx y la empaqueta esbuild, y el núcleo (../web/src/lib) usa imports sin extensión en un paquete sin \"type\": \"module\", que con NodeNext se trataría como CommonJS. Lo usan tsx, esbuild y ESLint. Para comprobar los tipos, npm run tipos usa tsconfig.tipos.json (ver ADR 0002).",
   "compilerOptions": {
     "target": "ES2024",
     "lib": ["ES2024"],
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "preserve",
+    "moduleResolution": "bundler",
     "types": ["node"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
