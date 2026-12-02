@@ -1,6 +1,7 @@
 /**
  * Contexto de los prompts (lógica pura): convierte los datos del perfil en las variables de texto de
- * `tutor/vN`, `evaluacion/vN`, `evaluacion/vN.resultado` y `analisis/vN`, y formatea la transcripción.
+ * `tutor/vN`, `evaluacion/vN`, `evaluacion/vN.resultado`, `analisis/vN` y los de la lección (`leccion/vN`,
+ * `leccion-practica/vN`, `analisis-leccion/vN`), y formatea la transcripción.
  *
  * Todo lo que va al *system prompt* de una sesión se calcula una vez al empezarla (la fecha incluida) y se
  * guarda: así no cambia entre turnos y la caché de prompts lo aprovecha.
@@ -254,6 +255,32 @@ export type DatosAnalisis = {
   erroresActivos: readonly ErrorContexto[];
   mensajes: readonly MensajeTranscripcion[];
 };
+
+/**
+ * Variables de `leccion-practica/vN`: las mismas que las del tutor (el mismo contexto, otra forma de llevar la
+ * sesión). Se nombra aparte para que un cambio en uno de los dos prompts no arrastre al otro sin querer.
+ */
+export const variablesPracticaLeccion = (d: DatosTutor): Record<string, string> => variablesTutor(d);
+
+export type DatosLeccion = Omit<DatosTutor, "nombre" | "zonaHoraria">;
+
+/** Variables de `leccion/vN` (la lección que se genera al abrir la sesión). */
+export function variablesLeccion(d: DatosLeccion): Record<string, string> {
+  return {
+    idioma: nombreIdioma(d.idioma),
+    modo: modoLegible(d.modo),
+    nivel_global: nivelGlobalLegible(d.niveles),
+    proporcion_espanol: proporcionEspanol(d.niveles, d.idioma),
+    unidad: formatearUnidad(d.unidad),
+    errores_activos: formatearErrores(erroresFrecuentes(d.erroresActivos)),
+    vocabulario_repaso: formatearVocabulario(tarjetasDeHoy(d.tarjetas, d.ahora)),
+  };
+}
+
+/** Variables de `analisis-leccion/vN`: las del análisis y la unidad que se trabajó. */
+export function variablesAnalisisLeccion(d: DatosAnalisis & { unidad: UnidadContexto | null }): Record<string, string> {
+  return { ...variablesAnalisis(d), unidad: formatearUnidad(d.unidad) };
+}
 
 /** Variables de `analisis/vN`. */
 export function variablesAnalisis(d: DatosAnalisis): Record<string, string> {

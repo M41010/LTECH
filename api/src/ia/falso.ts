@@ -1,7 +1,8 @@
 /**
  * Proveedor de IA falso: determinista, sin red ni coste (`IA_PROVEEDOR=falso`). Sirve para las pruebas y para
  * usar la aplicación sin clave: responde en el idioma de la sesión con frases creíbles, devuelve un análisis
- * válido con un par de errores y de expresiones, y un resultado de evaluación válido.
+ * válido con un par de errores y de expresiones, un resultado de evaluación válido, una lección corta de saludos
+ * (sea cual sea la unidad) y un análisis de lección que da los objetivos por cumplidos.
  *
  * El idioma se deduce del propio prompt (todos los prompts nombran el idioma: «tutor personal de inglés»…).
  * Para las salidas estructuradas se prueba cada respuesta prefabricada contra el esquema pedido y se devuelve
@@ -99,6 +100,92 @@ const FRASES: Record<string, Frases> = {
   },
 };
 
+type LeccionFalsa = {
+  ejemplos: [string, string][];
+  ejercicios: [string, string][];
+  dialogo: [string, string][];
+};
+
+/** Una lección corta de saludos y presentaciones por idioma: la misma sea cual sea la unidad. */
+const LECCIONES: Record<string, LeccionFalsa> = {
+  en: {
+    ejemplos: [
+      ["Hi, I'm Ana. I work in IT security.", "Hola, soy Ana. Trabajo en seguridad informática."],
+      ["Nice to meet you. Where are you based?", "Encantada. ¿Dónde vives / trabajas?"],
+      ["I've been living in Dublin since 2023.", "Vivo en Dublín desde 2023."],
+    ],
+    ejercicios: [
+      ["Completa: «Nice to ___ you.»", "Nice to meet you."],
+      ["Elige: «I live here since 2020» o «I've lived here since 2020».", "I've lived here since 2020."],
+      ["Preséntate en una frase: nombre y trabajo.", "Hi, I'm Manuel and I work as a developer."],
+      ["Pregunta a alguien de dónde es.", "Where are you from?"],
+    ],
+    dialogo: [
+      ["Colleague", "Hi! I don't think we've met. I'm Sarah."],
+      ["Tú", "Hi Sarah, I'm Manuel. I've just joined the security team."],
+      ["Colleague", "Welcome! Where are you from?"],
+      ["Tú", "I'm from Spain, but I've been living here for a year."],
+    ],
+  },
+  it: {
+    ejemplos: [
+      ["Ciao, mi chiamo Ana. Sono spagnola.", "Hola, me llamo Ana. Soy española."],
+      ["Buongiorno, come sta?", "Buenos días, ¿cómo está (usted)?"],
+      ["Piacere! Di dove sei?", "¡Encantado! ¿De dónde eres?"],
+    ],
+    ejercicios: [
+      ["Completa: «Io ___ Manuel» (chiamarsi).", "Io mi chiamo Manuel."],
+      ["Completa con essere: «Tu ___ italiano?»", "Tu sei italiano?"],
+      ["Elige el saludo formal: «Ciao» o «Buongiorno».", "Buongiorno."],
+      ["Preséntate: nombre, nacionalidad y ciudad.", "Mi chiamo Manuel, sono spagnolo e abito a Madrid."],
+    ],
+    dialogo: [
+      ["Giulia", "Ciao! Mi chiamo Giulia. E tu?"],
+      ["Tú", "Ciao Giulia, mi chiamo Manuel."],
+      ["Giulia", "Piacere! Di dove sei?"],
+      ["Tú", "Sono spagnolo, di Madrid."],
+    ],
+  },
+  fr: {
+    ejemplos: [
+      ["Bonjour, je m'appelle Ana. Je suis espagnole.", "Buenos días, me llamo Ana. Soy española."],
+      ["Enchanté ! Tu viens d'où ?", "¡Encantado! ¿De dónde eres?"],
+      ["Comment allez-vous ?", "¿Cómo está (usted)?"],
+    ],
+    ejercicios: [
+      ["Completa: «Je ___ Manuel» (s'appeler).", "Je m'appelle Manuel."],
+      ["Completa con être: «Tu ___ français ?»", "Tu es français ?"],
+      ["Elige el saludo formal: «Salut» o «Bonjour».", "Bonjour."],
+      ["Preséntate: nombre, nacionalidad y ciudad.", "Je m'appelle Manuel, je suis espagnol et j'habite à Madrid."],
+    ],
+    dialogo: [
+      ["Claire", "Bonjour ! Je m'appelle Claire. Et toi ?"],
+      ["Tú", "Bonjour Claire, je m'appelle Manuel."],
+      ["Claire", "Enchantée ! Tu viens d'où ?"],
+      ["Tú", "Je suis espagnol, de Madrid."],
+    ],
+  },
+  de: {
+    ejemplos: [
+      ["Hallo, ich heiße Ana. Ich komme aus Spanien.", "Hola, me llamo Ana. Soy de España."],
+      ["Guten Tag, wie geht es Ihnen?", "Buenos días, ¿cómo está (usted)?"],
+      ["Freut mich! Woher kommst du?", "¡Encantado! ¿De dónde eres?"],
+    ],
+    ejercicios: [
+      ["Completa: «Ich ___ Manuel» (heißen).", "Ich heiße Manuel."],
+      ["Completa con sein: «Du ___ Deutscher?»", "Du bist Deutscher?"],
+      ["Elige el saludo formal: «Hallo» o «Guten Tag».", "Guten Tag."],
+      ["Preséntate: nombre, país y ciudad.", "Ich heiße Manuel, ich komme aus Spanien und wohne in Madrid."],
+    ],
+    dialogo: [
+      ["Jonas", "Hallo! Ich heiße Jonas. Und du?"],
+      ["Tú", "Hallo Jonas, ich heiße Manuel."],
+      ["Jonas", "Freut mich! Woher kommst du?"],
+      ["Tú", "Ich komme aus Spanien, aus Madrid."],
+    ],
+  },
+};
+
 /** Nombres de los idiomas tal como aparecen en los prompts (de `datos/idiomas`, en minúsculas). */
 const NOMBRES: [RegExp, string][] = [
   [/\bingl[eé]s\b/i, "en"],
@@ -118,11 +205,12 @@ export function idiomaDelTexto(texto: string): string {
 }
 
 const frasesDe = (codigo: string): Frases => FRASES[codigo] ?? (FRASES.en as Frases);
+const leccionDe = (codigo: string): LeccionFalsa => LECCIONES[codigo] ?? (LECCIONES.en as LeccionFalsa);
 
 /** Unos 4 caracteres por token: suficiente para que los contadores tengan valores creíbles. */
 const tokensAprox = (texto: string): number => Math.max(1, Math.ceil(texto.length / 4));
 
-/** Las respuestas prefabricadas para un prompt estructurado: análisis y evaluación. */
+/** Las respuestas prefabricadas para un prompt estructurado: análisis, evaluación, lección y análisis de lección. */
 export function candidatosEstructurados(prompt: string): unknown[] {
   const codigo = idiomaDelTexto(prompt);
   const f = frasesDe(codigo);
@@ -158,7 +246,30 @@ export function candidatosEstructurados(prompt: string): unknown[] {
       "básicos, aunque con errores de tiempos verbales (escritura y gramática B1). Usa un vocabulario variado y " +
       "preciso en temas de trabajo (vocabulario B2). Pocas muestras de registro formal: estimación prudente.",
   };
-  return [analisis, evaluacion];
+  const l = leccionDe(codigo);
+  const leccion = {
+    titulo: "Saludos y presentaciones",
+    objetivo: "Saludar, presentarte y preguntar a otra persona cómo se llama y de dónde es.",
+    explicacion:
+      "Para presentarte basta con dos piezas: **cómo te llamas** y **de dónde eres**.\n\n" +
+      "- El saludo cambia con la situación: uno informal con amigos y uno *formal* con desconocidos.\n" +
+      "- Pregunta siempre algo de vuelta: así sigue la conversación.",
+    ejemplos: l.ejemplos.map(([texto, traduccion]) => ({ texto, traduccion })),
+    ejercicios: l.ejercicios.map(([enunciado, solucion]) => ({ enunciado, solucion })),
+    dialogo: l.dialogo.map(([quien, texto]) => ({ quien, texto })),
+    conexionErrores: "Fíjate en el verbo de las presentaciones: es donde más se nota la interferencia del español.",
+    propuesta: "Cuando quieras, contesta aquí a los ejercicios (uno a uno o todos juntos) y luego hacemos el diálogo.",
+  };
+  // Después del análisis normal: el de una lección también lo cumple (zod quita los campos de más), así que el
+  // análisis de una conversación nunca llega a este.
+  const analisisLeccion = {
+    ...analisis,
+    objetivosCumplidos: true,
+    porQue:
+      "Ha resuelto bien casi todos los ejercicios y en el diálogo se ha presentado sin ayuda, con nombre y " +
+      "procedencia. Le queda pulir el tiempo verbal en lo que dura hasta ahora.",
+  };
+  return [analisis, evaluacion, leccion, analisisLeccion];
 }
 
 function comprobarSeñal(señal?: AbortSignal): void {

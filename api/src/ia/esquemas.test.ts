@@ -2,10 +2,16 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { ErrorApi } from "../errores.js";
 import { candidatosEstructurados } from "./falso.js";
-import { esquemaJson, esquemaResultadoEvaluacion, esquemaSalidaAnalisis } from "./esquemas.js";
+import {
+  esquemaJson,
+  esquemaLeccion,
+  esquemaResultadoEvaluacion,
+  esquemaSalidaAnalisis,
+  esquemaSalidaAnalisisLeccion,
+} from "./esquemas.js";
 import { validarSalida } from "./proveedor.js";
 
-const [ANALISIS, EVALUACION] = candidatosEstructurados("Eres un profesor experto de inglés");
+const [ANALISIS, EVALUACION, LECCION, ANALISIS_LECCION] = candidatosEstructurados("Eres un profesor experto de inglés");
 
 const codigoDe = (fn: () => unknown): string | undefined => {
   try {
@@ -23,6 +29,17 @@ describe("esquemas de las salidas estructuradas", () => {
     // Y no se confunden entre sí.
     assert.ok(!esquemaSalidaAnalisis.safeParse(EVALUACION).success);
     assert.ok(!esquemaResultadoEvaluacion.safeParse(ANALISIS).success);
+  });
+
+  it("la lección y su análisis: el falso da uno válido de cada y no se confunden con los demás", () => {
+    assert.ok(esquemaLeccion.safeParse(LECCION).success);
+    assert.ok(esquemaSalidaAnalisisLeccion.safeParse(ANALISIS_LECCION).success);
+    assert.ok(!esquemaSalidaAnalisisLeccion.safeParse(ANALISIS).success, "un análisis normal no dice si se cumplieron los objetivos");
+    for (const otro of [ANALISIS, EVALUACION, ANALISIS_LECCION]) assert.ok(!esquemaLeccion.safeParse(otro).success);
+    assert.ok(!esquemaLeccion.safeParse({ ...(LECCION as object), ejercicios: [] }).success, "sin ejercicios no hay lección");
+    assert.ok(!esquemaSalidaAnalisisLeccion.safeParse({ ...(ANALISIS_LECCION as object), objetivosCumplidos: "sí" }).success);
+    const schema = esquemaJson(esquemaSalidaAnalisisLeccion);
+    assert.ok((schema.required as string[]).includes("objetivosCumplidos"));
   });
 
   it("rechazan datos inválidos", () => {

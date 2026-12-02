@@ -19,6 +19,11 @@ export const PROMPTS = {
   evaluacion: "evaluacion/v1",
   evaluacionResultado: "evaluacion/v1.resultado",
   analisis: "analisis/v2",
+  /** Genera la lección del día (primer mensaje del tutor en una sesión `leccion`). */
+  leccion: "leccion/v2",
+  /** *System prompt* de la práctica guiada que sigue a la lección. */
+  leccionPractica: "leccion-practica/v1",
+  analisisLeccion: "analisis-leccion/v1",
 } as const;
 
 export type Prompt = {

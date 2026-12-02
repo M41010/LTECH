@@ -8,7 +8,13 @@ Un directorio por uso y un archivo por versión (`v1.md`, `v2.md`…). Ver ADR 0
 | Evaluación de nivel (conversación) | `evaluacion/vN.md` | *System prompt* de cada turno de una sesión `evaluacion` |
 | Evaluación de nivel (resultado) | `evaluacion/vN.resultado.md` | Al finalizar la evaluación: devuelve los niveles en JSON |
 | Análisis posterior | `analisis/vN.md` | Al finalizar una conversación: devuelve errores, expresiones, resumen y tarea en JSON |
-| Lección del día | `leccion/vN.md` | Genera la lección a partir de la unidad del currículo (fase 3) |
+| Lección del día | `leccion/vN.md` | Al abrir una sesión `leccion`: genera la lección de la unidad actual en JSON; la API la convierte en el primer mensaje del tutor (`dominio/leccion.ts`) |
+| Práctica de la lección | `leccion-practica/vN.md` | *System prompt* de cada turno de una sesión `leccion` (práctica guiada) |
+| Análisis de una lección | `analisis-leccion/vN.md` | Al finalizar una lección: lo mismo que `analisis` más si se cumplieron los objetivos de la unidad |
+
+`leccion/v1` no se llegó a usar: no delimitaba los errores ni el vocabulario del alumno (regla de abajo). La primera
+versión activa es `leccion/v2`. Una lección guarda la versión de la práctica en `sesiones.version_prompt` y la de
+la lección en `sesiones.version_prompt_leccion`.
 
 ## Reglas
 
@@ -22,5 +28,5 @@ Un directorio por uso y un archivo por versión (`v1.md`, `v2.md`…). Ver ADR 0
   JSON Schema) que el código pasa al proveedor. El prompt explica el **criterio**.
 - Todo lo que sale del alumno o del modelo va como datos delimitados, nunca como instrucciones: la transcripción
   (`<transcripcion>`), los ejemplos de errores (`<errores_del_alumno>`) y el vocabulario (`<vocabulario_de_repaso>`)
-  desde `tutor/v2` y `analisis/v2`. `desactivarEtiquetas` (`dominio/contexto.ts`) impide cerrar el bloque desde dentro.
+  desde `tutor/v2` y `analisis/v2` (y en `leccion/v2`, `leccion-practica/v1` y `analisis-leccion/v1`). `desactivarEtiquetas` (`dominio/contexto.ts`) impide cerrar el bloque desde dentro.
   `evaluacion/v1` no lleva datos de sesiones anteriores (solo el nombre y los niveles), así que no tiene `v2`.

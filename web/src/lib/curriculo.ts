@@ -1,9 +1,9 @@
 /**
- * Currículo: qué unidad toca trabajar ahora. Las unidades de cada idioma vienen de
- * `api/datos/idiomas/<codigo>.json` (ADR 0007); aquí solo se decide el orden. Núcleo compartido (ADR 0002).
+ * Currículo: qué unidad toca trabajar ahora y qué sesión toca hoy (ADR 0011). Las unidades de cada idioma vienen
+ * de `api/datos/idiomas/<codigo>.json` (ADR 0007); aquí solo se decide el orden. Núcleo compartido (ADR 0002).
  */
 import { compararNiveles } from "./mcer";
-import type { NivelMcer } from "./tipos";
+import type { EstadoUnidad, Modo, NivelMcer, TipoSesion } from "./tipos";
 
 export interface Unidad {
   /** Identificador estable dentro del idioma (p. ej. `a1-presentarse`). */
@@ -43,4 +43,32 @@ export function unidadesPendientes<T extends Unidad>(unidades: readonly T[], pro
 /** La siguiente unidad que toca, o `null` si no queda ninguna. */
 export function siguienteUnidad<T extends Unidad>(unidades: readonly T[], progreso: ProgresoCurriculo): T | null {
   return unidadesPendientes(unidades, progreso)[0] ?? null;
+}
+
+/**
+ * La unidad que pasa a estar en curso cuando se completa una: la siguiente desde el nivel del perfil y, si en su
+ * nivel o por encima ya no queda ninguna (un currículo que de momento solo tiene A1, por ejemplo), la primera que
+ * quede sin hacer de cualquier nivel. Así no se queda sin unidad mientras quede alguna pendiente.
+ */
+export function unidadTrasCompletar<T extends Unidad>(unidades: readonly T[], progreso: ProgresoCurriculo): T | null {
+  return siguienteUnidad(unidades, progreso) ?? siguienteUnidad(unidades, { completadas: progreso.completadas });
+}
+
+/** Lo que hace falta del perfil para decidir qué sesión toca hoy. */
+export interface DatosRecomendacion {
+  modo: Modo;
+  evaluacionPendiente: boolean;
+  /** Estado de la unidad actual; `null` si el perfil no tiene unidad. */
+  estadoUnidadActual: EstadoUnidad | null;
+}
+
+/**
+ * «La sesión de hoy»: la evaluación mientras no se haya terminado ninguna; después, en `desde_cero`, la lección de
+ * la unidad actual mientras no esté completada (manda el currículo); en el resto (perfeccionamiento, o con el
+ * currículo terminado), una conversación. El otro tipo siempre se puede elegir a mano.
+ */
+export function recomendarSesion({ modo, evaluacionPendiente, estadoUnidadActual }: DatosRecomendacion): TipoSesion {
+  if (evaluacionPendiente) return "evaluacion";
+  if (modo === "desde_cero" && estadoUnidadActual !== null && estadoUnidadActual !== "completada") return "leccion";
+  return "conversacion";
 }
