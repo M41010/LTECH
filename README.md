@@ -1,14 +1,110 @@
 # LTECH — AI language tutor
 
-> Work in progress (phase 1: text MVP). Full README at the end of phase 1. Versión en español: [README.es.md](README.es.md).
+A personal language tutor that runs a daily conversation session with you, assesses your CEFR level per skill,
+tracks your recurring mistakes until you overcome them, and turns new expressions into spaced-repetition
+flashcards (FSRS).
 
-A personal language tutor that runs a daily session with you, assesses your CEFR level per skill, tracks your
-recurring mistakes until you overcome them, and schedules vocabulary with spaced repetition (FSRS).
+Built for a native Spanish speaker living in Ireland:
 
-- **English** in `refinement` mode (near-native fluency, professional and technical English).
-- **Italian, French and German** from scratch, guided by CEFR levels.
+- **English** in *refinement* mode — near-native fluency, sounding natural, professional and technical English
+  (cybersecurity, automation, programming, job interviews).
+- **Italian, French and German** *from scratch* — a CEFR-guided curriculum (A1 → A2 → B1…), with explanations in
+  Spanish at first and progressively more in the target language as the level rises.
 
-Stack: Express 5 + PostgreSQL API, Next.js 16 web app, Expo mobile app (phase 2), Python voice service (phase 2),
-Docker Compose. Pluggable AI provider: Claude (Anthropic API) or a local model (Ollama).
+Adding a language is data, not code: one JSON file with its error categories and curriculum.
 
-See [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) (architecture) and [docs/decisiones/](docs/decisiones/) (ADRs).
+> Versión en español: [README.es.md](README.es.md).
+
+## How a session works
+
+1. **Before** — the API builds the tutor's context: current level, the most frequent active mistakes,
+   vocabulary due for review, and today's curriculum unit.
+2. **During** — turn-based chat, streamed token by token (SSE). The tutor doesn't break your flow for minor
+   slips, but corrects repeated mistakes and those that change the meaning on the spot.
+3. **After** — a second model call analyses the transcript and returns **schema-validated JSON**: mistakes
+   (each with a stable pattern key), new expressions, strengths, a summary and tomorrow's task. Repeated mistakes
+   bump their counter; mistakes absent for 5 analysed sessions become *overcome*; new expressions become flashcards.
+4. **Assessment** — an adaptive written placement test when you create a profile (reassessment every 30 days in
+   phase 4). Speaking and listening stay *pending* until the voice service lands.
+
+## Architecture
+
+```
+browser ──► web (Next.js 16) ──/api/* rewrite──► api (Express 5) ──► PostgreSQL (internal network)
+                                                     ├──► Claude (Anthropic API)   IA_PROVEEDOR=anthropic
+                                                     └──► Ollama (local model)     IA_PROVEEDOR=ollama
+```
+
+| Folder | What it is |
+|---|---|
+| `api/` | Express 5 + `pg`, TypeScript ESM. Migrations applied on boot, auth, encryption, AI provider abstraction, sessions, analysis. Tests with `tsx --test`. |
+| `web/` | Next.js 16 + React 19 + Tailwind 4 + TanStack Query. Tests with Vitest. |
+| `web/src/lib/` | **Shared core** — contract types, CEFR helpers, FSRS-6, curriculum helpers. No DOM, no Node, no network, no dependencies; used by the web, the API and (phase 2) the mobile app. |
+| `movil/`, `voz/` | Expo app and Python voice service (phase 2). |
+
+- **Pluggable AI provider** (`api/src/ia/`): Claude (default `claude-opus-5-5`, structured outputs, prompt
+  caching, server-side refusal fallbacks), Ollama for a free local model, and a deterministic fake provider for
+  tests and keyless development.
+- **Versioned prompts** in `api/src/ia/prompts/<use>/vN.md`; every session stores the model and prompt version.
+- **FSRS-6** implemented from the published algorithm, verified step by step against `ts-fsrs`.
+
+Details: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) · API contract: [docs/API.md](docs/API.md) ·
+Decisions (ADRs): [docs/decisiones/](docs/decisiones/).
+
+## Security and privacy
+
+The author is a cybersecurity auditor, so this is taken seriously:
+
+- scrypt password hashing (OWASP parameters) plus a local breached-password list; opaque session tokens stored
+  only as SHA-256, `HttpOnly`/`SameSite` cookies, idle and absolute expiry, `Origin` checks, login rate limiting.
+- **Transcripts are personal data**: encrypted at rest with AES-256-GCM at the application layer, never logged,
+  deletable per session.
+- Hardened containers (`cap_drop: ALL`, `no-new-privileges`, read-only root filesystems), database on an internal
+  network, a non-superuser database role for the API, ports bound to `127.0.0.1` only.
+
+See [SECURITY.md](SECURITY.md), including where transcripts go with each AI provider.
+
+## Quick start
+
+Requirements: Docker with Compose, Node 24 (only for the helper scripts).
+
+```bash
+node scripts/preparar-env.mjs     # creates .env with random secrets (keep CLAVE_CIFRADO safe)
+docker compose up --build -d
+```
+
+Open <http://localhost:3300>, create your account (registration closes after the first one) and start your
+first session. By default `IA_PROVEEDOR=falso` (canned replies) so the whole flow works without a key. To use
+Claude, set in `.env`:
+
+```bash
+IA_PROVEEDOR=anthropic
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+…and run `docker compose up -d` again. For a local model: `IA_PROVEEDOR=ollama`, `OLLAMA_MODELO=<model>`,
+`docker compose --profile ollama up -d` and `docker compose exec ollama ollama pull <model>`.
+
+## Development
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml up --build --watch   # hot reload
+node scripts/ci.mjs                 # lint, types and tests of every folder
+node scripts/ci.mjs --api-db        # plus API tests against a throwaway PostgreSQL
+node scripts/prueba-humo.mjs URL    # end-to-end smoke test against a disposable stack
+```
+
+The codebase, commits and docs are in Spanish (the author's working language); this README is the exception.
+
+## Roadmap
+
+1. **MVP (done)** — monorepo, Docker Compose, auth, full data model, text sessions, placement test,
+   post-session analysis, mistake tracking, seed data for 4 languages.
+2. Voice (faster-whisper + Piper) and the Expo mobile app with daily reminder.
+3. Full IT/FR/DE curriculum, flashcard reviews, progress dashboard (level over time, overcome vs active mistakes,
+   streak).
+4. Monthly reassessment and multi-user readiness.
+
+## License
+
+Proprietary — all rights reserved. See [LICENSE](LICENSE).
