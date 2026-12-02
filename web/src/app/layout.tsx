@@ -1,0 +1,39 @@
+import type { Metadata, Viewport } from "next";
+import { Atkinson_Hyperlegible } from "next/font/google";
+import type { ReactNode } from "react";
+import { Proveedores } from "@/componentes/Proveedores";
+import "./globals.css";
+
+// Diseñada para leerse bien con baja visión y para distinguir letras parecidas (l, I, 1; O, 0): útil
+// cuando se aprende a escribir en otro idioma. Next.js la sirve desde la propia web (sin Google en el
+// navegador). Solo tiene 400 y 700: las clases font-semibold caen en la negrita.
+const fuenteTexto = Atkinson_Hyperlegible({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  variable: "--fuente-texto",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: { default: "LTECH", template: "%s · LTECH" },
+  description: "Tutor de idiomas con IA: conversación diaria, nivel MCER, errores recurrentes y vocabulario con repaso espaciado.",
+  robots: { index: false, follow: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f6f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#141517" },
+  ],
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="es" className={fuenteTexto.variable}>
+      <body className="min-h-dvh bg-fondo text-tinta antialiased">
+        <Proveedores>{children}</Proveedores>
+      </body>
+    </html>
+  );
+}

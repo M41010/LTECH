@@ -1,0 +1,199 @@
+/**
+ * Tipos del contrato entre la API y la web (`docs/API.md`). Núcleo compartido (ADR 0002): la web lo
+ * importa como `@/lib/tipos` y la API como `@nucleo/tipos`. Si cambia el contrato, cambian los dos.
+ *
+ * Cada enumerado tiene además una constante con sus valores (`NIVELES_MCER`, `DESTREZAS`…) para validar
+ * en otros sitios (zod en la API, formularios en la web) sin repetir la lista. Los tipos se derivan de
+ * esas constantes, así que no pueden desincronizarse.
+ */
+
+// ---- Enumerados ----
+
+/** Niveles del Marco Común Europeo de Referencia, de menor a mayor. */
+export const NIVELES_MCER = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
+export type NivelMcer = (typeof NIVELES_MCER)[number];
+
+/** Destrezas que se evalúan por separado. Las orales quedan sin evaluar hasta la fase 2 (voz). */
+export const DESTREZAS = [
+  "comprension_oral",
+  "expresion_oral",
+  "lectura",
+  "escritura",
+  "gramatica",
+  "vocabulario",
+] as const;
+export type Destreza = (typeof DESTREZAS)[number];
+
+/** Nivel por destreza; `null` = sin evaluar. */
+export type Niveles = Record<Destreza, NivelMcer | null>;
+
+export const MODOS = ["perfeccionamiento", "desde_cero"] as const;
+export type Modo = (typeof MODOS)[number];
+
+export const TIPOS_SESION = ["conversacion", "evaluacion", "leccion"] as const;
+export type TipoSesion = (typeof TIPOS_SESION)[number];
+
+export const ESTADOS_SESION = ["en_curso", "finalizada", "analizada", "fallida"] as const;
+export type EstadoSesion = (typeof ESTADOS_SESION)[number];
+
+export const ESTADOS_ERROR = ["activo", "superado"] as const;
+export type EstadoError = (typeof ESTADOS_ERROR)[number];
+
+export const ROLES_MENSAJE = ["usuario", "tutor"] as const;
+export type RolMensaje = (typeof ROLES_MENSAJE)[number];
+
+export const GRAVEDADES_ERROR = ["menor", "repetido", "cambia_sentido"] as const;
+export type GravedadError = (typeof GRAVEDADES_ERROR)[number];
+
+export const TIPOS_EVALUACION = ["inicial", "reevaluacion"] as const;
+export type TipoEvaluacion = (typeof TIPOS_EVALUACION)[number];
+
+// ---- Entidades ----
+
+export interface Usuario {
+  id: string;
+  correo: string;
+  nombre: string;
+  creadoEn: string;
+}
+
+export interface CategoriaError {
+  clave: string;
+  nombre: string;
+  descripcion: string;
+}
+
+export interface Idioma {
+  codigo: string;
+  nombre: string;
+  nombreNativo: string;
+  modoPorDefecto: Modo;
+  categoriasError: CategoriaError[];
+}
+
+export interface Perfil {
+  id: string;
+  idioma: string;
+  modo: Modo;
+  niveles: Niveles;
+  nivelGlobal: NivelMcer | null;
+  fechaUltimaEvaluacion: string | null;
+  evaluacionPendiente: boolean;
+  creadoEn: string;
+}
+
+export interface Mensaje {
+  id: string;
+  orden: number;
+  rol: RolMensaje;
+  contenido: string;
+  creadoEn: string;
+}
+
+export interface Sesion {
+  id: string;
+  perfilId: string;
+  tipo: TipoSesion;
+  estado: EstadoSesion;
+  iniciadaEn: string;
+  finalizadaEn: string | null;
+  duracionSegundos: number | null;
+  resumen: string | null;
+  tareaManana: string | null;
+}
+
+export interface ErrorRegistrado {
+  id: string;
+  categoria: string;
+  clavePatron: string;
+  dicho: string;
+  correccion: string;
+  explicacion: string;
+  vecesVisto: number;
+  primeraVez: string;
+  ultimaVez: string;
+  estado: EstadoError;
+}
+
+export interface TarjetaVocabulario {
+  id: string;
+  expresion: string;
+  traduccion: string;
+  ejemplo: string;
+  vence: string;
+}
+
+/** Un error detectado en una sesión concreta (parte de `Analisis`). */
+export interface ErrorDetectado {
+  clavePatron: string;
+  categoria: string;
+  dicho: string;
+  correccion: string;
+  explicacion: string;
+  gravedad: GravedadError;
+  nuevo: boolean;
+}
+
+/** Una expresión aprendida en la sesión, candidata a tarjeta de vocabulario. */
+export interface ExpresionNueva {
+  expresion: string;
+  traduccion: string;
+  ejemplo: string;
+}
+
+/** Análisis de una sesión de conversación (respuesta de `finalizar` y de `GET /api/sesiones/:id`). */
+export interface Analisis {
+  /** En español. */
+  resumen: string;
+  /** En español. */
+  tareaManana: string;
+  puntosFuertes: string[];
+  /** Los detectados en esta sesión. */
+  errores: ErrorDetectado[];
+  expresionesNuevas: ExpresionNueva[];
+  /** `clavePatron` de los errores que han pasado a superado con esta sesión. */
+  erroresSuperados: string[];
+}
+
+/** Resultado de una sesión de evaluación. */
+export interface Evaluacion {
+  id: string;
+  tipo: TipoEvaluacion;
+  niveles: Niveles;
+  justificacion: string;
+  creadaEn: string;
+}
+
+// ---- Errores de la API ----
+
+/** Cuerpo de toda respuesta de error: `{ error: { codigo, mensaje, campos? } }`. */
+export interface CuerpoError {
+  error: {
+    codigo: string;
+    mensaje: string;
+    /** Solo en `400 datos_invalidos`: mensaje por campo. */
+    campos?: Record<string, string>;
+  };
+}
+
+// ---- Streaming de la respuesta del tutor (SSE) ----
+
+export interface EventoDelta {
+  tipo: "delta";
+  texto: string;
+}
+
+export interface EventoFin {
+  tipo: "fin";
+  mensajeUsuario: Mensaje;
+  mensajeTutor: Mensaje;
+}
+
+export interface EventoError {
+  tipo: "error";
+  codigo: string;
+  mensaje: string;
+}
+
+/** Eventos de `POST /api/sesiones/:id/mensajes`. Siempre termina con `fin` o `error`. */
+export type EventoTutor = EventoDelta | EventoFin | EventoError;

@@ -1,0 +1,20 @@
+{
+  "//": "El núcleo que comparten la web, la API y la app (ADR 0002): lógica pura, sin navegador, sin Node y sin red. Se compila sin las definiciones del DOM ni de Node, así que un fetch, un window o un process aquí no pasa. Cada archivo nuevo del núcleo se añade a «files». Comprobación: npm run nucleo.",
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "types": [],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true
+  },
+  "files": [
+    "src/lib/tipos.ts",
+    "src/lib/mcer.ts",
+    "src/lib/fsrs.ts",
+    "src/lib/curriculo.ts"
+  ]
+}

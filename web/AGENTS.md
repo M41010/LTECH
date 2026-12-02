@@ -17,7 +17,7 @@ npm run lint
 ## Estructura
 
 - `src/app/`: rutas (App Router). Textos de la interfaz en español.
-- `src/lib/`: **núcleo compartido** con la API y la app (ADR 0002): tipos del contrato, MCER, FSRS. Sin
+- `src/lib/`: **núcleo compartido** con la API y la app (ADR 0002): tipos del contrato, MCER, FSRS, currículo. Sin
   dependencias de npm, sin DOM, sin Node, sin red. Todo archivo del núcleo se añade a `tsconfig.nucleo.json`.
   Lo que use el navegador (cliente HTTP, hooks) va en `src/cliente/`, no en `src/lib/`.
 - `src/cliente/`: `api.ts` (fetch con `credentials: "include"` y errores tipados), hooks de TanStack Query y el
