@@ -47,7 +47,8 @@ def test_metodo_no_permitido(cliente, metodo: str, ruta: str) -> None:
 
 def _crudo(puerto: int, datos: bytes, cerrar_envio: bool = False) -> str:
     """Manda bytes tal cual (para lo que http.client no deja hacer) y lee la respuesta entera."""
-    with socket.create_connection(("127.0.0.1", puerto), timeout=5) as s:
+    # El plazo solo evita colgar la suite (el mismo que Cliente.pedir); nada espera a que venza.
+    with socket.create_connection(("127.0.0.1", puerto), timeout=10) as s:
         s.sendall(datos)
         if cerrar_envio:
             s.shutdown(socket.SHUT_WR)
@@ -104,6 +105,24 @@ def test_transcribir_exige_un_idioma_valido(cliente, consulta: str) -> None:
 
 def test_transcribir_rechaza_un_content_type_que_no_es_audio(cliente) -> None:
     _error(cliente.transcribir(wav_tono(1), tipo="text/plain"), 415, "tipo_no_admitido")
+
+
+@pytest.mark.parametrize(
+    ("consulta", "tipo", "codigo"), [("es", "audio/wav", "idioma_no_valido"), ("en", "text/plain", "tipo_no_admitido")]
+)
+def test_un_rechazo_sin_leer_el_cuerpo_llega_entero(cliente, consulta: str, tipo: str, codigo: str) -> None:
+    # Si el servidor cerrase con el cuerpo sin leer, el sistema mandaría un RST y el cliente perdería la respuesta (o
+    # el envío). Con el servidor de antes, cada intento fallaba más o menos la mitad de las veces: con varios, casi
+    # siempre falla alguno.
+    cuerpo = b"\0" * (1024 * 1024)
+    for _ in range(4):
+        respuesta = _crudo(
+            cliente.puerto,
+            f"POST /transcribir?idioma={consulta} HTTP/1.1\r\nHost: x\r\nContent-Type: {tipo}\r\n".encode()
+            + f"Content-Length: {len(cuerpo)}\r\n\r\n".encode()
+            + cuerpo,
+        )
+        assert codigo in respuesta
 
 
 def test_transcribir_comprueba_el_contenido_y_no_la_cabecera(cliente) -> None:
@@ -176,10 +195,9 @@ def test_si_esta_ocupado_responde_503(arrancar) -> None:
     hilo = threading.Thread(target=lambda: primera.append(cliente.transcribir(wav_tono(1))))
     hilo.start()
     try:
-        for _ in range(100):  # hasta que la primera petición ocupe el turno
-            if cliente.transcriptor.llamadas:
-                break
-            threading.Event().wait(0.02)
+        # Sin plazo fijo: se espera a que la primera petición tenga el turno, tarde lo que tarde en una máquina
+        # cargada (el límite solo evita colgar la suite si el servidor no llega nunca).
+        assert cliente.transcriptor.dentro.wait(60), "la primera petición no ha llegado a transcribir"
         _error(cliente.sintetizar({"texto": "Hello", "idioma": "en"}), 503, "voz_ocupada")
     finally:
         cliente.transcriptor.espera.set()

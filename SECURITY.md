@@ -33,15 +33,15 @@
   cabecera ya lo pasa), la tiene solo en memoria y no la escribe en disco ni en los registros (que solo apuntan
   método, ruta, estado y código de error). Lo transcrito vuelve a tu navegador y **no se guarda** hasta que lo
   revisas y lo envías; entonces se guarda cifrado como cualquier mensaje, con las palabras dudosas también
-  cifradas. La lectura en voz alta tampoco se guarda. La voz tiene su propia cuota diaria y su límite de peticiones
-  a la vez por usuario (`VOZ_PETICIONES_DIARIAS`). La web solo permite el micrófono a su propio origen
+  cifradas. La lectura en voz alta tampoco se guarda. La voz tiene su propia cuota diaria (`VOZ_PETICIONES_DIARIAS`)
+  y como mucho dos peticiones a la vez por usuario. La web solo permite el micrófono a su propio origen
   (`Permissions-Policy: microphone=(self)`) y lo suelta en cuanto paras de grabar. Con HTTP sin cifrar (sin
   `COOKIE_SEGURA=1` y HTTPS delante), el audio viajaría en claro entre el navegador y la web: por eso los puertos se
   publican solo en `127.0.0.1` (y los navegadores solo dejan usar el micrófono en `localhost` o con HTTPS).
 - **Infraestructura:** contenedores sin capacidades (`cap_drop: ALL`), `no-new-privileges`, sistema de archivos de
   solo lectura, base de datos en una red interna sin puertos publicados, la API entra con una cuenta de
   PostgreSQL sin privilegios de superusuario, y los puertos se publican solo en `127.0.0.1`. Las imágenes
-  (PostgreSQL, Node, Ollama) van fijadas por versión y huella, y las acciones de GitHub, por SHA.
+  (PostgreSQL, Node, Python, uv, Ollama) van fijadas por versión y huella, y las acciones de GitHub, por SHA.
 - **Secretos:** solo en `.env` (nunca en el repositorio). `node scripts/preparar-env.mjs` los genera aleatorios.
   Sin `CLAVE_CIFRADO`, `POSTGRES_PASSWORD` o `POSTGRES_APP_PASSWORD`, `docker compose` no arranca: no hay
   contraseñas por defecto.
@@ -148,7 +148,7 @@ Va por (IP, correo), por IP y por correo ([ADR 0010](docs/decisiones/0010-ip-rea
 - **Duración:** como la de la web, 30 días sin uso y 90 como máximo (el razonamiento, en el ADR 0014). «Salir en
   todos» cierra también las de la app.
 - **La versión web de la app** (`npx expo start --web`) es solo para desarrollar: guarda el token en `localStorage`.
-- Una build para publicar exige `https://` en la dirección de la API (`movil/src/config.ts`).
+- Una build para publicar exige `https://` en la dirección de la API (`movil/src/logica/url.ts`).
 
 ## Guarda `CLAVE_CIFRADO`
 

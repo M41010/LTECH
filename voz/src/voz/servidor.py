@@ -31,7 +31,8 @@ from .transcripcion import Transcriptor
 registro = logging.getLogger("voz")
 
 MAX_BYTES_JSON = 64 * 1024
-# Lo que se lee y se tira de un cuerpo que pasa del límite (ver _leer_cuerpo).
+# Lo que se lee y se tira de un cuerpo que no se usa: pasa del límite o la petición se rechaza antes (ver
+# _descartar_cuerpo).
 MAX_BYTES_DESCARTE = 16 * 1024 * 1024
 TIPOS_AUDIO = frozenset(
     {
@@ -121,6 +122,8 @@ class Manejador(BaseHTTPRequestHandler):
         inicio = time.perf_counter()
         self._datos: dict[str, object] = {}
         self._estado = 500
+        self._pendiente: bytes | None = None
+        self._cuerpo_leido = False
         ruta = urlsplit(self.path).path
         try:
             if ruta in rutas:
@@ -137,10 +140,15 @@ class Manejador(BaseHTTPRequestHandler):
             interno = ErrorVoz(500, "error_interno", "Ha fallado el servicio de voz. Inténtalo otra vez.")
             self._json(500, interno.cuerpo())
         finally:
+            if not self._cuerpo_leido:
+                self._descartar_cuerpo()
+            # El registro se escribe antes de enviar la respuesta: cuando el cliente la recibe, la línea ya está
+            # escrita (las pruebas lo dan por hecho). La duración, por tanto, no incluye el envío por la red.
             extra = " ".join(f"{k}={v}" for k, v in self._datos.items())
             registro.info(
                 "%s %s %d %.0fms %s", self.command, ruta, self._estado, (time.perf_counter() - inicio) * 1000, extra
             )
+            self._enviar()
 
     # ---- Rutas ----
 
@@ -236,17 +244,34 @@ class Manejador(BaseHTTPRequestHandler):
             raise ErrorVoz(400, "longitud_no_valida", "La cabecera Content-Length no es válida.")
         longitud = int(cabecera)
         if longitud > maximo:
-            # Si no pasa mucho del límite, se lee y se tira (en bloques, sin guardarlo) para que el cliente
-            # reciba el 413 en vez de una conexión cortada. Si pasa mucho, se responde sin leer.
-            if longitud <= maximo + MAX_BYTES_DESCARTE:
-                pendiente = longitud
-                while pendiente > 0 and (bloque := self.rfile.read(min(pendiente, 64 * 1024))):
-                    pendiente -= len(bloque)
+            # El 413 sale tras _descartar_cuerpo (al final de _atender): si no pasa mucho del límite, se lee y se tira.
             raise ErrorVoz(413, codigo_grande, f"{que} pasa de {maximo // 1024} KB. Envía algo más corto.")
+        self._cuerpo_leido = True
         datos = self.rfile.read(longitud)
         if len(datos) != longitud:
             raise ErrorVoz(400, "cuerpo_incompleto", "El cuerpo ha llegado incompleto. Inténtalo otra vez.")
         return datos
+
+    def _descartar_cuerpo(self) -> None:
+        """Lee y tira (en bloques, sin guardarlo) el cuerpo de una petición que se responde sin usarlo.
+
+        Si el servidor cierra la conexión con datos sin leer, el sistema manda un RST en vez de un cierre normal, y
+        el cliente puede perder la respuesta (un 400 o un 415) y ver una conexión cortada; en Windows pasa a menudo.
+        Un cuerpo sin Content-Length válido o demasiado grande no se lee: se responde y se corta.
+        """
+        self._cuerpo_leido = True
+        cabecera = self.headers.get("Content-Length")
+        if cabecera is None and not self.headers.get("Transfer-Encoding"):
+            return  # no hay cuerpo
+        if cabecera is None or not cabecera.isdigit() or int(cabecera) > MAX_BYTES_DESCARTE:
+            self.close_connection = True
+            return
+        pendiente = int(cabecera)
+        try:
+            while pendiente > 0 and (bloque := self.rfile.read(min(pendiente, 64 * 1024))):
+                pendiente -= len(bloque)
+        except OSError:
+            self.close_connection = True
 
     def _turno(self) -> _Turno:
         return _Turno(self.server.turno, self.server.config.espera_turno_segundos)
@@ -256,6 +281,7 @@ class Manejador(BaseHTTPRequestHandler):
         self._responder(estado, datos, "application/json; charset=utf-8")
 
     def _responder(self, estado: int, datos: bytes, tipo: str, cabeceras: dict[str, str] | None = None) -> None:
+        """Prepara la respuesta: las cabeceras quedan en el búfer de http.server y nada sale hasta ``_enviar``."""
         self._estado = estado
         self.send_response(estado)
         self.send_header("Content-Type", tipo)
@@ -264,8 +290,15 @@ class Manejador(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         for nombre, valor in (cabeceras or {}).items():
             self.send_header(nombre, valor)
+        self._pendiente = b"" if self.command == "HEAD" else datos
+
+    def _enviar(self) -> None:
+        """Envía la respuesta preparada por ``_responder`` (si la hay)."""
+        if self._pendiente is None:
+            return
+        datos, self._pendiente = self._pendiente, None
         self.end_headers()
-        if self.command != "HEAD":
+        if datos:
             self.wfile.write(datos)
 
     def send_error(self, code: int, message: str | None = None, explain: str | None = None) -> None:
@@ -274,6 +307,7 @@ class Manejador(BaseHTTPRequestHandler):
         mensaje = HTTPStatus(code).phrase if code in HTTPStatus._value2member_map_ else "Error"
         try:
             self._json(code, ErrorVoz(code, "peticion_no_valida", f"Petición HTTP no válida ({mensaje}).").cuerpo())
+            self._enviar()
         except OSError:
             pass
 

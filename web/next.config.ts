@@ -49,6 +49,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // La web no usa next/image: así /_next/image no queda expuesto.
   images: { unoptimized: true },
+  // Sin esto, `next dev` añade a AGENTS.md un bloque en inglés («nextjs-agent-rules») cuando detecta un agente de
+  // IA, y el árbol queda modificado. AGENTS.md ya manda leer node_modules/next/dist/docs/ (en español), así que se
+  // desactiva: ver node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/agentRules.md.
+  agentRules: false,
   async headers() {
     return [{ source: "/:ruta*", headers: cabecerasDeSeguridad }];
   },
