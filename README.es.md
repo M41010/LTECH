@@ -1,11 +1,72 @@
 # LTECH: tutor de idiomas con IA
 
-> En construcción (fase 1: MVP por texto). El README completo llega al terminar la fase 1. English: [README.md](README.md).
+Un tutor personal que hace una sesión diaria de conversación contigo, evalúa tu nivel MCER por destreza, sigue
+tus errores recurrentes hasta que los superas y convierte las expresiones nuevas en tarjetas de repaso espaciado
+(FSRS).
 
-Un tutor personal que hace una sesión diaria contigo, evalúa tu nivel MCER por destreza, sigue tus errores
-recurrentes hasta que los superas y programa el vocabulario con repaso espaciado (FSRS).
+- **Inglés** en modo `perfeccionamiento`: fluidez casi nativa, sonar natural, inglés profesional y técnico
+  (ciberseguridad, automatización, programación, entrevistas de trabajo).
+- **Italiano, francés y alemán** `desde_cero`: currículo por niveles MCER, con las explicaciones en español al
+  principio y cada vez más en el idioma meta según subes de nivel.
 
-- **Inglés** en modo `perfeccionamiento` (fluidez casi nativa, inglés profesional y técnico).
-- **Italiano, francés y alemán** desde cero, con currículo por niveles MCER.
+Añadir un idioma es añadir datos, no código: un JSON con sus categorías de error y su currículo.
 
-Mapa del proyecto: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Decisiones: [docs/decisiones/](docs/decisiones/).
+> English: [README.md](README.md).
+
+## Puesta en marcha
+
+Necesitas Docker con Compose y Node 24 (solo para los scripts de ayuda).
+
+```powershell
+node scripts/preparar-env.mjs     # crea .env con secretos aleatorios (guarda CLAVE_CIFRADO en un sitio seguro)
+docker compose up --build -d
+```
+
+Abre <http://localhost:3300>, crea tu cuenta (el registro se cierra después de la primera) y empieza la
+evaluación inicial de inglés. Por defecto `IA_PROVEEDOR=falso` (respuestas fijas) para probar todo el flujo sin
+clave. Para usar Claude, en `.env`:
+
+```
+IA_PROVEEDOR=anthropic
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+y vuelve a ejecutar `docker compose up -d`. Con un modelo local: `IA_PROVEEDOR=ollama`, `OLLAMA_MODELO=<modelo>`,
+`docker compose --profile ollama up -d` y `docker compose exec ollama ollama pull <modelo>`.
+
+## Cómo funciona una sesión
+
+1. **Antes**: la API arma el contexto del tutor (nivel, errores activos más frecuentes, vocabulario que toca
+   repasar y unidad del currículo).
+2. **Durante**: conversación por turnos, en streaming (SSE). El tutor no corta la fluidez por fallos menores,
+   pero corrige al momento los repetidos y los que cambian el sentido.
+3. **Después**: una segunda llamada analiza la transcripción y devuelve JSON validado con un esquema: errores
+   (con una clave de patrón estable), expresiones nuevas, puntos fuertes, resumen y tarea para mañana. Los errores
+   repetidos suben su contador; los que llevan 5 sesiones analizadas sin aparecer pasan a `superado`; las
+   expresiones nuevas se convierten en tarjetas.
+4. **Evaluación**: prueba de nivel adaptativa por escrito al crear el perfil (reevaluación cada 30 días en la
+   fase 4). Comprensión y expresión oral quedan pendientes hasta que llegue la voz.
+
+## Desarrollo y pruebas
+
+```powershell
+docker compose -f compose.yaml -f compose.dev.yaml up --build --watch   # recarga al guardar
+node scripts/ci.mjs                 # lint, tipos y pruebas de todas las carpetas
+node scripts/ci.mjs --api-db        # además, pruebas de la API contra un PostgreSQL desechable
+node scripts/prueba-humo.mjs URL    # prueba de principio a fin contra un stack desechable
+```
+
+Mapa del proyecto: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) · Contrato de la API: [docs/API.md](docs/API.md) ·
+Decisiones: [docs/decisiones/](docs/decisiones/) · Seguridad y privacidad: [SECURITY.md](SECURITY.md).
+
+## Fases
+
+1. **MVP (hecho)**: monorepo, Docker Compose, autenticación, modelo de datos completo, sesión por texto,
+   evaluación inicial, análisis posterior, registro de errores y datos semilla de los 4 idiomas.
+2. Voz (faster-whisper + Piper) y app móvil (Expo) con la sesión diaria y recordatorio.
+3. Currículo completo de italiano, francés y alemán, repaso de tarjetas y panel de progreso.
+4. Reevaluación mensual y preparación para varios usuarios.
+
+## Licencia
+
+Propietaria, todos los derechos reservados. Ver [LICENSE](LICENSE).

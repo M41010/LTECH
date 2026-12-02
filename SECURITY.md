@@ -22,6 +22,13 @@
 | `ollama` | En tu equipo; no salen de él. |
 | `falso` | En ningún sitio: respuestas fijas para pruebas. |
 
+## Límite de intentos al entrar
+
+Va por correo y por IP. Con `docker compose`, la API solo recibe peticiones de la web (Next.js), que no
+garantiza un `X-Forwarded-For` fiable (lo conserva si el cliente lo manda). Por eso `PROXY_DE_CONFIANZA=0` es el
+valor seguro: el límite por IP cuenta todas las peticiones juntas (más estricto) y el límite por correo sigue
+protegiendo cada cuenta. Actívalo solo detrás de un proxy inverso que reescriba esa cabecera.
+
 ## Guarda `CLAVE_CIFRADO`
 
 Sin ella no se pueden leer las transcripciones guardadas. Guárdala aparte de las copias de la base de datos
