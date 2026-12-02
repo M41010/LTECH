@@ -1,0 +1,593 @@
+{
+  "codigo": "it",
+  "nombre": "Italiano",
+  "nombreNativo": "Italiano",
+  "modoPorDefecto": "desde_cero",
+  "activo": true,
+  "config": {
+    "explicacionesEnEspanol": { "A1": 0.9, "A2": 0.7, "B1": 0.4, "B2": 0.15, "C1": 0, "C2": 0 }
+  },
+  "categoriasError": [
+    {
+      "clave": "dobles-consonantes",
+      "nombre": "Dobles consonantes",
+      "descripcion": "Simplificar las consonantes dobles, que en italiano se pronuncian, se escriben y distinguen significados. Ej.: *nono por nonno (abuelo; «nono» es noveno); *pena por penna (bolígrafo)."
+    },
+    {
+      "clave": "preposiciones-articuladas",
+      "nombre": "Preposiciones articuladas",
+      "descripcion": "No contraer la preposición con el artículo o elegir mal la forma contraída. Ej.: *in il cassetto → nel cassetto; *di le ragazze → delle ragazze; *a lo stadio → allo stadio."
+    },
+    {
+      "clave": "passato-prossimo-auxiliar",
+      "nombre": "Passato prossimo: essere/avere y concordancia",
+      "descripcion": "Usar siempre «avere», como «haber», u olvidar la concordancia del participio con «essere». Ej.: *ho andato → sono andato/a; *Maria è arrivato → Maria è arrivata; *mi ho alzato → mi sono alzato."
+    },
+    {
+      "clave": "falsos-amigos",
+      "nombre": "Falsos amigos",
+      "descripcion": "Usar palabras parecidas al español con otro significado. Ej.: «burro» es mantequilla; «salire» es subir (salir es «uscire»); «caldo» es caliente; «guardare» es mirar; «aceto» es vinagre."
+    },
+    {
+      "clave": "articulos",
+      "nombre": "Artículos (il/lo/l', i/gli)",
+      "descripcion": "Elegir la forma del artículo sin tener en cuenta la letra inicial de la palabra. Ej.: *il studente → lo studente; *il zaino → lo zaino; *i amici → gli amici; *la amica → l'amica."
+    },
+    {
+      "clave": "genero-y-plural",
+      "nombre": "Género y plural",
+      "descripcion": "Mantener el género del español o formar el plural con -s. Ej.: *la latte → il latte; *la fiore → il fiore; *i libros → i libri; *le mano → le mani."
+    },
+    {
+      "clave": "pronombres-ci-ne",
+      "nombre": "Pronombres ci y ne",
+      "descripcion": "Omitir «ci» y «ne», que no existen en español. Ej.: Vai a Roma? — *Sì, vado → Sì, ci vado. Quanti fratelli hai? — *Ho due → Ne ho due."
+    },
+    {
+      "clave": "interferencia-espanol",
+      "nombre": "Interferencia del español",
+      "descripcion": "Inventar palabras «italianizando» el español o calcar construcciones. Ej.: *esperare l'autobus → aspettare l'autobus; *tengo fame → ho fame; *la mesa → il tavolo; *trabaiare → lavorare."
+    },
+    {
+      "clave": "ortografia-sonidos",
+      "nombre": "Ortografía de los sonidos (c/ch, g/gh, gli, gn)",
+      "descripcion": "Escribir con la ortografía española los sonidos de c/ch, g/gh, gli, gn y sc. Ej.: *kiesa → chiesa; *Spaña → Spagna; *famillia → famiglia; confundir «pesche» (melocotones) y «pesce» (pez)."
+    },
+    {
+      "clave": "registro-tu-lei",
+      "nombre": "Registro formal: tu y Lei",
+      "descripcion": "Usar «voi» o la segunda persona para tratar de usted, en lugar de «Lei» con el verbo en tercera persona. Ej.: *Come stai, signora? → Come sta, signora?; *Voi siete il dottore? → Lei è il dottore?"
+    }
+  ],
+  "unidades": [
+    {
+      "clave": "a1-01-saludos-y-presentaciones",
+      "nivel": "A1",
+      "titulo": "Saludos y presentaciones",
+      "objetivos": [
+        "Ser capaz de saludar y despedirse en situaciones formales e informales.",
+        "Ser capaz de presentarse diciendo el nombre, la nacionalidad y la procedencia.",
+        "Ser capaz de preguntar a otra persona cómo se llama y cómo está.",
+        "Ser capaz de distinguir el trato de tú (tu) y el de usted (Lei)."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Pronombres personales sujeto: io, tu, lui, lei, Lei (cortesía), noi, voi, loro; normalmente se omiten, como en español.",
+          "Presente de essere: sono, sei, è, siamo, siete, sono.",
+          "Presente de chiamarsi: mi chiamo, ti chiami, si chiama.",
+          "Adjetivos de nacionalidad y su concordancia: spagnolo/spagnola, italiano/italiana; inglese y francese son iguales en masculino y femenino."
+        ],
+        "vocabulario": [
+          "ciao — hola / adiós (informal)",
+          "buongiorno — buenos días",
+          "buonasera — buenas tardes / buenas noches (al saludar)",
+          "buonanotte — buenas noches (al despedirse por la noche)",
+          "arrivederci — adiós",
+          "a presto — hasta pronto",
+          "grazie — gracias",
+          "prego — de nada",
+          "per favore — por favor",
+          "scusa / scusi — perdona / perdone",
+          "piacere — encantado / encantada",
+          "il nome — el nombre",
+          "il cognome — el apellido",
+          "il signore — el señor",
+          "la signora — la señora",
+          "l'amico / l'amica — el amigo / la amiga",
+          "spagnolo / spagnola — español / española",
+          "italiano / italiana — italiano / italiana"
+        ],
+        "funciones": [
+          "Saludar y despedirse según el momento del día y el registro.",
+          "Presentarse y presentar a otra persona.",
+          "Preguntar y decir el nombre, la nacionalidad y la ciudad de origen.",
+          "Preguntar cómo está alguien y responder."
+        ],
+        "expresiones": [
+          "Come ti chiami? — Mi chiamo Ana.",
+          "Come si chiama? (formal)",
+          "Piacere!",
+          "Come stai? — Bene, grazie, e tu?",
+          "Come sta? — Molto bene, grazie, e Lei?",
+          "Di dove sei? — Sono spagnola, di Madrid.",
+          "Questo è Marco, un mio amico."
+        ]
+      }
+    },
+    {
+      "clave": "a1-02-numeros-alfabeto-y-datos-personales",
+      "nivel": "A1",
+      "titulo": "Números, alfabeto y datos personales",
+      "objetivos": [
+        "Ser capaz de deletrear el nombre y el apellido con el alfabeto italiano.",
+        "Ser capaz de contar del 0 al 100 y dar un número de teléfono.",
+        "Ser capaz de decir la edad, la dirección y la profesión.",
+        "Ser capaz de rellenar un formulario sencillo con datos personales."
+      ],
+      "contenido": {
+        "gramatica": [
+          "El alfabeto italiano: 21 letras propias; j, k, w, x e y solo aparecen en palabras extranjeras. La h es siempre muda.",
+          "Números del 0 al 100: las decenas pierden la vocal final ante uno y otto (ventuno, ventotto, trentuno) y tre lleva tilde en compuestos (ventitré).",
+          "Presente de avere: ho, hai, ha, abbiamo, avete, hanno (la h no se pronuncia).",
+          "La edad se expresa con avere: Ho vent'anni (no *sono vent'anni)."
+        ],
+        "vocabulario": [
+          "zero — cero",
+          "dieci — diez",
+          "venti — veinte",
+          "cento — cien",
+          "il numero di telefono — el número de teléfono",
+          "l'indirizzo — la dirección",
+          "la via — la calle",
+          "l'età — la edad",
+          "l'anno — el año",
+          "l'indirizzo email — el correo electrónico",
+          "la chiocciola — la arroba",
+          "il lavoro — el trabajo",
+          "lo studente / la studentessa — el estudiante / la estudiante",
+          "il medico — el médico",
+          "l'insegnante — el profesor / la profesora",
+          "sposato / sposata — casado / casada",
+          "nato / nata — nacido / nacida",
+          "il modulo — el formulario"
+        ],
+        "funciones": [
+          "Deletrear nombres y apellidos.",
+          "Pedir y dar el número de teléfono y el correo electrónico.",
+          "Decir y preguntar la edad y el lugar de residencia.",
+          "Hablar de la profesión o los estudios."
+        ],
+        "expresiones": [
+          "Come si scrive? — Si scrive G-A-R-C-I-A.",
+          "Quanti anni hai? — Ho venticinque anni.",
+          "Qual è il tuo numero di telefono?",
+          "Dove abiti? — Abito a Siviglia, in via Roma 5.",
+          "Che lavoro fai? — Sono studente. / Faccio l'insegnante."
+        ]
+      }
+    },
+    {
+      "clave": "a1-03-familia-y-descripcion",
+      "nivel": "A1",
+      "titulo": "La familia y la descripción de personas",
+      "objetivos": [
+        "Ser capaz de presentar a los miembros de la familia.",
+        "Ser capaz de describir el aspecto físico y el carácter de una persona.",
+        "Ser capaz de preguntar a otra persona por su familia.",
+        "Ser capaz de usar correctamente los artículos y los posesivos."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Artículos determinados (il, lo, l', la; i, gli, le) e indeterminados (un, uno, una, un'): lo/uno/gli ante s + consonante, z, gn, ps, y; l' ante vocal.",
+          "Posesivos con artículo (il mio libro, la tua casa), salvo con familiares en singular sin modificar: mia madre, pero la mia sorellina, i miei genitori, la loro madre.",
+          "Concordancia del adjetivo: alto/alta/alti/alte; los adjetivos en -e tienen dos formas: giovane/giovani.",
+          "Plural de los sustantivos: -o → -i, -a → -e, -e → -i (il libro/i libri, la casa/le case, il padre/i padri)."
+        ],
+        "vocabulario": [
+          "la famiglia — la familia",
+          "il padre — el padre",
+          "la madre — la madre",
+          "i genitori — los padres (padre y madre)",
+          "il fratello — el hermano",
+          "la sorella — la hermana",
+          "il figlio / la figlia — el hijo / la hija",
+          "il marito — el marido",
+          "la moglie — la esposa",
+          "il nonno / la nonna — el abuelo / la abuela",
+          "lo zio / la zia — el tío / la tía",
+          "il cugino / la cugina — el primo / la prima",
+          "alto / alta — alto / alta",
+          "basso / bassa — bajo / baja",
+          "simpatico / simpatica — simpático / simpática",
+          "giovane — joven",
+          "anziano / anziana — mayor, anciano / anciana",
+          "i capelli — el pelo",
+          "gli occhi — los ojos"
+        ],
+        "funciones": [
+          "Hablar de la propia familia y de cuántos hermanos o hijos se tienen.",
+          "Describir el físico de una persona (estatura, pelo, ojos).",
+          "Describir el carácter de una persona.",
+          "Preguntar por la familia de otra persona."
+        ],
+        "expresiones": [
+          "Hai fratelli? — Sì, ho una sorella.",
+          "Mio padre si chiama Luis.",
+          "Com'è tua sorella? — È alta e molto simpatica.",
+          "Ha i capelli castani e gli occhi verdi.",
+          "Sono figlio unico. / Sono figlia unica."
+        ]
+      }
+    },
+    {
+      "clave": "a1-04-casa-y-ciudad",
+      "nivel": "A1",
+      "titulo": "La casa y la ciudad",
+      "objetivos": [
+        "Ser capaz de describir la vivienda y sus habitaciones.",
+        "Ser capaz de situar objetos y lugares en el espacio.",
+        "Ser capaz de preguntar dónde está un lugar de la ciudad y entender la respuesta.",
+        "Ser capaz de dar indicaciones sencillas para llegar a un sitio."
+      ],
+      "contenido": {
+        "gramatica": [
+          "C'è / ci sono para indicar existencia: C'è un bagno, ci sono due camere.",
+          "Preposiciones articuladas: di, a, da, in, su + artículo (del, al, dal, nel, sul, della, alla, nella, sulla, negli...).",
+          "A con ciudades e in con países, regiones y algunos lugares: a Roma, in Italia, in centro, in banca.",
+          "Presente de los verbos regulares en -are: abitare → abito, abiti, abita, abitiamo, abitate, abitano."
+        ],
+        "vocabulario": [
+          "la casa — la casa",
+          "l'appartamento — el piso",
+          "la camera da letto — el dormitorio",
+          "la cucina — la cocina",
+          "il bagno — el baño",
+          "il soggiorno — el salón",
+          "la finestra — la ventana",
+          "il tavolo — la mesa",
+          "la sedia — la silla",
+          "il letto — la cama",
+          "la piazza — la plaza",
+          "la strada — la calle",
+          "la chiesa — la iglesia",
+          "il negozio — la tienda",
+          "la stazione — la estación",
+          "la farmacia — la farmacia",
+          "la banca — el banco (entidad)",
+          "vicino a — cerca de",
+          "lontano da — lejos de",
+          "accanto a — al lado de"
+        ],
+        "funciones": [
+          "Describir la casa y decir cuántas habitaciones tiene.",
+          "Situar objetos (sobre, debajo, al lado, delante).",
+          "Preguntar por la existencia y la ubicación de servicios del barrio.",
+          "Dar y entender indicaciones sencillas."
+        ],
+        "expresiones": [
+          "Scusi, dov'è la stazione?",
+          "C'è una farmacia qui vicino?",
+          "Vada dritto e poi giri a destra.",
+          "Il libro è sul tavolo.",
+          "Abito in un appartamento in centro."
+        ]
+      }
+    },
+    {
+      "clave": "a1-05-rutina-diaria-y-hora",
+      "nivel": "A1",
+      "titulo": "La rutina diaria y la hora",
+      "objetivos": [
+        "Ser capaz de preguntar y decir la hora.",
+        "Ser capaz de describir la rutina de un día normal.",
+        "Ser capaz de expresar con qué frecuencia se hacen las cosas.",
+        "Ser capaz de hablar de horarios de trabajo, clases y comidas."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Presente regular en -ere e -ire: prendere (prendo, prendi, prende...), dormire (dormo, dormi, dorme...) y los verbos en -isc-: finire → finisco, finisci, finisce, finiamo, finite, finiscono.",
+          "Verbos reflexivos con pronombre antepuesto: mi alzo, ti alzi, si alza, ci alziamo, vi alzate, si alzano.",
+          "La hora: Che ora è? / Che ore sono? — È l'una; sono le tre e mezza; è mezzogiorno; è mezzanotte. «A qué hora»: a che ora? — alle otto.",
+          "Días de la semana: il lunedì (todos los lunes) frente a lunedì (este lunes); la doble negación con mai: non lavoro mai."
+        ],
+        "vocabulario": [
+          "svegliarsi — despertarse",
+          "alzarsi — levantarse",
+          "fare la doccia — ducharse",
+          "fare colazione — desayunar",
+          "pranzare — comer (al mediodía)",
+          "cenare — cenar",
+          "lavorare — trabajar",
+          "andare a letto — irse a la cama",
+          "la mattina — la mañana",
+          "il pomeriggio — la tarde",
+          "la sera — la tarde-noche",
+          "la notte — la noche",
+          "il lunedì — el lunes",
+          "la domenica — el domingo",
+          "sempre — siempre",
+          "di solito — normalmente",
+          "mai — nunca",
+          "presto — temprano",
+          "tardi — tarde"
+        ],
+        "funciones": [
+          "Preguntar y decir la hora.",
+          "Contar la rutina diaria en orden.",
+          "Expresar la frecuencia de las acciones.",
+          "Preguntar y dar horarios."
+        ],
+        "expresiones": [
+          "Che ore sono? — Sono le otto e un quarto.",
+          "A che ora ti alzi? — Mi alzo alle sette.",
+          "Di solito faccio colazione al bar.",
+          "Non lavoro mai la domenica.",
+          "Prima faccio la doccia, poi mi vesto."
+        ]
+      }
+    },
+    {
+      "clave": "a1-06-comida-y-restaurante",
+      "nivel": "A1",
+      "titulo": "La comida y el restaurante",
+      "objetivos": [
+        "Ser capaz de pedir comida y bebida en un bar o un restaurante.",
+        "Ser capaz de expresar preferencias y restricciones alimentarias.",
+        "Ser capaz de reservar mesa y pedir la cuenta.",
+        "Ser capaz de entender una carta italiana sencilla."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Volere en presente (voglio, vuoi, vuole, vogliamo, volete, vogliono) y el condicional de cortesía vorrei.",
+          "El artículo partitivo (del pane, della frutta, degli spaghetti) y la alternativa un po' di.",
+          "Presente irregular de fare (faccio, fai, fa, facciamo, fate, fanno) y bere (bevo, bevi, beve, beviamo, bevete, bevono).",
+          "La negación con non delante del verbo: Non mangio carne."
+        ],
+        "vocabulario": [
+          "il pane — el pan",
+          "l'acqua (frizzante / naturale) — el agua (con gas / sin gas)",
+          "il vino — el vino",
+          "la birra — la cerveza",
+          "il caffè — el café",
+          "il latte — la leche",
+          "il formaggio — el queso",
+          "la carne — la carne",
+          "il pesce — el pescado",
+          "il pollo — el pollo",
+          "la verdura — la verdura",
+          "la frutta — la fruta",
+          "il primo — el primer plato",
+          "il secondo — el segundo plato",
+          "il contorno — la guarnición",
+          "il dolce — el postre",
+          "il conto — la cuenta",
+          "il cameriere — el camarero",
+          "il menù — la carta, el menú"
+        ],
+        "funciones": [
+          "Pedir en la barra de un bar y en un restaurante.",
+          "Expresar lo que se quiere y lo que no se come.",
+          "Reservar una mesa.",
+          "Pedir la cuenta y preguntar si se puede pagar con tarjeta."
+        ],
+        "expresiones": [
+          "Vorrei un caffè, per favore.",
+          "Per me una pizza margherita.",
+          "Avete un tavolo per due?",
+          "Sono vegetariano. / Sono vegetariana.",
+          "Il conto, per favore."
+        ]
+      }
+    },
+    {
+      "clave": "a1-07-compras-y-precios",
+      "nivel": "A1",
+      "titulo": "De compras: ropa y precios",
+      "objetivos": [
+        "Ser capaz de preguntar el precio de un producto y entender la respuesta.",
+        "Ser capaz de pedir una talla, un color o un número concreto.",
+        "Ser capaz de señalar objetos con los demostrativos.",
+        "Ser capaz de pagar y decidir si se compra algo."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Demostrativos: questo/questa/questi/queste y quello, que varía como el artículo: quel libro, quello zaino, quell'abito, quella gonna, quei pantaloni, quegli occhiali, quelle scarpe.",
+          "Interrogativos que concuerdan: quanto, quanta, quanti, quante; quanto costa? / quanto costano?",
+          "Colores y concordancia: rosso/rossa, verde/verdi; blu, rosa y viola son invariables.",
+          "Números grandes: cento, duecento, mille, duemila (mille en singular, -mila en plural)."
+        ],
+        "vocabulario": [
+          "il negozio — la tienda",
+          "il mercato — el mercado",
+          "il prezzo — el precio",
+          "i soldi — el dinero",
+          "la carta di credito — la tarjeta de crédito",
+          "in contanti — en efectivo",
+          "lo scontrino — el tique de compra",
+          "i saldi — las rebajas",
+          "la taglia — la talla",
+          "la camicia — la camisa",
+          "la maglietta — la camiseta",
+          "i pantaloni — los pantalones",
+          "le scarpe — los zapatos",
+          "la gonna — la falda",
+          "il vestito — el vestido / el traje",
+          "caro / cara — caro / cara",
+          "economico / economica — barato / barata",
+          "rosso / rossa — rojo / roja",
+          "nero / nera — negro / negra",
+          "bianco / bianca — blanco / blanca"
+        ],
+        "funciones": [
+          "Preguntar precios.",
+          "Pedir una prenda en otra talla o color.",
+          "Pedir probarse una prenda.",
+          "Pagar y elegir la forma de pago."
+        ],
+        "expresiones": [
+          "Quanto costa questa camicia?",
+          "Che taglia porta? — La 42.",
+          "Posso provarla?",
+          "Ce l'ha in nero?",
+          "La prendo. / Pago con la carta."
+        ]
+      }
+    },
+    {
+      "clave": "a1-08-tiempo-libre-y-gustos",
+      "nivel": "A1",
+      "titulo": "El tiempo libre y los gustos",
+      "objetivos": [
+        "Ser capaz de expresar gustos y preferencias.",
+        "Ser capaz de preguntar a otra persona por sus aficiones.",
+        "Ser capaz de mostrar acuerdo o desacuerdo con los gustos de otros.",
+        "Ser capaz de proponer un plan, aceptarlo o rechazarlo."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Piacere: mi piace + singular o infinitivo (mi piace leggere), mi piacciono + plural (mi piacciono i film).",
+          "Pronombres de objeto indirecto átonos y tónicos: mi / a me, ti / a te, gli / a lui, le / a lei; Anche a me. / Neanche a me. / A me sì. / A me no.",
+          "Presente irregular de andare (vado, vai, va, andiamo, andate, vanno), uscire (esco, esci, esce, usciamo, uscite, escono) y venire (vengo, vieni, viene, veniamo, venite, vengono).",
+          "Giocare a (deportes y juegos) frente a suonare (instrumentos): gioco a calcio, suono la chitarra."
+        ],
+        "vocabulario": [
+          "il tempo libero — el tiempo libre",
+          "lo sport — el deporte",
+          "il calcio — el fútbol",
+          "nuotare — nadar",
+          "leggere — leer",
+          "il libro — el libro",
+          "la musica — la música",
+          "il cinema — el cine",
+          "il film — la película",
+          "ballare — bailar",
+          "cantare — cantar",
+          "viaggiare — viajar",
+          "cucinare — cocinar",
+          "la passeggiata — el paseo",
+          "la palestra — el gimnasio",
+          "la partita — el partido",
+          "uscire con gli amici — salir con los amigos",
+          "suonare la chitarra — tocar la guitarra"
+        ],
+        "funciones": [
+          "Hablar de aficiones y actividades de tiempo libre.",
+          "Expresar gustos, preferencias y rechazo.",
+          "Reaccionar ante los gustos de otra persona.",
+          "Proponer, aceptar y rechazar planes."
+        ],
+        "expresiones": [
+          "Ti piace il cinema? — Sì, moltissimo!",
+          "Mi piacciono i libri gialli.",
+          "Anche a me. / A me no.",
+          "Ti va di andare al cinema stasera?",
+          "Mi dispiace, non posso. / Volentieri!"
+        ]
+      }
+    },
+    {
+      "clave": "a1-09-viajes-y-transporte",
+      "nivel": "A1",
+      "titulo": "Viajes y transporte",
+      "objetivos": [
+        "Ser capaz de comprar un billete de tren o de autobús.",
+        "Ser capaz de preguntar horarios, andenes y duración de un trayecto.",
+        "Ser capaz de reservar una habitación y presentarse en un hotel.",
+        "Ser capaz de decir cómo se desplaza uno por la ciudad."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Preposiciones con medios de transporte: in treno, in macchina, in aereo, in bici, pero a piedi.",
+          "Andare a (ciudad o actividad), in (país o lugar), da (casa o negocio de una persona): vado a Firenze, vado in Italia, vado da Marco, vado dal medico.",
+          "Verbos modales en presente: potere (posso, puoi, può...), dovere (devo, devi, deve...) y volere, seguidos de infinitivo.",
+          "Ci vuole / ci vogliono para expresar el tiempo necesario: ci vuole un'ora, ci vogliono due ore."
+        ],
+        "vocabulario": [
+          "il viaggio — el viaje",
+          "il treno — el tren",
+          "l'aereo — el avión",
+          "l'autobus — el autobús",
+          "la macchina — el coche",
+          "la metropolitana — el metro",
+          "il biglietto — el billete",
+          "il binario — el andén, la vía",
+          "la fermata — la parada",
+          "l'aeroporto — el aeropuerto",
+          "la valigia — la maleta",
+          "l'albergo — el hotel",
+          "la camera — la habitación",
+          "la prenotazione — la reserva",
+          "andata e ritorno — ida y vuelta",
+          "partire — salir (de viaje), partir",
+          "arrivare — llegar",
+          "in ritardo — con retraso",
+          "la coincidenza — el transbordo, la conexión"
+        ],
+        "funciones": [
+          "Comprar billetes y pedir información sobre horarios.",
+          "Preguntar de qué andén o parada sale un medio de transporte.",
+          "Reservar una habitación y hacer el registro en un hotel.",
+          "Explicar cómo se va a un lugar y cuánto se tarda."
+        ],
+        "expresiones": [
+          "Un biglietto di andata e ritorno per Firenze, per favore.",
+          "A che ora parte il treno per Milano?",
+          "Da quale binario parte?",
+          "Ho una prenotazione a nome di García.",
+          "Quanto ci vuole per arrivare in centro?"
+        ]
+      }
+    },
+    {
+      "clave": "a1-10-fin-de-semana-pasado",
+      "nivel": "A1",
+      "titulo": "El fin de semana pasado",
+      "objetivos": [
+        "Ser capaz de contar lo que se hizo el fin de semana o en un día concreto.",
+        "Ser capaz de preguntar a otra persona por sus actividades pasadas.",
+        "Ser capaz de elegir entre essere y avere en el passato prossimo.",
+        "Ser capaz de valorar brevemente una experiencia."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Passato prossimo con avere y participios regulares en -ato, -uto, -ito: ho mangiato, ho venduto, ho dormito.",
+          "Passato prossimo con essere (verbos de movimiento o cambio de estado y verbos reflexivos) con concordancia del participio: sono andata, siamo arrivati, si è alzata.",
+          "Participios irregulares frecuentes: fatto, visto, preso, letto, scritto, detto, messo, bevuto, stato, venuto.",
+          "Marcadores temporales: ieri, l'altro ieri, sabato scorso, la settimana scorsa, due giorni fa."
+        ],
+        "vocabulario": [
+          "ieri — ayer",
+          "l'altro ieri — anteayer",
+          "la settimana scorsa — la semana pasada",
+          "il fine settimana — el fin de semana",
+          "fa — hace (tiempo)",
+          "la gita — la excursión",
+          "il museo — el museo",
+          "la spiaggia — la playa",
+          "il mare — el mar, la playa",
+          "la montagna — la montaña",
+          "la festa — la fiesta",
+          "il compleanno — el cumpleaños",
+          "visitare — visitar",
+          "incontrare — quedar con, encontrarse con",
+          "divertirsi — divertirse",
+          "riposarsi — descansar",
+          "stanco / stanca — cansado / cansada"
+        ],
+        "funciones": [
+          "Narrar actividades pasadas en orden.",
+          "Preguntar qué hizo otra persona y cómo le fue.",
+          "Situar acciones en el tiempo.",
+          "Valorar experiencias pasadas."
+        ],
+        "expresiones": [
+          "Cosa hai fatto il fine settimana?",
+          "Sabato sono andata al mare con i miei amici.",
+          "Mi sono divertito moltissimo!",
+          "Com'è andata? — Benissimo!",
+          "Due giorni fa ho visto un film bellissimo."
+        ]
+      }
+    }
+  ]
+}

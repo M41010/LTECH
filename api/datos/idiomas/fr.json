@@ -1,0 +1,593 @@
+{
+  "codigo": "fr",
+  "nombre": "Francés",
+  "nombreNativo": "Français",
+  "modoPorDefecto": "desde_cero",
+  "activo": true,
+  "config": {
+    "explicacionesEnEspanol": { "A1": 0.9, "A2": 0.7, "B1": 0.4, "B2": 0.15, "C1": 0, "C2": 0 }
+  },
+  "categoriasError": [
+    {
+      "clave": "subjuntivo",
+      "nombre": "Subjuntivo",
+      "descripcion": "Usar el subjuntivo donde el francés usa indicativo, por calco del español, o al revés. Ej.: *quand je sois grand → quand je serai grand; *j'espère qu'il vienne → j'espère qu'il viendra; *il faut que tu viens → il faut que tu viennes."
+    },
+    {
+      "clave": "genero",
+      "nombre": "Género de los sustantivos",
+      "descripcion": "Aplicar el género del español a sustantivos que lo cambian en francés. Ej.: *la lait → le lait (la leche); *le mer → la mer (el mar); *le dent → la dent (el diente)."
+    },
+    {
+      "clave": "concordancia-participio",
+      "nombre": "Concordancia del participio",
+      "descripcion": "Olvidar la concordancia del participio con el sujeto (con être) o con el complemento directo antepuesto (con avoir). Ej.: *elle est allé → elle est allée; *les clés que j'ai pris → les clés que j'ai prises."
+    },
+    {
+      "clave": "partitivos",
+      "nombre": "Partitivos (du, de la, des, de)",
+      "descripcion": "Omitir el partitivo, que el español no usa, o no cambiarlo a «de» tras la negación o una cantidad. Ej.: *je mange pain → je mange du pain; *je ne bois pas du vin → je ne bois pas de vin."
+    },
+    {
+      "clave": "faux-amis",
+      "nombre": "Falsos amigos (faux amis)",
+      "descripcion": "Usar palabras parecidas al español con otro significado. Ej.: «constipé» es estreñido (resfriado es «enrhumé»); «large» es ancho (largo es «long»); «embarrassé» es incómodo (embarazada es «enceinte»)."
+    },
+    {
+      "clave": "negacion",
+      "nombre": "Negación (ne…pas)",
+      "descripcion": "Omitir «pas» o colocar mal la negación en tiempos compuestos. Ej.: *je ne parle français → je ne parle pas français; *je n'ai vu pas → je n'ai pas vu; *je ne mange pas rien → je ne mange rien."
+    },
+    {
+      "clave": "pronombres-y-en",
+      "nombre": "Pronombres y y en",
+      "descripcion": "Omitir «y» y «en», que no existen en español. Ej.: Tu vas à Paris ? — *Oui, je vais → Oui, j'y vais. Tu as des frères ? — *Oui, j'ai deux → Oui, j'en ai deux."
+    },
+    {
+      "clave": "acentos-ortograficos",
+      "nombre": "Acentos ortográficos y cedilla",
+      "descripcion": "Omitir o confundir los acentos (agudo, grave, circunflejo) y la cedilla, que cambian la pronunciación o el significado. Ej.: *ecole → école; *tres → très; *garcon → garçon; *ou est ? → où est ?"
+    },
+    {
+      "clave": "homofonos",
+      "nombre": "Homófonos (a/à, ou/où, ces/ses…)",
+      "descripcion": "Confundir en la escritura palabras que suenan igual. Ej.: *elle va a Paris → elle va à Paris; *ou est la gare ? → où est la gare ?; *j'aime ces parents → j'aime ses parents (los suyos)."
+    },
+    {
+      "clave": "passe-compose-auxiliar",
+      "nombre": "Passé composé con être o avoir",
+      "descripcion": "Usar siempre «avoir», como «haber», con verbos de movimiento y pronominales que exigen «être». Ej.: *j'ai allé → je suis allé(e); *je m'ai levé → je me suis levé(e); *il a arrivé → il est arrivé."
+    }
+  ],
+  "unidades": [
+    {
+      "clave": "a1-01-saludos-y-presentaciones",
+      "nivel": "A1",
+      "titulo": "Saludos y presentaciones",
+      "objetivos": [
+        "Ser capaz de saludar y despedirse en situaciones formales e informales.",
+        "Ser capaz de presentarse diciendo el nombre, la nacionalidad y la procedencia.",
+        "Ser capaz de preguntar a otra persona cómo se llama y cómo está.",
+        "Ser capaz de distinguir el trato de tú (tu) y el de usted (vous)."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Pronombres personales sujeto: je, tu, il, elle, on, nous, vous, ils, elles; en francés son obligatorios (*suis espagnol → je suis espagnol).",
+          "Presente de être: je suis, tu es, il/elle est, nous sommes, vous êtes, ils/elles sont.",
+          "Presente de s'appeler: je m'appelle, tu t'appelles, il s'appelle, nous nous appelons, vous vous appelez, ils s'appellent.",
+          "Adjetivos de nacionalidad y su femenino: espagnol/espagnole, français/française; belge y suisse no cambian."
+        ],
+        "vocabulario": [
+          "bonjour — buenos días, hola",
+          "bonsoir — buenas tardes / buenas noches (al saludar)",
+          "salut — hola / adiós (informal)",
+          "au revoir — adiós",
+          "à bientôt — hasta pronto",
+          "bonne nuit — buenas noches (al acostarse)",
+          "merci — gracias",
+          "de rien — de nada",
+          "s'il vous plaît / s'il te plaît — por favor",
+          "excusez-moi / excuse-moi — perdone / perdona",
+          "enchanté / enchantée — encantado / encantada",
+          "le prénom — el nombre (de pila)",
+          "le nom — el apellido",
+          "monsieur — señor",
+          "madame — señora",
+          "l'ami / l'amie — el amigo / la amiga",
+          "espagnol / espagnole — español / española",
+          "français / française — francés / francesa"
+        ],
+        "funciones": [
+          "Saludar y despedirse según el momento del día y el registro.",
+          "Presentarse y presentar a otra persona.",
+          "Preguntar y decir el nombre, la nacionalidad y la ciudad de origen.",
+          "Preguntar cómo está alguien y responder."
+        ],
+        "expresiones": [
+          "Comment tu t'appelles ? — Je m'appelle Ana.",
+          "Comment vous appelez-vous ? (formal)",
+          "Enchanté ! / Enchantée !",
+          "Ça va ? — Ça va bien, et toi ?",
+          "Comment allez-vous ? — Très bien, merci, et vous ?",
+          "Tu es d'où ? — Je suis espagnole, de Madrid.",
+          "Je te présente Marc, un ami."
+        ]
+      }
+    },
+    {
+      "clave": "a1-02-numeros-alfabeto-y-datos-personales",
+      "nivel": "A1",
+      "titulo": "Números, alfabeto y datos personales",
+      "objetivos": [
+        "Ser capaz de deletrear el nombre y el apellido, incluidos los acentos.",
+        "Ser capaz de contar del 0 al 100 y dar un número de teléfono.",
+        "Ser capaz de decir la edad, la dirección y la profesión.",
+        "Ser capaz de rellenar un formulario sencillo con datos personales."
+      ],
+      "contenido": {
+        "gramatica": [
+          "El alfabeto y el deletreo con signos: e accent aigu (é), e accent grave (è), accent circonflexe (ê), c cédille (ç), deux l (ll).",
+          "Números del 0 al 100: vingt et un, trente et un; soixante-dix (70), soixante et onze (71), quatre-vingts (80), quatre-vingt-un (81), quatre-vingt-dix (90).",
+          "Presente de avoir: j'ai, tu as, il/elle a, nous avons, vous avez, ils/elles ont.",
+          "La edad se expresa con avoir: J'ai vingt ans (no *je suis vingt ans). Con profesiones no se usa artículo: Je suis médecin."
+        ],
+        "vocabulario": [
+          "zéro — cero",
+          "dix — diez",
+          "vingt — veinte",
+          "cent — cien",
+          "le numéro de téléphone — el número de teléfono",
+          "l'adresse — la dirección",
+          "la rue — la calle",
+          "l'âge — la edad",
+          "l'an — el año",
+          "l'adresse e-mail — el correo electrónico",
+          "l'arobase — la arroba",
+          "le travail — el trabajo",
+          "l'étudiant / l'étudiante — el estudiante / la estudiante",
+          "le médecin — el médico / la médica",
+          "le professeur / la professeure — el profesor / la profesora",
+          "marié / mariée — casado / casada",
+          "né / née — nacido / nacida",
+          "le formulaire — el formulario"
+        ],
+        "funciones": [
+          "Deletrear nombres y apellidos.",
+          "Pedir y dar el número de teléfono y el correo electrónico.",
+          "Decir y preguntar la edad y el lugar de residencia.",
+          "Hablar de la profesión o los estudios."
+        ],
+        "expresiones": [
+          "Ça s'écrit comment ? — G-A-R-C-I-A.",
+          "Tu as quel âge ? — J'ai vingt-cinq ans.",
+          "Quel est ton numéro de téléphone ?",
+          "Tu habites où ? — J'habite à Séville, 5 rue de la Paix.",
+          "Qu'est-ce que tu fais dans la vie ? — Je suis étudiant. / Je suis étudiante."
+        ]
+      }
+    },
+    {
+      "clave": "a1-03-familia-y-descripcion",
+      "nivel": "A1",
+      "titulo": "La familia y la descripción de personas",
+      "objetivos": [
+        "Ser capaz de presentar a los miembros de la familia.",
+        "Ser capaz de describir el aspecto físico y el carácter de una persona.",
+        "Ser capaz de preguntar a otra persona por su familia.",
+        "Ser capaz de usar correctamente los artículos y los posesivos."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Artículos determinados (le, la, l', les) e indeterminados (un, une, des); el plural indefinido «des» es obligatorio: j'ai des frères.",
+          "Posesivos: mon, ma, mes; ton, ta, tes; son, sa, ses; notre, nos; votre, vos; leur, leurs. Ante vocal se usa mon/ton/son también en femenino: mon amie.",
+          "Concordancia del adjetivo en género y número: grand/grande/grands/grandes; irregulares frecuentes: beau/belle, gentil/gentille, vieux/vieille.",
+          "Il y a para indicar existencia: Dans ma famille, il y a cinq personnes."
+        ],
+        "vocabulario": [
+          "la famille — la familia",
+          "le père — el padre",
+          "la mère — la madre",
+          "les parents — los padres; los parientes",
+          "le frère — el hermano",
+          "la sœur — la hermana",
+          "le fils — el hijo",
+          "la fille — la hija; la chica",
+          "le mari — el marido",
+          "la femme — la mujer; la esposa",
+          "le grand-père / la grand-mère — el abuelo / la abuela",
+          "l'oncle / la tante — el tío / la tía",
+          "le cousin / la cousine — el primo / la prima",
+          "grand / grande — alto / alta; grande",
+          "petit / petite — bajo / baja; pequeño / pequeña",
+          "sympathique — simpático / simpática",
+          "jeune — joven",
+          "les cheveux — el pelo",
+          "les yeux — los ojos"
+        ],
+        "funciones": [
+          "Hablar de la propia familia y de cuántos hermanos o hijos se tienen.",
+          "Describir el físico de una persona (estatura, pelo, ojos).",
+          "Describir el carácter de una persona.",
+          "Preguntar por la familia de otra persona."
+        ],
+        "expresiones": [
+          "Tu as des frères et sœurs ? — Oui, j'ai une sœur.",
+          "Mon père s'appelle Luis.",
+          "Elle est comment, ta sœur ? — Elle est grande et très sympa.",
+          "Il a les cheveux bruns et les yeux verts.",
+          "Je suis fils unique. / Je suis fille unique."
+        ]
+      }
+    },
+    {
+      "clave": "a1-04-casa-y-ciudad",
+      "nivel": "A1",
+      "titulo": "La casa y la ciudad",
+      "objetivos": [
+        "Ser capaz de describir la vivienda y sus habitaciones.",
+        "Ser capaz de situar objetos y lugares en el espacio.",
+        "Ser capaz de preguntar dónde está un lugar de la ciudad y entender la respuesta.",
+        "Ser capaz de dar indicaciones sencillas para llegar a un sitio."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Preposiciones de lugar: sur, sous, dans, devant, derrière, entre, à côté de, près de, loin de, en face de.",
+          "Contracciones obligatorias: à + le = au, à + les = aux, de + le = du, de + les = des (à côté du lit, près de la gare).",
+          "À con ciudades; en con países femeninos, au con masculinos y aux con plurales: à Paris, en France, au Portugal, aux États-Unis.",
+          "Presente de los verbos regulares en -er: habiter → j'habite, tu habites, il habite, nous habitons, vous habitez, ils habitent (las terminaciones -e, -es, -ent no se pronuncian)."
+        ],
+        "vocabulario": [
+          "la maison — la casa",
+          "l'appartement — el piso",
+          "la chambre — el dormitorio",
+          "la cuisine — la cocina",
+          "la salle de bains — el cuarto de baño",
+          "le salon — el salón",
+          "la fenêtre — la ventana",
+          "la table — la mesa",
+          "la chaise — la silla",
+          "le lit — la cama",
+          "le quartier — el barrio",
+          "la place — la plaza",
+          "la rue — la calle",
+          "l'église — la iglesia",
+          "le magasin — la tienda",
+          "la gare — la estación de tren",
+          "la pharmacie — la farmacia",
+          "la banque — el banco (entidad)",
+          "la boulangerie — la panadería"
+        ],
+        "funciones": [
+          "Describir la casa y decir cuántas habitaciones tiene.",
+          "Situar objetos (sobre, debajo, al lado, delante).",
+          "Preguntar por la existencia y la ubicación de servicios del barrio.",
+          "Dar y entender indicaciones sencillas."
+        ],
+        "expresiones": [
+          "Excusez-moi, où est la gare ?",
+          "Est-ce qu'il y a une pharmacie près d'ici ?",
+          "Allez tout droit, puis tournez à droite.",
+          "Le livre est sur la table.",
+          "J'habite dans un appartement au centre-ville."
+        ]
+      }
+    },
+    {
+      "clave": "a1-05-rutina-diaria-y-hora",
+      "nivel": "A1",
+      "titulo": "La rutina diaria y la hora",
+      "objetivos": [
+        "Ser capaz de preguntar y decir la hora.",
+        "Ser capaz de describir la rutina de un día normal.",
+        "Ser capaz de expresar con qué frecuencia se hacen las cosas.",
+        "Ser capaz de hablar de horarios de trabajo, clases y comidas."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Verbos pronominales: je me lève, tu te lèves, il se lève, nous nous levons, vous vous levez, ils se lèvent.",
+          "Presente de verbos en -ir tipo finir (je finis, nous finissons, ils finissent) y de irregulares frecuentes: faire (je fais, nous faisons, ils font), prendre (je prends, nous prenons, ils prennent).",
+          "La hora: Quelle heure est-il ? — Il est une heure; il est huit heures et demie; il est midi; il est minuit. «A qué hora»: à quelle heure ? — à huit heures.",
+          "Días de la semana: le lundi (todos los lunes) frente a lundi (este lunes); ne… jamais: je ne travaille jamais le dimanche."
+        ],
+        "vocabulario": [
+          "se réveiller — despertarse",
+          "se lever — levantarse",
+          "se doucher — ducharse",
+          "prendre le petit-déjeuner — desayunar",
+          "déjeuner — comer (al mediodía)",
+          "dîner — cenar",
+          "travailler — trabajar",
+          "se coucher — acostarse",
+          "le matin — la mañana",
+          "l'après-midi — la tarde",
+          "le soir — la tarde-noche",
+          "la nuit — la noche",
+          "le lundi — el lunes",
+          "le dimanche — el domingo",
+          "toujours — siempre",
+          "d'habitude — normalmente",
+          "jamais — nunca",
+          "tôt — temprano",
+          "tard — tarde"
+        ],
+        "funciones": [
+          "Preguntar y decir la hora.",
+          "Contar la rutina diaria en orden.",
+          "Expresar la frecuencia de las acciones.",
+          "Preguntar y dar horarios."
+        ],
+        "expresiones": [
+          "Quelle heure est-il ? — Il est huit heures et quart.",
+          "Tu te lèves à quelle heure ? — Je me lève à sept heures.",
+          "D'habitude, je prends un café le matin.",
+          "Je ne travaille jamais le dimanche.",
+          "D'abord je me douche, ensuite je m'habille."
+        ]
+      }
+    },
+    {
+      "clave": "a1-06-comida-y-restaurante",
+      "nivel": "A1",
+      "titulo": "La comida y el restaurante",
+      "objetivos": [
+        "Ser capaz de pedir comida y bebida en un café o un restaurante.",
+        "Ser capaz de expresar preferencias y restricciones alimentarias.",
+        "Ser capaz de reservar mesa y pedir la cuenta.",
+        "Ser capaz de entender una carta francesa sencilla."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Artículos partitivos: du pain, de la viande, de l'eau, des légumes; tras negación o cantidad pasan a «de»: je ne mange pas de viande, beaucoup de sucre.",
+          "Vouloir en presente (je veux, tu veux, il veut, nous voulons, vous voulez, ils veulent) y el condicional de cortesía je voudrais.",
+          "Presente irregular de boire: je bois, tu bois, il boit, nous buvons, vous buvez, ils boivent.",
+          "La negación ne… pas rodea el verbo (ne → n' ante vocal): je ne bois pas, je n'aime pas le poisson."
+        ],
+        "vocabulario": [
+          "le pain — el pan",
+          "l'eau (plate / gazeuse) — el agua (sin gas / con gas)",
+          "le vin — el vino",
+          "la bière — la cerveza",
+          "le café — el café",
+          "le lait — la leche",
+          "le fromage — el queso",
+          "la viande — la carne",
+          "le poisson — el pescado",
+          "le poulet — el pollo",
+          "les légumes — las verduras",
+          "les fruits — la fruta",
+          "la salade — la ensalada",
+          "l'entrée — el entrante",
+          "le plat principal — el plato principal",
+          "le dessert — el postre",
+          "l'addition — la cuenta",
+          "le serveur / la serveuse — el camarero / la camarera",
+          "la carte — la carta",
+          "le menu — el menú (del día)"
+        ],
+        "funciones": [
+          "Pedir en un café y en un restaurante.",
+          "Expresar lo que se quiere y lo que no se come.",
+          "Reservar una mesa.",
+          "Pedir la cuenta y preguntar si se puede pagar con tarjeta."
+        ],
+        "expresiones": [
+          "Je voudrais un café, s'il vous plaît.",
+          "Pour moi, une salade niçoise.",
+          "Vous avez une table pour deux ?",
+          "Je suis végétarien. / Je suis végétarienne.",
+          "L'addition, s'il vous plaît."
+        ]
+      }
+    },
+    {
+      "clave": "a1-07-compras-y-precios",
+      "nivel": "A1",
+      "titulo": "De compras: ropa y precios",
+      "objetivos": [
+        "Ser capaz de preguntar el precio de un producto y entender la respuesta.",
+        "Ser capaz de pedir una talla, un color o un número de calzado concreto.",
+        "Ser capaz de señalar objetos con los demostrativos.",
+        "Ser capaz de pagar y decidir si se compra algo."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Demostrativos: ce (ce pantalon), cet ante vocal o h muda (cet anorak), cette (cette robe), ces (ces chaussures).",
+          "Interrogativos quel, quelle, quels, quelles (quelle taille ?) y combien (c'est combien ? / ça coûte combien ?).",
+          "Colores y concordancia: vert/verte, blanc/blanche, noir/noire; marron y orange son invariables.",
+          "Números grandes: cent, deux cents, deux cent cinquante, mille (invariable), deux mille."
+        ],
+        "vocabulario": [
+          "le magasin — la tienda",
+          "le marché — el mercado",
+          "le prix — el precio",
+          "l'argent — el dinero",
+          "la carte bancaire — la tarjeta bancaria",
+          "en espèces — en efectivo",
+          "le ticket de caisse — el tique de compra",
+          "les soldes — las rebajas",
+          "la taille — la talla",
+          "la pointure — el número (de calzado)",
+          "la chemise — la camisa",
+          "le tee-shirt — la camiseta",
+          "le pantalon — el pantalón",
+          "les chaussures — los zapatos",
+          "la jupe — la falda",
+          "la robe — el vestido",
+          "cher / chère — caro / cara",
+          "bon marché — barato / barata",
+          "rouge — rojo / roja",
+          "noir / noire — negro / negra"
+        ],
+        "funciones": [
+          "Preguntar precios.",
+          "Pedir una prenda en otra talla o color.",
+          "Pedir probarse una prenda.",
+          "Pagar y elegir la forma de pago."
+        ],
+        "expresiones": [
+          "Elle coûte combien, cette chemise ?",
+          "Vous faites quelle taille ? — Je fais du 40.",
+          "Je peux l'essayer ?",
+          "Vous l'avez en noir ?",
+          "Je la prends. / Je paie par carte."
+        ]
+      }
+    },
+    {
+      "clave": "a1-08-tiempo-libre-y-gustos",
+      "nivel": "A1",
+      "titulo": "El tiempo libre y los gustos",
+      "objetivos": [
+        "Ser capaz de expresar gustos y preferencias.",
+        "Ser capaz de preguntar a otra persona por sus aficiones.",
+        "Ser capaz de mostrar acuerdo o desacuerdo con los gustos de otros.",
+        "Ser capaz de proponer un plan, aceptarlo o rechazarlo."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Aimer, adorer, préférer y détester + artículo determinado o infinitivo: j'aime le cinéma, je déteste courir; tras ellos el sustantivo lleva siempre artículo (*j'aime cinéma → j'aime le cinéma).",
+          "Pronombres tónicos para reaccionar: moi, toi, lui, elle, nous, vous, eux, elles; Moi aussi. / Moi non plus. / Moi, si. / Pas moi.",
+          "Jouer à + deporte o juego (jouer au foot, aux cartes) y jouer de + instrumento (jouer de la guitare, du piano); faire du / de la + actividad (faire du vélo, de la natation).",
+          "Presente irregular de aller (je vais, tu vas, il va, nous allons, vous allez, ils vont) y sortir (je sors, nous sortons, ils sortent)."
+        ],
+        "vocabulario": [
+          "le temps libre — el tiempo libre",
+          "les loisirs — el ocio, las aficiones",
+          "le sport — el deporte",
+          "le foot — el fútbol",
+          "nager — nadar",
+          "lire — leer",
+          "le livre — el libro",
+          "la musique — la música",
+          "le cinéma — el cine",
+          "le film — la película",
+          "danser — bailar",
+          "chanter — cantar",
+          "voyager — viajar",
+          "cuisiner — cocinar",
+          "la promenade — el paseo",
+          "la salle de sport — el gimnasio",
+          "le match — el partido",
+          "sortir avec des amis — salir con amigos"
+        ],
+        "funciones": [
+          "Hablar de aficiones y actividades de tiempo libre.",
+          "Expresar gustos, preferencias y rechazo.",
+          "Reaccionar ante los gustos de otra persona.",
+          "Proponer, aceptar y rechazar planes."
+        ],
+        "expresiones": [
+          "Tu aimes le cinéma ? — Oui, j'adore !",
+          "Moi aussi. / Moi non plus. / Pas moi.",
+          "Tu veux aller au cinéma ce soir ?",
+          "Désolé, je ne peux pas. / Avec plaisir !",
+          "On se retrouve à huit heures ?"
+        ]
+      }
+    },
+    {
+      "clave": "a1-09-viajes-y-transporte",
+      "nivel": "A1",
+      "titulo": "Viajes y transporte",
+      "objetivos": [
+        "Ser capaz de comprar un billete de tren o de autobús.",
+        "Ser capaz de preguntar horarios, andenes y duración de un trayecto.",
+        "Ser capaz de reservar una habitación y presentarse en un hotel.",
+        "Ser capaz de hablar de planes de viaje con el futuro próximo."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Medios de transporte: en train, en voiture, en avion, en bus, pero à pied y à vélo.",
+          "Futuro próximo: aller + infinitivo (je vais partir, nous allons visiter Lyon), sin la preposición «a» del español.",
+          "Verbos modales en presente + infinitivo: pouvoir (je peux, nous pouvons, ils peuvent), vouloir y devoir (je dois, nous devons, ils doivent).",
+          "Tres formas de preguntar: entonación (Le train part à quelle heure ?), est-ce que (Est-ce que le train part à huit heures ?) e inversión (À quelle heure part le train ?)."
+        ],
+        "vocabulario": [
+          "le voyage — el viaje",
+          "le train — el tren",
+          "l'avion — el avión",
+          "le bus — el autobús",
+          "la voiture — el coche",
+          "le métro — el metro",
+          "le billet — el billete",
+          "le quai — el andén",
+          "l'arrêt — la parada",
+          "l'aéroport — el aeropuerto",
+          "la valise — la maleta",
+          "l'hôtel — el hotel",
+          "la chambre — la habitación",
+          "la réservation — la reserva",
+          "l'aller-retour — el billete de ida y vuelta",
+          "partir — salir (de viaje), irse",
+          "arriver — llegar",
+          "en retard — con retraso",
+          "la correspondance — el transbordo, la conexión"
+        ],
+        "funciones": [
+          "Comprar billetes y pedir información sobre horarios.",
+          "Preguntar de qué andén o parada sale un medio de transporte.",
+          "Reservar una habitación y hacer el registro en un hotel.",
+          "Hablar de planes de viaje inmediatos."
+        ],
+        "expresiones": [
+          "Un aller-retour pour Lyon, s'il vous plaît.",
+          "À quelle heure part le train pour Marseille ?",
+          "Il part de quel quai ?",
+          "J'ai une réservation au nom de García.",
+          "Demain, je vais visiter le Louvre."
+        ]
+      }
+    },
+    {
+      "clave": "a1-10-fin-de-semana-pasado",
+      "nivel": "A1",
+      "titulo": "El fin de semana pasado",
+      "objetivos": [
+        "Ser capaz de contar lo que se hizo el fin de semana o en un día concreto.",
+        "Ser capaz de preguntar a otra persona por sus actividades pasadas.",
+        "Ser capaz de elegir entre être y avoir en el passé composé.",
+        "Ser capaz de valorar brevemente una experiencia."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Passé composé con avoir y participios regulares en -é, -i, -u: j'ai mangé, j'ai fini, j'ai vendu.",
+          "Passé composé con être (aller, venir, arriver, partir, entrer, sortir, rester, tomber, naître, mourir… y todos los pronominales) con concordancia del participio: elle est allée, nous sommes arrivés, elle s'est levée.",
+          "Participios irregulares frecuentes: fait, vu, pris, lu, écrit, dit, bu, eu, été, venu.",
+          "Negación en passé composé alrededor del auxiliar (je n'ai pas vu) y marcadores temporales: hier, avant-hier, samedi dernier, la semaine dernière, il y a deux jours."
+        ],
+        "vocabulario": [
+          "hier — ayer",
+          "avant-hier — anteayer",
+          "la semaine dernière — la semana pasada",
+          "le week-end — el fin de semana",
+          "il y a — hace (tiempo)",
+          "l'excursion — la excursión",
+          "le musée — el museo",
+          "la plage — la playa",
+          "la mer — el mar",
+          "la montagne — la montaña",
+          "la fête — la fiesta",
+          "l'anniversaire — el cumpleaños",
+          "visiter — visitar (un lugar)",
+          "rendre visite à — visitar (a una persona)",
+          "s'amuser — divertirse",
+          "se reposer — descansar",
+          "fatigué / fatiguée — cansado / cansada"
+        ],
+        "funciones": [
+          "Narrar actividades pasadas en orden.",
+          "Preguntar qué hizo otra persona y cómo le fue.",
+          "Situar acciones en el tiempo.",
+          "Valorar experiencias pasadas."
+        ],
+        "expresiones": [
+          "Qu'est-ce que tu as fait ce week-end ?",
+          "Samedi, je suis allée à la plage avec mes amis.",
+          "Je me suis bien amusé !",
+          "C'était super !",
+          "Il y a deux jours, j'ai vu un très bon film."
+        ]
+      }
+    }
+  ]
+}

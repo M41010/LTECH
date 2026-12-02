@@ -1,0 +1,34 @@
+{
+  "categoriasError": [
+    {
+      "clave": "gramatica",
+      "nombre": "Gramática",
+      "descripcion": "Errores de estructura que no encajan en una categoría propia del idioma: concordancia, conjugación, uso de pronombres o construcción de la frase."
+    },
+    {
+      "clave": "vocabulario",
+      "nombre": "Vocabulario",
+      "descripcion": "Palabra inexistente, poco precisa o equivocada para lo que se quiere decir, o una más básica cuando el nivel pide una más exacta."
+    },
+    {
+      "clave": "pronunciacion",
+      "nombre": "Pronunciación",
+      "descripcion": "Sonidos, acento o entonación que dificultan entender lo dicho o cambian una palabra por otra. Se evalúa sobre todo en las sesiones de voz."
+    },
+    {
+      "clave": "ortografia",
+      "nombre": "Ortografía",
+      "descripcion": "Letras, tildes, mayúsculas o signos de puntuación mal escritos, cuando no cambian la palabra ni el sentido de la frase."
+    },
+    {
+      "clave": "registro",
+      "nombre": "Registro",
+      "descripcion": "Un tono que no corresponde a la situación: demasiado informal en un correo de trabajo o demasiado rígido en una conversación entre amigos."
+    },
+    {
+      "clave": "fluidez",
+      "nombre": "Fluidez",
+      "descripcion": "Frases cortadas, repeticiones o rodeos que hacen el discurso poco natural, aunque cada palabra por separado sea correcta."
+    }
+  ]
+}
