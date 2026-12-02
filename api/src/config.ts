@@ -18,21 +18,59 @@ const origen = z.string().transform((texto, ctx) => {
   return z.NEVER;
 });
 
-const esquemaEntorno = z.object({
-  PORT: z.coerce.number({ error: "debe ser un número" }).int().min(1).max(65535).default(4000),
-  DATABASE_URL: z
-    .string({ error: "falta (por ejemplo, postgres://usuario:contraseña@servidor:5432/ltech)" })
-    .regex(/^postgres(ql)?:\/\//, "debe empezar por postgres://"),
-  CLAVE_CIFRADO: z.string({ error: "falta. Genera una con node scripts/preparar-env.mjs" }),
-  REGISTRO_ABIERTO: interruptor,
-  COOKIE_SEGURA: interruptor,
-  PROXY_DE_CONFIANZA: interruptor,
-  ORIGENES_PERMITIDOS: z
-    .string()
-    .default("http://localhost:3000,http://127.0.0.1:3000")
-    .transform((texto) => texto.split(",").map((o) => o.trim()).filter(Boolean))
-    .pipe(z.array(origen).min(1, "indica al menos un origen")),
-});
+const esquemaEntorno = z
+  .object({
+    PORT: z.coerce.number({ error: "debe ser un número" }).int().min(1).max(65535).default(4000),
+    DATABASE_URL: z
+      .string({ error: "falta (por ejemplo, postgres://usuario:contraseña@servidor:5432/ltech)" })
+      .regex(/^postgres(ql)?:\/\//, "debe empezar por postgres://"),
+    CLAVE_CIFRADO: z.string({ error: "falta. Genera una con node scripts/preparar-env.mjs" }),
+    REGISTRO_ABIERTO: interruptor,
+    COOKIE_SEGURA: interruptor,
+    PROXY_DE_CONFIANZA: interruptor,
+    ORIGENES_PERMITIDOS: z
+      .string()
+      .default("http://localhost:3000,http://127.0.0.1:3000")
+      .transform((texto) => texto.split(",").map((o) => o.trim()).filter(Boolean))
+      .pipe(z.array(origen).min(1, "indica al menos un origen")),
+    // ---- IA (ADR 0001) ----
+    IA_PROVEEDOR: z.enum(["anthropic", "ollama", "falso"], { error: "debe ser anthropic, ollama o falso" }).default("falso"),
+    IA_MODELO: z.string().trim().min(1, "no puede estar vacío").default("claude-opus-5-5"),
+    ANTHROPIC_API_KEY: z.string().trim().optional(),
+    OLLAMA_URL: z
+      .string()
+      .default("http://ollama:11434")
+      .pipe(z.url({ protocol: /^https?$/, error: "debe ser una URL http(s), por ejemplo http://ollama:11434" })),
+    OLLAMA_MODELO: z.string().trim().optional(),
+    ERRORES_SESIONES_PARA_SUPERAR: z.coerce
+      .number({ error: "debe ser un número" })
+      .int("debe ser un número entero")
+      .min(1, "como mínimo 1")
+      .max(50, "como mucho 50")
+      .default(5),
+  })
+  .superRefine((e, ctx) => {
+    // Lo que exige cada proveedor: mejor no arrancar que fallar en la primera sesión.
+    if (e.IA_PROVEEDOR === "anthropic" && !e.ANTHROPIC_API_KEY) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["ANTHROPIC_API_KEY"],
+        message: "falta, y IA_PROVEEDOR=anthropic la necesita. Créala en la consola de Anthropic o usa IA_PROVEEDOR=falso",
+      });
+    }
+    if (e.IA_PROVEEDOR === "ollama" && !e.OLLAMA_MODELO) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["OLLAMA_MODELO"],
+        message: "falta, y IA_PROVEEDOR=ollama la necesita (por ejemplo qwen3:14b; descárgalo antes con ollama pull)",
+      });
+    }
+  });
+
+export type ConfigIA =
+  | { proveedor: "anthropic"; modelo: string; claveApi: string }
+  | { proveedor: "ollama"; url: string; modelo: string }
+  | { proveedor: "falso" };
 
 export type Config = {
   puerto: number;
@@ -42,6 +80,9 @@ export type Config = {
   cookieSegura: boolean;
   proxyDeConfianza: boolean;
   origenesPermitidos: string[];
+  ia: ConfigIA;
+  /** Sesiones analizadas seguidas sin que aparezca un error para darlo por superado (ADR 0005). */
+  erroresSesionesParaSuperar: number;
 };
 
 /** Lee y valida la configuración. Lanza un Error con todas las variables que fallan, una por línea. */
@@ -62,5 +103,18 @@ export function cargarConfig(entorno: NodeJS.ProcessEnv = process.env): Config {
     cookieSegura: e.COOKIE_SEGURA,
     proxyDeConfianza: e.PROXY_DE_CONFIANZA,
     origenesPermitidos: e.ORIGENES_PERMITIDOS,
+    ia: configIA(e),
+    erroresSesionesParaSuperar: e.ERRORES_SESIONES_PARA_SUPERAR,
   };
+}
+
+function configIA(e: z.infer<typeof esquemaEntorno>): ConfigIA {
+  switch (e.IA_PROVEEDOR) {
+    case "anthropic":
+      return { proveedor: "anthropic", modelo: e.IA_MODELO, claveApi: e.ANTHROPIC_API_KEY ?? "" };
+    case "ollama":
+      return { proveedor: "ollama", url: e.OLLAMA_URL.replace(/\/+$/, ""), modelo: e.OLLAMA_MODELO ?? "" };
+    case "falso":
+      return { proveedor: "falso" };
+  }
 }

@@ -53,6 +53,14 @@ export function registrarPeticion(datos: { metodo: string; ruta: string; estado:
   if (!silencio()) console.log(lineaRegistro("peticion", datos));
 }
 
+/**
+ * Un fallo al llamar a la IA: proveedor, motivo y, si los hay, estado HTTP, tipo de error y categoría de un
+ * rechazo. Nunca el mensaje del proveedor ni nada de la conversación.
+ */
+export function registrarFalloIA(datos: { proveedor: string; motivo: string; estado?: number; tipo?: string; categoria?: string }): void {
+  if (!silencio()) console.error(lineaRegistro("fallo_ia", datos));
+}
+
 /** Errores inesperados: nombre, mensaje y pila. Nunca el `detail` de PostgreSQL, que puede llevar valores. */
 export function registrarErrorInterno(error: unknown, datos: { metodo: string; ruta: string }): void {
   if (silencio()) return;
