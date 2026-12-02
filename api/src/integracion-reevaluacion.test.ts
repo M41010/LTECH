@@ -217,6 +217,34 @@ describe("API de la reevaluación periódica", { skip: SIN_BD }, () => {
     assert.equal(inicial.sesionRecomendada.tipo, "evaluacion");
   });
 
+  it("una reevaluación sin voz no quita los niveles orales del perfil, tampoco al borrar otra posterior", async () => {
+    // Como si la inicial se hubiera hecho por voz: expresión oral B2.
+    await pool.query(`UPDATE evaluaciones SET niveles = jsonb_set(niveles, '{expresion_oral}', '"B2"') WHERE perfil_id = $1`, [perfil.id]);
+    await pool.query("UPDATE perfiles_idioma SET nivel_expresion_oral = 'B2' WHERE id = $1", [perfil.id]);
+    const conOral = { ...INICIAL, expresion_oral: "B2" as const };
+    assert.deepEqual((await detalle()).niveles, conOral);
+
+    const { sesion: primera, evaluacion } = await evaluar();
+    assert.equal(evaluacion.niveles.expresion_oral, null, "la evaluación guarda lo medido");
+    assert.deepEqual(evaluacion.comparacion?.destrezas.find((d) => d.destreza === "expresion_oral"), {
+      destreza: "expresion_oral",
+      antes: "B2",
+      ahora: null,
+      cambio: "no_evaluada",
+    });
+    assert.deepEqual((await detalle()).niveles, { ...REEVALUADO, expresion_oral: "B2" }, "el perfil la conserva");
+
+    // Otra encima, y se borra: el perfil sigue con la oral de la inicial.
+    const { sesion: segunda, evaluacion: otra } = await evaluar();
+    assert.equal(otra.comparacion?.anteriores.expresion_oral, "B2");
+    assert.equal((await pedir(`/api/sesiones/${segunda.id}`, { metodo: "DELETE" })).status, 204);
+    assert.deepEqual((await detalle()).niveles, { ...REEVALUADO, expresion_oral: "B2" });
+
+    // Y borrando la primera, vuelve a la inicial entera.
+    assert.equal((await pedir(`/api/sesiones/${primera.id}`, { metodo: "DELETE" })).status, 204);
+    assert.deepEqual((await detalle()).niveles, conOral);
+  });
+
   it("REEVALUACION_DIAS cambia el plazo", async () => {
     const semanal = await levantar({ pool, origenesPermitidos: ["http://localhost:3000"], diasReevaluacion: 7 });
     try {

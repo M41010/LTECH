@@ -89,7 +89,7 @@ export function otraSesionDeHoy(perfil: PerfilSesionDeHoy, sesionEnCurso: Pick<S
 /** Una fila de la comparación de una reevaluación (ADR 0015): nombre, «B1 → B2», flecha y lo que se lee en voz alta. */
 export type FilaComparacion = CambioDestreza & { nombre: string; niveles: string; flecha: string; etiqueta: string };
 
-const FLECHAS: Record<CambioDestreza["cambio"], string> = { sube: "↑", igual: "→", baja: "↓", sin_datos: "–" };
+const FLECHAS: Record<CambioDestreza["cambio"], string> = { sube: "↑", igual: "→", baja: "↓", no_evaluada: "–", sin_datos: "–" };
 
 /** Las filas de la comparación: las destrezas con algún nivel (antes o ahora) y, al final, el nivel global. */
 export function filasComparacion(comparacion: Pick<ComparacionEvaluacion, "destrezas" | "global">): FilaComparacion[] {

@@ -8,6 +8,7 @@ const ESTILO: Record<CambioNivel, { Icono: typeof ArrowUp; clase: string }> = {
   sube: { Icono: ArrowUp, clase: "text-exito" },
   igual: { Icono: ArrowRight, clase: "text-tinta-suave" },
   baja: { Icono: ArrowDown, clase: "text-aviso" },
+  no_evaluada: { Icono: Minus, clase: "text-tinta-suave" },
   sin_datos: { Icono: Minus, clase: "text-tinta-suave" },
 };
 

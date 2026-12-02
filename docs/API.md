@@ -361,7 +361,8 @@ interface Evaluacion {
   id: string; tipo: "inicial" | "reevaluacion"; niveles: Niveles; justificacion: string; creadaEn: string;
   comparacion: ComparacionEvaluacion | null;   // solo en las reevaluaciones (desde la fase 4)
 }
-type CambioNivel = "sube" | "igual" | "baja" | "sin_datos";   // sin_datos: falta el nivel de antes o el de ahora
+// no_evaluada: tenía nivel y esta vez no se midió (oral sin voz); sin_datos: no tenía nivel antes
+type CambioNivel = "sube" | "igual" | "baja" | "no_evaluada" | "sin_datos";
 interface CambioDestreza { antes: NivelMcer | null; ahora: NivelMcer | null; cambio: CambioNivel }
 interface ComparacionEvaluacion {
   anteriores: Niveles;                                   // los del perfil al hacer la reevaluación
@@ -377,7 +378,9 @@ comentario de qué ha cambiado, que se guarda cifrado junto con los niveles de p
 calcula la API (`compararEvaluaciones` del núcleo). Las iniciales y las reevaluaciones anteriores a la fase 4 llevan
 `comparacion: null`. La lleva también `GET /api/perfiles/:id/evaluaciones` y el `GET` de la sesión.
 `comprension_oral` queda siempre en `null`; `expresion_oral` solo se estima si el alumno contestó por voz en la
-evaluación (si no, `null`, aunque el modelo diga otra cosa).
+evaluación (si no, `null`, aunque el modelo diga otra cosa). Eso es lo que guarda la evaluación; el **perfil**, en
+cambio, conserva en cada oral que no se midió el último nivel que tuvo (también al borrar una evaluación: los niveles
+se recalculan con las que quedan, ADR 0015).
 
 ## Voz
 

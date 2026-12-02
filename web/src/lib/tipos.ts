@@ -54,8 +54,11 @@ export type GravedadError = (typeof GRAVEDADES_ERROR)[number];
 export const TIPOS_EVALUACION = ["inicial", "reevaluacion"] as const;
 export type TipoEvaluacion = (typeof TIPOS_EVALUACION)[number];
 
-/** Cómo ha cambiado el nivel de una destreza entre dos evaluaciones; `sin_datos` si falta en alguna de las dos. */
-export const CAMBIOS_NIVEL = ["sube", "igual", "baja", "sin_datos"] as const;
+/**
+ * Cómo ha cambiado el nivel de una destreza entre dos evaluaciones. `no_evaluada`: tenía nivel, pero esta vez no se
+ * midió (una oral sin voz; el perfil conserva el de antes). `sin_datos`: no tenía nivel antes.
+ */
+export const CAMBIOS_NIVEL = ["sube", "igual", "baja", "no_evaluada", "sin_datos"] as const;
 export type CambioNivel = (typeof CAMBIOS_NIVEL)[number];
 
 /** Estado de una unidad del currículo en un perfil. Sin progreso guardado, `pendiente`. */

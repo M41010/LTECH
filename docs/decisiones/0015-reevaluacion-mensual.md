@@ -40,8 +40,13 @@ con la anterior.
 
 - Las reevaluaciones anteriores a esta versión no tienen comparación (`comparacion: null`): no se puede reconstruir el
   comentario sin volver a llamar a la IA.
-- La expresión oral sigue la regla de la ADR 0013: sin voz en la reevaluación queda en `null`, aunque antes tuviera
-  nivel. En la comparación sale como `sin_datos`, y el perfil pierde ese nivel hasta la próxima evaluación con voz.
+- **Los niveles orales no se pierden por no hablar.** Una evaluación sin turnos por voz guarda `null` en las orales (lo
+  que se midió, como dice la ADR 0013), pero el perfil conserva el último nivel que tuvieron: no usar el micrófono en
+  una prueba no es perder la expresión oral. La comparación la marca `no_evaluada` («no evaluada esta vez»); `sin_datos`
+  queda para cuando no había nivel antes. Una sola regla del núcleo (`nivelesDelHistorial`: los niveles de la última
+  evaluación y, en cada oral que esa no midió, el último que tuvo) se aplica al terminar una evaluación y al borrar una,
+  así que borrar una reevaluación (o una posterior) devuelve también el nivel oral correcto. Las escritas no se heredan:
+  siempre se miden.
 - La hora de «toca» es la del servidor, en UTC y por instantes (30 × 24 h), no por días de calendario en la zona del
   alumno: puede aparecer a media tarde. Es un aviso, no una fecha límite.
 - Una reevaluación cuesta lo mismo que la inicial (unos 8–12 turnos y un resultado con esfuerzo alto) y cuenta para la

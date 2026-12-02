@@ -4,6 +4,7 @@ import {
   compararEvaluaciones,
   DIAS_POSPONER_REEVALUACION,
   DIAS_REEVALUACION_POR_DEFECTO,
+  nivelesDelHistorial,
   posponerHasta,
   proximaReevaluacion,
   reevaluacionPendiente,
@@ -55,12 +56,13 @@ describe("comparar evaluaciones", () => {
   const antes: Niveles = { comprension_oral: null, expresion_oral: "B1", lectura: "B2", escritura: "B1", gramatica: "B1", vocabulario: "B2" };
   const ahora: Niveles = { comprension_oral: null, expresion_oral: null, lectura: "C1", escritura: "B1", gramatica: "B2", vocabulario: "B1" };
 
-  it("sube, igual o baja; sin datos si falta alguno", () => {
+  it("sube, igual o baja; no evaluada si esta vez falta; sin datos si faltaba antes", () => {
     expect(cambioNivel("A2", "B1")).toBe("sube");
     expect(cambioNivel("B1", "B1")).toBe("igual");
     expect(cambioNivel("C1", "B2")).toBe("baja");
     expect(cambioNivel(null, "B1")).toBe("sin_datos");
-    expect(cambioNivel("B1", null)).toBe("sin_datos");
+    expect(cambioNivel(null, null)).toBe("sin_datos");
+    expect(cambioNivel("B1", null)).toBe("no_evaluada");
   });
 
   it("por destreza, en el orden del contrato, y el nivel global", () => {
@@ -68,7 +70,7 @@ describe("comparar evaluaciones", () => {
     expect(comparacion.anteriores).toBe(antes);
     expect(comparacion.destrezas).toEqual([
       { destreza: "comprension_oral", antes: null, ahora: null, cambio: "sin_datos" },
-      { destreza: "expresion_oral", antes: "B1", ahora: null, cambio: "sin_datos" },
+      { destreza: "expresion_oral", antes: "B1", ahora: null, cambio: "no_evaluada" },
       { destreza: "lectura", antes: "B2", ahora: "C1", cambio: "sube" },
       { destreza: "escritura", antes: "B1", ahora: "B1", cambio: "igual" },
       { destreza: "gramatica", antes: "B1", ahora: "B2", cambio: "sube" },
@@ -76,6 +78,25 @@ describe("comparar evaluaciones", () => {
     ]);
     // Antes: B1 B1 B1 B2 B2 → B1. Ahora: B1 B1 B2 C1 → B1 (mediana hacia abajo).
     expect(comparacion.global).toEqual({ antes: "B1", ahora: "B1", cambio: "igual" });
+  });
+});
+
+describe("niveles del perfil según el historial", () => {
+  const conVoz: Niveles = { comprension_oral: null, expresion_oral: "B2", lectura: "B1", escritura: "B1", gramatica: "B1", vocabulario: "B1" };
+  const sinVoz: Niveles = { comprension_oral: null, expresion_oral: null, lectura: "B2", escritura: "B2", gramatica: "B1", vocabulario: "B2" };
+
+  it("los de la última y, en las orales que no midió, el último nivel que tuvieron", () => {
+    expect(nivelesDelHistorial([sinVoz, conVoz])).toEqual({ ...sinVoz, expresion_oral: "B2" });
+    expect(nivelesDelHistorial([sinVoz, sinVoz, conVoz])).toEqual({ ...sinVoz, expresion_oral: "B2" });
+  });
+
+  it("si la última mide la oral, manda la última (también si baja)", () => {
+    expect(nivelesDelHistorial([{ ...sinVoz, expresion_oral: "B1" }, conVoz]).expresion_oral).toBe("B1");
+  });
+
+  it("las escritas no se heredan, y sin evaluaciones todo queda sin evaluar", () => {
+    expect(nivelesDelHistorial([{ ...sinVoz, lectura: null }, conVoz]).lectura).toBeNull();
+    expect(Object.values(nivelesDelHistorial([])).every((n) => n === null)).toBe(true);
   });
 });
 

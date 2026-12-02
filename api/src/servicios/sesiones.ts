@@ -7,11 +7,13 @@
  */
 import { randomUUID } from "node:crypto";
 import { tarjetaNueva } from "@nucleo/fsrs";
+import { nivelesDelHistorial } from "@nucleo/reevaluacion";
 import type {
   Analisis,
   EstadoSesion,
   Evaluacion,
   Mensaje,
+  Niveles,
   OrigenMensaje,
   PalabraDudosa,
   ResultadoLeccion,
@@ -308,20 +310,21 @@ export async function borrarSesion(pool: Pool, usuarioId: string, sesionId: stri
   });
 }
 
-/** Niveles del perfil según su evaluación más reciente; sin ninguna, todo sin evaluar (vuelve la inicial). */
+/**
+ * Niveles del perfil según las evaluaciones que quedan: los de la más reciente y, en las orales que esa no midió, el
+ * último nivel que tuvieron (`nivelesDelHistorial`, ADR 0015). Sin ninguna, todo sin evaluar (vuelve la inicial).
+ */
 async function recalcularNiveles(db: Consultor, perfilId: string): Promise<void> {
-  const { rows } = await db.query<{ niveles: Partial<Record<string, string | null>>; creada_en: Date }>(
-    "SELECT niveles, creada_en FROM evaluaciones WHERE perfil_id = $1 ORDER BY creada_en DESC, id DESC LIMIT 1",
+  const { rows } = await db.query<{ niveles: Niveles; creada_en: Date }>(
+    "SELECT niveles, creada_en FROM evaluaciones WHERE perfil_id = $1 ORDER BY creada_en DESC, id DESC",
     [perfilId],
   );
-  const anterior = rows[0];
-  const n = (destreza: string) => anterior?.niveles[destreza] ?? null;
+  const n = nivelesDelHistorial(rows.map((f) => f.niveles));
   await db.query(
     `UPDATE perfiles_idioma SET nivel_comprension_oral = $2, nivel_expresion_oral = $3, nivel_lectura = $4,
        nivel_escritura = $5, nivel_gramatica = $6, nivel_vocabulario = $7, fecha_ultima_evaluacion = $8
      WHERE id = $1`,
-    [perfilId, n("comprension_oral"), n("expresion_oral"), n("lectura"), n("escritura"), n("gramatica"), n("vocabulario"),
-      anterior?.creada_en ?? null],
+    [perfilId, n.comprension_oral, n.expresion_oral, n.lectura, n.escritura, n.gramatica, n.vocabulario, rows[0]?.creada_en ?? null],
   );
 }
 
@@ -681,13 +684,24 @@ async function evaluar(
         prompt.version,
       ],
     );
-    // Con una evaluación nueva vuelve a contar el plazo: el aplazamiento ya no sirve.
+    // Al perfil, los niveles medidos; las orales que esta vez no se midieron (sin voz) conservan el nivel de antes
+    // (ADR 0015). La evaluación guarda lo medido, con esas en null. Con una evaluación nueva vuelve a contar el plazo:
+    // el aplazamiento ya no sirve.
+    const delPerfil = nivelesDelHistorial([niveles, anteriores]);
     await cliente.query(
       `UPDATE perfiles_idioma SET nivel_comprension_oral = $2, nivel_expresion_oral = $3, nivel_lectura = $4,
          nivel_escritura = $5, nivel_gramatica = $6, nivel_vocabulario = $7, fecha_ultima_evaluacion = now(),
          reevaluacion_pospuesta_hasta = NULL
        WHERE id = $1`,
-      [perfil.id, niveles.comprension_oral, niveles.expresion_oral, niveles.lectura, niveles.escritura, niveles.gramatica, niveles.vocabulario],
+      [
+        perfil.id,
+        delPerfil.comprension_oral,
+        delPerfil.expresion_oral,
+        delPerfil.lectura,
+        delPerfil.escritura,
+        delPerfil.gramatica,
+        delPerfil.vocabulario,
+      ],
     );
     const sesion = await marcarAnalizada(cliente, sesionId, null, null);
     return { sesion, evaluacion: aEvaluacion(rows[0] as FilaEvaluacion) };

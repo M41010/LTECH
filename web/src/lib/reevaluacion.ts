@@ -4,7 +4,7 @@
  * `Perfil.reevaluacionPendiente` y la comparación que guarda) y la web y la app (textos).
  */
 import { compararNiveles, nivelGlobal } from "./mcer";
-import { type CambioDestreza, type CambioNivel, DESTREZAS, type ComparacionEvaluacion, type NivelMcer, type Niveles } from "./tipos";
+import { type CambioDestreza, type CambioNivel, DESTREZAS, type ComparacionEvaluacion, type Destreza, type NivelMcer, type Niveles } from "./tipos";
 
 /** `REEVALUACION_DIAS` por defecto: una vez al mes. */
 export const DIAS_REEVALUACION_POR_DEFECTO = 30;
@@ -43,9 +43,10 @@ export function posponerHasta(ahora: Date, dias = DIAS_POSPONER_REEVALUACION): D
   return new Date(ahora.getTime() + dias * DIA_MS);
 }
 
-/** Sube, igual o baja; `sin_datos` si falta alguno de los dos (una destreza oral sin voz, por ejemplo). */
+/** Sube, igual o baja; `no_evaluada` si tenía nivel y esta vez no se midió; `sin_datos` si no lo tenía. */
 export function cambioNivel(antes: NivelMcer | null, ahora: NivelMcer | null): CambioNivel {
-  if (antes === null || ahora === null) return "sin_datos";
+  if (antes === null) return "sin_datos";
+  if (ahora === null) return "no_evaluada";
   const diferencia = compararNiveles(ahora, antes);
   return diferencia > 0 ? "sube" : diferencia < 0 ? "baja" : "igual";
 }
@@ -66,8 +67,29 @@ export const NOMBRES_CAMBIO: Readonly<Record<CambioNivel, string>> = {
   sube: "sube",
   igual: "se mantiene",
   baja: "baja",
+  no_evaluada: "no evaluada esta vez",
   sin_datos: "sin comparar",
 };
+
+/**
+ * Destrezas que solo se miden con voz (ADR 0013). Si una evaluación no las mide (`null`), el perfil conserva el
+ * último nivel que tuvieron: no hablar en una prueba no es perder el nivel oral (ADR 0015).
+ */
+export const DESTREZAS_ORALES: readonly Destreza[] = ["comprension_oral", "expresion_oral"];
+
+/**
+ * Los niveles del perfil según su historial de evaluaciones (de la más reciente a la más antigua): los de la última y,
+ * en las orales que esa no midió, el último nivel que tuvieron. Sin evaluaciones, todo `null`. Es lo que se aplica al
+ * terminar una evaluación y al borrar una (vuelve a calcularse con las que quedan).
+ */
+export function nivelesDelHistorial(evaluaciones: readonly Niveles[]): Niveles {
+  const [ultima] = evaluaciones;
+  const niveles = Object.fromEntries(DESTREZAS.map((d) => [d, ultima?.[d] ?? null])) as Niveles;
+  for (const d of DESTREZAS_ORALES) {
+    if (niveles[d] === null) niveles[d] = evaluaciones.find((e) => e[d] !== null)?.[d] ?? null;
+  }
+  return niveles;
+}
 
 /** «Ha pasado un mes», «Han pasado 3 semanas», «Han pasado 2 meses»… desde la última evaluación. */
 export function tiempoDesdeEvaluacion(fechaUltimaEvaluacion: Date, ahora: Date): string {

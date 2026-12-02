@@ -24,7 +24,7 @@ describe("enumerados del contrato", () => {
     expect(ROLES_MENSAJE).toEqual(["usuario", "tutor"]);
     expect(GRAVEDADES_ERROR).toEqual(["menor", "repetido", "cambia_sentido"]);
     expect(TIPOS_EVALUACION).toEqual(["inicial", "reevaluacion"]);
-    expect(CAMBIOS_NIVEL).toEqual(["sube", "igual", "baja", "sin_datos"]);
+    expect(CAMBIOS_NIVEL).toEqual(["sube", "igual", "baja", "no_evaluada", "sin_datos"]);
   });
 
   it("no tienen valores repetidos", () => {
