@@ -1,0 +1,31 @@
+# Dependencias y compilados
+node_modules/
+dist/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+.expo/
+coverage/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Secretos y configuración local: nunca al repositorio
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Herramientas locales
+.claude/
