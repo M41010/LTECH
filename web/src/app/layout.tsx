@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible } from "next/font/google";
+import { Atkinson_Hyperlegible, Newsreader } from "next/font/google";
 import type { ReactNode } from "react";
 import { Proveedores } from "@/componentes/Proveedores";
 import "./globals.css";
@@ -12,6 +12,17 @@ const fuenteTexto = Atkinson_Hyperlegible({
   weight: ["400", "700"],
   style: ["normal", "italic"],
   variable: "--fuente-texto",
+  display: "swap",
+});
+
+// Para títulos y cifras grandes (los niveles: «B2»). Una serifa de lectura con eje óptico, que da el tono
+// de cuaderno y de libro de texto; el texto corrido sigue en Atkinson, que es la que se lee mejor.
+const fuenteTitulos = Newsreader({
+  subsets: ["latin", "latin-ext"],
+  weight: "variable",
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  variable: "--fuente-titulos",
   display: "swap",
 });
 
@@ -30,7 +41,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className={fuenteTexto.variable}>
+    <html lang="es" className={`${fuenteTexto.variable} ${fuenteTitulos.variable}`}>
       <body className="min-h-dvh bg-fondo text-tinta antialiased">
         <Proveedores>{children}</Proveedores>
       </body>

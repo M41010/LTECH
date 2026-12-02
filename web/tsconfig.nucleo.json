@@ -15,6 +15,7 @@
     "src/lib/tipos.ts",
     "src/lib/mcer.ts",
     "src/lib/fsrs.ts",
-    "src/lib/curriculo.ts"
+    "src/lib/curriculo.ts",
+    "src/lib/enfasis.ts"
   ]
 }
