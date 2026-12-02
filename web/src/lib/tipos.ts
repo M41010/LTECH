@@ -7,6 +7,8 @@
  * esas constantes, así que no pueden desincronizarse.
  */
 
+import type { EstadoTarjeta } from "./fsrs";
+
 // ---- Enumerados ----
 
 /** Niveles del Marco Común Europeo de Referencia, de menor a mayor. */
@@ -115,12 +117,26 @@ export interface ErrorRegistrado {
   estado: EstadoError;
 }
 
+/**
+ * Una tarjeta de vocabulario con su estado de FSRS (`fsrs.ts`). Con él, la web calcula el intervalo que daría
+ * cada nota antes de contestar (solo para enseñarlo: quien decide es la API).
+ */
 export interface TarjetaVocabulario {
   id: string;
   expresion: string;
   traduccion: string;
   ejemplo: string;
+  estado: EstadoTarjeta;
+  /** Cuándo toca repasarla. */
   vence: string;
+  /** En días; 0 en una tarjeta nueva. */
+  estabilidad: number;
+  /** De 1 a 10; 0 en una tarjeta nueva. */
+  dificultad: number;
+  ultimoRepaso: string | null;
+  repeticiones: number;
+  lapsos: number;
+  creadaEn: string;
 }
 
 /** Un error detectado en una sesión concreta (parte de `Analisis`). */

@@ -200,14 +200,6 @@ export async function tarjetasPendientes(db: Consultor, perfilId: string, ahora:
   return rows;
 }
 
-export async function contarVocabularioPendiente(db: Consultor, perfilId: string): Promise<number> {
-  const { rows } = await db.query<{ n: number }>(
-    "SELECT count(*)::int AS n FROM tarjetas_vocabulario WHERE perfil_id = $1 AND vence <= now()",
-    [perfilId],
-  );
-  return rows[0]?.n ?? 0;
-}
-
 type FilaEvaluacion = { id: string; tipo: TipoEvaluacion; niveles: Niveles; justificacion: string; creada_en: Date };
 
 export const aEvaluacion = (f: FilaEvaluacion): Evaluacion => ({

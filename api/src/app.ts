@@ -14,6 +14,7 @@ import type { ProveedorIA } from "./ia/proveedor.js";
 import { crearRutasIdiomas } from "./rutas/idiomas.js";
 import { crearRutasPerfiles } from "./rutas/perfiles.js";
 import { crearRutasSesiones } from "./rutas/sesiones.js";
+import { crearRutasTarjetas } from "./rutas/tarjetas.js";
 
 // Mensajes de validación de zod en español para lo que no tenga uno propio.
 z.config(z.locales.es());
@@ -97,6 +98,7 @@ export function crearApp({
   const dependencias = { pool, ia, erroresSesionesParaSuperar };
   app.use("/api/perfiles", crearRutasPerfiles(dependencias));
   app.use("/api/sesiones", crearRutasSesiones(dependencias));
+  app.use("/api/tarjetas", crearRutasTarjetas(pool));
 
   app.use((_req, _res, next) => {
     next(new ErrorApi(404, "no_encontrado", "Esta dirección de la API no existe. Revisa la ruta y el método."));
