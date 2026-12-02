@@ -26,9 +26,13 @@ movil (Expo, fase 2) ───────────────────�
 
 | Archivo | Contenido |
 |---|---|
-| `tipos.ts` | Tipos del contrato (`docs/API.md`) |
-| `mcer.ts` | Niveles MCER: orden, comparación, nivel global, cuánto explicar en español según el nivel |
-| `fsrs.ts` | Algoritmo FSRS-6 (repaso espaciado de las tarjetas) |
+| `tipos.ts` | Tipos del contrato (`docs/API.md`) y constantes con los valores de cada enumerado |
+| `mcer.ts` | Niveles MCER: orden, comparación, nivel global (mediana de las destrezas evaluadas, hacia abajo), cuánto explicar en español según el nivel |
+| `fsrs.ts` | Algoritmo FSRS-6 (repaso espaciado de las tarjetas; planificación en [ADR 0009](decisiones/0009-planificacion-fsrs.md)) |
+| `curriculo.ts` | Qué unidad del currículo toca según el progreso |
+
+En el navegador, `web/src/cliente/` tiene el cliente HTTP (`api.ts`, errores tipados `ErrorApi`) y el lector del
+streaming del tutor (`sse.ts`).
 
 Reglas: sin dependencias de npm, sin DOM, sin Node, sin red. `npm run nucleo` en `web/` lo comprueba.
 

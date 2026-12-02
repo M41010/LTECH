@@ -121,6 +121,11 @@ data: {"codigo":"ia_no_disponible","mensaje":"…"}
 Siempre termina con `fin` o `error`. El mensaje del usuario se guarda antes de llamar a la IA; si la IA falla,
 el usuario puede reenviar.
 
+Cabeceras de la respuesta: `Content-Type: text/event-stream; charset=utf-8` y `Cache-Control: no-cache,
+no-transform` (sin `no-transform`, la compresión del servidor de Next.js puede retener los trozos y la respuesta
+llegaría de golpe al final). Si la petición falla antes de empezar el streaming (sesión cerrada, datos no válidos,
+sin sesión…), la respuesta es un error JSON normal con su código HTTP, no SSE.
+
 ### Análisis (respuesta de `finalizar` y de `GET /api/sesiones/:id`)
 
 ```ts
