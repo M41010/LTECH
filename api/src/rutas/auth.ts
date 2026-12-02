@@ -128,7 +128,8 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura 
   router.post("/entrar", async (req: Request, res) => {
     const datos = validar(esquemaEntrar, req.body);
     const email = normalizarCorreo(datos.correo);
-    const ip = req.ip ?? "";
+    // La real si llega de la web (PROXIES_DE_CONFIANZA, ADR 0010); sin el prefijo de una IPv4 vista por IPv6.
+    const ip = (req.ip ?? "").replace(/^::ffff:/, "");
     const evento = { cuenta: huellaCorreo(email), ip };
 
     // El intento cuenta como fallo desde ya; si acierta, se devuelve.

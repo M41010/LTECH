@@ -24,8 +24,8 @@ export type OpcionesApp = {
   origenesPermitidos: readonly string[];
   registroAbierto?: boolean;
   cookieSegura?: boolean;
-  /** Si delante hay un proxy que escribe X-Forwarded-For con la IP real (PROXY_DE_CONFIANZA=1). */
-  proxyDeConfianza?: boolean;
+  /** Desde dónde se cree X-Forwarded-For (PROXIES_DE_CONFIANZA, ADR 0010); vacía o sin poner, de ningún sitio. */
+  proxiesDeConfianza?: readonly string[];
   limitador?: LimitadorIntentos;
   /** Proveedor de IA del tutor (ADR 0001). */
   ia: ProveedorIA;
@@ -41,15 +41,16 @@ export function crearApp({
   origenesPermitidos,
   registroAbierto = false,
   cookieSegura = false,
-  proxyDeConfianza = false,
+  proxiesDeConfianza = [],
   limitador = new LimitadorIntentos(),
   ia,
   erroresSesionesParaSuperar = 5,
 }: OpcionesApp): Express {
   const app = express();
   app.disable("x-powered-by");
-  // Sin proxy de confianza, X-Forwarded-For lo podría escribir el propio cliente: no se cree.
-  app.set("trust proxy", proxyDeConfianza ? 1 : false);
+  // X-Forwarded-For solo se cree si la conexión llega de una dirección de confianza (en Docker, la web, que pone
+  // la IP del socket: web/ip-real.cjs). Nunca `true`: entonces lo podría escribir cualquier cliente.
+  app.set("trust proxy", proxiesDeConfianza.length ? [...proxiesDeConfianza] : false);
 
   // Registro de cada petición al terminar: método, ruta, estado, duración y código de error. Nada más.
   app.use((req, res, next) => {

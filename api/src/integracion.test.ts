@@ -243,6 +243,32 @@ describe("API: autenticación, idiomas y errores", { skip: SIN_BD }, () => {
     assert.equal((await entrar(correo, "verde-tren-lluvia-sol")).status, 200);
   });
 
+  it("con la web como proxy de confianza, el límite va por la IP real: correos inventados no bloquean al dueño", async () => {
+    const conProxy = await levantar({ pool, origenesPermitidos: ORIGENES, proxiesDeConfianza: ["loopback"], limitador: new LimitadorIntentos() });
+    const sinProxy = await levantar({ pool, origenesPermitidos: ORIGENES, proxiesDeConfianza: [], limitador: new LimitadorIntentos() });
+    const entrarDesde = (servidor: Servidor, ip: string, correo: string, contrasena: string) =>
+      fetch(`${servidor.url}/api/auth/entrar`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: ORIGENES[0] ?? "", "x-forwarded-for": ip },
+        body: JSON.stringify({ correo, contrasena }),
+      });
+    try {
+      for (const servidor of [conProxy, sinProxy]) {
+        for (let i = 0; i < LIMITES_INTENTOS.ip; i++) {
+          assert.equal((await entrarDesde(servidor, "198.51.100.66", `inventado${i}@ejemplo.test`, "mala-contrasena-1")).status, 401);
+        }
+        assert.equal((await entrarDesde(servidor, "198.51.100.66", "otro@ejemplo.test", "mala-contrasena-1")).status, 429);
+      }
+      // La API cree la IP que pone la web: el atacante solo se ha bloqueado a sí mismo.
+      assert.equal((await entrarDesde(conProxy, "203.0.113.7", CUENTA.correo, CUENTA.contrasena)).status, 200);
+      // Sin proxies de confianza, la cabecera no cuenta: todas las peticiones son de la misma IP (la conexión).
+      assert.equal((await entrarDesde(sinProxy, "203.0.113.7", CUENTA.correo, CUENTA.contrasena)).status, 429);
+    } finally {
+      await conProxy.cerrar();
+      await sinProxy.cerrar();
+    }
+  });
+
   it("caduca por inactividad a los 30 días y siempre a los 90; apunta el uso como mucho cada minuto", async () => {
     const cookie = cookieDe(await entrar(CUENTA.correo, CUENTA.contrasena));
     const token = cookie.split("=")[1] ?? "";

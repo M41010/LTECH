@@ -29,10 +29,21 @@
 
 ## Límite de intentos al entrar
 
-Va por correo y por IP. Con `docker compose`, la API solo recibe peticiones de la web (Next.js), que no
-garantiza un `X-Forwarded-For` fiable (lo conserva si el cliente lo manda). Por eso `PROXY_DE_CONFIANZA=0` es el
-valor seguro: el límite por IP cuenta todas las peticiones juntas (más estricto) y el límite por correo sigue
-protegiendo cada cuenta. Actívalo solo detrás de un proxy inverso que reescriba esa cabecera.
+Va por (IP, correo), por IP y por correo ([ADR 0010](docs/decisiones/0010-ip-real-y-limite-de-intentos.md)):
+
+- **La IP es la real.** La web (`web/ip-real.cjs`) borra cualquier `X-Forwarded-For`, `X-Real-IP` o `Forwarded`
+  que mande el cliente y pone la IP de quien abre la conexión; la API solo cree esa cabecera si la conexión llega
+  de la red de Docker o de loopback (`PROXIES_DE_CONFIANZA`, nunca «todo»). Antes, con `PROXY_DE_CONFIANZA=0`,
+  todas las peticiones parecían venir de la web: el límite por IP era **global**, y 20 intentos con correos
+  inventados dejaban fuera a todo el mundo, dueño incluido, durante 15 minutos (y otra vez, y otra). No era «más
+  estricto»: era un bloqueo de servicio al alcance de cualquiera.
+- **Un login correcto no se puede bloquear indefinidamente.** 5 fallos de un mismo correo desde una misma IP
+  bloquean ese par 15 minutos. Los límites por IP (20) y por correo (50, desde cualquier IP) no se aplican a una
+  IP desde la que ese correo ya entró bien en los últimos 30 días: desde tu IP habitual solo cuentan tus propios
+  fallos.
+- Detrás de otro proxy inverso (delante de la web), la web ve la IP de ese proxy: todos los clientes comparten
+  IP y queda la protección por (IP, correo) y por correo. En Docker Desktop pasa algo parecido con los puertos
+  publicados (la web ve la pasarela de Docker); como solo se publican en `127.0.0.1`, da igual.
 
 ## Guarda `CLAVE_CIFRADO`
 

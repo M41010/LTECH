@@ -45,7 +45,7 @@ async function arrancar(): Promise<void> {
     origenesPermitidos: config.origenesPermitidos,
     registroAbierto: config.registroAbierto,
     cookieSegura: config.cookieSegura,
-    proxyDeConfianza: config.proxyDeConfianza,
+    proxiesDeConfianza: config.proxiesDeConfianza,
     ia,
     erroresSesionesParaSuperar: config.erroresSesionesParaSuperar,
   });

@@ -2,6 +2,7 @@
  * Configuración de la API desde las variables de entorno, validada con zod al arrancar. Si algo falta o no
  * vale, el arranque falla con un mensaje que dice qué variable revisar (ver `.env.example`).
  */
+import { isIP } from "node:net";
 import { z } from "zod";
 import { leerClaveCifrado } from "./cifrado.js";
 
@@ -18,6 +19,42 @@ const origen = z.string().transform((texto, ctx) => {
   return z.NEVER;
 });
 
+/** Nombres de rangos que entiende Express (proxy-addr). */
+const RANGOS_CON_NOMBRE = new Set(["loopback", "linklocal", "uniquelocal"]);
+
+/** Una IP, una subred (IP/prefijo) o un rango con nombre. Nunca «todo»: `trust proxy` no puede ser `true`. */
+function esProxyValido(texto: string): boolean {
+  if (RANGOS_CON_NOMBRE.has(texto)) return true;
+  const [ip = "", prefijo, ...resto] = texto.split("/");
+  const version = isIP(ip);
+  if (!version || resto.length) return false;
+  if (prefijo === undefined) return true;
+  const bits = Number(prefijo);
+  return /^\d{1,3}$/.test(prefijo) && bits >= 1 && bits <= (version === 4 ? 32 : 128);
+}
+
+/**
+ * Desde dónde se cree `X-Forwarded-For` (ADR 0010): lista separada por comas de IP, subredes y rangos con nombre
+ * de Express (`loopback`, `linklocal`, `uniquelocal`). `0` = de ningún sitio. Por defecto, loopback y las redes
+ * privadas: en Docker, la web llega a la API desde la red del proyecto.
+ */
+const proxiesDeConfianza = z
+  .string()
+  .default("loopback,uniquelocal")
+  .transform((texto, ctx) => {
+    if (texto.trim() === "0") return [];
+    const lista = texto.split(",").map((p) => p.trim()).filter(Boolean);
+    const malos = lista.filter((p) => !esProxyValido(p));
+    if (malos.length || lista.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        message: `«${malos.join(", ") || texto}» no vale: usa IP, subredes (p. ej. 172.16.0.0/12) o loopback, linklocal y uniquelocal, separados por comas; o 0`,
+      });
+      return z.NEVER;
+    }
+    return lista;
+  });
+
 const esquemaEntorno = z
   .object({
     PORT: z.coerce.number({ error: "debe ser un número" }).int().min(1).max(65535).default(4000),
@@ -27,7 +64,7 @@ const esquemaEntorno = z
     CLAVE_CIFRADO: z.string({ error: "falta. Genera una con node scripts/preparar-env.mjs" }),
     REGISTRO_ABIERTO: interruptor,
     COOKIE_SEGURA: interruptor,
-    PROXY_DE_CONFIANZA: interruptor,
+    PROXIES_DE_CONFIANZA: proxiesDeConfianza,
     ORIGENES_PERMITIDOS: z
       .string()
       .default("http://localhost:3000,http://127.0.0.1:3000")
@@ -78,7 +115,8 @@ export type Config = {
   claveCifrado: Buffer;
   registroAbierto: boolean;
   cookieSegura: boolean;
-  proxyDeConfianza: boolean;
+  /** Para `trust proxy` de Express; vacía, no se cree ninguna cabecera X-Forwarded-For. */
+  proxiesDeConfianza: string[];
   origenesPermitidos: string[];
   ia: ConfigIA;
   /** Sesiones analizadas seguidas sin que aparezca un error para darlo por superado (ADR 0005). */
@@ -101,7 +139,7 @@ export function cargarConfig(entorno: NodeJS.ProcessEnv = process.env): Config {
     claveCifrado: leerClaveCifrado(e.CLAVE_CIFRADO),
     registroAbierto: e.REGISTRO_ABIERTO,
     cookieSegura: e.COOKIE_SEGURA,
-    proxyDeConfianza: e.PROXY_DE_CONFIANZA,
+    proxiesDeConfianza: e.PROXIES_DE_CONFIANZA,
     origenesPermitidos: e.ORIGENES_PERMITIDOS,
     ia: configIA(e),
     erroresSesionesParaSuperar: e.ERRORES_SESIONES_PARA_SUPERAR,

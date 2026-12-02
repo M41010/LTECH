@@ -78,7 +78,9 @@ services:
       REGISTRO_ABIERTO: ${REGISTRO_ABIERTO:-0}
       COOKIE_SEGURA: ${COOKIE_SEGURA:-0}
       ORIGENES_PERMITIDOS: ${ORIGENES_PERMITIDOS:-http://localhost:3300,http://127.0.0.1:3300}
-      PROXY_DE_CONFIANZA: ${PROXY_DE_CONFIANZA:-0}
+      # Desde dónde cree la API X-Forwarded-For: la web (red del proyecto) y loopback. La web pone ahí la IP del
+      # socket y descarta la que diga el cliente (web/ip-real.cjs, ADR 0010).
+      PROXIES_DE_CONFIANZA: ${PROXIES_DE_CONFIANZA:-loopback,uniquelocal}
       ERRORES_SESIONES_PARA_SUPERAR: ${ERRORES_SESIONES_PARA_SUPERAR:-5}
     # Sin puerto publicado: la web la alcanza por la red de Docker. En desarrollo se publica (compose.dev.yaml).
     # default: la web y la salida a internet (Anthropic). interna: base de datos, Ollama y voz.
