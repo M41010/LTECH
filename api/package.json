@@ -11,7 +11,7 @@
     "build": "esbuild src/server.ts --bundle --platform=node --target=node24 --format=esm --packages=external --tsconfig=tsconfig.json --sourcemap --outfile=dist/server.js",
     "start": "node --enable-source-maps dist/server.js",
     "test": "tsx --test --test-concurrency=1 \"src/**/*.test.ts\"",
-    "tipos": "tsc --noEmit",
+    "tipos": "node -e \"require('fs').rmSync('.nucleo-tipos',{recursive:true,force:true})\" && tsc -p ../web/tsconfig.nucleo.json --noEmit false --declaration --emitDeclarationOnly --rootDir ../web/src/lib --outDir .nucleo-tipos && tsc -p tsconfig.tipos.json",
     "lint": "eslint ."
   },
   "dependencies": {

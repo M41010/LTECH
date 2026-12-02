@@ -1,0 +1,9 @@
+{
+  "//": "Solo para npm run tipos. El núcleo se compila con sus propias opciones (web/tsconfig.nucleo.json, sin noUncheckedIndexedAccess) y aquí se comprueba la API contra sus declaraciones (.nucleo-tipos/, generadas por npm run tipos): así la API conserva sus opciones más estrictas sin exigírselas al núcleo, y un cambio en los tipos del núcleo que rompa la API se detecta igual (ADR 0002).",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@nucleo/*": ["./.nucleo-tipos/*"]
+    }
+  }
+}

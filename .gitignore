@@ -5,6 +5,8 @@ dist/
 out/
 build/
 *.tsbuildinfo
+# Declaraciones del núcleo que genera `npm run tipos` en api/ (ADR 0002)
+.nucleo-tipos/
 next-env.d.ts
 .expo/
 coverage/
