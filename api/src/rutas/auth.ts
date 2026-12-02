@@ -56,7 +56,10 @@ const esquemaEntrar = z.object({
   contrasena,
 });
 
-type FilaUsuario = { id: string; correo: string; nombre: string; creado_en: Date };
+/** IP del cliente: la real si llega de la web (PROXIES_DE_CONFIANZA, ADR 0010), sin el `::ffff:` de una IPv4. */
+const ipDe = (req: Request): string => (req.ip ?? "").replace(/^::ffff:/, "");
+
+type FilaUsuario ={ id: string; correo: string; nombre: string; creado_en: Date };
 const aUsuario = (f: FilaUsuario): UsuarioSesion => ({
   id: f.id,
   correo: f.correo,
@@ -132,6 +135,8 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura 
     });
 
     await revocarAnterior(req);
+    // Quien crea la cuenta desde esta IP es su dueño: el par ya es conocido para el límite de intentos.
+    limitador.recordar(usuario.correo, ipDe(req));
     const token = await crearSesion(pool, usuario.id);
     registrarSeguridad("cuenta_creada", { usuario: usuario.id });
     ponerCookie(res, token);
@@ -141,8 +146,7 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, cookieSegura 
   router.post("/entrar", async (req: Request, res) => {
     const datos = validar(esquemaEntrar, req.body);
     const email = normalizarCorreo(datos.correo);
-    // La real si llega de la web (PROXIES_DE_CONFIANZA, ADR 0010); sin el prefijo de una IPv4 vista por IPv6.
-    const ip = (req.ip ?? "").replace(/^::ffff:/, "");
+    const ip = ipDe(req);
     const evento = { cuenta: huellaCorreo(email), ip };
 
     // El intento cuenta como fallo desde ya; si acierta, se devuelve.

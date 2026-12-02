@@ -55,6 +55,9 @@ describe("límite de intentos al entrar (ADR 0010)", () => {
     assert.equal(l.esConocido(DUENO, SU_IP), true);
     assert.equal(l.esConocido(DUENO, OTRA_IP), false);
     assert.equal(l.esConocido("otro@x.test", SU_IP), false);
+    // Crear la cuenta desde una IP también la hace conocida (la ruta de registro llama a recordar).
+    l.recordar("nueva@x.test", SU_IP);
+    assert.equal(l.esConocido("nueva@x.test", SU_IP), true);
     ahora += DIAS_PAR_CONOCIDO * 86_400_000 + 1;
     assert.equal(l.esConocido(DUENO, SU_IP), false);
   });

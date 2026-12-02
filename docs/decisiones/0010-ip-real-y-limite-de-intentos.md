@@ -35,7 +35,7 @@ Comprobado con Next 16.4 (servidor autónomo, un servidor de eco detrás del *re
    - IP: 20 fallos contra cualquier correo → 15 minutos (frena a quien prueba muchas cuentas y el gasto de scrypt).
    - Correo: 50 fallos desde cualquier IP → 15 minutos (frena el ataque repartido). Es el límite «global» y es
      más laxo que el del par.
-   - **Par conocido:** si ese correo entró bien desde esa IP en los últimos 30 días, los límites por IP y por correo
+   - **Par conocido:** si ese correo entró bien (o creó la cuenta) desde esa IP en los últimos 30 días, los límites por IP y por correo
      no le bloquean; solo el del propio par. Así, ni un atacante en tu misma IP (NAT, la pasarela de Docker
      Desktop) ni uno con muchas IP pueden dejarte fuera de forma indefinida desde tu IP habitual.
 

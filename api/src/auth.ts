@@ -120,7 +120,8 @@ export class LimitadorIntentos {
     return true;
   }
 
-  private recordar(correo: string, ip: string): void {
+  /** Apunta el par como conocido (al entrar bien o al crear la cuenta desde esa IP). */
+  recordar(correo: string, ip: string): void {
     const clave = `${correo}|${ip}`;
     this.conocidos.delete(clave);
     // Tope de memoria: fuera el más antiguo (el orden del mapa es el de inserción).
