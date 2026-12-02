@@ -1,0 +1,32 @@
+# Pruebas de la API contra una PostgreSQL desechable:
+#   docker compose -f compose.test.yaml run --rm --build api-test
+name: ltech-test
+
+services:
+  db-test:
+    image: postgres:17.12-alpine@sha256:a77aa70e641402a21411b92b721c58d10f23b50ae5fdd2333efd22d166e1e5f7
+    environment:
+      POSTGRES_DB: ltech_test
+      POSTGRES_USER: ltech
+      POSTGRES_PASSWORD: solo_pruebas
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ltech -d ltech_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  api-test:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      target: desarrollo
+    command: ["npm", "test"]
+    environment:
+      TEST_DATABASE_URL: postgres://ltech:solo_pruebas@db-test:5432/ltech_test
+      IA_PROVEEDOR: falso
+      CLAVE_CIFRADO: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+    depends_on:
+      db-test:
+        condition: service_healthy
