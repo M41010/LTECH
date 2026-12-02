@@ -42,7 +42,11 @@ docker compose --profile voz up -d --build   # construye la imagen de voz (~1,3 
 
 El chat enseña el micrófono en cuanto el servicio de voz responde (`GET /api/capacidades`). Los navegadores solo
 dejan usar el micrófono en `localhost` o con HTTPS. Ver [ADR 0011](docs/decisiones/0011-servicio-de-voz.md) y
-[ADR 0013](docs/decisiones/0013-integracion-de-la-voz.md).
+[ADR 0013](docs/decisiones/0013-integracion-de-la-voz.md). Sin el perfil `voz`, la API dice que no hay voz y el chat
+es solo de texto; `VOZ_URL=` (vacía) en `.env` la apaga del todo.
+
+**App móvil** (Expo): cómo arrancarla contra tu stack local con Expo Go o un build de desarrollo, en
+[movil/README.md](movil/README.md).
 
 ## Cómo funciona una sesión
 
@@ -68,7 +72,7 @@ dejan usar el micrófono en `localhost` o con HTTPS. Ver [ADR 0011](docs/decisio
 docker compose -f compose.yaml -f compose.dev.yaml up --build --watch   # recarga al guardar
 node scripts/ci.mjs                 # lint, tipos y pruebas de todas las carpetas
 node scripts/ci.mjs --api-db        # además, pruebas de la API contra un PostgreSQL desechable
-node scripts/prueba-humo.mjs URL    # prueba de principio a fin contra un stack desechable
+node scripts/prueba-humo.mjs URL    # de principio a fin (evaluación, chat, lección, repaso, progreso) contra un stack desechable
 ```
 
 Mapa del proyecto: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) · Contrato de la API: [docs/API.md](docs/API.md) ·
@@ -85,6 +89,10 @@ Decisiones: [docs/decisiones/](docs/decisiones/) · Seguridad y privacidad: [SEC
      diálogo) seguida de práctica guiada; el análisis decide si se cumplieron los objetivos y pasa a la siguiente
      unidad. En inglés, las unidades eligen el registro que se practica.
 2. Voz (faster-whisper + Piper) y app móvil (Expo) con la sesión diaria y recordatorio.
+   - **Voz (hecho)**: un servicio local aparte (`voz/`, ADR 0011) y su integración en el chat de la web (ADR 0013):
+     dictado con la transcripción editable y las palabras dudosas marcadas, notas prudentes de pronunciación en el
+     análisis, y «Escuchar» / «Leer respuestas en voz alta» en los mensajes del tutor. La app móvil, de momento, es
+     solo de texto.
    - **App móvil (hecho)**: Expo SDK 58 (`movil/`). Inicio con el nivel, la racha, «Sesión de hoy» y los repasos
      pendientes de cada idioma; la sesión de texto con el tutor en streaming (SSE con `expo/fetch`), reenviar tras un
      fallo y el resumen al terminar; el repaso FSRS con botones grandes; y un recordatorio diario **local** a la hora
@@ -92,13 +100,15 @@ Decisiones: [docs/decisiones/](docs/decisiones/) · Seguridad y privacidad: [SEC
      teléfono, con su tipo, y sin comprobación de `Origin` solo cuando no hay cookies (sin credenciales ambientales
      no hay CSRF): ADR 0014.
 3. Currículo completo de italiano, francés y alemán y panel de progreso.
+   - **Currículo A1–B1 de italiano, francés y alemán (hecho)**: diez unidades por nivel en cada idioma, con sus
+     objetivos; inglés tiene registros de B2 y C1. Falta B2 en adelante en italiano, francés y alemán.
    - **Panel de progreso (hecho)**: racha de días (actual y máxima, contada en tu zona horaria), mapa de actividad
      de 90 días, nivel por destreza en el tiempo (escalón A1–C2), errores activos y superados por semana, categorías
      más frecuentes y tarjetas por estado de FSRS con la tasa de acierto. Gráficos en SVG propio (sin librerías de
      gráficos), paleta comprobada para daltonismo en modo claro y oscuro, tooltips que también funcionan con el
      teclado y una tabla con los datos de cada gráfico. Todas las cifras salen de SQL sobre columnas en claro: no se
      descifra nada para contar.
-4. Reevaluación mensual y preparación para varios usuarios.
+4. Reevaluación mensual y preparación para varios usuarios (en curso: faltan las invitaciones y el registro abierto).
    - **Reevaluación mensual (hecho)**: a los 30 días de la última evaluación (`REEVALUACION_DIAS`), la sesión de hoy
      pasa a ser la reevaluación, con un aviso «Empezar» / «Recordármelo en una semana» en la web y en la app (también
      se puede hacer antes). El examinador parte de tus niveles anteriores; el resultado compara cada destreza antes →

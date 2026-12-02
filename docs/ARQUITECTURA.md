@@ -18,7 +18,7 @@ movil (Expo) ──Authorization: Bearer──► web (/api/*) ─────�
 | `web/src/lib/` | **Núcleo**: tipos, MCER, FSRS, currículo. Sin DOM, Node ni red (`tsconfig.nucleo.json`). | Vitest |
 | `movil/` | Expo SDK 58 + Expo Router. Importa el núcleo como `@nucleo/…` (`metro.config.js`). | Vitest (lógica pura) |
 | `voz/` | Python 3.12 + uv, faster-whisper y Piper (fase 2). Solo lo llama la API. | pytest |
-| `scripts/` | `ci.mjs` (lint, tipos y pruebas de todo, también `voz/` con uv) y `db/permisos.sql`. | — |
+| `scripts/` | `ci.mjs` (lint, tipos y pruebas de todo, también `voz/` con uv), `preparar-env.mjs` (`.env` con secretos aleatorios), `prueba-humo.mjs` (de principio a fin contra un stack desechable) y `db/permisos.sql` (la cuenta `ltech_app`). | — |
 
 ## El núcleo compartido
 
@@ -48,6 +48,9 @@ Reglas: sin dependencias de npm, sin DOM, sin Node, sin red. `npm run nucleo` en
   tienen el mismo.
 
 ## Una sesión con el tutor
+
+En la API, `src/rutas/` valida y responde, `src/servicios/` hace las consultas y orquesta la IA (nunca dentro de
+una transacción), y `src/dominio/` tiene la lógica pura.
 
 1. **Antes** (`POST /api/sesiones`): la API arma el contexto con el nivel, los 5 errores activos más vistos,
    las tarjetas que vencen hoy y la unidad del currículo actual (`api/src/dominio/contexto.ts`), y lo pasa al
@@ -88,9 +91,6 @@ En la web, `BotonSesionDeHoy` cambia el botón por un aviso («Ha pasado un mes:
 la lista de evaluaciones enseñan antes → ahora con flecha y palabra (`resumen/ComparacionEvaluacion.tsx`); y el gráfico
 de niveles marca las reevaluaciones con un rombo hueco. La app hace lo mismo en el inicio y el resumen
 (`logica/inicio.ts`: `tocaReevaluacion`, `filasComparacion`).
-
-En la API, `src/rutas/` valida y responde, `src/servicios/` hace las consultas y orquesta la IA (nunca dentro de
-una transacción), y `src/dominio/` tiene la lógica pura.
 
 ## La lección del día
 
@@ -204,7 +204,22 @@ guarda qué versión usó ([ADR 0001](decisiones/0001-proveedor-de-ia-intercambi
 
 Esquema completo en `api/src/db.ts` (array `MIGRATIONS`). Los idiomas y su currículo son datos:
 `api/datos/idiomas/<codigo>.json`, cargados con un upsert al arrancar
-([ADR 0007](decisiones/0007-idiomas-como-datos.md)). Añadir un idioma = añadir un JSON.
+([ADR 0007](decisiones/0007-idiomas-como-datos.md)). Añadir un idioma = añadir un JSON. Hoy, italiano, francés y
+alemán tienen 10 unidades por nivel de A1 a B1, e inglés, registros de B2 y C1.
+
+Las migraciones se aplican en orden al arrancar, cada una en una transacción, y quedan apuntadas en `migraciones`.
+Una migración fusionada no se toca: los cambios van en una nueva.
+
+| Migración | Qué hace |
+|---|---|
+| `001_modelo_inicial` | Usuarios, sesiones de usuario e intentos de entrar; idiomas, categorías de error y currículo; perfiles por idioma y su progreso por unidad; sesiones, mensajes, análisis y evaluaciones; errores y sus apariciones; tarjetas de vocabulario y sus repasos |
+| `002_prompt_sistema_de_la_sesion` | `sesiones.prompt_sistema`: el *system prompt* de la sesión, cifrado y reutilizado en cada turno |
+| `003_cifrado_v2` | Explicación cifrada de cada aparición de un error (para recuperar el ejemplo al borrar una sesión); el paso a cifrado `v2` con AAD se hace desde el código al arrancar (`recifrado.ts`) |
+| `004_uso_ia` | `uso_ia`: llamadas a la IA por usuario y día, para la cuota diaria |
+| `005_leccion_del_dia` | Versión del prompt de la lección en la sesión y como mucho una unidad `en_curso` por perfil ([ADR 0012](decisiones/0012-leccion-del-dia.md)) |
+| `006_voz` | `mensajes_sesion.origen` y `palabras_dudosas` (cifradas), y `uso_voz` para la cuota de voz ([ADR 0013](decisiones/0013-integracion-de-la-voz.md)) |
+| `007_tipo_de_sesion` | Tipo de cada sesión de usuario: `web` o `movil` ([ADR 0014](decisiones/0014-sesiones-de-la-app.md)) |
+| `008_reevaluacion` | Aplazamiento de la reevaluación en el perfil, y niveles de partida y comentario de cambios (cifrado) en las evaluaciones ([ADR 0015](decisiones/0015-reevaluacion-mensual.md)) |
 
 Las transcripciones se cifran en la aplicación ([ADR 0003](decisiones/0003-transcripciones-cifradas.md)): los
 mensajes, el *system prompt* de la sesión, el resumen y la tarea, el análisis, el `dicho`/`correccion` de los
@@ -236,10 +251,30 @@ las rutas y `api/src/dominio/voz.ts` la lógica pura). Sin `VOZ_URL`, la voz est
 3. **Revisar y enviar:** el texto aparece editable en la caja con las dudosas marcadas (`cliente/voz.ts`,
    `Redactor`). Al enviarlo, el mensaje va con `origen: "voz"` y las dudosas que sigan en el texto; se guardan
    cifradas con el mensaje (`mensajes_sesion.origen`, `palabras_dudosas`).
-4. **Analizar:** `analisis/v3`, `analisis-leccion/v2` y `evaluacion/v2.resultado` reciben las intervenciones por voz
+4. **Analizar:** `analisis/v3`, `analisis-leccion/v2` y `evaluacion/vN.resultado` (desde `v2`) reciben las intervenciones por voz
    marcadas y las dudosas en `<pronunciacion_dudosa>`: notas prudentes de pronunciación (`Analisis.pronunciacion`) y
    `expresion_oral` solo si hubo voz.
 5. **Escuchar:** `POST /api/sesiones/:id/mensajes/:mensajeId/audio?parte=N` lee un mensaje del tutor por partes
    (`lib/lectura.ts`, núcleo: sin Markdown ni soluciones plegadas, ≤ 800 caracteres por parte). El reproductor de la
    web (`ReproductorVoz`) lee uno a la vez y pide la parte siguiente mientras suena; con «Leer respuestas en voz alta»
    (preferencia en `localStorage`), cada respuesta nueva suena al terminar el streaming.
+
+## Decisiones (ADR)
+
+| ADR | Decisión |
+|---|---|
+| [0001](decisiones/0001-proveedor-de-ia-intercambiable.md) | Proveedor de IA intercambiable (`ProveedorIA`) y prompts versionados |
+| [0002](decisiones/0002-nucleo-compartido-con-la-api.md) | El núcleo de `web/src/lib` también lo usa la API (`@nucleo/…`, empaquetado con esbuild) |
+| [0003](decisiones/0003-transcripciones-cifradas.md) | Transcripciones y demás datos personales cifrados en la aplicación (AES-256-GCM con AAD) |
+| [0004](decisiones/0004-sesiones-de-usuario.md) | Contraseñas con scrypt y sesiones con token opaco en cookie |
+| [0005](decisiones/0005-regla-de-error-superado.md) | Cuándo un error es el mismo (clave de patrón) y cuándo está superado |
+| [0006](decisiones/0006-fsrs-propio.md) | FSRS implementado en el núcleo, sin dependencias |
+| [0007](decisiones/0007-idiomas-como-datos.md) | Los idiomas, sus categorías de error y su currículo son datos (`api/datos/idiomas`) |
+| [0008](decisiones/0008-typescript-por-carpeta.md) | Versión de TypeScript por carpeta |
+| [0009](decisiones/0009-planificacion-fsrs.md) | Cómo se planifican los repasos con FSRS |
+| [0010](decisiones/0010-ip-real-y-limite-de-intentos.md) | IP real del cliente y límite de intentos que no deja fuera al dueño |
+| [0011](decisiones/0011-servicio-de-voz.md) | Servicio de voz en Python con la biblioteca estándar y los modelos dentro de la imagen |
+| [0012](decisiones/0012-leccion-del-dia.md) | La lección del día y el avance por el currículo |
+| [0013](decisiones/0013-integracion-de-la-voz.md) | Integración de la voz: la API como intermediaria, nada guardado salvo el texto enviado |
+| [0014](decisiones/0014-sesiones-de-la-app.md) | Sesiones de la app: token en el cuerpo, `Bearer` y sin `Origin` |
+| [0015](decisiones/0015-reevaluacion-mensual.md) | Reevaluación mensual: cuándo toca, posponerla y comparar con la anterior |
