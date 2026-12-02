@@ -20,3 +20,14 @@ necesita FSRS (tarjetas nuevas tras el análisis), los niveles MCER y los tipos 
 
 - Un cambio en el núcleo puede romper la API: `scripts/ci.mjs` pasa los tipos de `api/` cuando cambia
   `web/src/lib/`.
+
+## Nota (2026-12-02, PR `api-ia`)
+
+- `api/` pasa de `module: NodeNext` a `module: preserve` + `moduleResolution: bundler`. El núcleo usa imports sin
+  extensión y `web/package.json` no tiene `"type": "module"`, así que con NodeNext TypeScript trata el núcleo
+  como CommonJS y no compila. `bundler` describe lo que de verdad pasa: tsx ejecuta y esbuild empaqueta. Los
+  imports relativos de la API siguen llevando `.js`.
+- El núcleo se compila sin `noUncheckedIndexedAccess` (`web/tsconfig.nucleo.json`) y la API con él. En vez de
+  rebajar la API, `npm run tipos` genera las declaraciones del núcleo (`api/.nucleo-tipos/`, ignorado en git) con
+  el tsconfig del núcleo y comprueba la API contra ellas (`api/tsconfig.tipos.json`). Un cambio de tipos del
+  núcleo que rompa la API se sigue detectando; los errores internos del núcleo los detecta `npm run nucleo`.

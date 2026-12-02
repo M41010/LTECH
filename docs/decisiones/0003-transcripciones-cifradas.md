@@ -22,3 +22,9 @@ de datos o un volcado no deberían bastar para leerlo.
 - Perder `CLAVE_CIFRADO` es perder las transcripciones: hay que guardarla aparte de las copias de la base.
 - No se puede buscar dentro de las transcripciones desde SQL (no hace falta).
 - El prefijo `v1:` permite rotar la clave más adelante.
+
+## Nota (2026-12-02, PR `api-ia`)
+
+También se cifran `sesiones.prompt_sistema` (el *system prompt* de la sesión lleva ejemplos de lo que dijo el
+alumno) y `evaluaciones.justificacion` (cita frases de la prueba). Las tarjetas de vocabulario no: son expresiones
+del idioma, no texto personal, y el índice único por `lower(expresion)` necesita el texto.
