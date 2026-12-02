@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { after, describe, it } from "node:test";
-import { leerSemillas, validarIdioma } from "./semillas.js";
+import { leerSemillas, NIVELES_MCER, validarIdioma } from "./semillas.js";
 
 const idiomaValido = () => ({
   codigo: "pt",
@@ -40,14 +40,38 @@ describe("semillas de idiomas", () => {
     for (const codigo of ["it", "fr", "de"]) {
       const idioma = porCodigo[codigo];
       assert.equal(idioma?.modoPorDefecto, "desde_cero", codigo);
-      assert.ok(idioma.unidades.length >= 8, `${codigo}: ${idioma.unidades.length} unidades`);
-      assert.ok(idioma.unidades.every((u) => u.nivel === "A1"), codigo);
+      assert.ok(idioma.unidades.length >= 24, `${codigo}: ${idioma.unidades.length} unidades`);
     }
     for (const idioma of idiomas) {
       assert.ok(idioma.categoriasError.length >= 8, `${idioma.codigo}: pocas categorías`);
       // Las explicaciones en español bajan (o se mantienen) al subir de nivel.
       const p = Object.values(idioma.config.explicacionesEnEspanol);
       assert.ok(p.every((v, i) => i === 0 || v <= (p[i - 1] ?? 1)), idioma.codigo);
+    }
+  });
+
+  it("desde cero: unidades A1, A2 y B1 en orden, con claves únicas y numeración consecutiva por nivel", () => {
+    const desdeCero = leerSemillas().idiomas.filter((i) => i.modoPorDefecto === "desde_cero");
+    assert.deepEqual(desdeCero.map((i) => i.codigo), ["de", "fr", "it"]);
+    for (const { codigo, unidades } of desdeCero) {
+      const claves = unidades.map((u) => u.clave);
+      assert.equal(new Set(claves).size, claves.length, `${codigo}: claves repetidas`);
+      // El orden en la base de datos es la posición en el array: los niveles van seguidos y de menor a mayor.
+      const niveles = unidades.map((u) => u.nivel);
+      const ordenados = [...niveles].sort((a, b) => NIVELES_MCER.indexOf(a) - NIVELES_MCER.indexOf(b));
+      assert.deepEqual(niveles, ordenados, `${codigo}: niveles desordenados`);
+      for (const nivel of ["A1", "A2", "B1"] as const) {
+        const delNivel = unidades.filter((u) => u.nivel === nivel);
+        assert.ok(delNivel.length >= 8, `${codigo} ${nivel}: ${delNivel.length} unidades`);
+        // Cada clave empieza por su nivel y un número consecutivo dentro del nivel: a2-01-…, a2-02-…
+        delNivel.forEach((u, i) => {
+          const prefijo = `${nivel.toLowerCase()}-${String(i + 1).padStart(2, "0")}-`;
+          assert.ok(u.clave.startsWith(prefijo), `${codigo}: «${u.clave}» debería empezar por «${prefijo}»`);
+        });
+      }
+      for (const u of unidades) {
+        assert.ok(u.objetivos.length >= 3 && u.contenido.gramatica && u.contenido.funciones, `${codigo}: ${u.clave} incompleta`);
+      }
     }
   });
 

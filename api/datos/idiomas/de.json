@@ -57,6 +57,26 @@
       "clave": "falsos-amigos",
       "nombre": "Falsos amigos",
       "descripcion": "Dar a una palabra el significado que parece tener por el español o el inglés. Ej.: der Mantel es «el abrigo», die Rente es «la pensión», das Gift es «el veneno» y bekommen significa «recibir»."
+    },
+    {
+      "clave": "konjunktiv-ii",
+      "nombre": "Konjunktiv II",
+      "descripcion": "Usar el indicativo en hipótesis, deseos irreales o peticiones corteses, o formar mal el Konjunktiv II del pasado. Ej.: *wenn ich Zeit habe, würde ich kommen → wenn ich Zeit hätte, …; *ich würde haben → ich hätte; *wir hätten das testen gesollt → wir hätten das testen sollen."
+    },
+    {
+      "clave": "pasiva",
+      "nombre": "Voz pasiva",
+      "descripcion": "Confundir werden y sein, usar «geworden» en el Perfekt pasivo o calcar la pasiva refleja del español. Ej.: *das Haus ist gebaut geworden → ist gebaut worden; *sich verkaufen Wohnungen → Wohnungen werden verkauft; *die Daten wurden von gestohlen → wurden gestohlen."
+    },
+    {
+      "clave": "oraciones-de-relativo",
+      "nombre": "Oraciones de relativo",
+      "descripcion": "Elegir mal el género o el caso del pronombre relativo, no poner el verbo al final o dejar la preposición suelta. Ej.: *der Kollege, der ich helfe → dem ich helfe; *die Firma, die ich arbeite bei → bei der ich arbeite; *das Projekt, das ist neu → das neu ist."
+    },
+    {
+      "clave": "verbos-con-preposicion",
+      "nombre": "Verbos con preposición",
+      "descripcion": "Calcar la preposición del español, elegir mal el caso o no usar da-/wo- para referirse a cosas. Ej.: *ich denke in dich → ich denke an dich; *ich warte für den Bus → ich warte auf den Bus; *ich freue mich auf es → ich freue mich darauf."
     }
   ],
   "unidades": [
@@ -599,6 +619,1015 @@
           "Am Samstag habe ich lange geschlafen.",
           "Zuerst haben wir gefrühstückt, dann sind wir spazieren gegangen.",
           "Wie war dein Wochenende? — Super! / Es war ein bisschen langweilig."
+        ]
+      }
+    },
+    {
+      "clave": "a2-01-recuerdos-de-infancia",
+      "nivel": "A2",
+      "titulo": "Recuerdos de infancia",
+      "objetivos": [
+        "Ser capaz de contar cómo era uno de niño y qué hacía.",
+        "Ser capaz de decir qué podía, debía o quería hacer en el pasado.",
+        "Ser capaz de comparar la vida de antes con la de ahora.",
+        "Ser capaz de preguntar a otra persona por su infancia."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Präteritum de los modales (sin Umlaut): können → konnte, müssen → musste, dürfen → durfte, wollen → wollte, sollen → sollte, mögen → mochte; ich/er konnte, du konntest, wir konnten.",
+          "En la lengua hablada se narra con Perfekt, pero sein, haben y los modales van casi siempre en Präteritum: Als Kind war ich schüchtern. Ich musste früh ins Bett.",
+          "Perfekt de verbos frecuentes para contar recuerdos: Wir haben im Garten gespielt. Wir sind oft ans Meer gefahren.",
+          "Früher / damals frente a heute / jetzt, con el verbo en segunda posición: Früher hatte ich lange Haare, heute nicht mehr."
+        ],
+        "vocabulario": [
+          "die Kindheit — la infancia",
+          "als Kind — de niño, de niña",
+          "die Grundschule, -n — la escuela primaria",
+          "der Lehrer, - / die Lehrerin, -nen — el maestro / la maestra",
+          "der Freund, -e / die Freundin, -nen — el amigo / la amiga",
+          "das Spielzeug — los juguetes",
+          "Verstecken spielen — jugar al escondite",
+          "der Schulhof, -höfe — el patio del colegio",
+          "das Dorf, Dörfer — el pueblo",
+          "die Hausaufgaben (Pl.) — los deberes",
+          "die Sommerferien (Pl.) — las vacaciones de verano",
+          "sich erinnern an + Akk. — acordarse de",
+          "schüchtern — tímido",
+          "frech — descarado, travieso",
+          "das Computerspiel, -e — el videojuego",
+          "früher — antes",
+          "damals — entonces, en aquella época"
+        ],
+        "funciones": [
+          "Describir cómo era uno de niño.",
+          "Hablar de obligaciones, permisos y deseos del pasado.",
+          "Comparar el pasado con el presente.",
+          "Preguntar por recuerdos y reaccionar."
+        ],
+        "expresiones": [
+          "Als Kind habe ich in einem Dorf in der Nähe von Valencia gewohnt.",
+          "Ich durfte nicht lange fernsehen.",
+          "Wie warst du als Kind? — Ich war schüchtern, aber sehr neugierig.",
+          "Damals gab es noch keine Smartphones.",
+          "Ich erinnere mich an meine erste Lehrerin."
+        ]
+      }
+    },
+    {
+      "clave": "a2-02-trabajo-y-profesion",
+      "nivel": "A2",
+      "titulo": "El trabajo y la profesión en tecnología",
+      "objetivos": [
+        "Ser capaz de describir el propio trabajo, las tareas y el horario.",
+        "Ser capaz de dar razones con weil y denn.",
+        "Ser capaz de construir oraciones subordinadas con dass y wenn con el verbo al final.",
+        "Ser capaz de hablar con compañeros sobre tareas sencillas."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Oraciones subordinadas con weil, dass y wenn: el verbo conjugado va al final (Ich arbeite gern hier, weil das Team nett ist). Ojo: *weil das Team ist nett.",
+          "Denn también da la causa pero no cambia el orden: …, denn das Team ist nett.",
+          "Si la subordinada va primero, la principal empieza por el verbo: Wenn ich Zeit habe, mache ich Überstunden. Con separables, el verbo va unido al final: …, weil ich früh aufstehe.",
+          "Profesiones y lugar de trabajo: Ich bin Entwickler (sin artículo); Ich arbeite bei Siemens, in einem Start-up, als Systemadministrator."
+        ],
+        "vocabulario": [
+          "der Beruf, -e — la profesión",
+          "die Firma, Firmen — la empresa",
+          "der Kollege, -n / die Kollegin, -nen — el compañero / la compañera",
+          "der Chef, -s / die Chefin, -nen — el jefe / la jefa",
+          "die Besprechung, -en — la reunión",
+          "die Aufgabe, -n — la tarea",
+          "der Kunde, -n / die Kundin, -nen — el cliente / la clienta",
+          "das Homeoffice — el teletrabajo",
+          "das Gehalt, Gehälter — el sueldo",
+          "der Entwickler, - / die Entwicklerin, -nen — el desarrollador / la desarrolladora",
+          "das Netzwerk, -e — la red",
+          "der Server, - — el servidor",
+          "herunterladen — descargar",
+          "aktualisieren — actualizar",
+          "prüfen — comprobar",
+          "die Überstunden (Pl.) — las horas extra",
+          "die Abteilung, -en — el departamento"
+        ],
+        "funciones": [
+          "Describir el puesto de trabajo y las tareas habituales.",
+          "Dar razones y justificar.",
+          "Expresar condiciones sencillas.",
+          "Organizar el trabajo con un compañero."
+        ],
+        "expresiones": [
+          "Ich arbeite als Entwickler bei einer IT-Sicherheitsfirma.",
+          "Ich mag meinen Job, weil ich viel lernen kann.",
+          "Ich glaube, dass der Server heute Nacht aktualisiert wird.",
+          "Wenn du Fragen hast, schreib mir einfach.",
+          "Heute arbeite ich im Homeoffice."
+        ]
+      }
+    },
+    {
+      "clave": "a2-03-mudanza-y-vivienda",
+      "nivel": "A2",
+      "titulo": "La mudanza y la vivienda",
+      "objetivos": [
+        "Ser capaz de describir dónde están los muebles y las cosas de una casa.",
+        "Ser capaz de decir dónde se pone cada cosa al mudarse.",
+        "Ser capaz de elegir entre acusativo y dativo con las preposiciones de dos casos.",
+        "Ser capaz de entender un anuncio de alquiler sencillo."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Wechselpräpositionen (in, an, auf, über, unter, vor, hinter, neben, zwischen): wohin? (dirección) → acusativo; wo? (situación) → dativo: Ich stelle die Lampe auf den Tisch. Die Lampe steht auf dem Tisch.",
+          "Verbos de posición en parejas: stellen/stehen (vertical), legen/liegen (horizontal), hängen (colgar)/hängen (estar colgado), setzen/sitzen. Ojo: el español «poner» y «estar» no distingue.",
+          "Contracciones: in das → ins, in dem → im, an das → ans, an dem → am.",
+          "Lokale Adverbien: oben, unten, links, rechts, vorne, hinten."
+        ],
+        "vocabulario": [
+          "der Umzug, Umzüge — la mudanza",
+          "umziehen — mudarse",
+          "die Miete, -n — el alquiler",
+          "der Vermieter, - — el casero",
+          "die Kaution, -en — la fianza",
+          "die Nebenkosten (Pl.) — los gastos adicionales",
+          "möbliert — amueblado",
+          "der Schrank, Schränke — el armario",
+          "das Regal, -e — la estantería",
+          "das Bett, -en — la cama",
+          "der Teppich, -e — la alfombra",
+          "die Wand, Wände — la pared",
+          "der Stock / das Stockwerk — la planta",
+          "der Aufzug, Aufzüge — el ascensor",
+          "die Heizung, -en — la calefacción",
+          "hell / dunkel — luminoso / oscuro",
+          "laut / ruhig — ruidoso / tranquilo"
+        ],
+        "funciones": [
+          "Describir una vivienda y sus muebles.",
+          "Situar objetos.",
+          "Dar instrucciones al colocar cosas.",
+          "Preguntar por el alquiler y los gastos."
+        ],
+        "expresiones": [
+          "Wohin kommt das Regal? — Stell es bitte neben das Fenster.",
+          "Der Laptop liegt auf dem Schreibtisch.",
+          "Das Bild hängt an der Wand.",
+          "Wie hoch sind die Nebenkosten?",
+          "Die Wohnung liegt im dritten Stock und hat keinen Aufzug."
+        ]
+      }
+    },
+    {
+      "clave": "a2-04-salud-y-medico",
+      "nivel": "A2",
+      "titulo": "La salud y el médico",
+      "objetivos": [
+        "Ser capaz de explicar al médico o al farmacéutico qué le pasa a uno.",
+        "Ser capaz de dar consejos con el imperativo y con sollen.",
+        "Ser capaz de usar los verbos reflexivos más frecuentes.",
+        "Ser capaz de pedir cita y avisar de una baja en el trabajo."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Imperativo con du e ihr: du nimmst → Nimm!; du schläfst → Schlaf!; ihr nehmt → Nehmt!; con du desaparecen el pronombre y la -st; los verbos con cambio e → i lo mantienen (Iss!, Lies!), pero no a → ä (Fahr!).",
+          "Sollen para transmitir un consejo o una orden del médico: Ich soll viel trinken. Sie sollen drei Tage im Bett bleiben.",
+          "Verbos reflexivos con pronombre en acusativo: sich fühlen, sich ausruhen, sich erkälten, sich bewegen (Ich fühle mich nicht gut. Ruh dich aus!).",
+          "Wehtun y Schmerzen: Mir tut der Kopf weh. Ich habe Kopfschmerzen / Halsschmerzen."
+        ],
+        "vocabulario": [
+          "der Kopf, Köpfe — la cabeza",
+          "der Hals, Hälse — la garganta, el cuello",
+          "der Bauch, Bäuche — la barriga",
+          "der Rücken, - — la espalda",
+          "der Arm, -e — el brazo",
+          "das Knie, - — la rodilla",
+          "das Fieber — la fiebre",
+          "die Erkältung, -en — el resfriado",
+          "der Husten — la tos",
+          "die Grippe — la gripe",
+          "das Rezept, -e — la receta (médica y de cocina)",
+          "das Medikament, -e — el medicamento",
+          "die Tablette, -n — la pastilla",
+          "der Hausarzt, -ärzte — el médico de cabecera",
+          "die Notaufnahme — urgencias",
+          "die Krankmeldung, -en — la baja médica",
+          "krank / gesund — enfermo / sano"
+        ],
+        "funciones": [
+          "Describir síntomas y dolores.",
+          "Pedir cita con el médico.",
+          "Dar y transmitir consejos.",
+          "Avisar en el trabajo de que se está enfermo."
+        ],
+        "expresiones": [
+          "Ich fühle mich nicht gut, ich habe Fieber.",
+          "Mir tut seit drei Tagen der Hals weh.",
+          "Ich hätte gern einen Termin beim Hausarzt.",
+          "Trink viel Wasser und ruh dich aus!",
+          "Ich bin krank und komme heute nicht ins Büro."
+        ]
+      }
+    },
+    {
+      "clave": "a2-05-ropa-regalos-y-compras",
+      "nivel": "A2",
+      "titulo": "Ropa, regalos y compras",
+      "objetivos": [
+        "Ser capaz de decir si una prenda le queda bien a alguien y si le gusta.",
+        "Ser capaz de hablar de regalos: qué se regala y a quién.",
+        "Ser capaz de usar los pronombres personales en dativo.",
+        "Ser capaz de ordenar correctamente los complementos de dativo y acusativo."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Verbos con dativo: gefallen, passen, stehen (quedar bien), gehören, helfen, danken, schmecken: Die Jacke gefällt mir. Kann ich Ihnen helfen? Ojo: helfen rige dativo (*ich helfe dich → ich helfe dir).",
+          "Pronombres personales en dativo: mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen.",
+          "Verbos con dativo (persona) y acusativo (cosa): schenken, geben, schicken, zeigen, leihen: Ich schenke meiner Schwester ein Buch.",
+          "Orden de los complementos: dos sustantivos → dativo antes que acusativo (Ich gebe dem Kollegen den Schlüssel); con un pronombre, el pronombre va primero (Ich gebe ihn dem Kollegen); dos pronombres → acusativo antes que dativo (Ich gebe ihn ihm)."
+        ],
+        "vocabulario": [
+          "die Kleidung — la ropa",
+          "die Jacke, -n — la chaqueta",
+          "der Pullover, - — el jersey",
+          "die Hose, -n — los pantalones",
+          "das Hemd, -en — la camisa",
+          "die Schuhe (Pl.) — los zapatos",
+          "die Größe, -n — la talla",
+          "anprobieren — probarse",
+          "die Umkleidekabine, -n — el probador",
+          "umtauschen — cambiar (una compra)",
+          "der Kassenbon, -s — el tique de compra",
+          "das Geschenk, -e — el regalo",
+          "schenken — regalar",
+          "leihen — prestar",
+          "der Gutschein, -e — el vale, la tarjeta regalo",
+          "eng / weit — estrecho / ancho",
+          "bequem — cómodo"
+        ],
+        "funciones": [
+          "Pedir una prenda y opinar sobre cómo queda.",
+          "Hablar de regalos.",
+          "Ofrecer y pedir ayuda en una tienda.",
+          "Cambiar o devolver una compra."
+        ],
+        "expresiones": [
+          "Die Hose passt mir nicht, sie ist zu eng.",
+          "Das Hemd steht dir sehr gut!",
+          "Kann ich Ihnen helfen? — Danke, ich schaue nur.",
+          "Was schenkst du deinem Bruder zum Geburtstag?",
+          "Ich möchte diese Jacke umtauschen. Hier ist der Kassenbon."
+        ]
+      }
+    },
+    {
+      "clave": "a2-06-comparar",
+      "nivel": "A2",
+      "titulo": "Comparar ciudades, pisos y productos",
+      "objetivos": [
+        "Ser capaz de comparar dos cosas, lugares o personas.",
+        "Ser capaz de decir cuál es el mejor, el más barato o el más rápido.",
+        "Ser capaz de declinar el adjetivo tras el artículo determinado.",
+        "Ser capaz de justificar una elección."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Comparativo con -er y als (Berlin ist größer als Dublin) y igualdad con so … wie (Dublin ist so teuer wie London). Ojo: *mehr groß, *größer wie.",
+          "Superlativo: am + -sten (am schnellsten) o der/die/das -ste (der schnellste Laptop); muchos monosílabos toman Umlaut: alt → älter → am ältesten, groß → größer → am größten.",
+          "Irregulares: gut → besser → am besten, viel → mehr → am meisten, gern → lieber → am liebsten, hoch → höher → am höchsten.",
+          "Declinación del adjetivo tras der/die/das: -e en nominativo singular y en el acusativo femenino y neutro, -en en el resto: der neue Laptop, den neuen Laptop, mit dem neuen Laptop, die neuen Laptops."
+        ],
+        "vocabulario": [
+          "der Vergleich, -e — la comparación",
+          "vergleichen — comparar",
+          "billig / teuer — barato / caro",
+          "schnell / langsam — rápido / lento",
+          "groß / klein — grande / pequeño",
+          "modern / altmodisch — moderno / anticuado",
+          "praktisch — práctico",
+          "der Unterschied, -e — la diferencia",
+          "der Vorteil, -e — la ventaja",
+          "der Nachteil, -e — la desventaja",
+          "die Stadt, Städte — la ciudad",
+          "das Land — el campo / el país",
+          "die Einwohner (Pl.) — los habitantes",
+          "die Lebensqualität — la calidad de vida",
+          "das Angebot, -e — la oferta",
+          "sich entscheiden für — decidirse por",
+          "lieber — preferiblemente, más a gusto"
+        ],
+        "funciones": [
+          "Comparar características.",
+          "Expresar preferencias.",
+          "Destacar el elemento superior de un grupo.",
+          "Justificar una elección."
+        ],
+        "expresiones": [
+          "Dublin ist kleiner als Madrid, aber genauso teuer.",
+          "Welcher Laptop ist besser? — Der graue ist schneller, aber der schwarze ist billiger.",
+          "Ich wohne lieber in der Stadt als auf dem Land.",
+          "Am liebsten arbeite ich morgens.",
+          "Ich habe mich für die kleine Wohnung entschieden, weil sie zentraler ist."
+        ]
+      }
+    },
+    {
+      "clave": "a2-07-tecnologia-cotidiana",
+      "nivel": "A2",
+      "titulo": "Tecnología cotidiana: el móvil y el ordenador",
+      "objetivos": [
+        "Ser capaz de describir un aparato y sus características.",
+        "Ser capaz de explicar un problema técnico sencillo.",
+        "Ser capaz de declinar el adjetivo tras el artículo indeterminado y kein.",
+        "Ser capaz de evitar los falsos amigos tecnológicos más comunes."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Declinación del adjetivo tras ein/kein/mein: el adjetivo muestra el género donde el artículo no lo hace: ein neuer Laptop, ein schnelles Handy, eine gute App; einen neuen Laptop; mit einem neuen Laptop; keine guten Apps.",
+          "Verbos inseparables (be-, ver-, er-, ent-, ge-, zer-, miss-): el prefijo no se separa y el participio no lleva ge-: Ich habe das Problem verstanden. Er hat eine Mail bekommen.",
+          "Falsos amigos: bekommen = recibir (no «become»), das Handy = el móvil, der Chef = el jefe, die Mappe = la carpeta (física), der Ordner = la carpeta (informática).",
+          "Funktionieren, laufen y gehen para decir si algo funciona: Das WLAN geht nicht. Die App läuft nicht."
+        ],
+        "vocabulario": [
+          "das Handy, -s — el móvil",
+          "der Laptop, -s — el portátil",
+          "der Bildschirm, -e — la pantalla",
+          "die Tastatur, -en — el teclado",
+          "die Maus, Mäuse — el ratón",
+          "das Passwort, -wörter — la contraseña",
+          "das Konto, Konten — la cuenta",
+          "sich anmelden / sich abmelden — iniciar / cerrar sesión",
+          "das WLAN — el wifi",
+          "abstürzen — colgarse, bloquearse",
+          "neu starten — reiniciar",
+          "installieren — instalar",
+          "speichern — guardar",
+          "der Ordner, - — la carpeta",
+          "die Datei, -en — el archivo",
+          "der Akku ist leer — la batería está agotada",
+          "das Ladegerät, -e — el cargador"
+        ],
+        "funciones": [
+          "Describir un aparato.",
+          "Explicar una avería o un fallo.",
+          "Pedir y ofrecer ayuda técnica.",
+          "Dar instrucciones sencillas."
+        ],
+        "expresiones": [
+          "Ich brauche ein neues Handy mit einem guten Akku.",
+          "Mein Laptop ist schon wieder abgestürzt.",
+          "Hast du ihn schon neu gestartet?",
+          "Ich kann mich nicht anmelden, das Passwort funktioniert nicht.",
+          "Speicher die Datei im Ordner „Projekte“."
+        ]
+      }
+    },
+    {
+      "clave": "a2-08-viajes-y-vacaciones",
+      "nivel": "A2",
+      "titulo": "Viajes y vacaciones",
+      "objetivos": [
+        "Ser capaz de contar unas vacaciones: adónde, cómo y con quién.",
+        "Ser capaz de usar las preposiciones de lugar según se pregunte wo, wohin o woher.",
+        "Ser capaz de hablar del tiempo atmosférico.",
+        "Ser capaz de reservar un alojamiento y resolver un problema en él."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Wohin? nach + ciudades y países sin artículo (nach Irland), in + países con artículo y lugares cerrados (in die Schweiz, ins Kino), an + agua (ans Meer, an den See), auf + islas y espacios abiertos (auf die Insel), zu + personas e instituciones (zu meinen Eltern).",
+          "Wo? en dativo: in Irland, in der Schweiz, am Meer, auf der Insel, bei meinen Eltern; woher? aus / von: aus Spanien, vom Strand.",
+          "El tiempo con es impersonal: Es regnet, es schneit, es ist windig, es ist sonnig; en Perfekt: Es hat die ganze Woche geregnet.",
+          "Repaso de Perfekt con sein para verbos de desplazamiento: Wir sind nach Kerry gefahren. Ich bin zwei Wochen geblieben."
+        ],
+        "vocabulario": [
+          "der Urlaub, -e — las vacaciones",
+          "die Reise, -n — el viaje",
+          "das Reiseziel, -e — el destino",
+          "das Meer, -e — el mar",
+          "der See, -n — el lago",
+          "die Berge (Pl.) — la montaña",
+          "die Insel, -n — la isla",
+          "der Strand, Strände — la playa",
+          "die Unterkunft, -künfte — el alojamiento",
+          "die Ferienwohnung, -en — el apartamento de vacaciones",
+          "buchen — reservar",
+          "der Regen — la lluvia",
+          "der Schnee — la nieve",
+          "der Wind — el viento",
+          "die Wolke, -n — la nube",
+          "der Regenschirm, -e — el paraguas",
+          "wandern — hacer senderismo"
+        ],
+        "funciones": [
+          "Contar unas vacaciones.",
+          "Hablar del tiempo y del clima.",
+          "Reservar un alojamiento.",
+          "Quejarse de un problema en un alojamiento."
+        ],
+        "expresiones": [
+          "Im Sommer fahren wir ans Meer, nach Kroatien.",
+          "Letztes Jahr war ich in der Schweiz in den Bergen.",
+          "Wie ist das Wetter in Dublin? — Es regnet oft, aber es ist nie sehr kalt.",
+          "Ich habe eine Ferienwohnung für eine Woche gebucht.",
+          "Entschuldigung, die Heizung in meinem Zimmer funktioniert nicht."
+        ]
+      }
+    },
+    {
+      "clave": "a2-09-fiestas-invitaciones-y-fechas",
+      "nivel": "A2",
+      "titulo": "Fiestas, invitaciones y fechas",
+      "objetivos": [
+        "Ser capaz de decir fechas con los números ordinales.",
+        "Ser capaz de invitar, aceptar y rechazar una invitación por escrito.",
+        "Ser capaz de situar acciones en el tiempo con vor, nach, seit, in y bis.",
+        "Ser capaz de enlazar ideas con deshalb y trotzdem."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Ordinales: der erste, zweite, dritte, siebte, achte; hasta 19 -te, desde 20 -ste (der zwanzigste); la fecha: Heute ist der erste Mai. Am ersten Mai… Ich bin am 3. März geboren.",
+          "Preposiciones temporales con dativo: vor (hace / antes de: vor zwei Jahren, vor dem Essen), nach (después de), seit (desde / desde hace, con presente: Ich wohne seit drei Jahren hier), in (dentro de: in einer Woche), bis (hasta).",
+          "Deshalb (por eso) y trotzdem (aun así) ocupan la primera posición y el verbo va detrás: Ich habe Geburtstag, deshalb gebe ich eine Party. Es regnet, trotzdem gehen wir spazieren.",
+          "Felicitaciones con zu + dativo: Alles Gute zum Geburtstag! Frohe Weihnachten! Herzlichen Glückwunsch zur Hochzeit!"
+        ],
+        "vocabulario": [
+          "das Fest, -e — la fiesta, la celebración",
+          "die Party, -s — la fiesta",
+          "der Geburtstag, -e — el cumpleaños",
+          "die Hochzeit, -en — la boda",
+          "Weihnachten — Navidad",
+          "Silvester — Nochevieja",
+          "Ostern — Semana Santa, Pascua",
+          "die Einladung, -en — la invitación",
+          "einladen — invitar",
+          "feiern — celebrar",
+          "gratulieren + Dat. — felicitar",
+          "zusagen / absagen — aceptar / rechazar (una invitación)",
+          "der Gast, Gäste — el invitado",
+          "die Torte, -n — la tarta",
+          "anstoßen — brindar",
+          "der Feiertag, -e — el día festivo"
+        ],
+        "funciones": [
+          "Decir y preguntar fechas.",
+          "Invitar y responder a una invitación.",
+          "Felicitar.",
+          "Expresar consecuencias y contrastes sencillos."
+        ],
+        "expresiones": [
+          "Wann hast du Geburtstag? — Am ersten März.",
+          "Ich lade dich zu meiner Abschiedsparty ein.",
+          "Danke für die Einladung! Ich komme gern.",
+          "Leider kann ich nicht kommen, ich bin an dem Wochenende in Spanien.",
+          "Alles Gute zum Geburtstag!"
+        ]
+      }
+    },
+    {
+      "clave": "a2-10-tramites-y-citas",
+      "nivel": "A2",
+      "titulo": "Trámites: registro, banco y citas",
+      "objetivos": [
+        "Ser capaz de hacer gestiones en una oficina pública o en un banco.",
+        "Ser capaz de hacer peticiones corteses con el Konjunktiv II de cortesía.",
+        "Ser capaz de hacer preguntas indirectas con ob y con pronombres interrogativos.",
+        "Ser capaz de pedir, cambiar o anular una cita."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Konjunktiv II de cortesía: Könnten Sie mir helfen? Ich hätte gern einen Termin. Würden Sie das bitte wiederholen? Ich würde gern ein Konto eröffnen.",
+          "Preguntas indirectas con W-: Können Sie mir sagen, wann das Amt geöffnet hat? (verbo al final).",
+          "Preguntas indirectas de sí/no con ob: Wissen Sie, ob ich einen Termin brauche? Ojo: ob no es «si» condicional (= wenn).",
+          "Man + verbo para requisitos y procedimientos: Man braucht einen Pass. Man muss das Formular ausfüllen."
+        ],
+        "vocabulario": [
+          "das Amt, Ämter / die Behörde, -n — la oficina pública",
+          "die Anmeldung, -en — el empadronamiento, el registro",
+          "das Formular, -e — el formulario",
+          "ausfüllen — rellenar",
+          "unterschreiben — firmar",
+          "die Unterschrift, -en — la firma",
+          "der Ausweis, -e — el documento de identidad",
+          "der Reisepass, -pässe — el pasaporte",
+          "die Aufenthaltserlaubnis — el permiso de residencia",
+          "das Konto, Konten — la cuenta",
+          "eröffnen — abrir (una cuenta)",
+          "überweisen — transferir",
+          "der Geldautomat, -en — el cajero automático",
+          "der Termin, -e — la cita",
+          "verschieben — aplazar",
+          "absagen — anular",
+          "die Wartenummer, -n — el número de turno"
+        ],
+        "funciones": [
+          "Pedir información sobre un trámite.",
+          "Hacer peticiones corteses.",
+          "Preguntar de forma indirecta y educada.",
+          "Gestionar citas."
+        ],
+        "expresiones": [
+          "Ich würde gern ein Konto eröffnen. Was brauche ich dafür?",
+          "Könnten Sie das bitte langsamer sagen?",
+          "Wissen Sie, ob man online einen Termin machen kann?",
+          "Ich muss meinen Termin leider verschieben.",
+          "Füllen Sie bitte dieses Formular aus und unterschreiben Sie hier."
+        ]
+      }
+    },
+    {
+      "clave": "b1-01-contar-la-propia-vida",
+      "nivel": "B1",
+      "titulo": "Contar la propia vida",
+      "objetivos": [
+        "Ser capaz de contar por escrito y de palabra las etapas de la propia vida.",
+        "Ser capaz de usar el Präteritum en un texto narrativo.",
+        "Ser capaz de elegir entre als y wenn para hablar del pasado.",
+        "Ser capaz de ordenar hechos pasados con nachdem y el Plusquamperfekt."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Präteritum regular (-te: arbeitete, wohnte, studierte) e irregular con cambio de raíz (ging, kam, fand, schrieb, fuhr, blieb, zog um); es el tiempo de la narración escrita.",
+          "Als para un hecho único en el pasado (Als ich nach Dublin kam, kannte ich niemanden) y wenn para hechos repetidos (Immer wenn ich Heimweh hatte, rief ich meine Mutter an). Ojo: *wenn ich 2019 nach Dublin kam.",
+          "Plusquamperfekt (hatte/war + participio) para lo anterior a otro hecho pasado, sobre todo con nachdem: Nachdem ich mein Studium beendet hatte, zog ich nach Irland.",
+          "Bevor + oración y seit / seitdem: Bevor ich hier anfing, arbeitete ich in Madrid. Seitdem ich hier wohne, spreche ich jeden Tag Englisch."
+        ],
+        "vocabulario": [
+          "der Lebenslauf, -läufe — el currículum, la trayectoria",
+          "geboren werden — nacer",
+          "aufwachsen — criarse",
+          "die Ausbildung, -en — la formación profesional",
+          "das Studium — los estudios universitarios",
+          "studieren — estudiar (en la universidad)",
+          "der Abschluss, -schlüsse — el título, la graduación",
+          "die Stelle, -n — el puesto de trabajo",
+          "der Umzug, Umzüge — la mudanza",
+          "auswandern — emigrar",
+          "heiraten — casarse",
+          "sich trennen — separarse",
+          "die Erfahrung, -en — la experiencia",
+          "die Entscheidung, -en — la decisión",
+          "der Wendepunkt, -e — el punto de inflexión",
+          "damals — entonces"
+        ],
+        "funciones": [
+          "Narrar la propia biografía.",
+          "Ordenar hechos en el tiempo.",
+          "Explicar decisiones importantes.",
+          "Valorar experiencias pasadas."
+        ],
+        "expresiones": [
+          "Ich wurde 1990 in Sevilla geboren und wuchs in Madrid auf.",
+          "Als ich mit dem Studium fertig war, fand ich sofort eine Stelle.",
+          "Nachdem ich fünf Jahre in Madrid gearbeitet hatte, zog ich nach Dublin.",
+          "Das war ein echter Wendepunkt in meinem Leben.",
+          "Seitdem ich hier wohne, habe ich viel gelernt."
+        ]
+      }
+    },
+    {
+      "clave": "b1-02-buscar-trabajo",
+      "nivel": "B1",
+      "titulo": "Buscar trabajo: currículum, solicitud y entrevista",
+      "objetivos": [
+        "Ser capaz de presentar la propia trayectoria profesional en una entrevista.",
+        "Ser capaz de redactar las partes básicas de una solicitud de empleo.",
+        "Ser capaz de precisar personas y cosas con oraciones de relativo.",
+        "Ser capaz de mantener el registro formal con Sie."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Relativsätze: el pronombre relativo (der, die, das; plural die) toma el género y número del antecedente y el caso de su función en la subordinada; el verbo va al final: der Kollege, der mir hilft / den ich kenne / dem ich helfe.",
+          "Formas distintas del artículo: dativo plural denen y genitivo dessen / deren: die Kunden, denen wir… ; die Firma, deren Produkte…",
+          "Relativo con preposición, que va delante: die Firma, bei der ich arbeite; das Projekt, an dem ich arbeite; das Team, mit dem ich spreche. Ojo: no se puede dejar la preposición al final como en inglés.",
+          "Was y wo como relativos: alles, was ich gelernt habe; die Stadt, in der / wo ich wohne."
+        ],
+        "vocabulario": [
+          "die Bewerbung, -en — la solicitud de empleo",
+          "sich bewerben um / bei — presentar la candidatura a / en",
+          "das Anschreiben, - — la carta de presentación",
+          "das Vorstellungsgespräch, -e — la entrevista de trabajo",
+          "die Stellenanzeige, -n — la oferta de empleo",
+          "der Bewerber, - / die Bewerberin, -nen — el candidato / la candidata",
+          "die Kenntnisse (Pl.) — los conocimientos",
+          "die Berufserfahrung — la experiencia profesional",
+          "die Fähigkeit, -en — la capacidad, la habilidad",
+          "das Praktikum, Praktika — las prácticas",
+          "unbefristet / befristet — indefinido / temporal",
+          "die Probezeit — el periodo de prueba",
+          "das Bruttogehalt — el sueldo bruto",
+          "einstellen — contratar",
+          "kündigen — dimitir, despedir",
+          "die Stärke, -n / die Schwäche, -n — el punto fuerte / el punto débil"
+        ],
+        "funciones": [
+          "Presentarse profesionalmente.",
+          "Describir la experiencia y las competencias.",
+          "Preguntar por las condiciones de un puesto.",
+          "Escribir un correo formal de candidatura."
+        ],
+        "expresiones": [
+          "Ich arbeite seit fünf Jahren in der Netzwerksicherheit.",
+          "Das ist ein Projekt, an dem ich zwei Jahre gearbeitet habe.",
+          "Ich suche eine Stelle, in der ich Verantwortung übernehmen kann.",
+          "Könnten Sie mir etwas mehr über das Team erzählen?",
+          "Mit freundlichen Grüßen"
+        ]
+      }
+    },
+    {
+      "clave": "b1-03-deseos-suenos-y-consejos",
+      "nivel": "B1",
+      "titulo": "Deseos, sueños y consejos",
+      "objetivos": [
+        "Ser capaz de expresar deseos y sueños irreales.",
+        "Ser capaz de formular hipótesis sobre el presente con el Konjunktiv II.",
+        "Ser capaz de dar consejos con sollte y an deiner Stelle.",
+        "Ser capaz de hablar de lo que uno haría en otra situación."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Konjunktiv II de sein, haben y los modales: wäre, hätte, könnte, müsste, dürfte, sollte (sin Umlaut), wollte; para los demás verbos, würde + infinitivo: Ich würde gern im Ausland arbeiten.",
+          "Oraciones condicionales irreales: Wenn ich mehr Zeit hätte, würde ich Japanisch lernen. Ojo: en las dos partes va Konjunktiv II, no indicativo (*wenn ich mehr Zeit habe, würde ich…).",
+          "Deseos irreales: Wenn ich doch mehr Zeit hätte! Ich wünschte, ich könnte besser Deutsch.",
+          "Consejos: Du solltest mehr schlafen. An deiner Stelle würde ich das Angebot annehmen. Es wäre besser, wenn…"
+        ],
+        "vocabulario": [
+          "der Wunsch, Wünsche — el deseo",
+          "der Traum, Träume — el sueño",
+          "träumen von — soñar con",
+          "sich wünschen — desear",
+          "der Ratschlag, -schläge / der Tipp, -s — el consejo",
+          "raten + Dat. — aconsejar",
+          "im Lotto gewinnen — ganar la lotería",
+          "die Weltreise, -n — la vuelta al mundo",
+          "kündigen — dejar el trabajo",
+          "sich selbstständig machen — hacerse autónomo",
+          "das Risiko, Risiken — el riesgo",
+          "die Möglichkeit, -en — la posibilidad",
+          "an deiner Stelle — en tu lugar",
+          "lieber — mejor, preferentemente",
+          "eigentlich — en realidad",
+          "unbedingt — sin falta"
+        ],
+        "funciones": [
+          "Expresar deseos realistas y sueños irreales.",
+          "Imaginar situaciones hipotéticas.",
+          "Dar y pedir consejo.",
+          "Hacer peticiones muy corteses."
+        ],
+        "expresiones": [
+          "Wenn ich im Lotto gewinnen würde, würde ich eine Weltreise machen.",
+          "An deiner Stelle würde ich das Angebot annehmen.",
+          "Du solltest unbedingt eine Pause machen.",
+          "Ich wünschte, ich hätte mehr Zeit für meine Hobbys.",
+          "Was würdest du machen, wenn du nicht arbeiten müsstest?"
+        ]
+      }
+    },
+    {
+      "clave": "b1-04-reuniones-y-proyectos",
+      "nivel": "B1",
+      "titulo": "Reuniones y proyectos que se tuercen",
+      "objetivos": [
+        "Ser capaz de participar en una reunión de trabajo: proponer, interrumpir y resumir.",
+        "Ser capaz de expresar lamentos y reproches sobre el pasado con el Konjunktiv II.",
+        "Ser capaz de explicar las causas de un problema.",
+        "Ser capaz de proponer soluciones y repartir tareas."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Konjunktiv II del pasado: hätte / wäre + participio: Wir hätten früher testen können. Wenn ich das gewusst hätte, wäre ich früher gekommen.",
+          "Con modal, doble infinitivo al final: Wir hätten das Update testen sollen. Du hättest mir Bescheid sagen müssen. Ojo: *hätten getestet sollen.",
+          "Propuestas con Konjunktiv II: Wir könnten…, Es wäre sinnvoll, …, Ich würde vorschlagen, dass…",
+          "Lassen + infinitivo (hacer que alguien haga algo / encargar): Ich lasse den Code von Paul prüfen. Lass mich kurz etwas sagen."
+        ],
+        "vocabulario": [
+          "die Tagesordnung, -en — el orden del día",
+          "das Protokoll, -e — el acta",
+          "die Verspätung, -en / der Verzug — el retraso",
+          "verschieben — aplazar",
+          "die Frist, -en / die Deadline, -s — el plazo",
+          "einhalten — cumplir (un plazo)",
+          "die Lieferung, -en — la entrega",
+          "der Ausfall, Ausfälle — la caída (de un sistema)",
+          "das Missverständnis, -se — el malentendido",
+          "die Lösung, -en — la solución",
+          "vorschlagen — proponer",
+          "zusammenfassen — resumir",
+          "sich kümmern um — encargarse de",
+          "zuständig für — responsable de",
+          "die Priorität, -en — la prioridad",
+          "das Budget, -s — el presupuesto"
+        ],
+        "funciones": [
+          "Tomar y ceder la palabra en una reunión.",
+          "Explicar un problema y sus causas.",
+          "Expresar lamento y reproche.",
+          "Proponer soluciones y repartir tareas."
+        ],
+        "expresiones": [
+          "Darf ich kurz etwas dazu sagen?",
+          "Wir hätten vor dem Update ein Backup machen sollen.",
+          "Wenn wir früher getestet hätten, wäre der Server nicht ausgefallen.",
+          "Ich würde vorschlagen, dass wir den Release um eine Woche verschieben.",
+          "Zusammenfassend: Maria kümmert sich um die Tests und ich um die Dokumentation."
+        ]
+      }
+    },
+    {
+      "clave": "b1-05-noticias-y-sucesos",
+      "nivel": "B1",
+      "titulo": "Noticias y sucesos",
+      "objetivos": [
+        "Ser capaz de entender lo esencial de una noticia breve.",
+        "Ser capaz de contar un suceso con la voz pasiva.",
+        "Ser capaz de describir procesos con la pasiva y los modales.",
+        "Ser capaz de comentar una noticia con otra persona."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Passiv Präsens y Präteritum con werden + participio al final: Die Daten werden verschlüsselt. Das Krankenhaus wurde angegriffen. El agente con von + dativo: von einer Hackergruppe.",
+          "Passiv Perfekt con sein + participio + worden (no geworden): Die Täter sind verhaftet worden.",
+          "Passiv con modal: muss / kann / soll + participio + werden: Die Passwörter müssen sofort geändert werden.",
+          "Zustandspassiv (reconocimiento): sein + participio para el estado resultante: Das System ist geschützt. Ojo: el español «se + verbo» (se robaron los datos) suele traducirse con Passiv o con man."
+        ],
+        "vocabulario": [
+          "die Nachricht, -en — la noticia",
+          "die Nachrichten (Pl.) — el telediario, las noticias",
+          "die Zeitung, -en — el periódico",
+          "die Schlagzeile, -n — el titular",
+          "der Artikel, - — el artículo",
+          "der Diebstahl, -stähle — el robo",
+          "stehlen — robar",
+          "der Cyberangriff, -e — el ciberataque",
+          "das Datenleck, -s — la fuga de datos",
+          "die Polizei — la policía",
+          "festnehmen / verhaften — detener",
+          "die Ermittlungen (Pl.) — la investigación",
+          "der Zeuge, -n — el testigo",
+          "der Unfall, Unfälle — el accidente",
+          "der Streik, -s — la huelga",
+          "laut + Dat. — según"
+        ],
+        "funciones": [
+          "Resumir una noticia.",
+          "Narrar un suceso destacando el resultado.",
+          "Describir procesos y procedimientos.",
+          "Comentar y valorar una noticia."
+        ],
+        "expresiones": [
+          "Hast du schon gehört? Die Website der Stadt wurde gehackt.",
+          "Laut Polizei wurden die Daten von tausenden Kunden gestohlen.",
+          "Die Passwörter müssen sofort geändert werden.",
+          "Zwei Verdächtige sind festgenommen worden.",
+          "Unglaublich, dass das niemand früher bemerkt hat."
+        ]
+      }
+    },
+    {
+      "clave": "b1-06-finalidad-tecnologia-y-medio-ambiente",
+      "nivel": "B1",
+      "titulo": "Finalidad y medios: tecnología y medio ambiente",
+      "objetivos": [
+        "Ser capaz de expresar la finalidad de una acción.",
+        "Ser capaz de usar el infinitivo con zu tras verbos y expresiones frecuentes.",
+        "Ser capaz de hablar de hábitos sostenibles y del impacto de la tecnología.",
+        "Ser capaz de explicar alternativas con statt… zu y ohne… zu."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Um … zu + infinitivo (mismo sujeto) y damit + oración (sujeto distinto o también el mismo): Ich fahre mit dem Rad, um Geld zu sparen. Ich erkläre es langsam, damit alle es verstehen.",
+          "Infinitivo con zu tras verbos (versuchen, vergessen, anfangen, aufhören, vorhaben) y expresiones (Es ist wichtig / Ich habe keine Lust / Ich habe Zeit): Es ist wichtig, regelmäßig Updates zu installieren.",
+          "En los separables, zu va entre prefijo y raíz: anzufangen, aufzuhören, herunterzuladen. Ojo: tras los modales no hay zu (*ich muss zu arbeiten).",
+          "Ohne … zu (sin + infinitivo) y statt … zu (en vez de): Er hat die App installiert, ohne die Bedingungen zu lesen."
+        ],
+        "vocabulario": [
+          "die Umwelt — el medio ambiente",
+          "der Klimawandel — el cambio climático",
+          "nachhaltig — sostenible",
+          "der Energieverbrauch — el consumo de energía",
+          "Strom sparen — ahorrar electricidad",
+          "der Müll — la basura",
+          "trennen — separar (la basura)",
+          "recyceln — reciclar",
+          "der Elektroschrott — los residuos electrónicos",
+          "reparieren — reparar",
+          "das Rechenzentrum, -zentren — el centro de datos",
+          "der Verbrauch — el consumo",
+          "die erneuerbaren Energien (Pl.) — las energías renovables",
+          "vermeiden — evitar",
+          "verschwenden — derrochar",
+          "der Zweck, -e — la finalidad"
+        ],
+        "funciones": [
+          "Expresar finalidad.",
+          "Describir hábitos y propósitos.",
+          "Proponer alternativas.",
+          "Hablar de ventajas y riesgos de la tecnología para el medio ambiente."
+        ],
+        "expresiones": [
+          "Ich fahre mit dem Fahrrad zur Arbeit, um die Umwelt zu schonen.",
+          "Wir schalten die Server nachts ab, damit weniger Strom verbraucht wird.",
+          "Ich habe vor, mein altes Handy reparieren zu lassen.",
+          "Statt ein neues Gerät zu kaufen, kann man das alte reparieren.",
+          "Es ist nicht leicht, auf das Auto zu verzichten."
+        ]
+      }
+    },
+    {
+      "clave": "b1-07-privacidad-y-ciberseguridad",
+      "nivel": "B1",
+      "titulo": "Privacidad y ciberseguridad: argumentar",
+      "objetivos": [
+        "Ser capaz de argumentar a favor y en contra sobre un tema de actualidad.",
+        "Ser capaz de enlazar ideas con conectores de concesión, causa y alternativa.",
+        "Ser capaz de explicar riesgos y buenas prácticas de seguridad a un no especialista.",
+        "Ser capaz de escribir un texto breve de opinión bien organizado."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Obwohl + subordinada (verbo al final) frente a trotzdem (adverbio en posición 1 o 3, verbo en segunda): Obwohl es unbequem ist, nutze ich 2FA. Es ist unbequem, trotzdem nutze ich 2FA.",
+          "Conectores dobles: entweder … oder, nicht nur … sondern auch, sowohl … als auch, weder … noch, zwar … aber: Das ist zwar praktisch, aber riskant.",
+          "Preposiciones con genitivo: wegen, trotz, während, statt (wegen der Sicherheitslücke, trotz des Risikos); en la lengua hablada, a menudo con dativo.",
+          "Organizar el argumento: Einerseits … andererseits, zuerst, außerdem, deshalb, zum Schluss / Zusammenfassend lässt sich sagen, dass…"
+        ],
+        "vocabulario": [
+          "der Datenschutz — la protección de datos",
+          "die Privatsphäre — la privacidad",
+          "die persönlichen Daten (Pl.) — los datos personales",
+          "die IT-Sicherheit — la ciberseguridad",
+          "die Bedrohung, -en — la amenaza",
+          "die Sicherheitslücke, -n — la vulnerabilidad",
+          "der Betrug — el fraude",
+          "die Phishing-Mail, -s — el correo de phishing",
+          "die Zwei-Faktor-Authentifizierung — la autenticación en dos pasos",
+          "die Verschlüsselung — el cifrado",
+          "verschlüsselt — cifrado",
+          "die Einwilligung, -en — el consentimiento",
+          "verfolgen / tracken — rastrear",
+          "schützen vor + Dat. — proteger de",
+          "die Überwachung — la vigilancia",
+          "der Passwortmanager, - — el gestor de contraseñas"
+        ],
+        "funciones": [
+          "Presentar un argumento y apoyarlo con ejemplos.",
+          "Conceder una parte y objetar.",
+          "Explicar causas y consecuencias.",
+          "Concluir y recomendar."
+        ],
+        "expresiones": [
+          "Einerseits sind soziale Netzwerke nützlich, andererseits sammeln sie zu viele Daten.",
+          "Obwohl die Zwei-Faktor-Authentifizierung lästig ist, ist sie unverzichtbar.",
+          "Viele benutzen nicht nur schwache, sondern auch immer dieselben Passwörter.",
+          "Deshalb empfehle ich einen Passwortmanager.",
+          "Zusammenfassend lässt sich sagen, dass Sicherheit auch eine Frage der Gewohnheiten ist."
+        ]
+      }
+    },
+    {
+      "clave": "b1-08-contar-lo-que-dijeron",
+      "nivel": "B1",
+      "titulo": "Contar lo que otros dijeron y preguntar con tacto",
+      "objetivos": [
+        "Ser capaz de transmitir lo que ha dicho otra persona.",
+        "Ser capaz de transmitir preguntas con oraciones interrogativas indirectas.",
+        "Ser capaz de reconocer el Konjunktiv I de las noticias.",
+        "Ser capaz de resumir una conversación o un mensaje."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Estilo indirecto en la lengua hablada con dass e indicativo: Sie hat gesagt, dass der Kunde sehr zufrieden ist. También sin dass y con el verbo en segunda posición: Sie hat gesagt, der Kunde ist zufrieden.",
+          "Preguntas indirectas: Er hat gefragt, ob ich am Samstag arbeiten kann. Sie wollte wissen, wann das Update kommt. Órdenes con sollen: Der Chef hat gesagt, wir sollen das Passwort nicht teilen.",
+          "Konjunktiv I (reconocimiento, sobre todo en noticias): er sei, er habe, er werde, er könne: Der Minister sagte, die Lage sei unter Kontrolle.",
+          "Cambios de pronombres y referencias: ich → er/sie, hier → dort, heute → an dem Tag, morgen → am nächsten Tag."
+        ],
+        "vocabulario": [
+          "berichten — informar, contar",
+          "erzählen — contar",
+          "fragen — preguntar",
+          "antworten — responder",
+          "erklären — explicar",
+          "versprechen — prometer",
+          "sich beschweren über + Akk. — quejarse de",
+          "warnen vor + Dat. — advertir de",
+          "zugeben — admitir",
+          "behaupten — afirmar",
+          "die Sprachnachricht, -en — el mensaje de voz",
+          "der Anrufbeantworter, - — el contestador",
+          "der Klatsch — el cotilleo",
+          "angeblich — supuestamente",
+          "am nächsten Tag — al día siguiente",
+          "Bescheid sagen / geben — avisar"
+        ],
+        "funciones": [
+          "Transmitir informaciones dichas por otros.",
+          "Transmitir preguntas y peticiones.",
+          "Dejar y transmitir un recado.",
+          "Resumir una conversación."
+        ],
+        "expresiones": [
+          "Sie hat gesagt, dass der Kunde sehr zufrieden ist.",
+          "Er wollte wissen, ob ich am Samstag einspringen kann.",
+          "Der Chef hat gesagt, wir sollen das Passwort mit niemandem teilen.",
+          "Angeblich wurde das Meeting verschoben.",
+          "Kannst du mir Bescheid sagen, wenn du etwas Neues weißt?"
+        ]
+      }
+    },
+    {
+      "clave": "b1-09-relaciones-sentimientos-e-intereses",
+      "nivel": "B1",
+      "titulo": "Relaciones, sentimientos e intereses",
+      "objetivos": [
+        "Ser capaz de hablar de sentimientos, relaciones e intereses.",
+        "Ser capaz de usar los verbos con preposición fija más frecuentes.",
+        "Ser capaz de preguntar y referirse a cosas con wo- y da- + preposición.",
+        "Ser capaz de consolar y animar a alguien."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Verbos con preposición fija y su caso: sich freuen auf + Akk. (algo futuro) / über + Akk. (algo presente o pasado), warten auf + Akk., sich interessieren für, denken an + Akk., sich ärgern über, Angst haben vor + Dat., träumen von.",
+          "Ojo: la preposición rara vez coincide con la española: pensar en → denken an, soñar con → träumen von, depender de → abhängen von, enamorarse de → sich verlieben in.",
+          "Preguntas con cosas: wo(r)- + preposición (Worauf wartest du? Wofür interessierst du dich?); con personas: preposición + pronombre (Auf wen wartest du?).",
+          "Referencia a cosas con da(r)- + preposición: Ich freue mich darauf. Ich denke oft daran. Y anunciando una oración: Ich freue mich darauf, dich zu sehen."
+        ],
+        "vocabulario": [
+          "die Beziehung, -en — la relación",
+          "die Freundschaft, -en — la amistad",
+          "sich verlieben in + Akk. — enamorarse de",
+          "sich verstehen mit — llevarse bien con",
+          "sich streiten mit — discutir con",
+          "das Gefühl, -e — el sentimiento",
+          "die Freude — la alegría",
+          "die Angst, Ängste — el miedo",
+          "der Ärger — el enfado",
+          "die Enttäuschung, -en — la decepción",
+          "enttäuscht — decepcionado",
+          "das Heimweh — la morriña",
+          "vermissen — echar de menos",
+          "sich Sorgen machen um — preocuparse por",
+          "stolz auf + Akk. — orgulloso de",
+          "das Interesse, -n — el interés"
+        ],
+        "funciones": [
+          "Hablar de sentimientos y relaciones.",
+          "Expresar intereses y expectativas.",
+          "Expresar alegría, enfado y miedo.",
+          "Consolar y animar."
+        ],
+        "expresiones": [
+          "Ich freue mich schon auf den Urlaub mit meiner Familie.",
+          "Worüber hast du dich so geärgert?",
+          "Ich vermisse meine Freunde in Spanien.",
+          "Mach dir keine Sorgen, das wird schon!",
+          "Ich interessiere mich sehr für Kryptografie. — Ach, dafür interessiere ich mich auch."
+        ]
+      }
+    },
+    {
+      "clave": "b1-10-vivir-en-el-extranjero",
+      "nivel": "B1",
+      "titulo": "Vivir en el extranjero: integración y diferencias culturales",
+      "objetivos": [
+        "Ser capaz de contar la experiencia de vivir en otro país.",
+        "Ser capaz de comparar costumbres y explicar diferencias culturales sin estereotipos.",
+        "Ser capaz de hacer planes y suposiciones con el Futur I.",
+        "Ser capaz de declinar el adjetivo sin artículo y usar la n-Deklination."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Declinación del adjetivo sin artículo: el adjetivo lleva la marca del artículo determinado: guter Kaffee, frisches Brot, mit freundlichen Grüßen, nette Kollegen; genitivo masculino y neutro en -en.",
+          "N-Deklination: masculinos que añaden -(e)n en todos los casos menos el nominativo singular: der Kollege → den/dem/des Kollegen, der Kunde, der Nachbar, der Mensch, der Student. Ojo: *ich habe mit dem Kunde gesprochen.",
+          "Genitivo con nombres y para la posesión en registro cuidado: die Kultur des Landes, die Meinung meiner Kollegen; con nombres propios, -s sin apóstrofo (Annas Wohnung).",
+          "Futur I (werden + infinitivo) para planes firmes y suposiciones: Ich werde nächstes Jahr die Staatsbürgerschaft beantragen. Er wird wohl noch im Büro sein."
+        ],
+        "vocabulario": [
+          "das Ausland — el extranjero",
+          "im Ausland — en el extranjero",
+          "der Ausländer, - / die Ausländerin, -nen — el extranjero / la extranjera",
+          "sich integrieren — integrarse",
+          "sich gewöhnen an + Akk. — acostumbrarse a",
+          "der Kulturschock — el choque cultural",
+          "die Sitte, -n / der Brauch, Bräuche — la costumbre",
+          "das Vorurteil, -e — el prejuicio",
+          "das Klischee, -s — el tópico",
+          "die Behördengänge (Pl.) — los trámites",
+          "der Landsmann, -leute — el compatriota",
+          "sich zu Hause fühlen — sentirse en casa",
+          "die Muttersprache, -n — la lengua materna",
+          "die Zeitverschiebung — la diferencia horaria",
+          "die Pünktlichkeit — la puntualidad",
+          "der Nachbar, -n — el vecino"
+        ],
+        "funciones": [
+          "Contar una experiencia de adaptación.",
+          "Comparar costumbres de dos países.",
+          "Expresar dificultades y cómo se superaron.",
+          "Hacer planes y suposiciones."
+        ],
+        "expresiones": [
+          "Seit ich in Irland wohne, esse ich viel früher zu Abend.",
+          "Am Anfang konnte ich mich nur schwer an das Wetter gewöhnen.",
+          "Im Vergleich zu Spanien sind die Leute hier pünktlicher.",
+          "Ich habe gestern lange mit meinem Nachbarn gesprochen.",
+          "Nächstes Jahr werde ich wohl einen Deutschkurs in Berlin machen."
         ]
       }
     }
