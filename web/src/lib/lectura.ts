@@ -21,7 +21,6 @@ export const MAX_PARTES_LECTURA = 12;
 const PUNTUACION_FINAL = /[.!?…:;,]["'»”’)\]]*$/u;
 
 /** Caracteres de control (salvo el salto de línea) y restos de marcas que no se deben leer. */
-// eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g;
 const RESTOS_MARCAS = /[*`~_#|<>]+/g;
 

@@ -13,6 +13,20 @@ const mensaje = (orden: number, rol: Mensaje["rol"], contenido = `m${orden}`): M
 const aplicar = (estado: EstadoChat, ...acciones: AccionChat[]) => acciones.reduce(reducirChat, estado);
 
 describe("reducirChat", () => {
+  it("recuerda si el pendiente se dictó por voz (para reenviarlo igual) y lo olvida al terminar o descartar", () => {
+    const voz = { palabrasDudosas: [{ palabra: "coffee", confianza: 0.3 }] };
+    const enviado = aplicar(estadoInicialChat([mensaje(1, "tutor")]), { tipo: "enviar", contenido: "a coffee", voz });
+    expect(enviado.pendienteVoz).toEqual(voz);
+    const fallido = aplicar(enviado, { tipo: "fallo", codigo: "ia_no_disponible", mensaje: "x", guardado: true });
+    expect(fallido.pendienteVoz).toEqual(voz);
+    // Si escribe otra cosa, el anterior queda en la conversación como dictado.
+    const otro = aplicar(fallido, { tipo: "enviar", contenido: "otra cosa" });
+    expect(otro.mensajes.at(-1)).toMatchObject({ contenido: "a coffee", origen: "voz" });
+    expect(otro.pendienteVoz).toBeNull();
+    expect(aplicar(enviado, { tipo: "descartar" }).pendienteVoz).toBeNull();
+    expect(aplicar(enviado, { tipo: "fin", mensajeUsuario: mensaje(2, "usuario"), mensajeTutor: mensaje(3, "tutor") }).pendienteVoz).toBeNull();
+  });
+
   it("empieza con los mensajes ordenados", () => {
     const estado = estadoInicialChat([mensaje(2, "usuario"), mensaje(1, "tutor")]);
     expect(estado.mensajes.map((m) => m.orden)).toEqual([1, 2]);

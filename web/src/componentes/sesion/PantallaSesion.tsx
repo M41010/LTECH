@@ -1,17 +1,21 @@
 "use client";
 
-import { ArrowDown, ArrowLeft, FileText, Flag } from "lucide-react";
+import { ArrowDown, ArrowLeft, CircleAlert, FileText, Flag, X } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
-import { estaRespondiendo, puedeEnviar } from "@/cliente/chat";
-import { useDetallePerfil, useIdiomas, useSesion, type DetalleSesion } from "@/cliente/consultas";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { type DatosVoz, estaRespondiendo, puedeEnviar } from "@/cliente/chat";
+import { useCapacidades, useDetallePerfil, useIdiomas, useSesion, type DetalleSesion } from "@/cliente/consultas";
+import { anadirDictado, dudosasPresentes } from "@/cliente/voz";
+import type { Mensaje, PalabraDudosa, Transcripcion } from "@/lib/tipos";
 import { fechaLarga, NOMBRES_TIPO_SESION, nombreIdioma } from "@/cliente/formato";
 import { RUTAS } from "@/cliente/navegacion";
 import { textoPlano } from "@/lib/enfasis";
 import { Boton, EnlaceBoton } from "../Boton";
 import { DialogoFinalizar } from "../DialogoFinalizar";
 import { Cargando, ErrorCarga, Hueco } from "../Estados";
+import { BotonMicrofono, InterruptorLectura } from "./ControlesVoz";
 import { Conversacion } from "./Conversacion";
+import { useGrabadora, usePreferenciaLectura, useReproductor } from "./useVoz";
 import { Redactor } from "./Redactor";
 import { useAutoscroll } from "./useAutoscroll";
 import { useChat } from "./useChat";
@@ -51,11 +55,33 @@ function Chat({ datos }: { datos: DetalleSesion }) {
   const idiomas = useIdiomas();
   const codigoIdioma = perfil.data?.perfil.idioma ?? "";
   const lang = codigoIdioma || "es";
-  const { estado, enviar, descartar } = useChat(sesion.id, datos.mensajes);
+  const abierta = sesion.estado === "en_curso";
+  // Voz (ADR 0013): solo si la instalación la tiene y el servicio responde.
+  const capacidades = useCapacidades();
+  const hayVoz = capacidades.data?.voz === true;
+  const { estado: lectura, reproductor } = useReproductor(sesion.id);
+  const [leerEnVozAlta, setLeerEnVozAlta] = usePreferenciaLectura();
+  const leerAlTerminar = hayVoz && leerEnVozAlta;
+  const alResponder = useCallback(
+    (mensaje: Mensaje) => {
+      if (leerAlTerminar) void reproductor.reproducir(mensaje.id);
+    },
+    [leerAlTerminar, reproductor],
+  );
+  const { estado, enviar, descartar } = useChat(sesion.id, datos.mensajes, alResponder);
   const [texto, setTexto] = useState("");
+  /** Palabras dudosas de lo dictado en la caja; `null` si lo que hay se ha escrito a mano. */
+  const [dudosas, setDudosas] = useState<PalabraDudosa[] | null>(null);
   const [terminando, setTerminando] = useState(false);
   const caja = useRef<HTMLTextAreaElement>(null);
-  const abierta = sesion.estado === "en_curso";
+  const grabadora = useGrabadora(
+    sesion.id,
+    useCallback((transcripcion: Transcripcion) => {
+      setTexto((anterior) => anadirDictado(anterior, transcripcion.texto));
+      setDudosas((anteriores) => [...(anteriores ?? []), ...transcripcion.palabrasDudosas]);
+      caja.current?.focus();
+    }, []),
+  );
   const evaluacion = sesion.tipo === "evaluacion";
   const leccion = sesion.tipo === "leccion";
   const respondiendo = estaRespondiendo(estado);
@@ -66,16 +92,39 @@ function Chat({ datos }: { datos: DetalleSesion }) {
   );
   const scroll = useAutoscroll(contenidoVisible);
 
-  const mandar = (contenido: string) => {
-    void enviar(contenido);
+  const mandar = (contenido: string, voz: DatosVoz | null = null) => {
+    void enviar(contenido, voz);
     scroll.irAlFinal();
   };
 
   const alEnviar = () => {
     if (!puedeEnviar(estado, texto)) return;
-    mandar(texto.trim());
+    const contenido = texto.trim();
+    // Lo dictado va como mensaje por voz, con las palabras dudosas que sigan en el texto tras revisarlo.
+    mandar(contenido, dudosas ? { palabrasDudosas: dudosasPresentes(contenido, dudosas) } : null);
     setTexto("");
+    setDudosas(null);
   };
+
+  const alCambiarTexto = (valor: string) => {
+    setTexto(valor);
+    // Si se borra todo, lo siguiente ya no viene de la voz.
+    if (!valor.trim()) setDudosas(null);
+  };
+
+  const alPulsarMicrofono = () => {
+    // Que no se grabe la voz del tutor.
+    reproductor.parar();
+    grabadora.alternar();
+  };
+
+  const avisoVoz = grabadora.estado.error ?? lectura.error;
+  const anuncioVoz =
+    grabadora.estado.fase === "grabando"
+      ? "Grabando. Pulsa otra vez el micrófono para terminar."
+      : grabadora.estado.fase === "transcribiendo"
+        ? "Transcribiendo lo que has dicho…"
+        : "";
 
   // Para el lector de pantalla: el turno del tutor se anuncia entero al terminar, no trozo a trozo.
   const ultimo = estado.mensajes[estado.mensajes.length - 1];
@@ -148,16 +197,21 @@ function Chat({ datos }: { datos: DetalleSesion }) {
         <Conversacion
           estado={estado}
           lang={lang}
-          alReenviar={abierta ? mandar : undefined}
+          alReenviar={abierta ? (contenido) => mandar(contenido, estado.pendienteVoz) : undefined}
           alEditar={(contenido) => {
+            setDudosas(estado.pendienteVoz?.palabrasDudosas ?? null);
             descartar();
             setTexto(contenido);
             caja.current?.focus();
           }}
+          escuchar={hayVoz ? { estado: lectura, alternar: (id) => void reproductor.alternar(id) } : undefined}
         />
 
         <p role="status" className="sr-only">
           {anuncio}
+        </p>
+        <p role="status" className="sr-only">
+          {anuncioVoz}
         </p>
 
         <div className="flex-1" />
@@ -176,14 +230,36 @@ function Chat({ datos }: { datos: DetalleSesion }) {
                 </button>
               </div>
             )}
+            {avisoVoz && (
+              <div role="alert" className="mb-2 flex items-start gap-2 rounded-xl border border-peligro/40 bg-peligro-suave px-3 py-2 text-sm text-tinta">
+                <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-peligro" />
+                <p className="flex-1">{avisoVoz}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    grabadora.limpiarError();
+                    reproductor.limpiarError();
+                  }}
+                  aria-label="Cerrar el aviso"
+                  className="-my-1 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-tinta-suave hover:bg-hundido hover:text-tinta"
+                >
+                  <X aria-hidden className="size-4" />
+                </button>
+              </div>
+            )}
             <Redactor
               ref={caja}
               valor={texto}
-              alCambiar={setTexto}
+              alCambiar={alCambiarTexto}
               alEnviar={alEnviar}
               puedeEnviar={puedeEnviar(estado, texto)}
               ocupado={respondiendo}
               lang={lang}
+              dudosas={dudosas ?? undefined}
+              accesorio={
+                hayVoz ? <BotonMicrofono estado={grabadora.estado} segundos={grabadora.segundos} alPulsar={alPulsarMicrofono} /> : undefined
+              }
+              pie={hayVoz ? <InterruptorLectura activo={leerEnVozAlta} alCambiar={setLeerEnVozAlta} /> : undefined}
             />
           </div>
         ) : (

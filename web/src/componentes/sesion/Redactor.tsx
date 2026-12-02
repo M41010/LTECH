@@ -1,8 +1,10 @@
 "use client";
 
 import { SendHorizontal } from "lucide-react";
-import { forwardRef, useId, useLayoutEffect, useRef, type KeyboardEvent } from "react";
+import { forwardRef, useId, useLayoutEffect, useMemo, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { AVISO_LONGITUD_MENSAJE, LONGITUD_MAXIMA_MENSAJE } from "@/cliente/chat";
+import { marcarDudosas } from "@/cliente/voz";
+import type { PalabraDudosa } from "@/lib/tipos";
 
 /** Altura máxima de la caja antes de desplazarse por dentro (unas 8 líneas). */
 const ALTURA_MAXIMA_PX = 224;
@@ -25,14 +27,26 @@ interface PropsRedactor {
   /** El tutor está respondiendo: se puede seguir escribiendo, pero no enviar. */
   ocupado: boolean;
   lang: string;
+  /**
+   * Palabras de un dictado que se entendieron con poca confianza (ADR 0013): se subrayan en la caja mientras sigan en
+   * el texto, para que la persona las revise antes de enviar.
+   */
+  dudosas?: readonly PalabraDudosa[];
+  /** Dentro de la caja, antes del botón de enviar (el micrófono). */
+  accesorio?: ReactNode;
+  /** En la línea de ayuda, a la derecha (el interruptor de leer en voz alta). */
+  pie?: ReactNode;
 }
 
 export const Redactor = forwardRef<HTMLTextAreaElement, PropsRedactor>(function Redactor(
-  { valor, alCambiar, alEnviar, puedeEnviar, ocupado, lang },
+  { valor, alCambiar, alEnviar, puedeEnviar, ocupado, lang, dudosas = [], accesorio, pie },
   ref,
 ) {
   const id = useId();
   const interna = useRef<HTMLTextAreaElement | null>(null);
+  const fondo = useRef<HTMLDivElement | null>(null);
+  const trozos = useMemo(() => marcarDudosas(valor, dudosas), [valor, dudosas]);
+  const hayDudosas = trozos.some((t) => t.dudosa);
   const longitud = valor.length;
   const pasado = longitud > LONGITUD_MAXIMA_MENSAJE;
   const cerca = longitud >= AVISO_LONGITUD_MENSAJE;
@@ -61,28 +75,57 @@ export const Redactor = forwardRef<HTMLTextAreaElement, PropsRedactor>(function 
           pasado ? "border-peligro" : "border-linea-fuerte"
         }`}
       >
-        <textarea
-          id={id}
-          ref={(nodo) => {
-            interna.current = nodo;
-            if (typeof ref === "function") ref(nodo);
-            else if (ref) ref.current = nodo;
-          }}
-          lang={lang}
-          rows={1}
-          autoFocus
-          value={valor}
-          onChange={(evento) => alCambiar(evento.target.value)}
-          onKeyDown={(evento) => {
-            if (!teclaEnvia(evento)) return;
-            evento.preventDefault();
-            if (puedeEnviar) alEnviar();
-          }}
-          placeholder={ocupado ? "El tutor está respondiendo…" : "Escribe tu mensaje…"}
-          aria-describedby={`${id}-ayuda${cerca ? ` ${id}-contador` : ""}`}
-          aria-invalid={pasado || undefined}
-          className="max-h-56 min-h-11 flex-1 resize-none bg-transparent px-2.5 py-2.5 text-[1.0625rem] leading-relaxed text-tinta outline-none placeholder:text-tinta-suave"
-        />
+        <div className="relative flex min-w-0 flex-1">
+          {/* Las palabras dudosas, marcadas detrás del texto (que es transparente aquí y se ve el de la caja). */}
+          {hayDudosas && (
+            <div
+              ref={fondo}
+              aria-hidden
+              data-testid="marcas-dudosas"
+              className="pointer-events-none absolute inset-0 overflow-hidden px-2.5 py-2.5 text-[1.0625rem] leading-relaxed break-words whitespace-pre-wrap text-transparent"
+            >
+              {trozos.map((t, i) =>
+                t.dudosa ? (
+                  <mark
+                    key={i}
+                    className="rounded-sm bg-aviso-suave text-transparent underline decoration-aviso decoration-wavy decoration-from-font underline-offset-4"
+                  >
+                    {t.texto}
+                  </mark>
+                ) : (
+                  <span key={i}>{t.texto}</span>
+                ),
+              )}
+              {"​"}
+            </div>
+          )}
+          <textarea
+            id={id}
+            ref={(nodo) => {
+              interna.current = nodo;
+              if (typeof ref === "function") ref(nodo);
+              else if (ref) ref.current = nodo;
+            }}
+            lang={lang}
+            rows={1}
+            autoFocus
+            value={valor}
+            onChange={(evento) => alCambiar(evento.target.value)}
+            onScroll={(evento) => {
+              if (fondo.current) fondo.current.scrollTop = evento.currentTarget.scrollTop;
+            }}
+            onKeyDown={(evento) => {
+              if (!teclaEnvia(evento)) return;
+              evento.preventDefault();
+              if (puedeEnviar) alEnviar();
+            }}
+            placeholder={ocupado ? "El tutor está respondiendo…" : "Escribe tu mensaje…"}
+            aria-describedby={`${id}-ayuda${cerca ? ` ${id}-contador` : ""}${hayDudosas ? ` ${id}-dudosas` : ""}`}
+            aria-invalid={pasado || undefined}
+            className="relative max-h-56 min-h-11 w-full resize-none bg-transparent px-2.5 py-2.5 text-[1.0625rem] leading-relaxed text-tinta outline-none placeholder:text-tinta-suave"
+          />
+        </div>
+        {accesorio}
         <button
           type="submit"
           disabled={!puedeEnviar}
@@ -92,13 +135,23 @@ export const Redactor = forwardRef<HTMLTextAreaElement, PropsRedactor>(function 
           <SendHorizontal aria-hidden className="size-5" />
         </button>
       </div>
-      <div className="flex items-center justify-between gap-3 px-2 text-xs text-tinta-suave">
+      {hayDudosas && (
+        <p id={`${id}-dudosas`} className="px-2 text-sm text-tinta-suave">
+          <mark className="rounded-sm bg-aviso-suave px-0.5 text-tinta underline decoration-aviso decoration-wavy underline-offset-4">
+            Marcadas
+          </mark>
+          : puede que no se hayan entendido bien ({[...new Set(trozos.filter((t) => t.dudosa).map((t) => t.texto))].join(", ")}). Revísalas
+          antes de enviar.
+        </p>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-2 text-xs text-tinta-suave">
         <p id={`${id}-ayuda`}>
           <span className="hidden sm:inline">
             <kbd className="font-sans font-semibold">Enter</kbd> envía · <kbd className="font-sans font-semibold">Mayús + Enter</kbd>, nueva línea
           </span>
           <span className="sm:hidden">Enter envía</span>
         </p>
+        {pie}
         {cerca && (
           <p id={`${id}-contador`} className={`tabular-nums ${pasado ? "font-bold text-peligro" : ""}`}>
             {pasado
