@@ -1,0 +1,46 @@
+[project]
+name = "ltech-voz"
+version = "0.1.0"
+description = "Servicio de voz de LTECH: transcripción con faster-whisper y síntesis con Piper"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  # MIT. Trae CTranslate2 (inferencia int8 en CPU) y PyAV (FFmpeg) para leer el audio.
+  "faster-whisper>=1.2.1",
+  "av>=19",
+  "numpy>=2",
+  # GPL-3.0-or-later: ver ADR 0010 (el servicio es un programa aparte de la API, que le habla por HTTP).
+  "piper-tts>=1.8",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/voz"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# La prueba de ida y vuelta con los modelos de verdad solo corre si se pide: uv run pytest -m modelos
+addopts = "-m 'not modelos'"
+markers = ["modelos: necesita los modelos descargados (VOZ_MODELOS); no corre en la CI"]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "S", "BLE"]
+# N818 pide el sufijo inglés «Error»; aquí los nombres van en español (ErrorVoz).
+ignore = ["N818"]
+
+[tool.ruff.lint.isort]
+known-local-folder = ["conftest"]
+
+[tool.ruff.lint.per-file-ignores]
+# assert es la forma de comprobar en pytest.
+"tests/**" = ["S101"]
