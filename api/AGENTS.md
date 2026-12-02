@@ -20,12 +20,13 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
   una transacción y apuntadas en `migraciones`. **Nunca se modifica una migración fusionada.**
 - `src/rutas/`: un router por recurso (`auth`, `idiomas`, `perfiles`, `sesiones`, `tarjetas`). Validación de cuerpo y
   parámetros con zod; errores con la forma de `docs/API.md`.
-- `src/servicios/`: consultas y orquestación de `perfiles`, `sesiones` (abrir, turnos, finalizar) y `tarjetas`
+- `src/servicios/`: consultas y orquestación de `perfiles` (también el currículo: listar, elegir unidad y avanzar tras
+  una lección), `sesiones` (abrir, turnos, finalizar; conversación, lección y evaluación) y `tarjetas`
   (pendientes, lista, repaso y borrado). Las llamadas
   a la IA nunca van dentro de una transacción.
 - `src/dominio/`: lógica pura y probada sin base de datos (`contexto.ts`: variables de los prompts y
   transcripción; `errores.ts`: `registrarErrores`, normalización de claves de error; `tarjetas.ts`: filas de tarjetas ↔ FSRS del
-  núcleo y lo que se guarda de cada repaso).
+  núcleo y lo que se guarda de cada repaso; `leccion.ts`: la lección generada → primer mensaje del tutor, ADR 0011).
 - `src/ia/`: `proveedor.ts` (interfaz y errores), `anthropic.ts`, `ollama.ts`, `falso.ts`, `index.ts` (elige por
   `IA_PROVEEDOR`), `esquemas.ts` (zod de las salidas estructuradas y su JSON Schema), `prompts.ts` (cargador) y
   `prompts/<uso>/vN.md`. Ver ADR 0001. La versión activa de cada prompt está en `PROMPTS` (`prompts.ts`).
@@ -39,7 +40,7 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
 - `src/semillas.ts` carga `datos/idiomas/<codigo>.json` (idiomas, categorías de error y currículo) y
   `datos/categorias-generales.json` (ADR 0007). Ver `datos/LEEME.md`.
 - Pruebas junto al código (`*.test.ts`). Las de integración (`integracion.test.ts`, `integracion-tutor.test.ts`,
-  `integracion-tarjetas.test.ts`,
+  `integracion-tarjetas.test.ts`, `integracion-leccion.test.ts`, `integracion-limites-ia.test.ts`,
   utilidades en `src/pruebas/`) vacían el esquema de `TEST_DATABASE_URL`: nunca la apuntes a una base con datos.
 - El núcleo compartido (`../web/src/lib`) se importa como `@nucleo/…` (ADR 0002).
 
