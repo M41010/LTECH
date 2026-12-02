@@ -44,6 +44,10 @@ export type EstadoError = (typeof ESTADOS_ERROR)[number];
 export const ROLES_MENSAJE = ["usuario", "tutor"] as const;
 export type RolMensaje = (typeof ROLES_MENSAJE)[number];
 
+/** Cómo llegó un mensaje del alumno: escrito o dictado por voz (transcrito y revisado por él antes de enviarlo). */
+export const ORIGENES_MENSAJE = ["texto", "voz"] as const;
+export type OrigenMensaje = (typeof ORIGENES_MENSAJE)[number];
+
 export const GRAVEDADES_ERROR = ["menor", "repetido", "cambia_sentido"] as const;
 export type GravedadError = (typeof GRAVEDADES_ERROR)[number];
 
@@ -127,6 +131,8 @@ export interface Mensaje {
   rol: RolMensaje;
   contenido: string;
   creadoEn: string;
+  /** La API lo manda siempre (`texto` en los del tutor); solo falta en los mensajes provisionales de la web. */
+  origen?: OrigenMensaje;
 }
 
 export interface Sesion {
@@ -206,6 +212,11 @@ export interface Analisis {
   expresionesNuevas: ExpresionNueva[];
   /** `clavePatron` de los errores que han pasado a superado con esta sesión. */
   erroresSuperados: string[];
+  /**
+   * En español: notas prudentes sobre palabras que el reconocimiento de voz entendió con poca confianza (desde
+   * `analisis/v3`; vacía si no hubo turnos por voz). No está en los análisis anteriores.
+   */
+  pronunciacion?: string[];
 }
 
 /**
@@ -233,6 +244,27 @@ export interface Evaluacion {
   niveles: Niveles;
   justificacion: string;
   creadaEn: string;
+}
+
+// ---- Voz (fase 2) ----
+
+/** Lo que ofrece esta instalación (`GET /api/capacidades`): la web enseña el micrófono solo con `voz`. */
+export interface Capacidades {
+  voz: boolean;
+}
+
+/** Una palabra que el reconocimiento de voz entendió con poca confianza (0–1). */
+export interface PalabraDudosa {
+  palabra: string;
+  confianza: number;
+}
+
+/** Respuesta de `POST /api/sesiones/:id/transcripcion`. No se guarda nada hasta que se envía el mensaje. */
+export interface Transcripcion {
+  texto: string;
+  /** Media de la confianza de las palabras (0–1); 0 si no se ha entendido nada. */
+  confianzaMedia: number;
+  palabrasDudosas: PalabraDudosa[];
 }
 
 // ---- Errores de la API ----

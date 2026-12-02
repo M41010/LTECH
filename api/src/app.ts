@@ -10,7 +10,9 @@ import type { Pool } from "./db.js";
 import { camposDeZod, cuerpoError, ErrorApi } from "./errores.js";
 import { registrarErrorInterno, registrarPeticion } from "./registro.js";
 import { crearRutasAuth } from "./rutas/auth.js";
-import { LIMITES_IA_POR_DEFECTO, LimitesIA, type OpcionesLimitesIA } from "./ia/limites.js";
+import { LIMITES_IA_POR_DEFECTO, LimitesIA, type OpcionesLimitesIA, RECURSO_VOZ } from "./ia/limites.js";
+import { crearRutasCapacidades, crearRutasVoz, type DependenciasVoz, MAX_BYTES_AUDIO_POR_DEFECTO } from "./rutas/voz.js";
+import { crearServicioVoz, type ServicioVoz } from "./voz/servicio.js";
 import type { ProveedorIA } from "./ia/proveedor.js";
 import { crearRutasIdiomas } from "./rutas/idiomas.js";
 import { crearRutasPerfiles } from "./rutas/perfiles.js";
@@ -35,7 +37,16 @@ export type OpcionesApp = {
   erroresSesionesParaSuperar?: number;
   /** Límites de uso de la IA por usuario (IA_LLAMADAS_DIARIAS, IA_CONCURRENCIA_POR_USUARIO, IA_MENSAJES_CONTEXTO). */
   limitesIA?: Partial<OpcionesLimitesIA & { mensajesContexto: number }>;
+  /** Servicio de voz (ADR 0013). Sin él, la voz está desactivada. */
+  voz?: ServicioVoz;
+  /** Límites de voz por usuario (VOZ_PETICIONES_DIARIAS; a la vez, como mucho 2) y tamaño máximo del audio. */
+  limitesVoz?: Partial<OpcionesLimitesIA>;
+  maxBytesAudio?: number;
 };
+
+/** Peticiones de voz a la vez por usuario: un dictado y una lectura en voz alta (el servicio las atiende por turnos). */
+export const VOZ_CONCURRENCIA_POR_USUARIO = 2;
+export const VOZ_PETICIONES_DIARIAS_POR_DEFECTO = 600;
 
 /** HSTS con `COOKIE_SEGURA=1`: un año. Sin `includeSubDomains`, para no imponer HTTPS a otros servicios del dominio. */
 export const HSTS = "max-age=31536000";
@@ -53,6 +64,9 @@ export function crearApp({
   ia,
   erroresSesionesParaSuperar = 5,
   limitesIA = {},
+  voz = crearServicioVoz(null),
+  limitesVoz = {},
+  maxBytesAudio = MAX_BYTES_AUDIO_POR_DEFECTO,
 }: OpcionesApp): Express {
   const app = express();
   app.disable("x-powered-by");
@@ -117,6 +131,20 @@ export function crearApp({
     mensajesContexto: limitesIA.mensajesContexto ?? MENSAJES_CONTEXTO_POR_DEFECTO,
   };
   app.use("/api/perfiles", crearRutasPerfiles(dependencias));
+  const dependenciasVoz: DependenciasVoz = {
+    pool,
+    voz,
+    limitesVoz: new LimitesIA(
+      pool,
+      { llamadasDiarias: VOZ_PETICIONES_DIARIAS_POR_DEFECTO, concurrencia: VOZ_CONCURRENCIA_POR_USUARIO, ...limitesVoz },
+      undefined,
+      RECURSO_VOZ,
+    ),
+    maxBytesAudio,
+  };
+  app.use("/api/capacidades", crearRutasCapacidades(dependenciasVoz));
+  // Antes que las de sesiones: el audio va crudo (no JSON) y sus rutas no chocan con las de sesiones.ts.
+  app.use("/api/sesiones", crearRutasVoz(dependenciasVoz));
   app.use("/api/sesiones", crearRutasSesiones(dependencias));
   app.use("/api/tarjetas", crearRutasTarjetas(pool));
 

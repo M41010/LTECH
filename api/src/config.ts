@@ -90,6 +90,13 @@ const esquemaEntorno = z
     IA_LLAMADAS_DIARIAS: entero(1, 100_000).default(300),
     IA_CONCURRENCIA_POR_USUARIO: entero(1, 10).default(2),
     IA_MENSAJES_CONTEXTO: entero(4, 400).default(40),
+    // ---- Voz (ADR 0011 y 0013): sin VOZ_URL, la voz está desactivada ----
+    VOZ_URL: z
+      .string()
+      .pipe(z.url({ protocol: /^https?$/, error: "debe ser una URL http(s), por ejemplo http://voz:8000" }))
+      .optional(),
+    VOZ_MAX_MB_AUDIO: entero(1, 50).default(10),
+    VOZ_PETICIONES_DIARIAS: entero(1, 100_000).default(600),
     ERRORES_SESIONES_PARA_SUPERAR: z.coerce
       .number({ error: "debe ser un número" })
       .int("debe ser un número entero")
@@ -134,6 +141,17 @@ export type Config = {
   erroresSesionesParaSuperar: number;
   /** Límites de uso de la IA por usuario: llamadas al día, llamadas a la vez y mensajes de contexto por turno. */
   limitesIA: { llamadasDiarias: number; concurrencia: number; mensajesContexto: number };
+  /** Servicio de voz: `null` sin VOZ_URL (voz desactivada). */
+  voz: ConfigVoz | null;
+};
+
+export type ConfigVoz = {
+  /** Sin barra final, p. ej. http://voz:8000. */
+  url: string;
+  /** Tamaño máximo del audio que la API acepta y reenvía (VOZ_MAX_MB_AUDIO, el mismo límite que el servicio). */
+  maxBytesAudio: number;
+  /** Peticiones de voz (transcripciones y partes de audio) por usuario y día UTC. */
+  peticionesDiarias: number;
 };
 
 /** Lee y valida la configuración. Lanza un Error con todas las variables que fallan, una por línea. */
@@ -161,6 +179,9 @@ export function cargarConfig(entorno: NodeJS.ProcessEnv = process.env): Config {
       concurrencia: e.IA_CONCURRENCIA_POR_USUARIO,
       mensajesContexto: e.IA_MENSAJES_CONTEXTO,
     },
+    voz: e.VOZ_URL
+      ? { url: e.VOZ_URL.replace(/\/+$/, ""), maxBytesAudio: e.VOZ_MAX_MB_AUDIO * 1024 * 1024, peticionesDiarias: e.VOZ_PETICIONES_DIARIAS }
+      : null,
   };
 }
 

@@ -225,7 +225,12 @@ export function candidatosEstructurados(prompt: string): unknown[] {
     gravedad,
     nuevo: !prompt.includes(clave(resto)),
   });
+  // Voz (analisis/v3, evaluacion/v2.resultado): una nota prudente con la primera palabra dudosa, si la hay, y la
+  // expresión oral solo si hubo intervenciones por voz.
+  const dudosa = /<pronunciacion_dudosa>\n- Intervención por voz n\.º \d+: «([^»]+)»/.exec(prompt)?.[1];
+  const hayVoz = /\b[1-9]\d* de \d+ intervenciones del alumno fueron por voz/.test(prompt);
   const analisis = {
+    pronunciacion: dudosa ? [`Puede que «${dudosa}» no se entendiera del todo bien: repítela despacio un par de veces.`] : [],
     resumen:
       "Habéis hablado de tu día y de tu trabajo. Te has expresado con soltura y has mantenido la conversación sin " +
       "atascarte. Sigue costándote elegir el tiempo verbal en acciones que empezaron en el pasado y continúan.",
@@ -240,7 +245,7 @@ export function candidatosEstructurados(prompt: string): unknown[] {
     expresionesNuevas: f.expresiones,
   };
   const evaluacion = {
-    niveles: { comprension_oral: null, expresion_oral: null, lectura: "B2", escritura: "B1", gramatica: "B1", vocabulario: "B2" },
+    niveles: { comprension_oral: null, expresion_oral: hayVoz ? "B1" : null, lectura: "B2", escritura: "B1", gramatica: "B1", vocabulario: "B2" },
     justificacion:
       "Entiende sin problema los textos y las preguntas (lectura B2). Escribe con frases completas y conectores " +
       "básicos, aunque con errores de tiempos verbales (escritura y gramática B1). Usa un vocabulario variado y " +
