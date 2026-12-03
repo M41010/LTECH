@@ -77,6 +77,11 @@
       "clave": "pronombres-combinados",
       "nombre": "Pronombres átonos y combinados",
       "descripcion": "Errores de forma, orden o concordancia de los pronombres átonos y combinados. Ej.: *gli lo do → glielo do; *mi lo dici → me lo dici; *se lo ho detto → gliel'ho detto; *l'ho visto (la mail) → l'ho vista."
+    },
+    {
+      "clave": "concordancia-de-tiempos",
+      "nombre": "Concordancia de tiempos",
+      "descripcion": "No ajustar el tiempo del congiuntivo o del discurso indirecto al verbo principal en pasado o en condicional. Ej.: *pensavo che sia vero → pensavo che fosse vero; *vorrei che vieni → vorrei che venissi; *ha detto che verrà domani → ha detto che sarebbe venuto il giorno dopo."
     }
   ],
   "unidades": [
@@ -1623,6 +1628,506 @@
           "Prima di trasferirti, informati bene sulla burocrazia.",
           "Rispetto alla Spagna, qui la gente è più puntuale.",
           "Ormai mi sento a casa."
+        ]
+      }
+    },
+    {
+      "clave": "b2-01-argumentar-y-debatir",
+      "nivel": "B2",
+      "titulo": "Argumentar y debatir con matices",
+      "objetivos": [
+        "Ser capaz de defender una postura en un debate con argumentos ordenados y ejemplos.",
+        "Ser capaz de expresar condición, finalidad y concesión con las conjunciones que exigen congiuntivo.",
+        "Ser capaz de rebatir la opinión de otra persona sin resultar brusco.",
+        "Ser capaz de enlazar las ideas de un texto argumentativo con conectores del registro cuidado."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Conjunciones con congiuntivo: purché, a patto che, a condizione che (condición); affinché (finalidad); a meno che non (salvo que; el «non» no niega); senza che; prima che: Accetto, purché il progetto sia sostenibile. Ojo: *a meno che non è → a meno che non sia.",
+          "Concesivas: benché / sebbene / nonostante / malgrado + congiuntivo; anche se + indicativo; per quanto + congiuntivo (por mucho que): Per quanto ci si impegni, il problema resta. Ojo: «anche se» nunca lleva congiuntivo en el uso normal.",
+          "Indefinidos con congiuntivo: chiunque, qualunque / qualsiasi, comunque, dovunque: Qualunque cosa tu dica, non cambio idea. Il fatto che + congiuntivo: Il fatto che nessuno protesti è preoccupante.",
+          "Conectores del texto argumentativo: innanzitutto, inoltre, d'altronde, peraltro, tuttavia, ciononostante, pertanto, quindi, in conclusione; cioè / vale a dire para reformular."
+        ],
+        "vocabulario": [
+          "il dibattito — el debate",
+          "la tesi — la tesis, la postura",
+          "l'argomentazione (f.) — la argumentación",
+          "sostenere una tesi — defender una postura",
+          "confutare — rebatir, refutar",
+          "l'obiezione (f.) — la objeción",
+          "il pregiudizio — el prejuicio",
+          "fondato / infondato — fundado / infundado",
+          "condividere un'opinione — compartir una opinión",
+          "mettere in dubbio — poner en duda",
+          "ammettere — admitir, reconocer",
+          "a lungo andare — a la larga",
+          "d'altra parte — por otra parte",
+          "in linea di massima — en líneas generales",
+          "il compromesso — el término medio, el compromiso",
+          "convincente — convincente"
+        ],
+        "funciones": [
+          "Exponer y defender una postura con argumentos.",
+          "Plantear condiciones y reservas.",
+          "Conceder parte de razón y contraargumentar.",
+          "Resumir un debate y sacar conclusiones."
+        ],
+        "expresiones": [
+          "Capisco il tuo punto di vista, tuttavia non lo condivido del tutto.",
+          "Sono d'accordo, a patto che i costi non aumentino.",
+          "Per quanto sia comodo, il lavoro da remoto ha i suoi limiti.",
+          "Non metto in dubbio che tu abbia ragione, ma bisogna considerare anche un altro aspetto.",
+          "In linea di massima, direi che i vantaggi superano gli svantaggi."
+        ]
+      }
+    },
+    {
+      "clave": "b2-02-concordancia-de-tiempos",
+      "nivel": "B2",
+      "titulo": "Lo que creía y lo que resultó ser: concordancia de tiempos",
+      "objetivos": [
+        "Ser capaz de contar expectativas, creencias y sorpresas del pasado con el congiuntivo imperfetto y trapassato.",
+        "Ser capaz de elegir el tiempo del congiuntivo según el tiempo del verbo principal.",
+        "Ser capaz de expresar deseos sobre otras personas con vorrei che.",
+        "Ser capaz de hacer comparaciones irreales con come se."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Verbo principal en presente o futuro → congiuntivo presente (acción simultánea o posterior) o passato (anterior): Penso che arrivi / che sia arrivato.",
+          "Verbo principal en pasado → congiuntivo imperfetto (simultánea) o trapassato (anterior: congiuntivo imperfetto de essere/avere + participio): Pensavo che fosse in ufficio. Credevo che avessero già firmato. Ojo: *pensavo che sia.",
+          "Tras un condicional de deseo, congiuntivo imperfetto: Vorrei che tu venissi. Preferirei che non lo dicessi a nessuno. Con anteriorità, trapassato: Avrei voluto che me l'avessi detto prima.",
+          "Come se + congiuntivo imperfetto o trapassato: Parla come se fosse il capo. Si comportava come se non fosse successo niente. Superlativo y únicos con congiuntivo: È il progetto più difficile che io abbia mai seguito."
+        ],
+        "vocabulario": [
+          "aspettarsi — esperar, contar con algo",
+          "l'aspettativa (f.) — la expectativa",
+          "rendersi conto — darse cuenta",
+          "accorgersi — notar, darse cuenta",
+          "dare per scontato — dar por hecho",
+          "illudersi — hacerse ilusiones",
+          "il malinteso — el malentendido",
+          "sorprendere — sorprender",
+          "stupito / stupita — asombrado / asombrada",
+          "la delusione — la decepción",
+          "in realtà — en realidad",
+          "a quanto pare — por lo visto",
+          "fingere — fingir",
+          "rimanerci male — llevarse un chasco, sentirse dolido",
+          "il pregiudizio — el prejuicio",
+          "smentire — desmentir"
+        ],
+        "funciones": [
+          "Contar lo que se esperaba y lo que pasó.",
+          "Expresar sorpresa ante un hecho pasado.",
+          "Expresar deseos y preferencias sobre otros.",
+          "Describir comportamientos con comparaciones irreales."
+        ],
+        "expresiones": [
+          "Davo per scontato che il contratto fosse già firmato.",
+          "Non mi aspettavo che fossero così rigidi sugli orari.",
+          "Avrei preferito che me l'avessi detto prima.",
+          "Fa come se non fosse successo niente.",
+          "Ci sono rimasto male: credevo che mi avessero scelto."
+        ]
+      }
+    },
+    {
+      "clave": "b2-03-hipotesis-irreales-y-lamentos",
+      "nivel": "B2",
+      "titulo": "Lamentos y alternativas: el periodo ipotetico dell'irrealtà",
+      "objetivos": [
+        "Ser capaz de hablar de situaciones pasadas que no ocurrieron y de sus consecuencias.",
+        "Ser capaz de construir el periodo ipotetico del terzo tipo y los mixtos.",
+        "Ser capaz de expresar arrepentimiento y reproches con el condizionale passato.",
+        "Ser capaz de plantear alternativas con nel caso in cui, qualora y altrimenti."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Periodo ipotetico dell'irrealtà: se + congiuntivo trapassato + condizionale passato: Se avessi studiato di più, avrei passato l'esame. Ojo: *se avrei saputo → se avessi saputo.",
+          "Mixtos: pasado → presente (Se avessi accettato quel lavoro, ora vivrei a Milano) y presente → pasado (Se fossi più organizzato, non avrei perso la scadenza).",
+          "Reconocer la forma coloquial con imperfetto en las dos partes: Se lo sapevo, venivo (= se l'avessi saputo, sarei venuto). Se entiende, pero en registro cuidado se usa la forma completa.",
+          "Otras formas de la condición: nel caso in cui / qualora + congiuntivo (Qualora ci fossero problemi, ci contatti); gerundio con valor hipotético (Partendo prima, saremmo arrivati in tempo); altrimenti / sennò."
+        ],
+        "vocabulario": [
+          "il rimpianto — el pesar, la pena por lo que no se hizo",
+          "il rimorso — el remordimiento",
+          "pentirsi di — arrepentirse de",
+          "rimproverare — reprochar",
+          "l'occasione persa — la oportunidad perdida",
+          "la scelta — la elección",
+          "scegliere — elegir",
+          "rinunciare a — renunciar a",
+          "rischiare — arriesgar",
+          "evitare — evitar",
+          "col senno di poi — a toro pasado, visto ahora",
+          "la conseguenza — la consecuencia",
+          "altrimenti — si no, de lo contrario",
+          "magari — ojalá",
+          "per fortuna / purtroppo — por suerte / por desgracia",
+          "andare diversamente — salir de otra manera"
+        ],
+        "funciones": [
+          "Imaginar cómo habría sido el pasado con otras decisiones.",
+          "Expresar arrepentimiento.",
+          "Hacer reproches con tacto.",
+          "Plantear planes alternativos."
+        ],
+        "expresiones": [
+          "Se avessi saputo dell'offerta, avrei fatto domanda anch'io.",
+          "Col senno di poi, avremmo dovuto testare tutto prima del rilascio.",
+          "Se non avessi accettato quel trasferimento, adesso non parlerei italiano.",
+          "Qualora il server non rispondesse, riavvii il servizio.",
+          "Avresti potuto avvisarmi!"
+        ]
+      }
+    },
+    {
+      "clave": "b2-04-negociar-y-gestionar-conflictos",
+      "nivel": "B2",
+      "titulo": "Trabajo: negociar condiciones y gestionar conflictos",
+      "objetivos": [
+        "Ser capaz de negociar condiciones de trabajo (sueldo, horario, plazos) con argumentos.",
+        "Ser capaz de atenuar críticas y peticiones con el condicional y fórmulas de cortesía.",
+        "Ser capaz de mediar en un desacuerdo entre compañeros y proponer soluciones.",
+        "Ser capaz de usar el relativo il cui y las construcciones fare in modo che / far sì che."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Condizionale para atenuar: Direi che…, Mi permetterei di suggerire…, Non sarebbe il caso di rivedere i tempi? Avrei bisogno di qualche giorno in più.",
+          "Fare in modo che / far sì che + congiuntivo (hacer que, procurar que): Facciamo in modo che tutti ricevano le informazioni. Con el mismo sujeto, fare in modo di + infinitivo.",
+          "Relativo il cui / la cui / i cui / le cui (cuyo), con artículo que concuerda con lo poseído: il cliente il cui contratto scade; l'azienda le cui sedi sono all'estero. Ojo: *il cliente cui contratto.",
+          "Si tratta di (se trata de, siempre impersonal: *il problema si tratta di) y quanto a / per quanto riguarda para cambiar de tema: Per quanto riguarda lo stipendio, possiamo discuterne."
+        ],
+        "vocabulario": [
+          "la trattativa — la negociación",
+          "trattare / negoziare — negociar",
+          "la retribuzione / lo stipendio — la retribución / el sueldo",
+          "l'aumento (m.) — el aumento",
+          "i benefit aziendali — los beneficios sociales",
+          "la scadenza — el plazo",
+          "il carico di lavoro — la carga de trabajo",
+          "venirsi incontro — hacer concesiones mutuas",
+          "la controproposta — la contraoferta",
+          "il malcontento — el descontento",
+          "lamentarsi di — quejarse de",
+          "il malinteso — el malentendido",
+          "chiarire — aclarar",
+          "fare da mediatore — mediar",
+          "accontentare — contentar, satisfacer",
+          "irrinunciabile — innegociable, irrenunciable"
+        ],
+        "funciones": [
+          "Plantear una petición o una reclamación con tacto.",
+          "Hacer y responder a una contraoferta.",
+          "Mediar en un conflicto y buscar un acuerdo.",
+          "Fijar por escrito lo acordado."
+        ],
+        "expresiones": [
+          "Mi permetterei di far notare che il carico di lavoro è aumentato molto.",
+          "Potremmo venirci incontro: tre giorni da remoto e due in ufficio?",
+          "Per quanto riguarda la scadenza, avremmo bisogno di una settimana in più.",
+          "Facciamo in modo che non si ripeta.",
+          "Credo che si tratti solo di un malinteso: chiariamolo subito."
+        ]
+      }
+    },
+    {
+      "clave": "b2-05-prensa-y-actualidad",
+      "nivel": "B2",
+      "titulo": "Prensa y actualidad: la pasiva y el condicional de la información",
+      "objetivos": [
+        "Ser capaz de entender y resumir noticias de prensa sobre temas de actualidad.",
+        "Ser capaz de usar la pasiva con essere, venire y andare.",
+        "Ser capaz de reconocer y usar el condicional para dar una información no confirmada.",
+        "Ser capaz de entender titulares con estilo nominal y participios."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Passivo con andare + participio = deber ser hecho: Il modulo va compilato entro venerdì. Le password vanno cambiate ogni tre mesi. Con venire, solo en tiempos simples: Il rapporto viene pubblicato ogni anno.",
+          "Pasiva en tiempos compuestos solo con essere: La legge è stata approvata ieri (*è venuta approvata). El participio concuerda con el sujeto: Le misure sono state annunciate.",
+          "Condizionale di cronaca para lo no confirmado: Secondo alcune fonti, l'azienda avrebbe subito un attacco informatico. Il sospettato sarebbe fuggito all'estero. Equivale a «al parecer» o al condicional periodístico español.",
+          "Estilo de los titulares: participio sin auxiliar (Approvata la riforma), sustantivos en vez de verbos (Aumento dei prezzi, Sciopero dei treni) y presente histórico."
+        ],
+        "vocabulario": [
+          "la cronaca — la crónica, la sección de sucesos",
+          "il quotidiano — el diario",
+          "il titolo — el titular",
+          "la fonte — la fuente",
+          "l'inchiesta (f.) — la investigación periodística",
+          "smentire — desmentir",
+          "confermare — confirmar",
+          "dichiarare — declarar",
+          "il governo — el gobierno",
+          "la manovra — la medida económica, los presupuestos",
+          "lo sciopero — la huelga",
+          "il calo / l'aumento — el descenso / el aumento",
+          "l'indagine (f.) — la investigación (policial o estadística)",
+          "le forze dell'ordine — las fuerzas de seguridad",
+          "la notizia falsa / la bufala — la noticia falsa / el bulo",
+          "secondo indiscrezioni — según fuentes no oficiales"
+        ],
+        "funciones": [
+          "Resumir una noticia.",
+          "Distinguir hechos confirmados de rumores.",
+          "Comentar la actualidad y dar una opinión sobre ella.",
+          "Contrastar varias fuentes."
+        ],
+        "expresiones": [
+          "Secondo i primi accertamenti, i dati di milioni di utenti sarebbero stati rubati.",
+          "La notizia è stata smentita dal ministero poche ore dopo.",
+          "Le misure vanno applicate entro la fine dell'anno.",
+          "Ho letto su un quotidiano che lo sciopero è stato rinviato.",
+          "Prima di condividerla, controllerei la fonte: sembra una bufala."
+        ]
+      }
+    },
+    {
+      "clave": "b2-06-registro-formal-escrito",
+      "nivel": "B2",
+      "titulo": "Registro formal escrito: correos, reclamaciones y solicitudes",
+      "objetivos": [
+        "Ser capaz de redactar un correo formal de solicitud, reclamación o respuesta.",
+        "Ser capaz de usar las fórmulas de apertura, cierre y cortesía del italiano administrativo y profesional.",
+        "Ser capaz de condensar información con el participio y el gerundio compuestos.",
+        "Ser capaz de mantener el trato de Lei y sus pronombres en todo el texto."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Participio assoluto para una acción anterior: Ricevuta la merce, ho notato un difetto. Terminata la riunione, Le invierò il verbale. Concuerda con el objeto: Lette le condizioni…",
+          "Gerundio composto (avendo / essendo + participio) para la causa o la anterioridad: Avendo riscontrato un errore nella fattura, Le chiedo di correggerla. Essendo scaduto il termine, la domanda non è valida.",
+          "Lei de cortesía y sus formas con mayúscula en las cartas: Le scrivo, La ringrazio, il Suo messaggio, resto a Sua disposizione. Ojo: *Ti ringrazio por La ringrazio en un correo formal.",
+          "Qualora / ove + congiuntivo y la presente para el propio escrito: Con la presente desidero segnalare… Qualora fosse necessario, Le invierò ulteriori documenti."
+        ],
+        "vocabulario": [
+          "gentile / spettabile — estimado (persona) / estimada (empresa)",
+          "con la presente — por medio de la presente",
+          "in riferimento a — en relación con",
+          "la richiesta — la solicitud",
+          "il reclamo — la reclamación",
+          "la fattura — la factura",
+          "il rimborso — el reembolso",
+          "allegare / in allegato — adjuntar / adjunto",
+          "il riscontro — la respuesta (en correos formales)",
+          "segnalare — señalar, notificar",
+          "il disservizio — el fallo del servicio",
+          "sollecitare — reclamar, insistir en una respuesta",
+          "la scadenza — el vencimiento, el plazo",
+          "cordiali saluti / distinti saluti — un saludo cordial / atentamente",
+          "restare a disposizione — quedar a disposición",
+          "porgere le scuse — presentar disculpas"
+        ],
+        "funciones": [
+          "Solicitar información o un servicio por escrito.",
+          "Presentar una reclamación y pedir una solución.",
+          "Responder formalmente y disculparse en nombre de una empresa.",
+          "Reclamar una respuesta que no llega."
+        ],
+        "expresiones": [
+          "Gentile dott.ssa Rossi, in riferimento alla Sua email del 3 marzo, Le scrivo per…",
+          "Con la presente desidero segnalare un disservizio avvenuto in data 12 aprile.",
+          "Avendo già pagato la fattura, Le chiedo di annullare il sollecito.",
+          "In attesa di un Suo cortese riscontro, porgo distinti saluti.",
+          "Ci scusiamo per il disagio e restiamo a Sua disposizione per qualsiasi chiarimento."
+        ]
+      }
+    },
+    {
+      "clave": "b2-07-discurso-indirecto-en-pasado",
+      "nivel": "B2",
+      "titulo": "Transmitir y resumir: discurso indirecto en pasado",
+      "objetivos": [
+        "Ser capaz de transmitir lo que alguien dijo en el pasado con los cambios de tiempo necesarios.",
+        "Ser capaz de resumir una reunión o una entrevista eligiendo verbos introductores precisos.",
+        "Ser capaz de transmitir órdenes, peticiones y preguntas indirectas.",
+        "Ser capaz de expresar el futuro en el pasado con el condizionale passato."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Con el verbo introductor en pasado: presente → imperfetto; passato prossimo → trapassato prossimo; futuro → condizionale passato (futuro nel passato): «Arrivo domani» → Ha detto che sarebbe arrivato il giorno dopo. Ojo: *ha detto che arriverebbe.",
+          "Congiuntivo presente → congiuntivo imperfetto; imperativo → di + infinitivo o che + congiuntivo imperfetto: «Chiama il cliente» → Mi ha detto di chiamare il cliente / che chiamassi il cliente.",
+          "Preguntas indirectas en pasado, a menudo con congiuntivo en registro cuidado: Mi ha chiesto se fossi disponibile. Volevano sapere quando avremmo finito.",
+          "Verbos introductores con matiz: sostenere, ammettere, negare (di + infinitivo pasado: ha negato di averlo fatto), insistere, lamentarsi, promettere, minacciare, suggerire."
+        ],
+        "vocabulario": [
+          "riferire — transmitir, contar lo que se dijo",
+          "riassumere — resumir",
+          "il verbale — el acta",
+          "sostenere — sostener, afirmar",
+          "ammettere — admitir",
+          "negare — negar",
+          "insistere — insistir",
+          "promettere — prometer",
+          "suggerire — sugerir",
+          "precisare — puntualizar",
+          "lamentarsi — quejarse",
+          "accennare a — mencionar de pasada",
+          "il giorno dopo / il giorno prima — al día siguiente / el día anterior",
+          "la settimana successiva — la semana siguiente",
+          "testuali parole — palabras textuales",
+          "a detta sua — según él / según ella"
+        ],
+        "funciones": [
+          "Transmitir lo que se dijo en una reunión.",
+          "Resumir una conversación o una entrevista.",
+          "Transmitir encargos y peticiones.",
+          "Matizar la actitud de quien habló."
+        ],
+        "expresiones": [
+          "Il direttore ha detto che il progetto sarebbe partito il mese successivo.",
+          "Ha ammesso di aver sottovalutato i tempi.",
+          "Mi ha chiesto se potessi occuparmi io del verbale.",
+          "Ci hanno detto di non toccare la configurazione fino al giorno dopo.",
+          "A detta sua, il problema era già stato risolto."
+        ]
+      }
+    },
+    {
+      "clave": "b2-08-modismos-y-verbos-pronominales",
+      "nivel": "B2",
+      "titulo": "Modismos y verbos pronominales",
+      "objetivos": [
+        "Ser capaz de entender y usar expresiones idiomáticas frecuentes en la conversación.",
+        "Ser capaz de usar los verbos pronominales más comunes (farcela, cavarsela, prendersela, andarsene).",
+        "Ser capaz de distinguir metterci y volerci para hablar del tiempo necesario.",
+        "Ser capaz de adaptar el registro y saber qué expresiones son coloquiales."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Verbos pronominales con significado propio: farcela (conseguirlo), cavarsela (apañárselas), prendersela (enfadarse, ofenderse), andarsene (irse), fregarsene (coloquial: pasar de algo), smetterla (dejarlo ya), avercela con (tenerla tomada con).",
+          "Su conjugación: el pronombre cambia (ce la faccio, ce la fai; me la cavo, te la cavi; me ne vado) y en passato prossimo van con essere salvo farcela y avercela: Ce l'ho fatta. Me la sono cavata. Se n'è andato.",
+          "Metterci (tiempo que emplea alguien: Ci ho messo due ore) frente a volerci (tiempo necesario, impersonal: Ci vogliono due ore; Ci è voluta una settimana).",
+          "Muchos modismos no se traducen palabra por palabra: «costare un occhio della testa» = costar un ojo de la cara, pero «in bocca al lupo» (¡suerte!) se responde «crepi!» y «non vedere l'ora» es estar deseando."
+        ],
+        "vocabulario": [
+          "in bocca al lupo! — ¡mucha suerte!",
+          "costare un occhio della testa — costar un ojo de la cara",
+          "essere al verde — estar sin blanca",
+          "prendere due piccioni con una fava — matar dos pájaros de un tiro",
+          "non vedere l'ora di — estar deseando",
+          "rompere il ghiaccio — romper el hielo",
+          "fare le ore piccole — trasnochar",
+          "avere le mani in pasta — estar metido en el asunto, tener contactos",
+          "essere in gamba — ser muy capaz, apañado",
+          "acqua in bocca! — ¡ni una palabra!",
+          "tagliare la corda — largarse",
+          "fare una figuraccia — quedar fatal",
+          "piove sul bagnato — llueve sobre mojado",
+          "non avere peli sulla lingua — no tener pelos en la lengua",
+          "a occhio e croce — a ojo, más o menos",
+          "meglio tardi che mai — más vale tarde que nunca"
+        ],
+        "funciones": [
+          "Desear suerte, animar y felicitar con expresiones naturales.",
+          "Contar con expresividad un éxito o un fracaso.",
+          "Hablar del tiempo y el esfuerzo que cuesta algo.",
+          "Reconocer el registro coloquial y evitarlo cuando no toca."
+        ],
+        "expresiones": [
+          "Domani ho il colloquio. — In bocca al lupo! — Crepi!",
+          "Alla fine ce l'ho fatta a consegnare il progetto in tempo.",
+          "Ci ho messo tre ore a configurare il server, ma me la sono cavata.",
+          "Non prendertela, non l'ha detto con cattiveria.",
+          "Quella macchina costa un occhio della testa."
+        ]
+      }
+    },
+    {
+      "clave": "b2-09-tecnologia-y-sociedad",
+      "nivel": "B2",
+      "titulo": "Tecnología y sociedad: inteligencia artificial y futuro del trabajo",
+      "objetivos": [
+        "Ser capaz de debatir sobre el impacto de la inteligencia artificial y la automatización en la sociedad.",
+        "Ser capaz de explicar un concepto técnico a un público no especialista.",
+        "Ser capaz de usar la forma impersonal con verbos reflexivos y el infinitivo sustantivado.",
+        "Ser capaz de expresar causa, modo y condición con el gerundio."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Impersonal con verbos reflexivos: ci si (no *si si): Ci si abitua presto alle nuove tecnologie. Con adjetivos, en plural: Quando si è stanchi, si sbaglia di più.",
+          "Infinitivo sustantivado como sujeto: (Il) lavorare da remoto ha cambiato le città. L'automatizzare certi compiti libera tempo.",
+          "Gerundio con valor causal, modal o condicional, siempre con el mismo sujeto que la principal: Usando l'IA, si risparmia tempo. Non avendo dati sufficienti, il modello sbaglia. Ojo: *uscendo dall'ufficio, mi ha chiamato un collega (sujetos distintos).",
+          "Si passivante con modales: Si possono automatizzare molti processi (el verbo concuerda con el objeto). Tenerne conto: Bisogna tenerne conto."
+        ],
+        "vocabulario": [
+          "l'intelligenza artificiale (IA) — la inteligencia artificial (IA)",
+          "l'apprendimento automatico — el aprendizaje automático",
+          "l'algoritmo — el algoritmo",
+          "i dati di addestramento — los datos de entrenamiento",
+          "l'automazione (f.) — la automatización",
+          "sostituire — sustituir",
+          "la mansione — la tarea (de un puesto de trabajo)",
+          "la riqualificazione professionale — la recualificación profesional",
+          "il divario digitale — la brecha digital",
+          "i pregiudizi algoritmici — los sesgos algorítmicos",
+          "affidabile — fiable",
+          "la trasparenza — la transparencia",
+          "la normativa — la normativa",
+          "il posto di lavoro — el puesto de trabajo",
+          "la sfida — el reto, el desafío",
+          "inarrestabile — imparable"
+        ],
+        "funciones": [
+          "Explicar de forma sencilla cómo funciona una tecnología.",
+          "Valorar ventajas y riesgos de la automatización.",
+          "Hacer previsiones sobre el futuro del trabajo.",
+          "Proponer normas o límites y justificarlos."
+        ],
+        "expresiones": [
+          "In parole povere, il modello impara a riconoscere schemi nei dati.",
+          "Automatizzando i compiti ripetitivi, ci si può concentrare su quelli creativi.",
+          "Il rischio è che si allarghi il divario digitale.",
+          "Ci si chiede chi sia responsabile quando un algoritmo sbaglia.",
+          "Bisogna tenerne conto prima di adottare questi strumenti."
+        ]
+      }
+    },
+    {
+      "clave": "b2-10-relatos-e-historia",
+      "nivel": "B2",
+      "titulo": "Relatos e historia: passato remoto y trapassato remoto",
+      "objetivos": [
+        "Ser capaz de leer y escribir un relato o una biografía en registro literario o histórico.",
+        "Ser capaz de conjugar el passato remoto regular y los irregulares más frecuentes.",
+        "Ser capaz de elegir entre passato remoto, passato prossimo e imperfetto según el texto.",
+        "Ser capaz de reconocer el trapassato remoto tras dopo che y appena."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Passato remoto regular: -are → parlai, parlasti, parlò, parlammo, parlaste, parlarono; -ere → credei/credetti, credé/credette, crederono/credettero; -ire → partii, partì, partirono.",
+          "Irregulares frecuentes (irregulares en io, lui y loro): essere → fui, fu, furono; avere → ebbi, ebbe, ebbero; fare → feci, fece; dire → dissi, disse; venire → venni, venne; nascere → nacque; vivere → visse; prendere → presi, prese; mettere → misi; vedere → vidi.",
+          "Uso: hechos acabados y sin relación con el presente, sobre todo en la narración escrita, la historia y la biografía (Dante nacque a Firenze nel 1265); en el habla del norte casi no se usa y en el sur es frecuente. Descripciones y fondo, siempre en imperfetto.",
+          "Trapassato remoto (passato remoto de essere/avere + participio) solo tras dopo che, appena, quando con un passato remoto en la principal: Dopo che ebbe finito il discorso, uscì dalla sala."
+        ],
+        "vocabulario": [
+          "il racconto — el relato",
+          "la narrazione — la narración",
+          "il protagonista — el protagonista",
+          "la vicenda — la historia, los hechos",
+          "l'epoca (f.) — la época",
+          "il secolo — el siglo",
+          "il Rinascimento — el Renacimiento",
+          "l'unificazione / l'Unità d'Italia — la unificación de Italia",
+          "la guerra — la guerra",
+          "il dopoguerra — la posguerra",
+          "il boom economico — el milagro económico",
+          "l'emigrazione (f.) — la emigración",
+          "fondare — fundar",
+          "sconfiggere — derrotar",
+          "trasferirsi — trasladarse",
+          "all'improvviso — de repente"
+        ],
+        "funciones": [
+          "Narrar una historia con un orden claro de los hechos.",
+          "Contar la biografía de un personaje histórico.",
+          "Situar hechos en su época y describir el contexto.",
+          "Resumir un capítulo de una novela."
+        ],
+        "expresiones": [
+          "Leonardo nacque nel 1452 e morì in Francia nel 1519.",
+          "Era una sera d'inverno quando all'improvviso qualcuno bussò alla porta.",
+          "Dopo che ebbe firmato il contratto, partì per l'America.",
+          "Nel dopoguerra milioni di italiani emigrarono al nord e all'estero.",
+          "Mio nonno si trasferì a Torino negli anni Sessanta e lì conobbe mia nonna."
         ]
       }
     }

@@ -77,6 +77,16 @@
       "clave": "verbos-con-preposicion",
       "nombre": "Verbos con preposición",
       "descripcion": "Calcar la preposición del español, elegir mal el caso o no usar da-/wo- para referirse a cosas. Ej.: *ich denke in dich → ich denke an dich; *ich warte für den Bus → ich warte auf den Bus; *ich freue mich auf es → ich freue mich darauf."
+    },
+    {
+      "clave": "konjunktiv-i",
+      "nombre": "Konjunktiv I y estilo indirecto",
+      "descripcion": "Formar mal el Konjunktiv I o no sustituirlo por el Konjunktiv II cuando coincide con el indicativo. Ej.: *er sagt, er ist krank → er sei krank; *sie sagten, sie haben keine Zeit → sie hätten keine Zeit; *er sagte, er wird kommen → er werde kommen."
+    },
+    {
+      "clave": "nomen-verb-verbindungen",
+      "nombre": "Nomen-Verb-Verbindungen",
+      "descripcion": "Calcar el verbo del español en las combinaciones fijas de sustantivo y verbo o usar mal su preposición. Ej.: *eine Entscheidung machen → eine Entscheidung treffen; *eine Frage machen → eine Frage stellen; *Rücksicht haben auf → Rücksicht nehmen auf; *in Betracht nehmen → in Betracht ziehen."
     }
   ],
   "unidades": [
@@ -1628,6 +1638,506 @@
           "Im Vergleich zu Spanien sind die Leute hier pünktlicher.",
           "Ich habe gestern lange mit meinem Nachbarn gesprochen.",
           "Nächstes Jahr werde ich wohl einen Deutschkurs in Berlin machen."
+        ]
+      }
+    },
+    {
+      "clave": "b2-01-argumentar-y-debatir",
+      "nivel": "B2",
+      "titulo": "Argumentar y debatir con matices",
+      "objetivos": [
+        "Ser capaz de defender una postura en un debate con argumentos ordenados y ejemplos.",
+        "Ser capaz de expresar concesión, consecuencia y modo con conectores y subordinadas.",
+        "Ser capaz de rebatir la opinión de otra persona con cortesía.",
+        "Ser capaz de colocar bien el verbo tras cada tipo de conector."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Tres tipos de conector y el lugar del verbo: coordinantes en posición cero (aber, denn, sondern, und, oder: …, aber das ist teuer); adverbios que ocupan la posición 1 y el verbo va detrás (deshalb, trotzdem, folglich, allerdings, dennoch: Dennoch halte ich es für sinnvoll); subordinantes con verbo al final (obwohl, sodass, indem, falls).",
+          "Concesión: obwohl / obgleich + subordinada; auch wenn / selbst wenn (aunque, incluso si); zwar … aber (Das ist zwar teuer, aber es lohnt sich); trotz + genitivo (trotz der Kosten).",
+          "Consecuencia y modo: sodass / so …, dass (Es war so laut, dass niemand etwas verstand); indem (mediante, haciendo algo: Man spart Zeit, indem man Prozesse automatisiert); dadurch, dass.",
+          "Matizar y reformular: allerdings (sin embargo, eso sí), immerhin (al menos), das heißt, mit anderen Worten, im Gegenteil."
+        ],
+        "vocabulario": [
+          "die Diskussion, -en — el debate",
+          "der Standpunkt, -e — el punto de vista",
+          "das Argument, -e — el argumento",
+          "eine Meinung vertreten — defender una opinión",
+          "widerlegen — rebatir, refutar",
+          "der Einwand, Einwände — la objeción",
+          "das Vorurteil, -e — el prejuicio",
+          "begründet / unbegründet — fundado / infundado",
+          "eine Ansicht teilen — compartir una opinión",
+          "in Frage stellen — cuestionar",
+          "langfristig — a largo plazo",
+          "der Kompromiss, -e — el término medio, el compromiso",
+          "überzeugend — convincente",
+          "abwägen — sopesar",
+          "die Vor- und Nachteile — los pros y los contras",
+          "im Großen und Ganzen — en general"
+        ],
+        "funciones": [
+          "Exponer y defender una postura con argumentos.",
+          "Plantear condiciones y reservas.",
+          "Conceder parte de razón y contraargumentar.",
+          "Resumir un debate y sacar conclusiones."
+        ],
+        "expresiones": [
+          "Ich verstehe Ihren Standpunkt, allerdings sehe ich das etwas anders.",
+          "Das ist zwar ein gutes Argument, aber es überzeugt mich nicht ganz.",
+          "Auch wenn Homeoffice bequem ist, hat es seine Grenzen.",
+          "Man kann viel Zeit sparen, indem man wiederkehrende Aufgaben automatisiert.",
+          "Im Großen und Ganzen überwiegen die Vorteile."
+        ]
+      }
+    },
+    {
+      "clave": "b2-02-reproches-y-comparaciones-irreales",
+      "nivel": "B2",
+      "titulo": "Reproches, lamentos y comparaciones irreales",
+      "objetivos": [
+        "Ser capaz de expresar arrepentimiento y reproches sobre el pasado con el Konjunktiv II.",
+        "Ser capaz de construir condicionales irreales sin wenn, con el verbo en primera posición.",
+        "Ser capaz de hacer comparaciones irreales con als ob y als.",
+        "Ser capaz de colocar el doble infinitivo en la subordinada."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Condicional sin wenn: el verbo conjugado va al principio y la principal suele empezar por dann / so: Hätte ich das gewusst, (dann) wäre ich früher gekommen. Wäre der Test gründlicher gewesen, hätten wir den Fehler gefunden.",
+          "Comparaciones irreales: als ob / als wenn + Konjunktiv II con el verbo al final (Er tut so, als ob er nichts wüsste) o als + verbo justo detrás (Er tut so, als wüsste er nichts). Para el pasado: als ob er nichts gehört hätte.",
+          "Doble infinitivo en subordinada: hätte va delante de los dos infinitivos, no al final: Ich weiß, dass ich das hätte prüfen sollen. Ojo: *dass ich das prüfen sollen hätte.",
+          "Reproches y lamentos: Du hättest mir Bescheid sagen sollen! Das hätte nicht passieren dürfen. Wenn ich doch nur früher angefangen hätte! Consecuencia irreal: zu …, als dass + Konjunktiv II (Das Risiko ist zu groß, als dass wir es eingehen könnten)."
+        ],
+        "vocabulario": [
+          "der Vorwurf, Vorwürfe — el reproche",
+          "jemandem etwas vorwerfen — reprochar algo a alguien",
+          "bereuen — arrepentirse de",
+          "die Reue — el arrepentimiento",
+          "die verpasste Chance — la oportunidad perdida",
+          "Bescheid sagen / geben — avisar",
+          "rechtzeitig — a tiempo",
+          "im Nachhinein — a posteriori, visto ahora",
+          "die Folge, -n — la consecuencia",
+          "vermeiden — evitar",
+          "sich etwas einbilden — imaginarse algo",
+          "so tun, als ob — hacer como si",
+          "angeblich — supuestamente",
+          "leider / zum Glück — por desgracia / por suerte",
+          "anders laufen — salir de otra manera",
+          "das Risiko eingehen — correr el riesgo"
+        ],
+        "funciones": [
+          "Imaginar cómo habría sido el pasado con otras decisiones.",
+          "Expresar arrepentimiento.",
+          "Hacer reproches con tacto.",
+          "Describir comportamientos con comparaciones irreales."
+        ],
+        "expresiones": [
+          "Hätte ich das früher gewusst, hätte ich mich auch beworben.",
+          "Im Nachhinein hätten wir das Update besser testen sollen.",
+          "Er tut so, als wäre nichts passiert.",
+          "Du hättest mir wenigstens Bescheid sagen können!",
+          "Ich weiß, dass ich das Backup hätte prüfen müssen."
+        ]
+      }
+    },
+    {
+      "clave": "b2-03-pasiva-y-alternativas",
+      "nivel": "B2",
+      "titulo": "La pasiva y sus alternativas: procesos y normas",
+      "objetivos": [
+        "Ser capaz de describir procesos técnicos y normas con la pasiva en todos los tiempos.",
+        "Ser capaz de usar la pasiva con modales en la oración principal y en la subordinada.",
+        "Ser capaz de sustituir la pasiva por sein + zu, sich lassen, -bar y man.",
+        "Ser capaz de usar la pasiva impersonal sin sujeto."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Pasiva con modal en la subordinada: el modal conjugado va al final: …, weil die Daten verschlüsselt werden müssen. En pasado: Die Daten mussten gelöscht werden. Perfekt con modal (poco frecuente): Die Daten haben gelöscht werden müssen.",
+          "Pasiva impersonal sin sujeto, para actividades: Hier wird nicht geraucht. Am Wochenende wird nicht gearbeitet. Si otro elemento ocupa la posición 1, no hace falta es.",
+          "Alternativas a la pasiva: sein + zu + infinitivo (= muss / kann werden: Der Antrag ist bis Freitag einzureichen); sich lassen + infinitivo (= kann werden: Das lässt sich leicht ändern); adjetivos en -bar (machbar, lesbar, erreichbar); man.",
+          "Von para la persona o el agente; durch para el medio o la causa: Der Fehler wurde von einer Kollegin entdeckt. Die Stadt wurde durch ein Erdbeben zerstört."
+        ],
+        "vocabulario": [
+          "der Ablauf, Abläufe — el proceso, el desarrollo",
+          "das Verfahren, - — el procedimiento",
+          "die Vorschrift, -en — la norma, el reglamento",
+          "einhalten — cumplir (una norma, un plazo)",
+          "durchführen — llevar a cabo",
+          "einreichen — presentar (una solicitud)",
+          "genehmigen — aprobar, autorizar",
+          "überprüfen — revisar, comprobar",
+          "verschlüsseln — cifrar",
+          "speichern — guardar",
+          "die Wartung — el mantenimiento",
+          "machbar — factible",
+          "erreichbar — localizable, alcanzable",
+          "unvermeidbar — inevitable",
+          "zuständig für — responsable de",
+          "die Frist, -en — el plazo"
+        ],
+        "funciones": [
+          "Describir un proceso paso a paso.",
+          "Explicar normas y obligaciones.",
+          "Decir qué se puede y qué no se puede hacer con algo.",
+          "Informar de lo que se ha hecho sin decir quién."
+        ],
+        "expresiones": [
+          "Zuerst werden die Daten gesammelt, dann werden sie verschlüsselt und gespeichert.",
+          "Das Formular ist bis zum 15. März einzureichen.",
+          "Das Problem lässt sich leider nicht so einfach lösen.",
+          "Am Wochenende wird an den Servern gearbeitet.",
+          "Die Frist muss unbedingt eingehalten werden."
+        ]
+      }
+    },
+    {
+      "clave": "b2-04-negociar-y-gestionar-conflictos",
+      "nivel": "B2",
+      "titulo": "Trabajo: negociar condiciones y gestionar conflictos",
+      "objetivos": [
+        "Ser capaz de negociar condiciones de trabajo (sueldo, horario, plazos) con argumentos.",
+        "Ser capaz de atenuar críticas y peticiones con el Konjunktiv II y partículas.",
+        "Ser capaz de mediar en un desacuerdo y proponer soluciones.",
+        "Ser capaz de usar las combinaciones fijas de sustantivo y verbo (Nomen-Verb-Verbindungen) del mundo laboral."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Nomen-Verb-Verbindungen: el verbo casi nunca coincide con el español: eine Entscheidung treffen (tomar), eine Frage stellen (hacer), Rücksicht nehmen auf (tener en cuenta), zur Verfügung stellen (poner a disposición), in Betracht ziehen (considerar), in Kauf nehmen (asumir un inconveniente), zum Ausdruck bringen (expresar).",
+          "Konjunktiv II para atenuar: Ich würde vorschlagen, dass…; Wäre es möglich, …?; Könnten wir uns darauf einigen, dass…? Ich hätte da noch eine Frage.",
+          "Condiciones: vorausgesetzt, dass / sofern / falls + subordinada; es sei denn (a menos que, con orden de principal): Wir schaffen das, es sei denn, es kommt etwas dazwischen.",
+          "Was … betrifft / hinsichtlich + genitivo para cambiar de tema: Was das Gehalt betrifft, können wir darüber reden."
+        ],
+        "vocabulario": [
+          "die Verhandlung, -en — la negociación",
+          "verhandeln über + Akk. — negociar sobre",
+          "das Gehalt, Gehälter — el sueldo",
+          "die Gehaltserhöhung, -en — la subida de sueldo",
+          "die Zusatzleistungen (Pl.) — los beneficios sociales",
+          "die Arbeitsbelastung — la carga de trabajo",
+          "die Überstunden (Pl.) — las horas extra",
+          "sich einigen auf + Akk. — ponerse de acuerdo en",
+          "das Gegenangebot, -e — la contraoferta",
+          "entgegenkommen — hacer una concesión",
+          "die Unzufriedenheit — el descontento",
+          "sich beschweren über + Akk. — quejarse de",
+          "das Missverständnis, -se — el malentendido",
+          "klären — aclarar",
+          "vermitteln — mediar",
+          "nicht verhandelbar — innegociable"
+        ],
+        "funciones": [
+          "Plantear una petición o una reclamación con tacto.",
+          "Hacer y responder a una contraoferta.",
+          "Mediar en un conflicto y buscar un acuerdo.",
+          "Fijar por escrito lo acordado."
+        ],
+        "expresiones": [
+          "Ich würde gern darauf hinweisen, dass die Arbeitsbelastung stark gestiegen ist.",
+          "Könnten wir uns auf drei Tage Homeoffice pro Woche einigen?",
+          "Was die Frist betrifft, bräuchten wir noch eine Woche.",
+          "Wir sollten die Entscheidung erst treffen, wenn alle Zahlen vorliegen.",
+          "Ich glaube, das war nur ein Missverständnis. Lass uns das kurz klären."
+        ]
+      }
+    },
+    {
+      "clave": "b2-05-prensa-y-estilo-indirecto",
+      "nivel": "B2",
+      "titulo": "Prensa y actualidad: Konjunktiv I y estilo indirecto",
+      "objetivos": [
+        "Ser capaz de entender y resumir noticias de prensa sobre temas de actualidad.",
+        "Ser capaz de transmitir declaraciones con el Konjunktiv I en presente, pasado y futuro.",
+        "Ser capaz de sustituir el Konjunktiv I por el Konjunktiv II cuando coincide con el indicativo.",
+        "Ser capaz de usar sollen y wollen para transmitir afirmaciones no comprobadas."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Konjunktiv I: raíz del infinitivo + -e, -est, -e, -en, -et, -en; en la práctica se usa sobre todo en tercera persona: er habe, er komme, er könne, er wisse. Sein es irregular: ich sei, er sei, wir seien, sie seien.",
+          "Si el Konjunktiv I coincide con el indicativo (sobre todo en plural: sie haben, sie kommen), se usa el Konjunktiv II o würde: Die Firmen sagten, sie hätten keine Daten verloren. Sie erklärten, sie würden die Preise senken.",
+          "Tiempos: pasado con habe / sei + participio (Der Minister sagte, er habe nichts gewusst; er sei nicht informiert worden); futuro con werde + infinitivo (Sie kündigte an, sie werde zurücktreten).",
+          "Modales subjetivos: sollen = dicen que (Der Täter soll ins Ausland geflohen sein); wollen = él / ella afirma (Er will nichts gesehen haben). Para la fuente: laut + dativo / genitivo, nach Angaben + genitivo, Berichten zufolge."
+        ],
+        "vocabulario": [
+          "die Nachricht, -en — la noticia",
+          "die Schlagzeile, -n — el titular",
+          "die Tageszeitung, -en — el diario",
+          "die Quelle, -n — la fuente",
+          "berichten über + Akk. — informar sobre",
+          "die Stellungnahme, -n — la declaración, el posicionamiento",
+          "dementieren — desmentir",
+          "bestätigen — confirmar",
+          "behaupten — afirmar",
+          "die Regierung, -en — el gobierno",
+          "der Streik, -s — la huelga",
+          "die Ermittlungen (Pl.) — la investigación",
+          "der Anstieg / der Rückgang — la subida / el descenso",
+          "die Arbeitslosigkeit — el paro",
+          "die Falschmeldung, -en — la noticia falsa, el bulo",
+          "laut + Dat. — según"
+        ],
+        "funciones": [
+          "Resumir una noticia.",
+          "Transmitir declaraciones de forma neutral, sin hacerlas propias.",
+          "Distinguir hechos confirmados de rumores.",
+          "Comentar la actualidad y dar una opinión sobre ella."
+        ],
+        "expresiones": [
+          "Der Sprecher erklärte, das Unternehmen sei Opfer eines Cyberangriffs geworden.",
+          "Laut Polizei soll der Täter ins Ausland geflohen sein.",
+          "Die Ministerin betonte, man werde die Maßnahmen überprüfen.",
+          "Die Gewerkschaften sagten, sie hätten keine andere Wahl.",
+          "Bevor ich das teile, würde ich die Quelle prüfen. Das klingt nach einer Falschmeldung."
+        ]
+      }
+    },
+    {
+      "clave": "b2-06-registro-formal-escrito",
+      "nivel": "B2",
+      "titulo": "Registro formal escrito: correos, reclamaciones y solicitudes",
+      "objetivos": [
+        "Ser capaz de redactar un correo formal de solicitud, reclamación o respuesta.",
+        "Ser capaz de usar las fórmulas de apertura, cierre y cortesía del alemán administrativo y profesional.",
+        "Ser capaz de usar las preposiciones con genitivo propias del registro escrito.",
+        "Ser capaz de mantener el trato de Sie y sus formas en todo el texto."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Preposiciones con genitivo del registro escrito: aufgrund (debido a), infolge (a consecuencia de), bezüglich / hinsichtlich (en relación con), innerhalb / außerhalb (dentro / fuera de), mangels (a falta de), anlässlich (con motivo de): Aufgrund eines technischen Fehlers…",
+          "Sie de cortesía con mayúscula en todas sus formas: Sie, Ihnen, Ihr, Ihre: Vielen Dank für Ihre Nachricht. Ich würde mich freuen, von Ihnen zu hören.",
+          "Fórmulas con Konjunktiv II: Ich wäre Ihnen dankbar, wenn Sie… (le agradecería que…), Könnten Sie mir bitte mitteilen, … Ich möchte Sie bitten, …",
+          "Estructura y cierre: Sehr geehrte Frau Weber, / Sehr geehrte Damen und Herren, (y la primera palabra del texto en minúscula); Bezug nehmend auf / Mit Bezug auf; Mit freundlichen Grüßen sin coma al final."
+        ],
+        "vocabulario": [
+          "Sehr geehrte Damen und Herren, — Estimados señores:",
+          "die Anfrage, -n — la consulta, la solicitud de información",
+          "der Antrag, Anträge — la solicitud (oficial)",
+          "die Beschwerde, -n — la reclamación, la queja",
+          "die Rechnung, -en — la factura",
+          "die Rückerstattung — el reembolso",
+          "im Anhang / anbei — adjunto",
+          "mitteilen — comunicar",
+          "die Störung, -en — la avería, el fallo del servicio",
+          "die Bearbeitung — la tramitación",
+          "umgehend — sin demora",
+          "zur Verfügung stehen — estar a disposición",
+          "sich entschuldigen für — disculparse por",
+          "die Unannehmlichkeiten (Pl.) — las molestias",
+          "die Rückmeldung, -en — la respuesta",
+          "Mit freundlichen Grüßen — Atentamente"
+        ],
+        "funciones": [
+          "Solicitar información o un servicio por escrito.",
+          "Presentar una reclamación y pedir una solución.",
+          "Responder formalmente y disculparse en nombre de una empresa.",
+          "Reclamar una respuesta que no llega."
+        ],
+        "expresiones": [
+          "Sehr geehrte Frau Weber, bezüglich Ihrer E-Mail vom 3. März möchte ich Ihnen mitteilen, dass…",
+          "Hiermit möchte ich mich über eine Störung beschweren, die am 12. April aufgetreten ist.",
+          "Ich wäre Ihnen dankbar, wenn Sie den Betrag umgehend zurückerstatten könnten.",
+          "Bitte entschuldigen Sie die Unannehmlichkeiten. Für Rückfragen stehe ich Ihnen gern zur Verfügung.",
+          "Leider habe ich bis heute keine Rückmeldung erhalten."
+        ]
+      }
+    },
+    {
+      "clave": "b2-07-estilo-nominal-e-informes",
+      "nivel": "B2",
+      "titulo": "Informes y textos técnicos: estilo nominal y participios",
+      "objetivos": [
+        "Ser capaz de entender y redactar informes con el estilo nominal típico del alemán escrito.",
+        "Ser capaz de transformar subordinadas en grupos nominales y al revés.",
+        "Ser capaz de usar participios como adjetivos ampliados (Partizipialattribute).",
+        "Ser capaz de elegir entre estilo nominal y verbal según el registro."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Nominalización: el verbo pasa a sustantivo (con frecuencia en -ung, femenino) y sus complementos a genitivo o con preposición: Weil die Kosten steigen → wegen des Anstiegs der Kosten. Nachdem das System getestet wurde → nach dem Test des Systems. Wenn Fehler auftreten → bei Auftreten von Fehlern.",
+          "Verbalización (lo contrario) para hablar o explicar con más claridad: Zur Verbesserung der Sicherheit → Um die Sicherheit zu verbessern. Trotz intensiver Tests → Obwohl intensiv getestet wurde.",
+          "Partizipialattribute: un participio con sus complementos entre el artículo y el sustantivo, declinado como un adjetivo: der vor zwei Jahren eingeführte Prozess (el proceso que se introdujo hace dos años); die ständig steigenden Kosten. En español suele traducirse por una relativa.",
+          "Gerundivo (zu + Partizip I): die zu lösenden Probleme (los problemas que hay que resolver); eine nicht zu unterschätzende Gefahr."
+        ],
+        "vocabulario": [
+          "der Bericht, -e — el informe",
+          "die Analyse, -n — el análisis",
+          "die Untersuchung, -en — el estudio, la investigación",
+          "die Ergebnisse (Pl.) — los resultados",
+          "die Maßnahme, -n — la medida",
+          "die Umsetzung — la implantación",
+          "die Einführung — la introducción, la implantación",
+          "die Verbesserung — la mejora",
+          "die Schwachstelle, -n — la vulnerabilidad, el punto débil",
+          "der Anstieg — la subida",
+          "die Auswirkung, -en — el efecto, el impacto",
+          "die Empfehlung, -en — la recomendación",
+          "der Zeitraum, -räume — el periodo",
+          "zusammenfassen — resumir",
+          "hervorheben — destacar",
+          "im Rahmen + Gen. — en el marco de"
+        ],
+        "funciones": [
+          "Redactar el resumen de un informe técnico.",
+          "Presentar resultados y medidas recomendadas.",
+          "Convertir un texto oral en uno escrito formal y al revés.",
+          "Entender textos administrativos y técnicos densos."
+        ],
+        "expresiones": [
+          "Im Rahmen der Untersuchung wurden mehrere Schwachstellen festgestellt.",
+          "Zur Verbesserung der Sicherheit empfehlen wir die Einführung der Zwei-Faktor-Authentifizierung.",
+          "Die im letzten Quartal durchgeführten Tests zeigen deutliche Fortschritte.",
+          "Bei Auftreten eines Fehlers ist der Support sofort zu informieren.",
+          "Die zu erwartenden Kosten liegen bei etwa 20.000 Euro."
+        ]
+      }
+    },
+    {
+      "clave": "b2-08-modismos-y-particulas-modales",
+      "nivel": "B2",
+      "titulo": "Modismos y partículas modales",
+      "objetivos": [
+        "Ser capaz de entender y usar expresiones idiomáticas frecuentes en la conversación.",
+        "Ser capaz de usar las partículas modales (doch, ja, mal, eben, halt, denn, wohl) para sonar natural.",
+        "Ser capaz de entender el matiz que una partícula da a una frase.",
+        "Ser capaz de adaptar el registro y saber qué expresiones son coloquiales."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Partículas modales: no se traducen palabra por palabra y van detrás del verbo y de los pronombres, nunca en la posición 1. Mal suaviza una petición (Kannst du mal kurz helfen?); doch insiste o reprocha (Das habe ich dir doch gesagt!; Komm doch mit!); ja marca algo sabido o sorprendente (Das ist ja interessant!).",
+          "Denn en preguntas da interés o extrañeza (Was ist denn los?); eben / halt marcan que algo no tiene remedio (Das ist halt so); wohl expresa suposición (Er ist wohl krank); eigentlich (en realidad, por cierto: Was machst du eigentlich beruflich?).",
+          "Doch también responde «sí» a una pregunta negativa: Kommst du nicht mit? — Doch! (Sí que voy). Ojo: ja aquí sería un error.",
+          "Muchos modismos no se traducen palabra por palabra: «die Daumen drücken» es cruzar los dedos y «Schwein haben» es tener suerte; algunos son coloquiales y no van en un correo formal."
+        ],
+        "vocabulario": [
+          "jemandem die Daumen drücken — cruzar los dedos por alguien",
+          "Schwein haben — tener suerte",
+          "ins Fettnäpfchen treten — meter la pata",
+          "auf dem Schlauch stehen — no pillar algo, estar espeso",
+          "die Nase voll haben — estar harto",
+          "Tomaten auf den Augen haben — no ver lo evidente",
+          "um den heißen Brei herumreden — andarse con rodeos",
+          "zwei Fliegen mit einer Klappe schlagen — matar dos pájaros de un tiro",
+          "Das ist nicht mein Bier. — No es asunto mío.",
+          "ein Auge zudrücken — hacer la vista gorda",
+          "unter vier Augen — a solas, en privado",
+          "die Katze im Sack kaufen — comprar algo sin verlo",
+          "Ich verstehe nur Bahnhof. — No entiendo nada.",
+          "etwas auf die lange Bank schieben — dejar algo para más tarde",
+          "Hals- und Beinbruch! — ¡Mucha suerte!",
+          "Es ist noch kein Meister vom Himmel gefallen. — Nadie nace sabiendo."
+        ],
+        "funciones": [
+          "Desear suerte, animar y quitar importancia con expresiones naturales.",
+          "Contar con expresividad un éxito o un fracaso.",
+          "Suavizar peticiones y mostrar interés con partículas.",
+          "Reconocer el registro coloquial y evitarlo cuando no toca."
+        ],
+        "expresiones": [
+          "Morgen habe ich das Vorstellungsgespräch. — Ich drücke dir die Daumen!",
+          "Kannst du mir mal kurz zeigen, wie das geht?",
+          "Sorry, ich stehe gerade auf dem Schlauch. Was meinst du denn?",
+          "Ich habe die Nase voll von diesen langen Meetings.",
+          "Da hast du aber Schwein gehabt!"
+        ]
+      }
+    },
+    {
+      "clave": "b2-09-tecnologia-y-sociedad",
+      "nivel": "B2",
+      "titulo": "Tecnología y sociedad: suposiciones y pronósticos",
+      "objetivos": [
+        "Ser capaz de debatir sobre el impacto de la inteligencia artificial y la automatización en la sociedad.",
+        "Ser capaz de explicar un concepto técnico a un público no especialista.",
+        "Ser capaz de expresar suposiciones sobre el presente y el pasado con Futur I y II.",
+        "Ser capaz de graduar la probabilidad con modales subjetivos y adverbios."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Futur I y II para suposiciones (no solo para el futuro), a menudo con wohl: Er wird wohl im Stau stehen (estará en un atasco). Sie wird den Fehler schon gefunden haben (ya habrá encontrado el error). Futur II = werden + participio + haben / sein.",
+          "Modales subjetivos de más a menos seguro: muss (seguro que), dürfte / müsste (es muy probable), kann / könnte (puede que), kann nicht (no puede ser): Das muss ein Fehler im Code sein. Das dürfte etwa eine Stunde dauern. Para el pasado: Er könnte das Passwort vergessen haben.",
+          "Adverbios de probabilidad: bestimmt, sicher, wahrscheinlich, vermutlich, vielleicht, kaum; y angeblich (supuestamente) para lo que se dice.",
+          "Relativos con wer y was sin antecedente: Wer KI nutzt, (der) sollte die Ergebnisse prüfen. Das Einzige, was zählt, … Alles, was automatisiert werden kann, wird automatisiert werden."
+        ],
+        "vocabulario": [
+          "die künstliche Intelligenz (KI) — la inteligencia artificial",
+          "das maschinelle Lernen — el aprendizaje automático",
+          "der Algorithmus, -men — el algoritmo",
+          "die Trainingsdaten (Pl.) — los datos de entrenamiento",
+          "die Automatisierung — la automatización",
+          "ersetzen — sustituir",
+          "die Tätigkeit, -en — la tarea, la actividad",
+          "die Umschulung — la recualificación profesional",
+          "die digitale Kluft — la brecha digital",
+          "die Verzerrung, -en — el sesgo",
+          "zuverlässig — fiable",
+          "die Transparenz — la transparencia",
+          "die Regulierung — la regulación",
+          "der Arbeitsplatz, -plätze — el puesto de trabajo",
+          "die Herausforderung, -en — el reto, el desafío",
+          "die Prognose, -n — el pronóstico"
+        ],
+        "funciones": [
+          "Explicar de forma sencilla cómo funciona una tecnología.",
+          "Valorar ventajas y riesgos de la automatización.",
+          "Hacer previsiones y suposiciones con distintos grados de certeza.",
+          "Proponer normas o límites y justificarlos."
+        ],
+        "expresiones": [
+          "Vereinfacht gesagt lernt das Modell, Muster in den Daten zu erkennen.",
+          "In zehn Jahren dürften viele Routinetätigkeiten automatisiert sein.",
+          "Das System wird wohl mit veralteten Daten trainiert worden sein.",
+          "Wer solche Werkzeuge einsetzt, muss die Ergebnisse kritisch prüfen.",
+          "Die größte Herausforderung wird die Umschulung der Beschäftigten sein."
+        ]
+      }
+    },
+    {
+      "clave": "b2-10-presentaciones",
+      "nivel": "B2",
+      "titulo": "Exponer y presentar ante un público",
+      "objetivos": [
+        "Ser capaz de dar una presentación estructurada sobre un tema profesional.",
+        "Ser capaz de describir gráficos, cifras y tendencias con las preposiciones correctas.",
+        "Ser capaz de relacionar dos magnitudes con je … desto / umso.",
+        "Ser capaz de responder a preguntas del público y ganar tiempo con naturalidad."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Cifras y tendencias: steigen / sinken / zurückgehen um (en una cantidad) y auf (hasta un valor): Der Umsatz ist um 5 % auf 2 Millionen Euro gestiegen. Von … auf …: Die Zahl stieg von 200 auf 350. Ojo: *steigen bis 350.",
+          "Je + comparativo …, desto / umso + comparativo: la primera parte es subordinada (verbo al final) y la segunda empieza por el comparativo con el verbo detrás: Je früher wir testen, desto weniger kostet die Fehlerbehebung.",
+          "Estructurar con conectores en posición 1 y verbo detrás: Zunächst möchte ich…, Anschließend gehe ich auf … ein, Abschließend fasse ich … zusammen. Verbos útiles: eingehen auf, hinweisen auf, sich beziehen auf.",
+          "Referirse a lo dicho o a lo que viene: wie bereits erwähnt, wie Sie auf der Folie sehen, darauf komme ich später zurück; la pasiva y man para no personalizar: Hier sieht man deutlich, dass…"
+        ],
+        "vocabulario": [
+          "der Vortrag, Vorträge — la ponencia, la charla",
+          "die Präsentation, -en — la presentación",
+          "die Folie, -n — la diapositiva",
+          "die Gliederung, -en — el índice, la estructura",
+          "das Diagramm, -e — el gráfico",
+          "die Grafik, -en — el gráfico, la ilustración",
+          "der Anteil, -e — la proporción, el porcentaje",
+          "der Durchschnitt — la media",
+          "deutlich — claramente",
+          "sich verdoppeln — duplicarse",
+          "stagnieren — estancarse",
+          "die Entwicklung, -en — la evolución",
+          "die Zuhörer (Pl.) — el público",
+          "auf eine Frage eingehen — responder a una pregunta",
+          "zusammenfassend — en resumen",
+          "die Kernaussage, -n — el mensaje principal"
+        ],
+        "funciones": [
+          "Abrir una presentación y anunciar su estructura.",
+          "Describir un gráfico y comentar tendencias.",
+          "Pasar de un punto a otro y concluir.",
+          "Responder a preguntas difíciles o ganar tiempo."
+        ],
+        "expresiones": [
+          "Zunächst möchte ich Ihnen einen kurzen Überblick über das Projekt geben.",
+          "Wie Sie auf dieser Folie sehen, ist die Zahl der Angriffe um 30 % gestiegen.",
+          "Je mehr Prozesse wir automatisieren, desto weniger Fehler passieren.",
+          "Das ist eine gute Frage. Darauf komme ich gleich noch zurück.",
+          "Zusammenfassend lässt sich sagen, dass sich die Investition gelohnt hat."
         ]
       }
     }
