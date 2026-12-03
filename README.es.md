@@ -87,7 +87,13 @@ docker compose -f compose.yaml -f compose.dev.yaml up --build --watch   # recarg
 node scripts/ci.mjs                 # lint, tipos y pruebas de todas las carpetas
 node scripts/ci.mjs --api-db        # además, pruebas de la API contra un PostgreSQL desechable
 node scripts/prueba-humo.mjs URL    # de principio a fin (evaluación, chat, lección, repaso, progreso) contra un stack desechable
+node scripts/e2e.mjs                # en el navegador (Playwright): recorrido completo, 375 px y axe, en un stack desechable
 ```
+
+`node scripts/e2e.mjs` necesita Docker: construye y levanta su propio stack (proyecto `ltech-e2e`, web en el puerto
+3303, `IA_PROVEEDOR=falso`, sin voz, secretos aleatorios en un archivo temporal), corre las pruebas de
+[`e2e/`](e2e/) y lo borra todo al terminar (contenedores, volúmenes e imágenes). Tarda unos minutos, así que no va en
+`ci.mjs`; en GitHub Actions es un trabajo aparte (`e2e`) que sube el informe de Playwright si falla.
 
 Mapa del proyecto: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) · Contrato de la API: [docs/API.md](docs/API.md) ·
 Decisiones: [docs/decisiones/](docs/decisiones/) · Seguridad y privacidad: [SECURITY.md](SECURITY.md).

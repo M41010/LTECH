@@ -5,7 +5,7 @@ errores recurrentes y vocabulario con repaso espaciado (FSRS). Usuario principal
 inglés en modo `perfeccionamiento`, italiano, francés y alemán en modo `desde_cero`.
 
 Monorepo **sin workspaces**: cada carpeta tiene sus dependencias y su propio `AGENTS.md` (`api/`, `web/`,
-`movil/`, `voz/`). Mapa: `docs/ARQUITECTURA.md`. Contrato entre API y web: `docs/API.md`. Decisiones:
+`movil/`, `voz/`); `e2e/` (pruebas de Playwright) también tiene su `package.json`. Mapa: `docs/ARQUITECTURA.md`. Contrato entre API y web: `docs/API.md`. Decisiones:
 `docs/decisiones/NNNN-titulo.md`.
 
 ## Convenciones
@@ -14,6 +14,10 @@ Monorepo **sin workspaces**: cada carpeta tiene sus dependencias y su propio `AG
   Excepción: `README.md` (inglés, para el portfolio); `README.es.md` es su versión en español.
 - Una rama por tarea y a `main` por PR. Mensajes de commit en español, en imperativo o descriptivos.
 - Antes de abrir una PR: `node scripts/ci.mjs` y que pase. Si tocas consultas de la API, añade `--api-db`.
+- Si cambias pantallas o flujos de la web, corre también `node scripts/e2e.mjs` (Playwright en `e2e/`, con Docker):
+  levanta un stack desechable `ltech-e2e` en el puerto 3303 y lo borra al acabar. No va en `ci.mjs` (tarda), pero
+  en la CI es el trabajo `e2e`. Los textos y roles que buscan las pruebas son los de la interfaz: si cambias uno,
+  cambia la prueba.
 - Mensajes de error al usuario concretos y en español: qué ha pasado y qué hacer.
 - Si cambia un endpoint, se cambia `docs/API.md` en la misma PR. Si se toma una decisión de diseño, ADR nuevo.
 

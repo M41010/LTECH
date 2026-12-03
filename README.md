@@ -128,7 +128,13 @@ docker compose -f compose.yaml -f compose.dev.yaml up --build --watch   # hot re
 node scripts/ci.mjs                 # lint, types and tests of every folder
 node scripts/ci.mjs --api-db        # plus API tests against a throwaway PostgreSQL
 node scripts/prueba-humo.mjs URL    # end-to-end smoke test (assessment, chat, lesson, review, progress) against a disposable stack
+node scripts/e2e.mjs                # browser tests (Playwright): full user journey, 375 px layout and axe, on a disposable stack
 ```
+
+`node scripts/e2e.mjs` needs Docker: it builds and starts its own stack (Compose project `ltech-e2e`, web on port
+3303, `IA_PROVEEDOR=falso`, no voice, random secrets in a temporary env file), runs the tests in [`e2e/`](e2e/) and
+always tears everything down (containers, volumes and images). It takes a few minutes, so it is not part of
+`ci.mjs`; on GitHub Actions it runs as a separate `e2e` job that uploads the Playwright report on failure.
 
 The codebase, commits and docs are in Spanish (the author's working language); this README is the exception.
 
