@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { Bell, Minus, Plus } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import { Linking, Switch, View } from "react-native";
@@ -161,6 +162,9 @@ export default function Ajustes() {
           <Texto suave>{usuario?.correo}</Texto>
           <Texto suave tamano={tam.etiqueta}>{`Servidor: ${servidor ?? "—"}`}</Texto>
         </View>
+        <Boton variante="secundario" alPulsar={() => router.push("/cuenta")} pista="Contraseña, descargar tus datos y borrar la cuenta">
+          Gestionar tu cuenta
+        </Boton>
         <Boton variante="secundario" alPulsar={() => { setCerrando("esta"); void salir(); }} cargando={cerrando === "esta"} textoCargando="Saliendo…">
           Salir
         </Boton>

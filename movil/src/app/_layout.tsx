@@ -44,9 +44,11 @@ function Rutas() {
           <Stack.Screen name="sesion/[id]" options={{ title: "Sesión" }} />
           <Stack.Screen name="resumen/[id]" options={{ title: "Resumen" }} />
           <Stack.Screen name="repaso/[perfilId]" options={{ title: "Repaso" }} />
+          <Stack.Screen name="cuenta" options={{ title: "Tu cuenta" }} />
         </Stack.Protected>
         <Stack.Protected guard={!usuario}>
           <Stack.Screen name="entrar" options={{ headerShown: false }} />
+          <Stack.Screen name="registro" options={{ title: "Crear cuenta" }} />
         </Stack.Protected>
         <Stack.Screen name="servidor" options={{ title: "Servidor", presentation: "modal" }} />
       </Stack>

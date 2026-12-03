@@ -477,22 +477,25 @@ export function exigirOrigen(req: Request, permitidos: ReadonlySet<string>): voi
   );
 }
 
-/** `POST /api/auth/entrar` sin cookies comprueba el origen en la propia ruta: la app entra sin `Origin`. */
-export const RUTA_ENTRAR = "/api/auth/entrar";
+/**
+ * `POST /api/auth/entrar` y `POST /api/auth/registro` sin cookies comprueban el origen en la propia ruta: la app entra
+ * (y crea su cuenta) sin `Origin`.
+ */
+export const RUTAS_ORIGEN_EN_LA_RUTA: ReadonlySet<string> = new Set(["/api/auth/entrar", "/api/auth/registro"]);
 
 /**
  * Las peticiones que cambian datos solo se aceptan con un `Origin` de la lista: otra página abierta en el
  * mismo navegador no puede usarlas aunque la cookie viaje. Se suma a `SameSite=Lax` como segunda barrera.
  * Sin `Origin` tampoco: los navegadores lo mandan siempre en POST, PUT, PATCH y DELETE.
  *
- * Excepciones (ADR 0014): las de la app (`sinCredencialesAmbientales`) y `POST /api/auth/entrar` sin cookies, que
- * decide la ruta según el cliente (con `exigirOrigen` si no es la app).
+ * Excepciones (ADR 0014 y 0017): las de la app (`sinCredencialesAmbientales`) y `POST /api/auth/entrar` y
+ * `POST /api/auth/registro` sin cookies, que deciden en la ruta según el cliente (con `exigirOrigen` si no es la app).
  */
 export function comprobarOrigen(origenesPermitidos: readonly string[]): RequestHandler {
   const permitidos = new Set(origenesPermitidos);
   return (req: Request, _res: Response, next: NextFunction) => {
-    const entrarSinCookies = req.method === "POST" && req.path === RUTA_ENTRAR && req.headers.cookie === undefined;
-    if (!METODOS_SEGUROS.has(req.method) && !sinCredencialesAmbientales(req) && !entrarSinCookies) {
+    const decideLaRuta = req.method === "POST" && RUTAS_ORIGEN_EN_LA_RUTA.has(req.path) && req.headers.cookie === undefined;
+    if (!METODOS_SEGUROS.has(req.method) && !sinCredencialesAmbientales(req) && !decideLaRuta) {
       exigirOrigen(req, permitidos);
     }
     next();

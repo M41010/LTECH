@@ -80,6 +80,30 @@ describe("API: sesiones de la app con Bearer (ADR 0014)", { skip: SIN_BD }, () =
     assert.equal(web.rows[0]?.tipo, "web");
   });
 
+  it("al crear la cuenta desde la app (ADR 0017): sin Origin, token en el cuerpo, sin cookie y sesión de tipo movil", async () => {
+    const nueva = { correo: "irene@ejemplo.test", nombre: "Irene", contrasena: "naranja-puente-nube-faro" };
+    // Sin `cliente` (la web) y sin Origin: como siempre, 403. Con cookies, también desde la app.
+    const web = await desdeApp("/api/auth/registro", { metodo: "POST", cuerpo: nueva });
+    assert.equal(web.status, 403);
+    assert.equal(await codigoDe(web), "origen_no_permitido");
+    const conCookie = await desdeApp("/api/auth/registro", { metodo: "POST", cuerpo: { ...nueva, cliente: "movil" }, cabeceras: { cookie: "otra=1" } });
+    assert.equal(conCookie.status, 403);
+    assert.equal(await codigoDe(conCookie), "origen_no_permitido");
+
+    const r = await desdeApp("/api/auth/registro", { metodo: "POST", cuerpo: { ...nueva, cliente: "movil" } });
+    assert.equal(r.status, 201);
+    assert.deepEqual(r.headers.getSetCookie(), []);
+    const cuerpo = (await r.json()) as { usuario: { correo: string; rol: string }; token: string };
+    assert.equal(cuerpo.usuario.correo, nueva.correo);
+    assert.equal(cuerpo.usuario.rol, "alumno");
+    const { rows } = await pool.query<{ tipo: string }>("SELECT tipo FROM sesiones_auth WHERE token_hash = $1", [hashToken(cuerpo.token)]);
+    assert.equal(rows[0]?.tipo, "movil");
+    assert.equal((await desdeApp("/api/auth/yo", { token: cuerpo.token })).status, 200);
+    // Un cliente desconocido no se cuela por la excepción del Origin: se trata como la web.
+    const raro = await desdeApp("/api/auth/registro", { metodo: "POST", cuerpo: { ...nueva, correo: "otra@ejemplo.test", cliente: "tostadora" } });
+    assert.equal(raro.status, 403);
+  });
+
   it("un cliente desconocido es datos_invalidos", async () => {
     const r = await desdeApp("/api/auth/entrar", { metodo: "POST", cuerpo: { correo: LUCIA.correo, contrasena: LUCIA.contrasena, cliente: "tostadora" } });
     assert.equal(r.status, 400);

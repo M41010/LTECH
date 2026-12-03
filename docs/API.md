@@ -13,7 +13,7 @@ Fuente de verdad entre `api/`, `web/` y `movil/`. Si cambia un endpoint, se camb
 - Las peticiones que cambian datos (`POST`, `PUT`, `PATCH`, `DELETE`) deben traer un `Origin` permitido
   (`ORIGENES_PERMITIDOS`); si no, `403 origen_no_permitido`. Excepto las de la app: con `Authorization: Bearer` y sin
   ninguna cabecera `Cookie` no se comprueba (no hay credenciales que el navegador mande solo, así que no hay CSRF), y
-  `POST /api/auth/entrar` con `cliente: "movil"` y sin cookies tampoco.
+  `POST /api/auth/entrar` y `POST /api/auth/registro` con `cliente: "movil"` y sin cookies tampoco.
 
 ## Errores
 
@@ -110,7 +110,7 @@ Sin autenticación.
 
 | Método y ruta | Cuerpo | Respuesta |
 |---|---|---|
-| `POST /api/auth/registro` | `{ correo, nombre, contrasena, invitacion?, tokenPrimeraCuenta? }` | `201 { usuario }` + cookie. Ver «Altas» abajo. `403 registro_cerrado` si hace falta invitación y no la trae (sin calcular nada); `403 invitacion_no_valida` / `invitacion_otro_correo` / `token_primera_cuenta`; `409 correo_en_uso`. |
+| `POST /api/auth/registro` | `{ correo, nombre, contrasena, invitacion?, tokenPrimeraCuenta?, cliente? }` (`"web"` por defecto o `"movil"`) | Web: `201 { usuario }` + cookie. App (`cliente: "movil"`): `201 { usuario, token }`, sin cookie y sin necesidad de `Origin` si no trae cookies, como al entrar ([ADR 0017](decisiones/0017-altas-desde-la-app.md)). Ver «Altas» abajo. `403 registro_cerrado` si hace falta invitación y no la trae (sin calcular nada); `403 invitacion_no_valida` / `invitacion_otro_correo` / `token_primera_cuenta`; `409 correo_en_uso`. |
 | `POST /api/auth/entrar` | `{ correo, contrasena, cliente? }` (`"web"` por defecto o `"movil"`) | Web: `200 { usuario }` + cookie. App (`cliente: "movil"`): `200 { usuario, token }`, sin cookie y sin necesidad de `Origin` (si no trae cookies); el token se manda después como `Authorization: Bearer`. Si la petición traía una sesión (cookie o `Bearer`), esa sesión se cierra (igual al registrarse). `429 demasiados_intentos` según el límite de intentos (ADR 0010). |
 | `POST /api/auth/salir` | — | `204`: cierra la sesión de la petición (cookie o `Bearer`) y borra la cookie |
 | `POST /api/auth/salir-de-todo` | — | `204`: cierra **todas** las sesiones del usuario (en todos los dispositivos, esta incluida) y borra la cookie. `401` sin sesión. |

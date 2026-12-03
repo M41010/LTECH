@@ -173,7 +173,12 @@ con pruebas.
 - **Sesión** ([ADR 0014](decisiones/0014-sesiones-de-la-app.md)): `POST /api/auth/entrar` con `cliente: "movil"` devuelve el
   token en el cuerpo; la app lo guarda en `expo-secure-store` (Keychain/Keystore, solo en ese dispositivo) y lo manda
   como `Authorization: Bearer`, nunca con cookies (`credentials: "omit"`). La API guarda el tipo de sesión (`web` o
-  `movil`) y cada token solo vale por su vía; sin cookies, no comprueba el `Origin`.
+  `movil`) y cada token solo vale por su vía; sin cookies, no comprueba el `Origin`. «Crear cuenta» usa
+  `POST /api/auth/registro` con `cliente: "movil"` y el código de invitación ([ADR 0017](decisiones/0017-altas-desde-la-app.md)).
+- **Tu cuenta** (desde el inicio y «Ajustes»): cambiar la contraseña (las demás sesiones se cierran; esta sigue),
+  descargar tus datos (el JSON de `GET /api/cuenta/exportacion` se comprueba entero, se escribe en la caché con
+  `expo-file-system` y se abre la hoja de compartir de `expo-sharing`; la copia se borra en la siguiente exportación y
+  al salir), salir y borrar la cuenta (contraseña y escribir «BORRAR»).
 - **Streaming del tutor**: `expo/fetch` da el cuerpo como `ReadableStream` y `src/logica/sse.ts` lo lee con un analizador
   SSE incremental. Si el `fetch` no da el cuerpo en streaming, se lee entero al final (misma lógica; la respuesta
   aparece de golpe).
@@ -308,3 +313,5 @@ las rutas y `api/src/dominio/voz.ts` la lógica pura). Sin `VOZ_URL`, la voz est
 | [0013](decisiones/0013-integracion-de-la-voz.md) | Integración de la voz: la API como intermediaria, nada guardado salvo el texto enviado |
 | [0014](decisiones/0014-sesiones-de-la-app.md) | Sesiones de la app: token en el cuerpo, `Bearer` y sin `Origin` |
 | [0015](decisiones/0015-reevaluacion-mensual.md) | Reevaluación mensual: cuándo toca, posponerla y comparar con la anterior |
+| [0016](decisiones/0016-varios-usuarios.md) | Varios usuarios: roles, altas por invitación y la cuenta propia |
+| [0017](decisiones/0017-altas-desde-la-app.md) | Altas desde la app: `cliente: "movil"` también al registrarse |
