@@ -13,6 +13,26 @@ Añadir un idioma es añadir datos, no código: un JSON con sus categorías de e
 
 > English: [README.md](README.md).
 
+## Capturas
+
+Datos de demostración de una cuenta ficticia, con el proveedor de IA falso (respuestas fijas).
+
+<p>
+  <img src="docs/capturas/conversacion.png" width="49%" alt="Sesión de conversación en inglés: las respuestas del tutor llegan por streaming y una corrige un error recurrente">
+  <img src="docs/capturas/leccion-oscuro.png" width="49%" alt="Lección del día de italiano en modo oscuro: título, objetivo, explicación y ejemplos">
+</p>
+<p>
+  <img src="docs/capturas/resumen.png" width="49%" alt="Resumen de la sesión: lo que has hecho bien, los errores con su corrección y las expresiones nuevas que pasan a tarjetas">
+  <img src="docs/capturas/progreso.png" width="49%" alt="Panel de progreso: racha de días, calendario de actividad de 90 días y nivel MCER por destreza en el tiempo">
+</p>
+<p>
+  <img src="docs/capturas/repaso-movil.png" width="24%" alt="Repaso de una tarjeta en el móvil: la expresión, su traducción y los cuatro botones de FSRS con su intervalo">
+  <img src="docs/capturas/inicio-movil-oscuro.png" width="24%" alt="Inicio en el móvil en modo oscuro: el perfil de inglés con su nivel y la sesión de hoy">
+</p>
+
+Hay más en [`docs/capturas/`](docs/capturas/) (inicio y administración); `node scripts/capturas.mjs` las vuelve a
+generar todas.
+
 ## Puesta en marcha
 
 Necesitas Docker con Compose y Node 24 (solo para los scripts de ayuda).
@@ -88,12 +108,17 @@ node scripts/ci.mjs                 # lint, tipos y pruebas de todas las carpeta
 node scripts/ci.mjs --api-db        # además, pruebas de la API contra un PostgreSQL desechable
 node scripts/prueba-humo.mjs URL    # de principio a fin (evaluación, chat, lección, repaso, progreso) contra un stack desechable
 node scripts/e2e.mjs                # en el navegador (Playwright): recorrido completo, 375 px y axe, en un stack desechable
+node scripts/capturas.mjs           # capturas del README (docs/capturas/) con datos de demostración, en otro stack desechable
 ```
 
 `node scripts/e2e.mjs` necesita Docker: construye y levanta su propio stack (proyecto `ltech-e2e`, web en el puerto
 3303, `IA_PROVEEDOR=falso`, sin voz, secretos aleatorios en un archivo temporal), corre las pruebas de
 [`e2e/`](e2e/) y lo borra todo al terminar (contenedores, volúmenes e imágenes). Tarda unos minutos, así que no va en
 `ci.mjs`; en GitHub Actions es un trabajo aparte (`e2e`) que sube el informe de Playwright si falla.
+`node scripts/capturas.mjs` usa el mismo código del stack desechable (proyecto `ltech-capturas`, puerto 3304): crea
+por la API una cuenta ficticia (inglés con evaluación y reevaluación, conversaciones sobre trabajo de ciberseguridad,
+errores y tarjetas repasadas; italiano con lecciones), reparte las fechas por las últimas cinco semanas en esa base de
+datos desechable para que los gráficos tengan historia y guarda las capturas.
 
 Mapa del proyecto: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) · Contrato de la API: [docs/API.md](docs/API.md) ·
 Decisiones: [docs/decisiones/](docs/decisiones/) · Seguridad y privacidad: [SECURITY.md](SECURITY.md).

@@ -13,8 +13,8 @@ const LECCION = [
   "- *Ciao, mi chiamo Ana.* — Hola, me llamo Ana.",
   "- *Buongiorno!* — ¡Buenos días!",
   "### Ejercicios",
-  "1. Completa: «Io ___ Manuel».\n2. Saluda.",
-  "<details>\n<summary>Soluciones</summary>\n\n1. Io mi chiamo Manuel.\n2. Ciao!\n\n</details>",
+  "1. Completa: «Io ___ Alex».\n2. Saluda.",
+  "<details>\n<summary>Soluciones</summary>\n\n1. Io mi chiamo Alex.\n2. Ciao!\n\n</details>",
   "Cuando quieras, contesta aquí.",
 ].join("\n\n");
 
@@ -29,13 +29,13 @@ describe("TextoRico", () => {
     const listas = screen.getAllByRole("list");
     expect(listas[0]?.tagName).toBe("UL");
     expect(listas[1]?.tagName).toBe("OL");
-    expect(screen.getByText("Completa: «Io ___ Manuel».").closest("ol")).toBe(listas[1]);
+    expect(screen.getByText("Completa: «Io ___ Alex».").closest("ol")).toBe(listas[1]);
 
     const plegable = container.querySelector("details");
     expect(plegable).toBeTruthy();
     expect(plegable?.open).toBe(false);
     expect(plegable?.querySelector("summary")?.textContent).toBe("Soluciones");
-    expect(screen.getByText("Io mi chiamo Manuel.").closest("details")).toBe(plegable);
+    expect(screen.getByText("Io mi chiamo Alex.").closest("details")).toBe(plegable);
     await userEvent.setup().click(screen.getByText("Soluciones"));
     expect(plegable?.open).toBe(true);
     expect(screen.getByText("Cuando quieras, contesta aquí.").tagName).toBe("P");

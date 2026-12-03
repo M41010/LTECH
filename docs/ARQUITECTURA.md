@@ -18,8 +18,8 @@ movil (Expo) ──Authorization: Bearer──► web (/api/*) ─────�
 | `web/src/lib/` | **Núcleo**: tipos, MCER, FSRS, currículo. Sin DOM, Node ni red (`tsconfig.nucleo.json`). | Vitest |
 | `movil/` | Expo SDK 58 + Expo Router. Importa el núcleo como `@nucleo/…` (`metro.config.js`). | Vitest (lógica pura) |
 | `voz/` | Python 3.12 + uv, faster-whisper y Piper (fase 2). Solo lo llama la API. | pytest |
-| `e2e/` | Pruebas en el navegador con Playwright y axe: el recorrido de una persona por la web, 375 px sin desbordes y accesibilidad. | Playwright (`node scripts/e2e.mjs`) |
-| `scripts/` | `ci.mjs` (lint, tipos y pruebas de todo, también `voz/` con uv), `preparar-env.mjs` (`.env` con secretos aleatorios), `prueba-humo.mjs` (de principio a fin contra un stack desechable), `e2e.mjs` (levanta el stack desechable `ltech-e2e`, corre `e2e/` y lo borra), `crear-invitacion.mjs` (invitación desde la consola, ADR 0016), `probar-ia.mjs` (una llamada de prueba al proveedor de IA real, ADR 0020) y `db/permisos.sql` (la cuenta `ltech_app`). | — |
+| `e2e/` | Pruebas en el navegador con Playwright y axe: el recorrido de una persona por la web, 375 px sin desbordes y accesibilidad. También las capturas del README (`e2e/capturas/`, con su `capturas.config.ts`). | Playwright (`node scripts/e2e.mjs`) |
+| `scripts/` | `ci.mjs` (lint, tipos y pruebas de todo, también `voz/` con uv), `preparar-env.mjs` (`.env` con secretos aleatorios), `prueba-humo.mjs` (de principio a fin contra un stack desechable), `e2e.mjs` (levanta el stack desechable `ltech-e2e`, corre `e2e/` y lo borra), `capturas.mjs` (el mismo stack en `ltech-capturas`, con datos de demostración, hace las capturas de `docs/capturas/`; ambos usan `stack-desechable.mjs`), `crear-invitacion.mjs` (invitación desde la consola, ADR 0016), `probar-ia.mjs` (una llamada de prueba al proveedor de IA real, ADR 0020) y `db/permisos.sql` (la cuenta `ltech_app`). | — |
 
 ## El núcleo compartido
 

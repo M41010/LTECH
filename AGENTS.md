@@ -18,6 +18,10 @@ Monorepo **sin workspaces**: cada carpeta tiene sus dependencias y su propio `AG
   levanta un stack desechable `ltech-e2e` en el puerto 3303 y lo borra al acabar. No va en `ci.mjs` (tarda), pero
   en la CI es el trabajo `e2e`. Los textos y roles que buscan las pruebas son los de la interfaz: si cambias uno,
   cambia la prueba.
+- Las capturas del README (`docs/capturas/*.png`) salen de `node scripts/capturas.mjs`: el mismo stack desechable
+  (`scripts/stack-desechable.mjs`) en el proyecto `ltech-capturas`, puerto 3304, con datos de demostración de una
+  cuenta ficticia (`example.test`) sembrados por la API, y `e2e/capturas/`. Si cambias el aspecto de esas pantallas,
+  vuelve a generarlas y míralas antes de subirlas. Nunca con datos reales.
 - Mensajes de error al usuario concretos y en español: qué ha pasado y qué hacer.
 - Si cambia un endpoint, se cambia `docs/API.md` en la misma PR. Si se toma una decisión de diseño, ADR nuevo.
 

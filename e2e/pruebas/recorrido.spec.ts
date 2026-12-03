@@ -118,10 +118,10 @@ test("perfil de italiano: evaluación y la lección del día", async () => {
   await expect(leccion.getByText("Ciao, mi chiamo Ana. Sono spagnola.")).toBeVisible();
   const soluciones = leccion.locator("details").filter({ has: page.locator("summary", { hasText: "Soluciones" }) });
   await expect(soluciones).not.toHaveAttribute("open");
-  await expect(leccion.getByText("Io mi chiamo Manuel.")).toBeHidden();
+  await expect(leccion.getByText("Io mi chiamo Alex.")).toBeHidden();
   await soluciones.locator("summary").click();
   await expect(soluciones).toHaveAttribute("open", "");
-  await expect(leccion.getByText("Io mi chiamo Manuel.")).toBeVisible();
+  await expect(leccion.getByText("Io mi chiamo Alex.")).toBeVisible();
 
   await conversar(page, "Io mi chiamo Ana. Tu sei italiano? Buongiorno!");
   await terminarSesion(page, false);

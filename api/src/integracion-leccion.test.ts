@@ -150,7 +150,7 @@ describe("lección del día y currículo", { skip: SIN_BD }, () => {
     assert.equal(r.mensajes[0]?.rol, "tutor");
     assert.match(leccion, /^## Saludos y presentaciones\n\n\*\*Objetivo:\*\*/);
     assert.match(leccion, /### Ejercicios\n\n1\. /);
-    assert.match(leccion, /<details>\n<summary>Soluciones<\/summary>\n\n1\. Io mi chiamo Manuel\./);
+    assert.match(leccion, /<details>\n<summary>Soluciones<\/summary>\n\n1\. Io mi chiamo Alex\./);
     assert.match(leccion, /Ciao, mi chiamo Ana/, "en italiano");
 
     const { rows } = await pool.query<{ version_prompt: string; version_prompt_leccion: string; unidad: string; modelo: string; contenido: string; sistema: string }>(
