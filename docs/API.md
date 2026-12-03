@@ -411,7 +411,7 @@ escribe en los registros; el texto solo se guarda si el alumno lo envía como me
 |---|---|---|
 | `GET /api/capacidades` | — | `200 { voz: boolean }` (`Capacidades`): `true` si hay `VOZ_URL` y el servicio responde a `/salud` (caché de 30 s; 5 s si no responde). Con sesión. La web enseña el micrófono y «Escuchar» solo con `voz: true`. |
 | `POST /api/sesiones/:id/transcripcion` | El audio tal cual, con `Content-Type` de audio (`audio/webm`, `audio/ogg`, `audio/opus`, `audio/mp4`, `audio/m4a`, `audio/x-m4a`, `audio/wav`…, con o sin `;codecs=`) | `200 Transcripcion`, en el idioma del perfil. `palabrasDudosas`: las de confianza < 0,6, sin puntuación ni repetidas (con la confianza más baja), en orden, como mucho 30. Con silencio, `texto: ""`. Errores: `415 audio_invalido` (tipo o contenido), `400 audio_invalido` (vacío), `413 audio_demasiado_grande`, `413 audio_demasiado_largo`, `404` (sesión ajena o inexistente), `409 sesion_cerrada`, `429 voz_ocupada` / `cuota_voz_agotada`, `503 voz_ocupada`, `502`/`503 voz_no_disponible`. |
-| `POST /api/sesiones/:id/mensajes/:mensajeId/audio?parte=0` | — | `200` con `audio/ogg` (Opus): la parte `parte` (desde 0) del mensaje del tutor leído con la voz del idioma. Cabeceras `X-Partes` (cuántas tiene) y `X-Recortado` (`1` si el mensaje se ha cortado en 12 partes). También en sesiones terminadas. `404` si el mensaje no es del tutor, no es de esa sesión o la sesión no es del usuario; `400 datos_invalidos` (campo `parte`) si la parte no existe; `409 sin_texto_para_leer`; límites y errores del servicio como arriba. |
+| `POST /api/sesiones/:id/mensajes/:mensajeId/audio?parte=0` | — (consulta: `parte`, desde 0, por defecto 0; `formato`: `ogg`, por defecto, o `wav`) | `200` con `audio/ogg` (Opus) o, con `formato=wav`, `audio/wav` (unas diez veces más pesado; lo pide la app en iOS, que no reproduce Ogg, [ADR 0018](decisiones/0018-voz-en-la-app.md)): la parte `parte` (desde 0) del mensaje del tutor leído con la voz del idioma. Cabeceras `X-Partes` (cuántas tiene) y `X-Recortado` (`1` si el mensaje se ha cortado en 12 partes). También en sesiones terminadas. `404` si el mensaje no es del tutor, no es de esa sesión o la sesión no es del usuario; `400 datos_invalidos` (campo `parte`) si la parte no existe (campo `formato` si no es `ogg` ni `wav`); `409 sin_texto_para_leer`; límites y errores del servicio como arriba. |
 
 Cómo se prepara el texto que se lee (`web/src/lib/lectura.ts`, núcleo): sin marcas de Markdown ni énfasis, sin los
 plegables (las soluciones de los ejercicios), con punto tras títulos y elementos de lista, y troceado por frases en
@@ -424,7 +424,9 @@ análisis y la evaluación las reciben como datos (ver `api/src/ia/prompts/LEEME
 **Límites de voz**, aparte de los de la IA: como mucho 2 peticiones de voz a la vez por usuario (`429 voz_ocupada`) y
 `VOZ_PETICIONES_DIARIAS` al día UTC (por defecto 600; `429 cuota_voz_agotada` con `Retry-After`). Cada transcripción y
 cada parte leída cuentan una. El audio no puede pasar de `VOZ_MAX_MB_AUDIO` (10 MB por defecto), y la web graba como
-mucho 60 s. La web no tiene `proxy.ts`, así que no se aplica `proxyClientMaxBodySize` de Next.js: el rewrite de
+mucho 60 s. La app (`movil/`) usa los mismos endpoints con `Authorization: Bearer`: graba M4A (AAC, mono, 64 kbit/s,
+`Content-Type: audio/mp4`; unos 480 KB por minuto), también como mucho 60 s, y pide la lectura en Ogg en Android y en
+WAV en iOS ([ADR 0018](decisiones/0018-voz-en-la-app.md)). La web no tiene `proxy.ts`, así que no se aplica `proxyClientMaxBodySize` de Next.js: el rewrite de
 `/api/*` reenvía el cuerpo entero.
 
 ## Vocabulario

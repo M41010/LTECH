@@ -58,4 +58,18 @@ describe("chat de la app", () => {
     expect(puedeTerminar(estado)).toBe(false);
     expect(puedeTerminar(estadoInicialChat([SALUDO, m(2, "usuario", "Hi")]))).toBe(true);
   });
+
+  it("un mensaje dictado recuerda sus datos de voz hasta que llega guardado (para reenviarlo igual)", () => {
+    const voz = { palabrasDudosas: [{ palabra: "coffee", confianza: 0.3 }] };
+    let estado = reducirChat(estadoInicialChat([SALUDO]), { tipo: "enviar", contenido: "A coffee", voz });
+    expect(estado.pendienteVoz).toEqual(voz);
+    estado = reducirChat(estado, { tipo: "fallo", mensaje: "Se ha cortado.", codigo: "conexion_cortada", guardado: true });
+    expect(estado.pendienteVoz).toEqual(voz);
+    // Si se escribe otra cosa, el dictado anterior queda en la conversación como mensaje por voz.
+    estado = reducirChat(estado, { tipo: "enviar", contenido: "Tea" });
+    expect(estado.mensajes.at(-1)).toMatchObject({ contenido: "A coffee", origen: "voz" });
+    expect(estado.pendienteVoz).toBeNull();
+    estado = reducirChat(estado, { tipo: "descartar" });
+    expect(estado.pendienteVoz).toBeNull();
+  });
 });
