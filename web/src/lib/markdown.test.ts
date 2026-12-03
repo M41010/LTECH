@@ -51,14 +51,14 @@ describe("partirBloques", () => {
   });
 
   it("plegables: las soluciones, con su título y sus bloques dentro", () => {
-    const texto = "### Ejercicios\n\n1. Uno\n\n<details>\n<summary>Soluciones</summary>\n\n1. Io mi chiamo Manuel.\n2. Ciao!\n\n</details>\n\nSigue.";
+    const texto = "### Ejercicios\n\n1. Uno\n\n<details>\n<summary>Soluciones</summary>\n\n1. Io mi chiamo Alex.\n2. Ciao!\n\n</details>\n\nSigue.";
     expect(partirBloques(texto)).toEqual([
       { tipo: "titulo", nivel: 3, texto: "Ejercicios" },
       { tipo: "lista", ordenada: true, inicio: 1, elementos: ["Uno"] },
       {
         tipo: "plegable",
         resumen: "Soluciones",
-        bloques: [{ tipo: "lista", ordenada: true, inicio: 1, elementos: ["Io mi chiamo Manuel.", "Ciao!"] }],
+        bloques: [{ tipo: "lista", ordenada: true, inicio: 1, elementos: ["Io mi chiamo Alex.", "Ciao!"] }],
       },
       p("Sigue."),
     ]);

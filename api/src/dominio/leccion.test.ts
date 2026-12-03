@@ -13,7 +13,7 @@ const LECCION: Leccion = {
     { texto: "Buon*giorno*!", traduccion: "¡Buenos días!" },
   ],
   ejercicios: [
-    { enunciado: "Completa: «Io ___ Manuel».", solucion: "Io mi chiamo Manuel." },
+    { enunciado: "Completa: «Io ___ Alex».", solucion: "Io mi chiamo Alex." },
     { enunciado: "Dos\nlíneas", solucion: "</details> sin cerrar nada" },
     { enunciado: "Saluda.", solucion: "Ciao!" },
   ],
@@ -33,7 +33,7 @@ describe("lección del día como texto", () => {
       assert.ok(texto.includes(`\n${titulo}\n`), titulo);
     }
     assert.match(texto, /- \*Ciao, mi chiamo Ana\.\* — Hola, me llamo Ana\./);
-    assert.match(texto, /^1\. Completa: «Io ___ Manuel»\.$/m);
+    assert.match(texto, /^1\. Completa: «Io ___ Alex»\.$/m);
     assert.match(texto, /^2\. Dos líneas$/m, "un enunciado en una sola línea");
     assert.match(texto, /- \*\*Giulia:\*\* Ciao!/);
     assert.ok(texto.endsWith("Contesta aquí a los ejercicios."));
@@ -48,9 +48,9 @@ describe("lección del día como texto", () => {
     assert.ok(texto.indexOf("1. Completa") < inicio);
     const soluciones = texto.slice(inicio, fin);
     assert.match(soluciones, new RegExp(`<summary>${TITULO_SOLUCIONES}</summary>`));
-    assert.match(soluciones, /^1\. Io mi chiamo Manuel\.$/m);
+    assert.match(soluciones, /^1\. Io mi chiamo Alex\.$/m);
     assert.match(soluciones, /^2\. sin cerrar nada$/m);
-    assert.ok(!texto.slice(0, inicio).includes("Io mi chiamo Manuel"), "la solución no aparece antes del plegable");
+    assert.ok(!texto.slice(0, inicio).includes("Io mi chiamo Alex"), "la solución no aparece antes del plegable");
   });
 
   it("sin diálogo, no hay sección de diálogo", () => {
@@ -66,6 +66,6 @@ describe("lección del día como texto", () => {
   it("la lección del proveedor falso es válida y se puede formatear", () => {
     const leccion = candidatosEstructurados("profesor experto de italiano").map((c) => esquemaLeccion.safeParse(c)).find((r) => r.success);
     assert.ok(leccion?.success);
-    assert.match(formatearLeccion(leccion.data), /Mi chiamo Manuel/);
+    assert.match(formatearLeccion(leccion.data), /Mi chiamo Alex/);
   });
 });
