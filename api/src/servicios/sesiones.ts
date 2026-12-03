@@ -66,6 +66,7 @@ import {
   idiomaContexto,
   nivelesDe,
   tarjetasPendientes,
+  alinearUnidadConNivel,
   tipoEvaluacion,
   unidadContexto,
   unidadesPorId,
@@ -703,6 +704,7 @@ async function evaluar(
         delPerfil.vocabulario,
       ],
     );
+    if (tipo === "inicial") await alinearUnidadConNivel(cliente, perfil.id, perfil.idioma_codigo, delPerfil);
     const sesion = await marcarAnalizada(cliente, sesionId, null, null);
     return { sesion, evaluacion: aEvaluacion(rows[0] as FilaEvaluacion) };
   });
