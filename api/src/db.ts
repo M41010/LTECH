@@ -332,6 +332,27 @@ export const MIGRATIONS: readonly Migracion[] = [
       CREATE INDEX invitaciones_creada ON invitaciones (creada_en DESC);
     `,
   },
+  {
+    id: "010_limites",
+    sql: `
+      -- Límites que antes vivían en la memoria de la API (ADR 0019): intentos de entrar y de la contraseña actual,
+      -- pares (IP, correo) conocidos, llamadas a la vez a la IA y a la voz y el «un turno a la vez» de cada sesión.
+      -- Sobreviven a un reinicio y valen con varias copias de la API. Ver src/limites.ts.
+      -- La clave es «espacio[:tipo]:HMAC-SHA-256» (y «/id» en los huecos de concurrencia): nunca un correo ni una IP
+      -- en claro. COLLATE "C": los huecos de un grupo se cuentan por rango de clave.
+      -- Una fila caducada no cuenta (toda consulta mira caduca_en) y la purga horaria la borra.
+      CREATE TABLE limites (
+        clave text COLLATE "C" PRIMARY KEY CHECK (clave ~ '^[a-z0-9]+(:[a-z])?:[0-9a-f]{64}(/[0-9a-f]{32})?$'),
+        contador integer NOT NULL DEFAULT 0 CHECK (contador >= 0),
+        bloqueado boolean NOT NULL DEFAULT false,
+        caduca_en timestamptz NOT NULL,
+        -- Si la fila es de una cuenta (par conocido, hueco de la IA o de la voz): se borra con ella.
+        usuario_id uuid REFERENCES usuarios (id) ON DELETE CASCADE
+      );
+      CREATE INDEX limites_caduca ON limites (caduca_en);
+      CREATE INDEX limites_usuario ON limites (usuario_id) WHERE usuario_id IS NOT NULL;
+    `,
+  },
 ];
 
 /**

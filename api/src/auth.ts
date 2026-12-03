@@ -6,7 +6,7 @@
  *   `ltech_sesion` y la app en `Authorization: Bearer` (ADR 0014). Cada sesión guarda su tipo (`web` o `movil`) y
  *   solo vale por su vía. Caduca tras 30 días sin uso y, siempre, a los 90 días de entrar (`PLAZOS_SESION`, por
  *   tipo). El uso se apunta como mucho cada minuto.
- * - Límite de intentos al entrar, en memoria, por (IP, correo), por IP y por correo (ADR 0010).
+ * - Límite de intentos al entrar, en PostgreSQL, por (IP, correo), por IP y por correo (ADR 0010 y 0019).
  * - Las peticiones que cambian datos exigen un `Origin` permitido, salvo las de la app: con `Bearer` y sin
  *   cookies no hay credenciales que el navegador mande solo, así que no hay CSRF (ADR 0014).
  * - Roles (`admin` o `alumno`, ADR 0016): el de la cuenta viaja con la sesión y `requiereAdmin` lo exige.
@@ -16,6 +16,7 @@ import type { Rol } from "@nucleo/tipos";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import type { Pool } from "./db.js";
 import { ErrorApi } from "./errores.js";
+import { conPlazo, huellaLimite, MS_PLAZO_LIMITES, transaccionLimite } from "./limites.js";
 import { registrarSeguridad } from "./registro.js";
 
 // ---------------------------------------------------------------------------------------------------------
@@ -85,15 +86,27 @@ export const LIMITES_INTENTOS = {
   // Un correo desde todas las IP: frena un ataque repartido entre muchas direcciones.
   correo: 50,
 } as const;
-const MAX_ENTRADAS = 10_000;
 /** Cuánto se recuerda un par (IP, correo) que ha entrado bien. */
 export const DIAS_PAR_CONOCIDO = 30;
 const MS_PAR_CONOCIDO = DIAS_PAR_CONOCIDO * 86_400_000;
 
-type Intentos = { fallos: number; ultimoFallo: number; bloqueadoHasta: number };
+type TipoIntento = "p" | "i" | "c";
+type ClaveIntento = { clave: string; tipo: TipoIntento; limite: number };
+type FilaIntento = { clave: string; contador: number; bloqueado: boolean; caduca_en: Date };
+
+export type OpcionesLimitador = {
+  /** Separa limitadores que no comparten cuenta: `entrar` (por defecto) y `cuenta` (contraseña actual). */
+  espacio?: string;
+  ahora?: () => number;
+  /** Cuánto se espera a la base de datos antes de rechazar el intento (falla cerrado, ADR 0019). */
+  msPlazo?: number;
+};
+
+const QUE_INTENTOS = "el límite de intentos";
 
 /**
- * Bloqueo temporal tras varios fallos, en memoria: sirve mientras haya una sola copia de la API (ADR 0010).
+ * Bloqueo temporal tras varios fallos, en PostgreSQL (tabla `limites`, ADR 0010 y 0019): sobrevive a un reinicio y
+ * vale con varias copias de la API.
  *
  * - El par (IP, correo) se bloquea siempre a los 5 fallos: quien prueba contraseñas desde una IP solo se bloquea a
  *   sí mismo, durante 15 minutos.
@@ -101,119 +114,149 @@ type Intentos = { fallos: number; ultimoFallo: number; bloqueadoHasta: number };
  *   muchas cuentas o reparte el ataque. Pero no bloquean un **par conocido**: una IP desde la que ese correo ya
  *   entró bien en los últimos 30 días. Así nadie puede dejar fuera al dueño de forma indefinida con fallos desde
  *   su propia IP o desde muchas: desde su IP habitual, el dueño solo depende de sus propios 5 intentos.
+ *
+ * Cada fila es `(clave, contador, bloqueado, caduca_en)`: se olvida al acabar el bloqueo o tras 15 minutos sin
+ * fallos (`caduca_en` = último fallo + 15 minutos). Las claves llevan el HMAC del correo y de la IP, nunca el valor.
+ * Si la base de datos no responde, el intento se rechaza con 503 (falla cerrado).
  */
 export class LimitadorIntentos {
-  private intentos = new Map<string, Intentos>();
-  /** `correo|ip` → hasta cuándo es conocido. */
-  private conocidos = new Map<string, number>();
+  private espacio: string;
+  private ahora: () => number;
+  private msPlazo: number;
 
-  constructor(private ahora: () => number = Date.now) {}
+  constructor(
+    private pool: Pick<Pool, "connect" | "query">,
+    { espacio = "entrar", ahora = Date.now, msPlazo = MS_PLAZO_LIMITES }: OpcionesLimitador = {},
+  ) {
+    if (!/^[a-z0-9]+$/.test(espacio)) throw new Error(`Espacio de límites no válido: ${espacio}`);
+    this.espacio = espacio;
+    this.ahora = ahora;
+    this.msPlazo = msPlazo;
+  }
 
-  private claves(correo: string, ip: string): [string, number][] {
-    return [[`p:${correo}|${ip}`, LIMITES_INTENTOS.par], [`i:${ip}`, LIMITES_INTENTOS.ip], [`c:${correo}`, LIMITES_INTENTOS.correo]];
+  private claves(correo: string, ip: string): ClaveIntento[] {
+    const e = this.espacio;
+    return [
+      { clave: `${e}:p:${huellaLimite(`${e}:p`, correo, ip)}`, tipo: "p", limite: LIMITES_INTENTOS.par },
+      { clave: `${e}:i:${huellaLimite(`${e}:i`, ip)}`, tipo: "i", limite: LIMITES_INTENTOS.ip },
+      { clave: `${e}:c:${huellaLimite(`${e}:c`, correo)}`, tipo: "c", limite: LIMITES_INTENTOS.correo },
+    ];
+  }
+
+  private claveConocido(correo: string, ip: string): string {
+    return `${this.espacio}:k:${huellaLimite(`${this.espacio}:k`, correo, ip)}`;
+  }
+
+  private plazo<T>(trabajo: () => Promise<T>): Promise<T> {
+    return conPlazo(this.msPlazo, QUE_INTENTOS, trabajo);
   }
 
   /** Si este correo ha entrado bien desde esta IP hace menos de 30 días. */
-  esConocido(correo: string, ip: string): boolean {
-    const clave = `${correo}|${ip}`;
-    const hasta = this.conocidos.get(clave);
-    if (hasta === undefined) return false;
-    if (hasta <= this.ahora()) {
-      this.conocidos.delete(clave);
-      return false;
-    }
-    return true;
+  esConocido(correo: string, ip: string): Promise<boolean> {
+    return this.plazo(async () => {
+      const { rows } = await this.pool.query("SELECT 1 FROM limites WHERE clave = $1 AND caduca_en > $2", [
+        this.claveConocido(correo, ip),
+        new Date(this.ahora()),
+      ]);
+      return rows.length > 0;
+    });
   }
 
-  /** Apunta el par como conocido (al entrar bien o al crear la cuenta desde esa IP). */
-  recordar(correo: string, ip: string): void {
-    const clave = `${correo}|${ip}`;
-    this.conocidos.delete(clave);
-    // Tope de memoria: fuera el más antiguo (el orden del mapa es el de inserción).
-    if (this.conocidos.size >= MAX_ENTRADAS) {
-      const primero = this.conocidos.keys().next().value;
-      if (primero !== undefined) this.conocidos.delete(primero);
-    }
-    this.conocidos.set(clave, this.ahora() + MS_PAR_CONOCIDO);
+  /**
+   * Apunta el par como conocido (al entrar bien o al crear la cuenta desde esa IP). Con `usuarioId`, la fila se va
+   * con la cuenta al borrarla.
+   */
+  recordar(correo: string, ip: string, usuarioId: string | null = null): Promise<void> {
+    return this.plazo(async () => {
+      await this.pool.query(
+        `INSERT INTO limites AS l (clave, contador, caduca_en, usuario_id) VALUES ($1, 0, $2, $3)
+         ON CONFLICT (clave) DO UPDATE SET caduca_en = EXCLUDED.caduca_en, usuario_id = COALESCE(EXCLUDED.usuario_id, l.usuario_id)`,
+        [this.claveConocido(correo, ip), new Date(this.ahora() + MS_PAR_CONOCIDO), usuarioId],
+      );
+    });
   }
 
-  /** Las claves que pueden bloquear este intento: para un par conocido, solo la del propio par. */
-  private clavesQueBloquean(correo: string, ip: string): [string, number][] {
-    const claves = this.claves(correo, ip);
-    return this.esConocido(correo, ip) ? claves.filter(([clave]) => clave.startsWith("p:")) : claves;
-  }
-
-  private actual(clave: string): Intentos | undefined {
-    const entrada = this.intentos.get(clave);
-    if (!entrada) return undefined;
-    const ahora = this.ahora();
-    // Se olvida al acabar el bloqueo o tras 15 minutos sin fallos.
-    if ((entrada.bloqueadoHasta && entrada.bloqueadoHasta <= ahora) || (!entrada.bloqueadoHasta && ahora - entrada.ultimoFallo > MS_BLOQUEO)) {
-      this.intentos.delete(clave);
-      return undefined;
-    }
-    return entrada;
-  }
-
-  /** Milisegundos que quedan de bloqueo para este correo e IP; 0 si no está bloqueado. */
-  restante(correo: string, ip: string): number {
-    const ahora = this.ahora();
-    return Math.max(0, ...this.clavesQueBloquean(correo, ip).map(([clave]) => (this.actual(clave)?.bloqueadoHasta ?? 0) - ahora));
+  /** Milisegundos que quedan de bloqueo para este correo e IP; 0 si no está bloqueado. No cuenta nada. */
+  restante(correo: string, ip: string): Promise<number> {
+    return this.plazo(async () => {
+      const ahora = this.ahora();
+      const conocido = await this.esConocido(correo, ip);
+      const claves = this.claves(correo, ip).filter((c) => !conocido || c.tipo === "p");
+      const { rows } = await this.pool.query<{ ms: number | null }>(
+        `SELECT max(extract(epoch FROM caduca_en - $2::timestamptz) * 1000)::float8 AS ms
+         FROM limites WHERE clave = ANY($1::text[]) AND bloqueado AND caduca_en > $2`,
+        [claves.map((c) => c.clave), new Date(ahora)],
+      );
+      return Math.max(0, Math.round(rows[0]?.ms ?? 0));
+    });
   }
 
   /**
    * Reserva un intento antes de comprobar la contraseña: devuelve los ms de bloqueo si lo está (y no cuenta
    * nada); si no, cuenta ya el intento como fallo y devuelve 0. Así cientos de intentos a la vez no ven todos
    * el contador a cero mientras se calcula el hash.
+   *
+   * Todo en una transacción con las tres filas bloqueadas (en orden de clave: dos intentos a la vez nunca se
+   * interbloquean). El segundo de dos intentos simultáneos espera al primero y ve ya su fallo contado.
    */
-  empezar(correo: string, ip: string): number {
-    const restante = this.restante(correo, ip);
-    if (restante > 0) return restante;
-    this.fallar(correo, ip);
-    return 0;
-  }
+  empezar(correo: string, ip: string): Promise<number> {
+    const claves = this.claves(correo, ip).sort((a, b) => (a.clave < b.clave ? -1 : 1));
+    const claveConocido = this.claveConocido(correo, ip);
+    return this.plazo(() =>
+      transaccionLimite(this.pool, this.msPlazo, async (cliente) => {
+        const ahora = this.ahora();
+        const fecha = new Date(ahora);
+        // Crea las filas que falten (ya caducadas: cuentan como cero) y bloquea todas, en orden de clave.
+        const { rows } = await cliente.query<FilaIntento>(
+          `INSERT INTO limites AS l (clave, contador, caduca_en)
+           SELECT clave, 0, $2 FROM unnest($1::text[]) WITH ORDINALITY AS n(clave, orden) ORDER BY orden
+           ON CONFLICT (clave) DO UPDATE SET clave = EXCLUDED.clave
+           RETURNING clave, contador, bloqueado, caduca_en`,
+          [claves.map((c) => c.clave), fecha],
+        );
+        const vigente = new Map(rows.map((f) => [f.clave, f.caduca_en.getTime() > ahora ? f : null]));
+        const { rows: conocido } = await cliente.query("SELECT 1 FROM limites WHERE clave = $1 AND caduca_en > $2", [claveConocido, fecha]);
+        // Para un par conocido, solo bloquea la clave del propio par.
+        const queBloquean = conocido.length > 0 ? claves.filter((c) => c.tipo === "p") : claves;
+        const restante = Math.max(
+          0,
+          ...queBloquean.map((c) => {
+            const fila = vigente.get(c.clave);
+            return fila?.bloqueado ? fila.caduca_en.getTime() - ahora : 0;
+          }),
+        );
+        if (restante > 0) return { valor: restante, confirmar: false };
 
-  private fallar(correo: string, ip: string): void {
-    this.recortar();
-    const ahora = this.ahora();
-    for (const [clave, limite] of this.claves(correo, ip)) {
-      const entrada = this.actual(clave) ?? { fallos: 0, ultimoFallo: ahora, bloqueadoHasta: 0 };
-      entrada.fallos += 1;
-      entrada.ultimoFallo = ahora;
-      if (entrada.fallos >= limite) entrada.bloqueadoHasta = ahora + MS_BLOQUEO;
-      // Se vuelve a insertar para que el orden del mapa sea el de la última actividad.
-      this.intentos.delete(clave);
-      this.intentos.set(clave, entrada);
-    }
+        // Cuenta el fallo en las tres. Se olvida 15 minutos después del último fallo (o al acabar el bloqueo).
+        const contadores = claves.map((c) => (vigente.get(c.clave)?.contador ?? 0) + 1);
+        await cliente.query(
+          `UPDATE limites AS l SET contador = n.contador, bloqueado = n.bloqueado, caduca_en = $4
+           FROM unnest($1::text[], $2::int[], $3::boolean[]) AS n(clave, contador, bloqueado)
+           WHERE l.clave = n.clave`,
+          [claves.map((c) => c.clave), contadores, claves.map((c, i) => (contadores[i] ?? 0) >= c.limite), new Date(ahora + MS_BLOQUEO)],
+        );
+        return { valor: 0, confirmar: true };
+      }),
+    );
   }
 
   /**
    * Tras un acierto se olvidan los fallos de ese correo. Los de la IP no (solo se devuelve el intento
    * reservado): si no, quien tiene una cuenta podría vaciar su contador entrando y probar correos ajenos.
    */
-  acertar(correo: string, ip: string): void {
-    this.recordar(correo, ip);
-    for (const [clave, limite] of this.claves(correo, ip)) {
-      if (!clave.startsWith("i:")) {
-        this.intentos.delete(clave);
-        continue;
-      }
-      const entrada = this.actual(clave);
-      if (!entrada) continue;
-      entrada.fallos -= 1;
-      if (entrada.fallos <= 0) this.intentos.delete(clave);
-      else if (entrada.fallos < limite) entrada.bloqueadoHasta = 0;
-    }
-  }
-
-  /** Limita la memoria sin borrar todos los bloqueos: primero lo caducado, luego lo más antiguo. */
-  private recortar(): void {
-    if (this.intentos.size < MAX_ENTRADAS) return;
-    for (const clave of [...this.intentos.keys()]) this.actual(clave);
-    for (const clave of this.intentos.keys()) {
-      if (this.intentos.size < MAX_ENTRADAS * 0.9) break;
-      this.intentos.delete(clave);
-    }
+  acertar(correo: string, ip: string, usuarioId: string | null = null): Promise<void> {
+    const claves = this.claves(correo, ip);
+    const deLaIp = claves.find((c) => c.tipo === "i") as ClaveIntento;
+    return this.plazo(async () => {
+      await this.recordar(correo, ip, usuarioId);
+      await this.pool.query("DELETE FROM limites WHERE clave = ANY($1::text[])", [claves.filter((c) => c.tipo !== "i").map((c) => c.clave)]);
+      // Devuelve el intento a la IP: si baja del límite, deja de estar bloqueada; a cero, se borra.
+      await this.pool.query(
+        "UPDATE limites SET contador = GREATEST(contador - 1, 0), bloqueado = bloqueado AND contador - 1 >= $3 WHERE clave = $1 AND caduca_en > $2",
+        [deLaIp.clave, new Date(this.ahora()), deLaIp.limite],
+      );
+      await this.pool.query("DELETE FROM limites WHERE clave = $1 AND contador <= 0", [deLaIp.clave]);
+    });
   }
 }
 

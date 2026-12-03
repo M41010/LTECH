@@ -7,10 +7,10 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { after, before, describe, it } from "node:test";
 import type { CuentaAdmin, Invitacion, Perfil, Sesion } from "@nucleo/tipos";
-import { hashToken, LimitadorIntentos } from "./auth.js";
+import { hashToken, type LimitadorIntentos } from "./auth.js";
 import { iniciarCifrado } from "./cifrado.js";
 import { migrar, MIGRATIONS, type Pool } from "./db.js";
-import { cookieDe, levantar, ORIGEN, poolPruebas, SIN_BD, type Servidor, vaciarBaseDatos } from "./pruebas/bd.js";
+import { cookieDe, levantar, limitadorDePrueba, ORIGEN, poolPruebas, SIN_BD, type Servidor, vaciarBaseDatos } from "./pruebas/bd.js";
 import { cargarSemillas } from "./semillas.js";
 
 process.env.LTECH_SIN_REGISTRO = "1";
@@ -232,7 +232,7 @@ describe("cuentas: TOKEN_PRIMERA_CUENTA (riesgo B4)", { skip: SIN_BD }, () => {
     pool = poolPruebas();
     await vaciarBaseDatos(pool);
     await migrar(pool);
-    api = await levantar({ pool, origenesPermitidos: [ORIGEN], tokenPrimeraCuenta: TOKEN, limitador: new LimitadorIntentos() });
+    api = await levantar({ pool, origenesPermitidos: [ORIGEN], tokenPrimeraCuenta: TOKEN, limitador: limitadorDePrueba(pool) });
   });
   after(async () => {
     await api.cerrar();
@@ -257,7 +257,7 @@ describe("cuentas: TOKEN_PRIMERA_CUENTA (riesgo B4)", { skip: SIN_BD }, () => {
 
   it("a los 5 intentos con un código equivocado, 429 desde esa IP", async () => {
     await pool.query("DELETE FROM usuarios");
-    const limitado = await levantar({ pool, origenesPermitidos: [ORIGEN], tokenPrimeraCuenta: TOKEN, limitador: new LimitadorIntentos() });
+    const limitado = await levantar({ pool, origenesPermitidos: [ORIGEN], tokenPrimeraCuenta: TOKEN, limitador: limitadorDePrueba(pool) });
     try {
       const intentar = (tokenPrimeraCuenta: string) =>
         limitado.pedir("/api/auth/registro", { metodo: "POST", cuerpo: { ...ANA, tokenPrimeraCuenta } });
@@ -357,7 +357,7 @@ describe("cuenta propia: nombre, contraseña, exportar y borrar (ADR 0016)", { s
     await vaciarBaseDatos(pool);
     await migrar(pool);
     await cargarSemillas(pool);
-    limitadorCuenta = new LimitadorIntentos(() => ahora);
+    limitadorCuenta = limitadorDePrueba(pool, { ahora: () => ahora });
     api = await levantar({ pool, origenesPermitidos: [ORIGEN], registroAbierto: true, limitadorCuenta });
     ana = cookieDe(await api.pedir("/api/auth/registro", { metodo: "POST", cuerpo: ANA }));
     bruno = cookieDe(await api.pedir("/api/auth/registro", { metodo: "POST", cuerpo: BRUNO }));

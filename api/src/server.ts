@@ -6,6 +6,7 @@ import { createServer } from "node:http";
 import { crearApp, mantenerConexiones, mensajeErrorPuerto } from "./app.js";
 import { obtenerHashFicticio, purgarSesionesCaducadas } from "./auth.js";
 import { iniciarCifrado } from "./cifrado.js";
+import { purgarLimites } from "./limites.js";
 import { cargarConfig } from "./config.js";
 import { cargarListaContrasenas } from "./contrasenas.js";
 import { crearPool, migrar } from "./db.js";
@@ -42,8 +43,8 @@ async function arrancar(): Promise<void> {
   console.log(`Idiomas cargados: ${semillas.idiomas.map((i) => i.codigo).join(", ")}`);
 
   const purgar = () =>
-    Promise.all([purgarSesionesCaducadas(pool), purgarInvitaciones(pool)]).catch((error: unknown) =>
-      console.error("Fallo al purgar sesiones o invitaciones", error),
+    Promise.all([purgarSesionesCaducadas(pool), purgarInvitaciones(pool), purgarLimites(pool)]).catch((error: unknown) =>
+      console.error("Fallo al purgar sesiones, invitaciones o límites caducados", error),
     );
   void purgar();
   const temporizador = setInterval(() => void purgar(), MS_ENTRE_PURGAS);

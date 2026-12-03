@@ -60,7 +60,7 @@ export function crearRutasCuenta({ pool, limitador, cookieSegura }: OpcionesCuen
    */
   const exigirContrasena = async (usuario: UsuarioSesion, contrasena: string, campo: string) => {
     const clave = claveLimite(usuario.id);
-    const bloqueoMs = limitador.empezar(clave, clave);
+    const bloqueoMs = await limitador.empezar(clave, clave);
     if (bloqueoMs > 0) {
       registrarSeguridad("cuenta_bloqueada_temporalmente", { usuario: usuario.id });
       const segundos = Math.ceil(bloqueoMs / 1000);
@@ -80,7 +80,7 @@ export function crearRutasCuenta({ pool, limitador, cookieSegura }: OpcionesCuen
         [campo]: "No es tu contraseña actual.",
       });
     }
-    limitador.acertar(clave, clave);
+    await limitador.acertar(clave, clave, usuario.id);
   };
 
   router.patch("/", async (req, res) => {

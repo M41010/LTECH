@@ -62,7 +62,8 @@ Decisions (ADRs): [docs/decisiones/](docs/decisiones/).
 The author is a cybersecurity auditor, so this is taken seriously:
 
 - scrypt password hashing (OWASP parameters) plus a local breached-password list; opaque session tokens stored
-  only as SHA-256, `HttpOnly`/`SameSite` cookies, idle and absolute expiry, `Origin` checks, login rate limiting.
+  only as SHA-256, `HttpOnly`/`SameSite` cookies, idle and absolute expiry, `Origin` checks, login rate limiting
+  kept in PostgreSQL with HMAC-keyed rows (survives restarts, shared across API replicas, fails closed — ADR 0019).
 - **Several users, no snooping**: invitation-only sign-up, `admin`/`alumno` roles, and no account — not even the
   admin's — can read another one's data; every user can export their data and delete their account.
 - **Transcripts are personal data**: encrypted at rest with AES-256-GCM at the application layer, never logged,
