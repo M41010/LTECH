@@ -100,10 +100,12 @@ Decisiones: [docs/decisiones/](docs/decisiones/) · Seguridad y privacidad: [SEC
      teléfono, con su tipo, y sin comprobación de `Origin` solo cuando no hay cookies (sin credenciales ambientales
      no hay CSRF): ADR 0014.
 3. Currículo completo de italiano, francés y alemán y panel de progreso.
-   - **Currículo A1–B2 de italiano, francés y alemán (hecho)**: diez unidades por nivel en cada idioma, con sus
+   - **Currículo A1–C1 de italiano, francés y alemán (hecho)**: diez unidades por nivel en cada idioma, con sus
      objetivos; en B2, congiuntivo y periodo ipotetico, subjonctif y concordance des temps, Konjunktiv I y II, pasiva
-     y estilo nominal, más argumentar, negociar, prensa, registro formal y modismos. Inglés tiene registros de B2 y C1.
-     Falta C1 en adelante en italiano, francés y alemán.
+     y estilo nominal, más argumentar, negociar, prensa, registro formal y modismos; en C1, matizar y atenuar,
+     subordinación compleja, énfasis y retórica, resumir y mediar, escritura académica y profesional, entrevistas de
+     trabajo, informes de incidentes, decisiones técnicas, lenguaje figurado y variedades regionales. Inglés tiene
+     registros de B2 y C1. Falta C2 en italiano, francés y alemán.
    - **Panel de progreso (hecho)**: racha de días (actual y máxima, contada en tu zona horaria), mapa de actividad
      de 90 días, nivel por destreza en el tiempo (escalón A1–C2), errores activos y superados por semana, categorías
      más frecuentes y tarjetas por estado de FSRS con la tasa de acierto. Gráficos en SVG propio (sin librerías de

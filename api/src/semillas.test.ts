@@ -40,7 +40,7 @@ describe("semillas de idiomas", () => {
     for (const codigo of ["it", "fr", "de"]) {
       const idioma = porCodigo[codigo];
       assert.equal(idioma?.modoPorDefecto, "desde_cero", codigo);
-      assert.ok(idioma.unidades.length >= 32, `${codigo}: ${idioma.unidades.length} unidades`);
+      assert.ok(idioma.unidades.length >= 40, `${codigo}: ${idioma.unidades.length} unidades`);
     }
     for (const idioma of idiomas) {
       assert.ok(idioma.categoriasError.length >= 8, `${idioma.codigo}: pocas categorías`);
@@ -50,7 +50,7 @@ describe("semillas de idiomas", () => {
     }
   });
 
-  it("desde cero: unidades A1, A2, B1 y B2 en orden, con claves únicas y numeración consecutiva por nivel", () => {
+  it("desde cero: unidades A1, A2, B1, B2 y C1 en orden, con claves únicas y numeración consecutiva por nivel", () => {
     const desdeCero = leerSemillas().idiomas.filter((i) => i.modoPorDefecto === "desde_cero");
     assert.deepEqual(desdeCero.map((i) => i.codigo), ["de", "fr", "it"]);
     for (const { codigo, unidades } of desdeCero) {
@@ -60,7 +60,7 @@ describe("semillas de idiomas", () => {
       const niveles = unidades.map((u) => u.nivel);
       const ordenados = [...niveles].sort((a, b) => NIVELES_MCER.indexOf(a) - NIVELES_MCER.indexOf(b));
       assert.deepEqual(niveles, ordenados, `${codigo}: niveles desordenados`);
-      for (const nivel of ["A1", "A2", "B1", "B2"] as const) {
+      for (const nivel of ["A1", "A2", "B1", "B2", "C1"] as const) {
         const delNivel = unidades.filter((u) => u.nivel === nivel);
         assert.ok(delNivel.length >= 8, `${codigo} ${nivel}: ${delNivel.length} unidades`);
         // Cada clave empieza por su nivel y un número consecutivo dentro del nivel: a2-01-…, a2-02-…

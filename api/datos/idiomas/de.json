@@ -2140,6 +2140,506 @@
           "Zusammenfassend lässt sich sagen, dass sich die Investition gelohnt hat."
         ]
       }
+    },
+    {
+      "clave": "c1-01-matizar-y-atenuar",
+      "nivel": "C1",
+      "titulo": "Matizar, atenuar y expresar reservas",
+      "objetivos": [
+        "Ser capaz de presentar una opinión con cautela y graduar la seguridad de lo que se afirma.",
+        "Ser capaz de usar el Konjunktiv II, scheinen, sollen y wollen para atenuar o tomar distancia.",
+        "Ser capaz de expresar reservas y desacuerdo sin resultar tajante, también por escrito.",
+        "Ser capaz de distinguir en un texto los hechos de las suposiciones y de las afirmaciones ajenas."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Konjunktiv II para atenuar: Ich würde sagen, dass…; Man könnte einwenden, dass…; Es wäre zu überlegen, ob…; Ich hätte da noch eine Anmerkung. Con haben, sein y los modales se usa la forma simple (hätte, wäre, könnte), no *würde haben.",
+          "Tomar distancia con verbos: scheinen zu (Das Problem scheint an der Konfiguration zu liegen), sollen para lo que se dice (Der Fehler soll schon lange bekannt sein) y wollen para lo que alguien afirma de sí mismo (Er will nichts davon gewusst haben). Ojo: «er will es gesehen haben» = afirma haberlo visto, y yo lo dudo.",
+          "Atenuadores léxicos: eher, gewissermaßen, in gewisser Hinsicht, unter Umständen, im Großen und Ganzen, tendenziell; litote: nicht unproblematisch, nicht ganz unbegründet, nicht uninteressant. Ojo: «eigentlich» suaviza mucho: Eigentlich ist das keine schlechte Idee, aber…",
+          "Reservas y desacuerdo con tacto: Da bin ich mir nicht so sicher. Ich gebe zu bedenken, dass… Das sehe ich etwas anders. Grundsätzlich ja, allerdings… La partícula «schon» concede antes de objetar: Das stimmt schon, aber…"
+        ],
+        "vocabulario": [
+          "die Nuance, -n — el matiz",
+          "relativieren — relativizar, matizar",
+          "der Vorbehalt, -e — la reserva",
+          "Bedenken äußern — expresar reservas",
+          "zu bedenken geben — hacer notar, advertir",
+          "einwenden — objetar",
+          "im Großen und Ganzen — en general, en líneas generales",
+          "in gewisser Hinsicht — en cierto sentido",
+          "gewissermaßen — en cierto modo",
+          "durchaus — perfectamente, desde luego",
+          "fraglich — dudoso, cuestionable",
+          "plausibel — plausible",
+          "vermutlich — probablemente",
+          "soweit ich weiß — que yo sepa",
+          "unter Vorbehalt — con reservas",
+          "mit Vorsicht zu genießen — para tomar con pinzas"
+        ],
+        "funciones": [
+          "Dar una opinión con prudencia.",
+          "Expresar dudas y reservas sobre una propuesta.",
+          "Discrepar con tacto en una reunión o en un correo.",
+          "Distinguir en un texto lo comprobado de lo supuesto."
+        ],
+        "expresiones": [
+          "Im Großen und Ganzen würde ich die Bilanz als positiv bewerten.",
+          "Ich mag mich irren, aber mir scheint, dass ein Schritt fehlt.",
+          "Ich hätte noch gewisse Bedenken, was den Zeitplan angeht.",
+          "Diese Zahlen sind mit Vorsicht zu genießen: Die Stichprobe ist recht klein.",
+          "Soweit ich weiß, ist die Entscheidung noch nicht endgültig."
+        ]
+      }
+    },
+    {
+      "clave": "c1-02-subordinacion-compleja",
+      "nivel": "C1",
+      "titulo": "Subordinación compleja: conectores dobles, infinitivos y participios",
+      "objetivos": [
+        "Ser capaz de construir periodos largos y claros con conectores de dos partes y varias subordinadas.",
+        "Ser capaz de usar el infinitivo con zu en tiempos compuestos y las construcciones con um, ohne y statt.",
+        "Ser capaz de entender y usar construcciones de participio abreviadas en el registro escrito.",
+        "Ser capaz de usar conectores menos frecuentes (sofern, indem, zumal, wohingegen) con el orden correcto."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Conectores de dos partes: sowohl … als auch, weder … noch, nicht nur … sondern auch, zwar … aber, je … desto: Zwar ist die Lösung teuer, aber sie ist sicherer. Ojo: «zwar» en la posición 1 ocupa el sitio y el verbo va detrás: *Zwar die Lösung ist teuer → Zwar ist die Lösung teuer.",
+          "Infinitivo con zu en pasado y con um / ohne / (an)statt: Er behauptet, den Fehler behoben zu haben. Ohne die Daten geprüft zu haben, schickte sie den Bericht ab. Ojo: con sujetos distintos, ohne dass / statt dass + verbo conjugado: Er ging, ohne dass jemand es bemerkte.",
+          "Construcciones de participio abreviadas, propias de lo escrito: Im Büro angekommen, schaltete er den Rechner ein. Von der Kritik überrascht, reagierte die Firma zunächst nicht. Equivalen a una subordinada: Als er im Büro angekommen war, …",
+          "Conectores menos frecuentes, con el verbo al final: sofern (siempre que), soweit (en la medida en que), indem (modo: Indem wir die Tests automatisieren, sparen wir Zeit), wohingegen (mientras que), zumal (sobre todo porque). Y la locución geschweige denn: Er spricht kaum Englisch, geschweige denn Deutsch."
+        ],
+        "vocabulario": [
+          "sofern — siempre que, en caso de que",
+          "soweit — en la medida en que",
+          "indem — (modo) haciendo…",
+          "wohingegen — mientras que",
+          "zumal — sobre todo porque",
+          "geschweige denn — y mucho menos",
+          "sowohl … als auch — tanto … como",
+          "weder … noch — ni … ni",
+          "zwar … aber — es verdad que … pero",
+          "infolgedessen — en consecuencia",
+          "demzufolge — por consiguiente",
+          "hingegen — en cambio",
+          "angesichts (+ Gen.) — en vista de",
+          "hinsichtlich (+ Gen.) — en lo que respecta a",
+          "ungeachtet (+ Gen.) — a pesar de",
+          "vorausgesetzt, dass — siempre y cuando"
+        ],
+        "funciones": [
+          "Condensar información en frases densas sin perder claridad.",
+          "Relacionar causas, condiciones y consecuencias en un texto.",
+          "Reescribir un texto coloquial en registro culto.",
+          "Entender textos administrativos y contractuales."
+        ],
+        "expresiones": [
+          "Zwar ist die Umstellung aufwendig, aber langfristig lohnt sie sich.",
+          "Indem wir die Tests automatisieren, sparen wir jede Woche mehrere Stunden.",
+          "Er behauptet, die Sicherheitslücke rechtzeitig gemeldet zu haben.",
+          "Sofern keine Einwände bestehen, beginnen wir am Montag mit der Migration.",
+          "Angesichts der knappen Zeit sollten wir uns auf das Wesentliche konzentrieren."
+        ]
+      }
+    },
+    {
+      "clave": "c1-03-enfasis-y-recursos-retoricos",
+      "nivel": "C1",
+      "titulo": "Énfasis y recursos retóricos: el orden de la frase al servicio del mensaje",
+      "objetivos": [
+        "Ser capaz de destacar una parte de la frase con la posición 1, las construcciones escindidas y las partículas de foco.",
+        "Ser capaz de reconocer y usar recursos retóricos (pregunta retórica, anáfora, antítesis, ironía, eufemismo).",
+        "Ser capaz de dar fuerza a un argumento sin exagerar.",
+        "Ser capaz de analizar cómo intenta persuadir un texto o un discurso."
+      ],
+      "contenido": {
+        "gramatica": [
+          "La posición 1 (Vorfeld) destaca o enlaza con lo anterior: casi cualquier complemento puede ir delante del verbo. Diesen Fehler hat niemand bemerkt. Gerade das ist das Problem. Ojo: el verbo conjugado sigue en la posición 2: *Diesen Fehler niemand hat bemerkt.",
+          "Escindidas y pseudoescindidas: Es war Lukas, der den Bug gefunden hat. Was mich stört, ist der Zeitplan. Das Einzige, was zählt, ist die Sicherheit. Correlatos para anticipar: Es ist wichtig, dass… Darauf kommt es an: …",
+          "Partículas de foco: gerade, ausgerechnet (justo, con fastidio), sogar, selbst, nur, erst: Ausgerechnet heute fällt der Server aus. Erst nach drei Tagen wurde der Angriff bemerkt. Ojo: «erst» (no antes de, todavía solo) frente a «nur» (solo, sin más): Ich habe erst zwei Kapitel gelesen.",
+          "Recursos retóricos: rhetorische Frage (Wer hat nicht schon einmal auf einen verdächtigen Link geklickt?), Anapher (Wir brauchen Zeit, wir brauchen Geld, wir brauchen Mut), Klimax, Antithese, Ironie, Euphemismus («freistellen» por despedir)."
+        ],
+        "vocabulario": [
+          "hervorheben — destacar",
+          "betonen — subrayar, recalcar",
+          "der Nachdruck — el énfasis",
+          "mit Nachdruck — con énfasis",
+          "die rhetorische Frage — la pregunta retórica",
+          "die Metapher, -n — la metáfora",
+          "die Übertreibung, -en — la exageración, la hipérbole",
+          "die Ironie — la ironía",
+          "die Anapher, -n — la anáfora",
+          "der Gegensatz, Gegensätze — el contraste, la antítesis",
+          "der Euphemismus, Euphemismen — el eufemismo",
+          "überzeugen — convencer",
+          "der Redner / die Rednerin — el orador / la oradora",
+          "eindringlich — insistente, contundente",
+          "ausgerechnet — justo, precisamente (con fastidio)",
+          "der Tonfall — el tono"
+        ],
+        "funciones": [
+          "Destacar la información más importante en una exposición.",
+          "Corregir a alguien poniendo el foco en el dato correcto.",
+          "Escribir un discurso o una entrada de blog persuasiva.",
+          "Analizar los recursos de un discurso político o publicitario."
+        ],
+        "expresiones": [
+          "Nicht die Firewall hat versagt, sondern die Konfiguration.",
+          "Was mich beunruhigt, sind nicht die Kosten, sondern der Zeitplan.",
+          "Ausgerechnet am Tag der Präsentation ist das Netz ausgefallen.",
+          "Wer von uns hat nicht schon einmal ein Update aufgeschoben?",
+          "Genau darum geht es: um Vertrauen."
+        ]
+      }
+    },
+    {
+      "clave": "c1-04-resumir-y-mediar",
+      "nivel": "C1",
+      "titulo": "Resumir, reformular y mediar entre personas y textos",
+      "objetivos": [
+        "Ser capaz de resumir por escrito un texto largo o una reunión conservando las ideas clave.",
+        "Ser capaz de transmitir lo que afirma un autor con verbos introductorios precisos y Konjunktiv I.",
+        "Ser capaz de reformular y simplificar un contenido para otro público.",
+        "Ser capaz de mediar entre dos personas con posturas o idiomas diferentes."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Verbos introductorios con matiz: behaupten, betonen, einräumen (admitir), bestreiten (negar), warnen vor, andeuten (dar a entender), hervorheben; con Konjunktiv I: Der Autor räumt ein, dass die Daten lückenhaft seien. Sie bestreitet, davon gewusst zu haben.",
+          "Nominalizar para resumir: «sie haben beschlossen, den Start zu verschieben» → die Verschiebung des Starts. Fuentes: laut (+ Dat. o Gen.), zufolge (pospuesto, + Dat.: dem Bericht zufolge), nach Angaben von, wie X betont.",
+          "Reformular: das heißt (d. h.), mit anderen Worten, anders gesagt, kurz gesagt, kurzum, im Klartext; und zwar para precisar: Wir brauchen Hilfe, und zwar sofort. Ojo: «also» no es «así», sino «o sea, pues».",
+          "Resumir en presente: Im ersten Teil analysiert der Autor…, anschließend geht er auf … ein, abschließend kommt er zu dem Schluss, dass… Deícticos al transmitir: «morgen» → am nächsten Tag, «gestern» → am Vortag, «hier» → dort."
+        ],
+        "vocabulario": [
+          "die Zusammenfassung, -en — el resumen",
+          "zusammenfassen — resumir",
+          "das Protokoll, -e — el acta",
+          "die Kernaussage, -n — la idea principal",
+          "die Quelle, -n — la fuente",
+          "zitieren — citar",
+          "einräumen — admitir, reconocer",
+          "bestreiten — negar, discutir",
+          "andeuten — dar a entender, insinuar",
+          "vermitteln — mediar; transmitir",
+          "der Vermittler / die Vermittlerin — el mediador / la mediadora",
+          "das Missverständnis, -se — el malentendido",
+          "umformulieren — reformular",
+          "im Wesentlichen — en lo esencial",
+          "im Klartext — hablando claro",
+          "in groben Zügen — a grandes rasgos"
+        ],
+        "funciones": [
+          "Resumir un artículo, un informe o una reunión.",
+          "Redactar el acta de una reunión.",
+          "Explicar a un compañero lo que dice un documento en otro idioma.",
+          "Aclarar malentendidos entre dos partes."
+        ],
+        "expresiones": [
+          "Im Wesentlichen vertritt der Artikel die These, dass Schulungen wichtiger seien als Technik.",
+          "In groben Zügen gab es drei Vorschläge.",
+          "Wenn ich Sie richtig verstehe, ist das Problem eher organisatorischer Natur, oder?",
+          "Der Kunde betonte, der Termin sei nicht verhandelbar.",
+          "Anders gesagt: Das Team braucht mehr Zeit für die Tests."
+        ]
+      }
+    },
+    {
+      "clave": "c1-05-escritura-academica-y-profesional",
+      "nivel": "C1",
+      "titulo": "Escritura académica y profesional: informes, ensayos y la Erörterung",
+      "objetivos": [
+        "Ser capaz de escribir un informe o una Erörterung con introducción, desarrollo y conclusión.",
+        "Ser capaz de usar el registro impersonal (pasiva, sich lassen, sein + zu) en textos formales.",
+        "Ser capaz de introducir datos y fuentes y de argumentar con rigor.",
+        "Ser capaz de revisar un texto propio para mejorar la cohesión y eliminar repeticiones."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Impersonalidad: pasiva, man, sich lassen + infinitivo (Daraus lässt sich schließen, dass…) y sein + zu + infinitivo (Es ist zu beachten, dass… = hay que tener en cuenta). Ojo: «ist zu beachten» expresa obligación o posibilidad, no futuro.",
+          "Estructura de la Erörterung: Einleitung (introducción y pregunta), Hauptteil (argumentos a favor y en contra, del más débil al más fuerte) y Schluss (Fazit, opinión propia y perspectiva). En trabajos académicos se evita «ich»: Im Folgenden wird untersucht, ob…",
+          "Cohesión: referencias (Letzterer / Letztere, dieser Ansatz, das genannte Problem), adverbios pronominales (daraus, dabei, hierbei, demnach) y conectores: zunächst, des Weiteren, darüber hinaus, folglich, abschließend. Hierbei ist zu berücksichtigen, dass…",
+          "Datos y fuentes: laut einer Studie…, aus den Daten geht hervor, dass… (se desprende que), es wird geschätzt, dass…; 40 Prozent der Vorfälle sind auf menschliches Versagen zurückzuführen. Ojo: coma decimal y punto para los miles: 2,5 Millionen; 10.000 Nutzer."
+        ],
+        "vocabulario": [
+          "der Bericht, -e — el informe",
+          "die Erörterung, -en — el ensayo argumentativo",
+          "die Abschlussarbeit, -en — el trabajo de fin de grado o de máster",
+          "die Fragestellung, -en — la pregunta de investigación, el planteamiento",
+          "das Literaturverzeichnis, -se — la bibliografía",
+          "die Fußnote, -n — la nota a pie de página",
+          "die Stichprobe, -n — la muestra",
+          "die Methodik — la metodología",
+          "die Hypothese, -n — la hipótesis",
+          "belegen — demostrar, documentar",
+          "aus … geht hervor, dass — de … se desprende que",
+          "Letzterer / Letztere — este último / esta última",
+          "hierbei — en este caso, al respecto",
+          "das Fazit — la conclusión",
+          "der Entwurf, Entwürfe — el borrador",
+          "zurückzuführen sein auf (+ Akk.) — deberse a"
+        ],
+        "funciones": [
+          "Planificar y estructurar un texto largo.",
+          "Presentar datos e interpretarlos.",
+          "Redactar una propuesta de proyecto o un informe técnico.",
+          "Corregir y pulir el estilo de un borrador."
+        ],
+        "expresiones": [
+          "Im vorliegenden Bericht werden die Ursachen des Systemausfalls untersucht.",
+          "Aus den erhobenen Daten geht hervor, dass 40 Prozent der Vorfälle auf menschliches Versagen zurückzuführen sind.",
+          "Daraus lässt sich schließen, dass das Verfahren überarbeitet werden sollte.",
+          "Dieser Ansatz weist jedoch einige Schwächen auf.",
+          "Abschließend lässt sich festhalten, dass die Ergebnisse die Ausgangshypothese bestätigen."
+        ]
+      }
+    },
+    {
+      "clave": "c1-06-entrevistas-de-trabajo",
+      "nivel": "C1",
+      "titulo": "Entrevistas de trabajo y negociación de una oferta",
+      "objetivos": [
+        "Ser capaz de presentar la propia trayectoria profesional con seguridad y precisión.",
+        "Ser capaz de responder a preguntas de comportamiento con ejemplos concretos (situación, acción, resultado).",
+        "Ser capaz de hablar de puntos débiles y de errores con naturalidad.",
+        "Ser capaz de negociar el salario y las condiciones con tacto."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Contar logros: Perfekt en la conversación y Präteritum con sein, haben y los modales: Ich habe ein Migrationsprojekt geleitet, durch das die Kosten um 20 Prozent gesunken sind. Ich war für die Netzwerksicherheit zuständig. Ojo: «zuständig für», «verantwortlich für»; «um 20 Prozent» (en una cantidad).",
+          "Preguntas situacionales con Konjunktiv II: Was würden Sie tun, wenn ein Kollege Fristen nicht einhält? — Ich würde zuerst unter vier Augen mit ihm sprechen. Del pasado: Rückblickend hätte ich den Kunden früher einbinden sollen. Ojo: doble infinitivo con modal: hätte … einbinden sollen (no *gesollt).",
+          "Hablar de uno mismo con mesura: Ich würde sagen, meine Stärke liegt in…; Ich neige dazu, … zu + infinitivo; Ich traue mir zu, … (me veo capaz de). Con el mismo sujeto, infinitivo: Ich glaube, die nötigen Kenntnisse mitzubringen.",
+          "Negociar: Ich könnte mir vorstellen, …; Wäre es möglich, zwei Tage pro Woche im Homeoffice zu arbeiten? Meine Gehaltsvorstellung liegt bei … brutto im Jahr. Vorausgesetzt, dass… Probezeit, Kündigungsfrist, unbefristeter Vertrag."
+        ],
+        "vocabulario": [
+          "das Vorstellungsgespräch, -e — la entrevista de trabajo",
+          "der Personaler / die Personalerin — el / la responsable de selección",
+          "die Bewerbung, -en — la candidatura",
+          "der Werdegang — la trayectoria",
+          "die Soft Skills (Pl.) — las competencias transversales",
+          "die Stärke, -n / die Schwäche, -n — el punto fuerte / el punto débil",
+          "die Gehaltsvorstellung, -en — la pretensión salarial",
+          "das Bruttojahresgehalt — el salario bruto anual",
+          "die Probezeit — el periodo de prueba",
+          "der unbefristete Vertrag — el contrato indefinido",
+          "die Kündigungsfrist, -en — el preaviso",
+          "das Homeoffice — el teletrabajo",
+          "die Zusatzleistungen (Pl.) — los beneficios sociales",
+          "das Arbeitszeugnis, -se — el certificado de trabajo con valoración",
+          "sich etwas zutrauen — verse capaz de algo",
+          "rückblickend — visto con perspectiva"
+        ],
+        "funciones": [
+          "Presentarse y resumir la trayectoria en dos minutos.",
+          "Responder a preguntas difíciles o inesperadas.",
+          "Preguntar por el puesto, el equipo y la empresa.",
+          "Negociar salario, teletrabajo y fecha de incorporación."
+        ],
+        "expresiones": [
+          "In den letzten drei Jahren war ich für die Sicherheit unserer Cloud-Infrastruktur zuständig.",
+          "Meine Schwäche? Ich neige dazu, alles selbst kontrollieren zu wollen, aber ich lerne zu delegieren.",
+          "In dieser Situation habe ich vorgeschlagen, die Prüfungen zu automatisieren, und die Fehler haben sich halbiert.",
+          "Ich könnte mir einen Umzug vorstellen, vorausgesetzt, dass zwei Tage Homeoffice möglich sind.",
+          "Könnten Sie mir etwas mehr über das Team erzählen?"
+        ]
+      }
+    },
+    {
+      "clave": "c1-07-ciberseguridad-e-incidentes",
+      "nivel": "C1",
+      "titulo": "Ciberseguridad: informar de un incidente y gestionar una crisis",
+      "objetivos": [
+        "Ser capaz de redactar un informe de incidente claro y cronológico.",
+        "Ser capaz de explicar un ataque y sus consecuencias a la dirección y a personas no técnicas.",
+        "Ser capaz de reconstruir los hechos con la pasiva, el Plusquamperfekt y el Konjunktiv I.",
+        "Ser capaz de proponer y justificar medidas de mitigación."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Reconstruir los hechos: nachdem + Plusquamperfekt y Futur II de suposición: Nachdem sich der Angreifer Zugang verschafft hatte, verschlüsselte er die Server. Sie werden gestohlene Zugangsdaten verwendet haben. Ojo: *Nachdem er sich Zugang verschafft hat, verschlüsselte er… → hatte.",
+          "Pasiva de proceso y de estado: Der Server wurde um 3:15 Uhr isoliert (proceso). Der Server ist isoliert (estado). Con modal: Alle Passwörter müssen sofort geändert werden. Ojo: en Perfekt, «worden» sin ge-: Der Server ist isoliert worden.",
+          "Lo no confirmado con sollen y Konjunktiv I: Nach ersten Erkenntnissen sollen rund 2.000 Kunden betroffen sein. Die Angreifer hätten eine bekannte Schwachstelle ausgenutzt, teilte das Unternehmen mit (Konjunktiv II porque «haben» coincidiría con el indicativo).",
+          "Temporales, causales y participios del informe: sobald, bevor, während, bis; aufgrund (+ Gen.), infolge (+ Gen.); Partizipialattribute: die betroffenen Systeme, das kompromittierte Konto, die seit Wochen bekannte Lücke."
+        ],
+        "vocabulario": [
+          "der Cyberangriff, -e — el ciberataque",
+          "das Datenleck, -s — la fuga de datos",
+          "die Sicherheitslücke, -n / die Schwachstelle, -n — la vulnerabilidad",
+          "eine Schwachstelle ausnutzen — explotar una vulnerabilidad",
+          "das Phishing — el phishing",
+          "die Erpressersoftware / die Ransomware — el ransomware",
+          "die Zugangsdaten (Pl.) — las credenciales",
+          "die Multi-Faktor-Authentifizierung — la autenticación multifactor",
+          "das Sicherheitsupdate, -s / der Patch, -es — el parche de seguridad",
+          "isolieren — aislar",
+          "die Wiederherstellung — la recuperación, la restauración",
+          "die Datensicherung, -en — la copia de seguridad",
+          "die Protokolldateien (Pl.) — los registros, los logs",
+          "die Gegenmaßnahme, -n — la contramedida",
+          "das BSI (Bundesamt für Sicherheit in der Informationstechnik) — la agencia federal alemana de ciberseguridad",
+          "melden — notificar, comunicar"
+        ],
+        "funciones": [
+          "Reconstruir la cronología de un incidente.",
+          "Explicar la causa y el alcance de un ataque.",
+          "Distinguir los hechos confirmados de las suposiciones.",
+          "Proponer medidas y priorizarlas."
+        ],
+        "expresiones": [
+          "Um 2:40 Uhr wurde ungewöhnlicher Datenverkehr zu einer externen Adresse festgestellt.",
+          "Der Zugriff soll über Zugangsdaten erfolgt sein, die bei einer Phishing-Kampagne erbeutet wurden.",
+          "Der kompromittierte Server wurde isoliert, und die Backups wurden überprüft.",
+          "Sämtliche Administratorpasswörter müssen noch heute geändert werden.",
+          "Damit sich das nicht wiederholt, schlagen wir vor, die Multi-Faktor-Authentifizierung flächendeckend einzuführen."
+        ]
+      }
+    },
+    {
+      "clave": "c1-08-programacion-y-automatizacion",
+      "nivel": "C1",
+      "titulo": "Programación y automatización: explicar decisiones técnicas",
+      "objetivos": [
+        "Ser capaz de explicar la arquitectura de un sistema y justificar decisiones técnicas.",
+        "Ser capaz de dar y recibir comentarios en una revisión de código con tacto.",
+        "Ser capaz de comparar alternativas con sus ventajas, costes y riesgos.",
+        "Ser capaz de describir un proceso automatizado paso a paso."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Comparar alternativas: im Vergleich zu, im Gegensatz zu, während, wohingegen; als + oración: Das Refactoring war aufwendiger, als wir gedacht hatten. Ojo: tras comparativo, «als», nunca «wie»: *schneller wie → schneller als.",
+          "Finalidad y modo: um … zu (mismo sujeto), damit (sujetos distintos), indem y dadurch …, dass: Wir haben einen Cache eingebaut, um die Antwortzeiten zu verkürzen. Dadurch, dass die Tests automatisch laufen, fallen Fehler früher auf.",
+          "Comentarios con tacto en una revisión de código: Könntest du kurz erklären, warum…? Wäre es nicht sinnvoller, … zu + infinitivo? Hier würde ich eher… Es lohnt sich, … zu + infinitivo: Es würde sich lohnen, für diesen Fall einen Test zu schreiben.",
+          "Anglicismos de la jerga con género y verbos alemanes: der Bug, der Commit, das Deployment, der Pull-Request; committen → hat committet, deployen → hat deployt, debuggen → hat gedebuggt. En textos formales: Fehler, Bereitstellung, Änderung."
+        ],
+        "vocabulario": [
+          "die Softwareentwicklung — el desarrollo de software",
+          "der Quellcode — el código fuente",
+          "die Programmiersprache, -n — el lenguaje de programación",
+          "das Code-Review, -s — la revisión de código",
+          "die Bereitstellung — el despliegue",
+          "der Test, -s — la prueba",
+          "die Regression, -en — la regresión",
+          "die technischen Schulden (Pl.) — la deuda técnica",
+          "die Automatisierung — la automatización",
+          "das Skript, -e — el script",
+          "die kontinuierliche Integration — la integración continua",
+          "skalierbar — escalable",
+          "die Wartbarkeit — la mantenibilidad",
+          "der Kompromiss, -e — la solución de compromiso",
+          "auslagern — extraer, sacar a otro módulo; externalizar",
+          "die Anforderung, -en — el requisito"
+        ],
+        "funciones": [
+          "Explicar cómo funciona un sistema y por qué se diseñó así.",
+          "Comentar el código de otra persona de forma constructiva.",
+          "Defender una solución técnica frente a otra.",
+          "Documentar un proceso automatizado."
+        ],
+        "expresiones": [
+          "Wir haben uns für diese Architektur entschieden, weil sie sich leichter skalieren lässt.",
+          "Gute Arbeit! Diese Funktion würde ich allerdings eher in ein eigenes Modul auslagern.",
+          "Das Refactoring war aufwendiger, als wir gedacht hatten.",
+          "Das Skript läuft jede Nacht, wertet die Logs aus und verschickt einen Bericht, damit das Team sofort reagieren kann.",
+          "Im Vergleich zur alten Lösung gewinnen wir an Geschwindigkeit, verlieren aber etwas an Flexibilität."
+        ]
+      }
+    },
+    {
+      "clave": "c1-09-lenguaje-figurado-y-refranes",
+      "nivel": "C1",
+      "titulo": "Lenguaje figurado: metáforas, modismos y refranes",
+      "objetivos": [
+        "Ser capaz de entender y usar modismos y metáforas frecuentes en la prensa y en la conversación.",
+        "Ser capaz de reconocer las expresiones que no se traducen palabra por palabra al español.",
+        "Ser capaz de usar refranes y expresiones fijas en el contexto adecuado.",
+        "Ser capaz de interpretar el sentido figurado y el tono irónico de un texto."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Los modismos tienen forma fija: no se cambian el artículo, el número ni la preposición, pero el verbo se conjuga y el caso de la persona se mantiene: Du gehst mir auf den Keks (dativo de persona). Das ist mir Wurst (me da igual). Ojo: *Du gehst mich auf den Keks.",
+          "Metáforas de la prensa y compuestos con sentido figurado: der Motor der Wirtschaft, eine Flut von Beschwerden, der Preiskampf; die Sackgasse (callejón sin salida), der Knackpunkt (el quid, el escollo), der Eckpfeiler (el pilar), die Hochburg (el bastión).",
+          "Expresiones engañosas para un hispanohablante: «jemandem einen Bären aufbinden» es colarle una mentira a alguien; «nicht das Gelbe vom Ei sein» es no ser ninguna maravilla; «die Kirche im Dorf lassen» es no exagerar; «ins kalte Wasser springen» es lanzarse a algo nuevo sin preparación.",
+          "Refranes: Übung macht den Meister. Morgenstund hat Gold im Mund. Wer A sagt, muss auch B sagen. Den Letzten beißen die Hunde. Ojo: en un texto formal se introducen: wie es so schön heißt, …"
+        ],
+        "vocabulario": [
+          "jemandem einen Bären aufbinden — colarle una mentira a alguien",
+          "nicht das Gelbe vom Ei sein — no ser ninguna maravilla",
+          "jemandem auf den Keks gehen — dar la lata a alguien",
+          "Das ist mir Wurst. — Me da igual.",
+          "den Nagel auf den Kopf treffen — dar en el clavo",
+          "ins kalte Wasser springen — lanzarse a algo nuevo sin preparación",
+          "etwas aus dem Ärmel schütteln — sacarse algo de la manga",
+          "auf dem Holzweg sein — ir por mal camino, estar equivocado",
+          "jemandem reinen Wein einschenken — decirle a alguien la verdad sin rodeos",
+          "das Kind mit dem Bade ausschütten — tirar lo bueno junto con lo malo",
+          "den Wald vor lauter Bäumen nicht sehen — los árboles no le dejan ver el bosque",
+          "die Kirche im Dorf lassen — no exagerar",
+          "etwas unter den Teppich kehren — barrer algo debajo de la alfombra",
+          "Öl ins Feuer gießen — echar leña al fuego",
+          "der Knackpunkt — el quid, el escollo",
+          "die Sackgasse — el callejón sin salida"
+        ],
+        "funciones": [
+          "Entender el sentido figurado en artículos y conversaciones.",
+          "Contar una situación con expresividad.",
+          "Reaccionar con la expresión adecuada ante la suerte, la sorpresa o la resignación.",
+          "Reconocer el registro de cada expresión."
+        ],
+        "expresiones": [
+          "Mit deiner Analyse hast du den Nagel auf den Kopf getroffen.",
+          "Mit dem neuen Job bin ich ins kalte Wasser gesprungen, aber es hat sich gelohnt.",
+          "Wir sollten das Problem nicht unter den Teppich kehren.",
+          "Lass mal die Kirche im Dorf: Es ist nur ein kleiner Fehler.",
+          "Ich muss dir reinen Wein einschenken: Das Projekt steckt in einer Sackgasse."
+        ]
+      }
+    },
+    {
+      "clave": "c1-10-variedades-del-aleman",
+      "nivel": "C1",
+      "titulo": "Variedades del alemán: Austria, Suiza, el norte y el sur",
+      "objetivos": [
+        "Ser capaz de reconocer rasgos frecuentes del alemán de Austria, de Suiza y del norte y el sur de Alemania.",
+        "Ser capaz de entender variantes léxicas regionales frecuentes.",
+        "Ser capaz de distinguir entre alemán estándar, variedad regional y dialecto.",
+        "Ser capaz de adaptar el registro y los saludos a la región y a la situación."
+      ],
+      "contenido": {
+        "gramatica": [
+          "El alemán es pluricéntrico: Alemania, Austria y Suiza tienen su propio estándar, todos correctos. En el sur (Baviera, Austria, Suiza) los verbos de posición forman el Perfekt con sein: ich bin gesessen, gestanden, gelegen (en el norte: ich habe gesessen). En el habla del sur casi no se usa el Präteritum.",
+          "Suiza: no se usa la ß (Strasse, gross); el Schweizerdeutsch es la lengua hablada de todos los días y el Hochdeutsch se usa por escrito y en situaciones formales. Léxico: Grüezi, Merci, das Velo (bici), parkieren (aparcar). Ojo: con extranjeros, los suizos suelen pasar al estándar; no hace falta imitar el dialecto.",
+          "Austria: léxico propio (Jänner por Januar, Paradeiser por Tomate, Erdäpfel por Kartoffeln, Topfen por Quark, Sackerl por Tüte), saludos (Servus, Grüß Gott) y títulos académicos muy usados (Frau Magister, Herr Doktor). El diminutivo en -erl / -l es típico de Austria y Baviera.",
+          "Norte y sur de Alemania: Moin (norte) frente a Grüß Gott y Servus (sur); Brötchen (norte) / Semmel (sur) / Schrippe (Berlín) / Weckle (Suabia); Samstag y, en el norte y el este, Sonnabend. Los dialectos (Bairisch, Schwäbisch, Plattdeutsch…) pueden ser difíciles incluso para otros alemanes."
+        ],
+        "vocabulario": [
+          "der Dialekt, -e / die Mundart, -en — el dialecto",
+          "das Hochdeutsch — el alemán estándar",
+          "das Schweizerdeutsch — el alemán hablado en Suiza",
+          "der Akzent, -e — el acento",
+          "Grüezi! — ¡Buenos días! (Suiza)",
+          "Servus! — ¡Hola! / ¡Adiós! (Austria, Baviera)",
+          "Grüß Gott! — ¡Buenos días! (sur de Alemania, Austria)",
+          "Moin! — ¡Hola! (norte de Alemania)",
+          "der Jänner — enero (Austria)",
+          "der Paradeiser — el tomate (Austria)",
+          "die Erdäpfel (Pl.) — las patatas (Austria)",
+          "der Topfen — el requesón (Austria, Baviera)",
+          "die Semmel / das Brötchen — el panecillo (sur / norte)",
+          "das Velo — la bicicleta (Suiza)",
+          "parkieren — aparcar (Suiza)",
+          "der Sonnabend — el sábado (norte y este de Alemania)"
+        ],
+        "funciones": [
+          "Reconocer de qué zona es un hablante por algunos rasgos.",
+          "Entender conversaciones informales con rasgos regionales.",
+          "Preguntar por el significado de palabras regionales.",
+          "Elegir el saludo y el registro adecuados en cada región y situación."
+        ],
+        "expresiones": [
+          "In Wien sagt man Paradeiser statt Tomate und Jänner statt Januar.",
+          "Entschuldigung, könnten Sie bitte Hochdeutsch sprechen? Schweizerdeutsch verstehe ich leider noch nicht.",
+          "In München sagt man: Ich bin den ganzen Tag im Büro gesessen.",
+          "Im Norden grüßt man sich den ganzen Tag mit Moin.",
+          "Was bedeutet eigentlich Sackerl? — Das ist das österreichische Wort für Tüte."
+        ]
+      }
     }
   ]
 }

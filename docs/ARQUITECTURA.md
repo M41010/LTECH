@@ -240,7 +240,7 @@ guarda qué versión usó ([ADR 0001](decisiones/0001-proveedor-de-ia-intercambi
 Esquema completo en `api/src/db.ts` (array `MIGRATIONS`). Los idiomas y su currículo son datos:
 `api/datos/idiomas/<codigo>.json`, cargados con un upsert al arrancar
 ([ADR 0007](decisiones/0007-idiomas-como-datos.md)). Añadir un idioma = añadir un JSON. Hoy, italiano, francés y
-alemán tienen 10 unidades por nivel de A1 a B2, e inglés, registros de B2 y C1.
+alemán tienen 10 unidades por nivel de A1 a C1, e inglés, registros de B2 y C1.
 
 Las migraciones se aplican en orden al arrancar, cada una en una transacción, y quedan apuntadas en `migraciones`.
 Una migración fusionada no se toca: los cambios van en una nueva.
