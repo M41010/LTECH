@@ -21,7 +21,7 @@
     "android": {
       "package": "dev.ltech.movil",
       "allowBackup": false,
-      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW"],
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -47,7 +47,17 @@
           "enableRemoteNotifications": false,
           "enableBackgroundRemoteNotifications": false
         }
-      ]
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "LTECH usa el micrófono solo mientras grabas, para pasar a texto lo que dices en tus sesiones y que lo revises antes de enviarlo. El audio no se guarda.",
+          "recordAudioAndroid": true,
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": false

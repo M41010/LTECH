@@ -105,5 +105,5 @@ sin exponer, que es el uso normal. Se recomienda en `SECURITY.md` antes de expon
 - Un admin que pierde el acceso deja la instancia sin nadie que invite hasta que se cambie un rol en la base de datos
   (`UPDATE usuarios SET rol = 'admin' WHERE correo = …`). Para varios admins se hace igual.
 - El límite de intentos de `/api/cuenta` vive en memoria, como el de entrar (ADR 0010): con varias copias de la API
-  habría que llevarlo a la base de datos.
+  habría que llevarlo a la base de datos. Hecho en el [ADR 0019](0019-limites-en-la-base-de-datos.md).
 - El JSON exportado lleva todo lo que el alumno ha escrito, en claro: la web lo explica antes de descargarlo.

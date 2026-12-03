@@ -14,6 +14,8 @@ export type ModoVoz = "bien" | "ocupada" | "caida" | { estado: number; codigo: s
 
 /** Audio Ogg de mentira: la firma y unos bytes. */
 export const OGG_FALSO = Buffer.concat([Buffer.from("OggS"), Buffer.alloc(60, 7)]);
+/** Audio WAV de mentira: la firma RIFF/WAVE y unos bytes. */
+export const WAV_FALSO = Buffer.concat([Buffer.from("RIFF"), Buffer.alloc(4, 0), Buffer.from("WAVE"), Buffer.alloc(60, 9)]);
 
 /** «I'd like a coffee please», con «coffee» dudosa (0,32). */
 export const TRANSCRIPCION_FALSA: RespuestaTranscribir = {
@@ -86,8 +88,9 @@ export async function levantarVozFalsa(): Promise<ServidorVozFalso> {
       if (typeof modo === "object") return json(res, modo.estado, { error: { codigo: modo.codigo, mensaje: "Error del servicio" } });
       if (url.pathname === "/transcribir") return json(res, 200, estado.transcripcion);
       if (url.pathname === "/sintetizar") {
-        res.writeHead(200, { "Content-Type": "audio/ogg", "X-Duracion-Segundos": "1.5", "X-Voz": "falsa" });
-        res.end(OGG_FALSO);
+        const wav = (peticion.json as { formato?: unknown } | undefined)?.formato === "wav";
+        res.writeHead(200, { "Content-Type": wav ? "audio/wav" : "audio/ogg", "X-Duracion-Segundos": "1.5", "X-Voz": "falsa" });
+        res.end(wav ? WAV_FALSO : OGG_FALSO);
         return;
       }
       json(res, 404, { error: { codigo: "no_encontrado", mensaje: "No existe" } });

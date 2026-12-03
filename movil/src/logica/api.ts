@@ -14,13 +14,16 @@ export interface RespuestaHttp {
   status: number;
   headers: { get(nombre: string): string | null };
   text(): Promise<string>;
+  /** El cuerpo en bytes (el audio de la voz). Lo tienen el `Response` del navegador y el de `expo/fetch`. */
+  arrayBuffer?(): Promise<ArrayBuffer>;
   body?: ReadableStream<Uint8Array> | null;
 }
 
 export interface PeticionHttp {
   method: string;
   headers: Record<string, string>;
-  body?: string;
+  /** JSON en texto o bytes (una grabación, ADR 0018). */
+  body?: string | Uint8Array<ArrayBuffer>;
   signal?: AbortSignal;
 }
 
@@ -138,6 +141,8 @@ export interface OpcionesPeticion {
   metodo?: MetodoHttp;
   /** Se envía como JSON. */
   cuerpo?: unknown;
+  /** Se envía tal cual, con su `Content-Type` (una grabación). No se combina con `cuerpo`. */
+  cuerpoBinario?: { datos: Uint8Array<ArrayBuffer>; tipo: string };
   senal?: AbortSignal;
   cabeceras?: Record<string, string>;
   /**
@@ -184,7 +189,7 @@ function unirSenales(a: AbortSignal | undefined, b: AbortSignal | undefined): Ab
 
 export function crearClienteApi({ base, token, fetch, alCaducar }: ConfigCliente): ClienteApi {
   async function abrir(ruta: string, opciones: OpcionesPeticion = {}): Promise<RespuestaHttp> {
-    const { metodo = "GET", cuerpo, senal, cabeceras, plazoMs = PLAZO_POR_DEFECTO_MS } = opciones;
+    const { metodo = "GET", cuerpo, cuerpoBinario, senal, cabeceras, plazoMs = PLAZO_POR_DEFECTO_MS } = opciones;
     const plazo = plazoMs === null ? undefined : new AbortController();
     const temporizador = plazo ? setTimeout(() => plazo.abort(), plazoMs ?? PLAZO_POR_DEFECTO_MS) : undefined;
     let respuesta: RespuestaHttp;
@@ -193,11 +198,11 @@ export function crearClienteApi({ base, token, fetch, alCaducar }: ConfigCliente
         method: metodo,
         headers: {
           Accept: "application/json",
-          ...(cuerpo !== undefined ? { "Content-Type": "application/json" } : {}),
+          ...(cuerpoBinario ? { "Content-Type": cuerpoBinario.tipo } : cuerpo !== undefined ? { "Content-Type": "application/json" } : {}),
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
           ...cabeceras,
         },
-        body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined,
+        body: cuerpoBinario ? cuerpoBinario.datos : cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined,
         signal: unirSenales(senal, plazo?.signal),
       });
     } catch (error) {

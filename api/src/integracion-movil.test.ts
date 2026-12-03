@@ -6,10 +6,10 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { after, before, describe, it } from "node:test";
-import { hashToken, LimitadorIntentos, PLAZOS_SESION } from "./auth.js";
+import { hashToken, PLAZOS_SESION } from "./auth.js";
 import { iniciarCifrado } from "./cifrado.js";
 import { migrar, type Pool } from "./db.js";
-import { cookieDe, levantar, ORIGEN, poolPruebas, SIN_BD, type Servidor, vaciarBaseDatos } from "./pruebas/bd.js";
+import { cookieDe, levantar, limitadorDePrueba, ORIGEN, poolPruebas, SIN_BD, type Servidor, vaciarBaseDatos } from "./pruebas/bd.js";
 import { cargarSemillas } from "./semillas.js";
 
 process.env.LTECH_SIN_REGISTRO = "1";
@@ -51,7 +51,7 @@ describe("API: sesiones de la app con Bearer (ADR 0014)", { skip: SIN_BD }, () =
     await vaciarBaseDatos(pool);
     await migrar(pool);
     await cargarSemillas(pool);
-    api = await levantar({ pool, origenesPermitidos: [ORIGEN], registroAbierto: true, limitador: new LimitadorIntentos() });
+    api = await levantar({ pool, origenesPermitidos: [ORIGEN], registroAbierto: true, limitador: limitadorDePrueba(pool) });
     for (const cuenta of [LUCIA, PABLO]) {
       assert.equal((await api.pedir("/api/auth/registro", { metodo: "POST", cuerpo: cuenta })).status, 201);
     }

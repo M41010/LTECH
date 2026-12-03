@@ -5,10 +5,10 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { after, before, describe, it } from "node:test";
-import { hashToken, LIMITES_INTENTOS, LimitadorIntentos } from "./auth.js";
+import { hashToken, LIMITES_INTENTOS, type LimitadorIntentos } from "./auth.js";
 import { iniciarCifrado } from "./cifrado.js";
 import { type Migracion, migrar, MIGRATIONS, type Pool } from "./db.js";
-import { cookieDe, levantar, poolPruebas, SIN_BD, type Servidor, vaciarBaseDatos } from "./pruebas/bd.js";
+import { cookieDe, levantar, limitadorDePrueba, poolPruebas, SIN_BD, type Servidor, vaciarBaseDatos } from "./pruebas/bd.js";
 import { cargarSemillas, leerSemillas } from "./semillas.js";
 
 process.env.LTECH_SIN_REGISTRO = "1";
@@ -151,7 +151,7 @@ describe("API: autenticación, idiomas y errores", { skip: SIN_BD }, () => {
     await vaciarBaseDatos(pool);
     await migrar(pool);
     await cargarSemillas(pool);
-    limitador = new LimitadorIntentos(() => ahora);
+    limitador = limitadorDePrueba(pool, { ahora: () => ahora });
     api = await levantar({ pool, origenesPermitidos: ORIGENES, registroAbierto: false, limitador });
     abierta = await levantar({ pool, origenesPermitidos: ORIGENES, registroAbierto: true });
   });
@@ -285,8 +285,8 @@ describe("API: autenticación, idiomas y errores", { skip: SIN_BD }, () => {
   });
 
   it("con la web como proxy de confianza, el límite va por la IP real: correos inventados no bloquean al dueño", async () => {
-    const conProxy = await levantar({ pool, origenesPermitidos: ORIGENES, proxiesDeConfianza: ["loopback"], limitador: new LimitadorIntentos() });
-    const sinProxy = await levantar({ pool, origenesPermitidos: ORIGENES, proxiesDeConfianza: [], limitador: new LimitadorIntentos() });
+    const conProxy = await levantar({ pool, origenesPermitidos: ORIGENES, proxiesDeConfianza: ["loopback"], limitador: limitadorDePrueba(pool) });
+    const sinProxy = await levantar({ pool, origenesPermitidos: ORIGENES, proxiesDeConfianza: [], limitador: limitadorDePrueba(pool) });
     const entrarDesde = (servidor: Servidor, ip: string, correo: string, contrasena: string) =>
       fetch(`${servidor.url}/api/auth/entrar`, {
         method: "POST",
@@ -365,7 +365,7 @@ describe("API: autenticación, idiomas y errores", { skip: SIN_BD }, () => {
   });
 
   it("con COOKIE_SEGURA=1: cookie __Host- con Secure, HSTS, y la cookie sin prefijo no vale", async () => {
-    const segura = await levantar({ pool, origenesPermitidos: ORIGENES, cookieSegura: true, limitador: new LimitadorIntentos() });
+    const segura = await levantar({ pool, origenesPermitidos: ORIGENES, cookieSegura: true, limitador: limitadorDePrueba(pool) });
     try {
       const r = await segura.pedir("/api/auth/entrar", { metodo: "POST", cuerpo: { correo: CUENTA.correo, contrasena: CUENTA.contrasena } });
       assert.equal(r.status, 200);

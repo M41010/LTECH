@@ -1,7 +1,8 @@
 # 0010. IP real del cliente y límite de intentos que no deja fuera al dueño
 
 - **Fecha:** 2026-12-02
-- **Estado:** aceptada (revisión de seguridad 1, hallazgo M1). Completa el límite de intentos del ADR 0004.
+- **Estado:** aceptada (revisión de seguridad 1, hallazgo M1). Completa el límite de intentos del ADR 0004. Desde el
+  [ADR 0019](0019-limites-en-la-base-de-datos.md), los contadores y los pares conocidos van en PostgreSQL, no en memoria.
 
 ## Contexto
 
@@ -30,7 +31,7 @@ Comprobado con Next 16.4 (servidor autónomo, un servidor de eco detrás del *re
    `uniquelocal`. Por defecto, `loopback,uniquelocal`: en Docker, la web llega desde la red privada del proyecto
    (la API no publica puerto en producción). Nunca `true` ni `0.0.0.0/0`: la configuración los rechaza. `0`
    desactiva la confianza.
-3. **Límite de intentos que no deja fuera al dueño** (en memoria, `LimitadorIntentos`):
+3. **Límite de intentos que no deja fuera al dueño** (`LimitadorIntentos`; en memoria hasta el ADR 0019, ahora en la tabla `limites`):
    - Par (IP, correo): 5 fallos → 15 minutos. Siempre.
    - IP: 20 fallos contra cualquier correo → 15 minutos (frena a quien prueba muchas cuentas y el gasto de scrypt).
    - Correo: 50 fallos desde cualquier IP → 15 minutos (frena el ataque repartido). Es el límite «global» y es
@@ -43,8 +44,10 @@ Comprobado con Next 16.4 (servidor autónomo, un servidor de eco detrás del *re
 
 - El dueño, desde una IP desde la que ya ha entrado, solo depende de sus propios fallos. Desde una IP nueva, un
   ataque repartido contra su correo puede retrasarle hasta 15 minutos cada vez: es el precio de frenar ese ataque.
-- Los pares conocidos viven en memoria (como los contadores): al reiniciar la API se olvidan y el primer login
-  vuelve a quedar sujeto a los tres límites. Con varias copias de la API habría que llevarlo a la base de datos.
+- ~~Los pares conocidos viven en memoria (como los contadores): al reiniciar la API se olvidan y el primer login
+  vuelve a quedar sujeto a los tres límites. Con varias copias de la API habría que llevarlo a la base de datos.~~
+  Resuelto en el [ADR 0019](0019-limites-en-la-base-de-datos.md): van en PostgreSQL, sobreviven a un reinicio y se
+  comparten entre copias.
 - Si delante de la web hay otro proxy inverso, la web ve su IP y todos los clientes la comparten. Quedan los
   límites por par y por correo, y los pares conocidos evitan el bloqueo del dueño. Si algún día hace falta la IP
   real tras ese proxy, `ip-real.cjs` tendría que aprender a confiar en él.

@@ -46,7 +46,7 @@ dejan usar el micrófono en `localhost` o con HTTPS. Ver [ADR 0011](docs/decisio
 es solo de texto; `VOZ_URL=` (vacía) en `.env` la apaga del todo.
 
 **App móvil** (Expo): cómo arrancarla contra tu stack local con Expo Go o un build de desarrollo, en
-[movil/README.md](movil/README.md).
+[movil/README.md](movil/README.md). Con el perfil `voz` en marcha, la app también enseña el micrófono y «Escuchar».
 
 ## Cómo funciona una sesión
 
@@ -91,8 +91,9 @@ Decisiones: [docs/decisiones/](docs/decisiones/) · Seguridad y privacidad: [SEC
 2. Voz (faster-whisper + Piper) y app móvil (Expo) con la sesión diaria y recordatorio.
    - **Voz (hecho)**: un servicio local aparte (`voz/`, ADR 0011) y su integración en el chat de la web (ADR 0013):
      dictado con la transcripción editable y las palabras dudosas marcadas, notas prudentes de pronunciación en el
-     análisis, y «Escuchar» / «Leer respuestas en voz alta» en los mensajes del tutor. La app móvil, de momento, es
-     solo de texto.
+     análisis, y «Escuchar» / «Leer respuestas en voz alta» en los mensajes del tutor. La app móvil tiene la misma
+     voz (ADR 0018): graba M4A/AAC con `expo-audio`, pide el micrófono solo después de explicar para qué y borra del
+     teléfono cada grabación y cada audio en cuanto se ha enviado o ha sonado.
    - **App móvil (hecho)**: Expo SDK 58 (`movil/`). Inicio con el nivel, la racha, «Sesión de hoy» y los repasos
      pendientes de cada idioma; la sesión de texto con el tutor en streaming (SSE con `expo/fetch`), reenviar tras un
      fallo y el resumen al terminar; el repaso FSRS con botones grandes; y un recordatorio diario **local** a la hora
