@@ -77,6 +77,11 @@
       "clave": "pronombres-relativos",
       "nombre": "Pronombres relativos (qui, que, dont, où)",
       "descripcion": "Usar «que» como sujeto o no usar «dont» con los verbos que llevan «de». Ej.: *l'appli que marche → l'appli qui marche; *le projet que je suis responsable → le projet dont je suis responsable; *le jour que je suis arrivé → le jour où je suis arrivé."
+    },
+    {
+      "clave": "concordancia-de-tiempos",
+      "nombre": "Concordancia de tiempos",
+      "descripcion": "No ajustar los tiempos del discurso referido cuando el verbo introductor va en pasado, o usar condicional o futuro donde no corresponde. Ej.: *il a dit qu'il viendra → qu'il viendrait; *elle m'a dit qu'elle a fini → qu'elle avait fini; *il m'a demandé que je fais → il m'a demandé ce que je faisais."
     }
   ],
   "unidades": [
@@ -1622,6 +1627,506 @@
           "Avant de partir, renseigne-toi bien sur les démarches.",
           "Par rapport à l'Espagne, ici les gens sont plus ponctuels.",
           "Maintenant, je me sens vraiment chez moi."
+        ]
+      }
+    },
+    {
+      "clave": "b2-01-argumentar-y-debatir",
+      "nivel": "B2",
+      "titulo": "Argumentar y debatir con matices",
+      "objetivos": [
+        "Ser capaz de defender una postura en un debate con argumentos ordenados y ejemplos.",
+        "Ser capaz de expresar concesión, condición y finalidad con las conjunciones adecuadas.",
+        "Ser capaz de rebatir la opinión de otra persona con cortesía.",
+        "Ser capaz de enlazar las ideas de un texto argumentativo con conectores del registro cuidado."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Concesión: bien que / quoique + subjonctif (Bien qu'il soit tard, on continue); même si + indicatif (Même si c'est cher, ça vaut le coup); malgré + sustantivo (malgré la crise); avoir beau + infinitivo (por mucho que: J'ai beau expliquer, il ne comprend pas).",
+          "Condición y finalidad con subjonctif: à condition que, pourvu que, pour que, afin que, de peur que, à moins que (salvo que, a menudo con ne explétif sin valor negativo: à moins qu'il ne pleuve). Con el mismo sujeto, à condition de / pour / afin de + infinitivo.",
+          "Conectores de oposición y consecuencia: pourtant, cependant, néanmoins, toutefois, en revanche, or (ahora bien), donc, par conséquent, c'est pourquoi, d'ailleurs (por cierto, además).",
+          "Restricción con ne… que (solo): Ce n'est qu'un exemple. Il ne reste que deux jours. Ojo: *seulement que."
+        ],
+        "vocabulario": [
+          "le débat — el debate",
+          "la thèse — la tesis, la postura",
+          "l'argument (m.) — el argumento",
+          "défendre un point de vue — defender un punto de vista",
+          "réfuter — rebatir, refutar",
+          "l'objection (f.) — la objeción",
+          "nuancer — matizar",
+          "le préjugé — el prejuicio",
+          "fondé / infondé — fundado / infundado",
+          "partager un avis — compartir una opinión",
+          "remettre en question — cuestionar",
+          "à long terme — a largo plazo",
+          "d'un autre côté — por otro lado",
+          "dans l'ensemble — en general",
+          "le compromis — el término medio, el compromiso",
+          "convaincant — convincente"
+        ],
+        "funciones": [
+          "Exponer y defender una postura con argumentos.",
+          "Plantear condiciones y reservas.",
+          "Conceder parte de razón y contraargumentar.",
+          "Resumir un debate y sacar conclusiones."
+        ],
+        "expresiones": [
+          "Je comprends votre point de vue, néanmoins je ne le partage pas entièrement.",
+          "Je suis d'accord, à condition que les coûts n'augmentent pas.",
+          "Bien que le télétravail soit pratique, il a ses limites.",
+          "J'ai beau chercher, je ne vois pas d'autre solution.",
+          "Dans l'ensemble, les avantages l'emportent sur les inconvénients."
+        ]
+      }
+    },
+    {
+      "clave": "b2-02-certeza-y-duda",
+      "nivel": "B2",
+      "titulo": "Certeza, probabilidad y duda: indicativo o subjonctif",
+      "objetivos": [
+        "Ser capaz de expresar distintos grados de certeza sobre un hecho.",
+        "Ser capaz de elegir entre indicativo y subjonctif tras expresiones de probabilidad y duda.",
+        "Ser capaz de usar el subjonctif en relativas y tras superlativos.",
+        "Ser capaz de usar el subjonctif passé para hechos anteriores."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Certeza y probabilidad → indicatif: il est sûr / certain / probable / évident que, je suis sûr que, il me semble que. Posibilidad y duda → subjonctif: il est possible / peu probable que, il se peut que, il semble que, je doute que. Ojo: *il est probable qu'il vienne → il est probable qu'il viendra (indicativo), al contrario que «es probable que venga».",
+          "Verbos de opinión en negativo o en pregunta con inversión → subjonctif: Je ne pense pas qu'il ait raison. Crois-tu qu'elle puisse venir ? En afirmativo, indicativo: Je pense qu'il a raison.",
+          "Subjonctif en relativas que buscan algo que quizá no existe: Je cherche quelqu'un qui sache configurer ce serveur (frente a Je connais quelqu'un qui sait…). Tras superlativo y le seul / le premier / l'unique: C'est le meilleur film que j'aie jamais vu.",
+          "Subjonctif passé (avoir / être en subjonctif + participio) para un hecho anterior: Je doute qu'il ait compris. Je suis surpris qu'elle soit déjà partie."
+        ],
+        "vocabulario": [
+          "la certitude — la certeza",
+          "le doute — la duda",
+          "douter que — dudar que",
+          "se douter que — sospechar que (con indicativo; falso amigo de douter)",
+          "la probabilité — la probabilidad",
+          "sans doute — probablemente (no «sin duda»)",
+          "sans aucun doute — sin duda",
+          "il se peut que — puede que",
+          "vraisemblable — verosímil",
+          "à coup sûr — seguro, con toda certeza",
+          "l'hypothèse (f.) — la hipótesis",
+          "la rumeur — el rumor",
+          "vérifier — comprobar",
+          "affirmer — afirmar",
+          "prétendre — afirmar, pretender (decir algo dudoso)",
+          "en avoir le cœur net — salir de dudas"
+        ],
+        "funciones": [
+          "Expresar grados de certeza y probabilidad.",
+          "Expresar duda e incredulidad.",
+          "Describir lo que se busca o se necesita.",
+          "Valorar algo como excepcional."
+        ],
+        "expresiones": [
+          "Il est probable que la mise à jour sera prête lundi.",
+          "Il se peut que le problème vienne du réseau.",
+          "Je ne pense pas qu'ils aient reçu notre message.",
+          "On cherche un développeur qui connaisse bien Kubernetes.",
+          "C'est sans doute la meilleure décision qu'on ait prise cette année."
+        ]
+      }
+    },
+    {
+      "clave": "b2-03-hipotesis-irreales-y-lamentos",
+      "nivel": "B2",
+      "titulo": "Lamentos, reproches y alternativas: hipótesis irreales",
+      "objetivos": [
+        "Ser capaz de hablar de situaciones pasadas que no ocurrieron y de sus consecuencias presentes.",
+        "Ser capaz de construir hipótesis mixtas con si.",
+        "Ser capaz de expresar arrepentimiento y reproches con el conditionnel passé.",
+        "Ser capaz de plantear condiciones con au cas où, en cas de, à condition de y sinon."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Hipótesis mixtas: si + plus-que-parfait + conditionnel présent (consecuencia en el presente): Si j'avais accepté ce poste, je vivrais à Paris maintenant. Si + imparfait + conditionnel passé: Si j'étais plus organisé, je n'aurais pas raté la date limite.",
+          "Conditionnel passé de reproche y arrepentimiento: Tu aurais dû me prévenir. J'aurais aimé le savoir avant. On aurait pu éviter ça.",
+          "Otras condiciones: au cas où + conditionnel (Au cas où il y aurait un problème, appelle-moi); en cas de + sustantivo (en cas de panne); à condition de + infinitivo; sinon / autrement (si no).",
+          "Hipótesis sin si: avec / sans + sustantivo + conditionnel (Sans ton aide, je n'aurais jamais fini) y gérondif (En partant plus tôt, on serait arrivés à l'heure)."
+        ],
+        "vocabulario": [
+          "le regret — el pesar, el arrepentimiento",
+          "regretter — lamentar, arrepentirse",
+          "le remords — el remordimiento",
+          "reprocher quelque chose à quelqu'un — reprochar algo a alguien",
+          "l'occasion manquée (f.) — la oportunidad perdida",
+          "le choix — la elección",
+          "renoncer à — renunciar a",
+          "prendre un risque — arriesgarse",
+          "éviter — evitar",
+          "avec le recul — con perspectiva, visto ahora",
+          "la conséquence — la consecuencia",
+          "sinon — si no",
+          "heureusement / malheureusement — por suerte / por desgracia",
+          "tourner autrement — salir de otra manera",
+          "faute de — a falta de",
+          "à ta place — en tu lugar"
+        ],
+        "funciones": [
+          "Imaginar cómo habría sido el pasado con otras decisiones.",
+          "Expresar arrepentimiento.",
+          "Hacer reproches con tacto.",
+          "Prever problemas y plantear alternativas."
+        ],
+        "expresiones": [
+          "Si j'avais su, je serais venu plus tôt.",
+          "Avec le recul, on aurait dû tester avant la mise en production.",
+          "Si je n'avais pas déménagé en Irlande, je ne parlerais pas aussi bien anglais.",
+          "Au cas où le serveur ne répondrait pas, redémarrez le service.",
+          "Tu aurais pu me le dire !"
+        ]
+      }
+    },
+    {
+      "clave": "b2-04-negociar-y-gestionar-conflictos",
+      "nivel": "B2",
+      "titulo": "Trabajo: negociar condiciones y gestionar conflictos",
+      "objetivos": [
+        "Ser capaz de negociar condiciones de trabajo (sueldo, horario, plazos) con argumentos.",
+        "Ser capaz de atenuar críticas y peticiones con el condicional y fórmulas de cortesía.",
+        "Ser capaz de mediar en un desacuerdo y proponer soluciones.",
+        "Ser capaz de destacar lo importante con la mise en relief (ce qui…, c'est…)."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Mise en relief con ce qui / ce que / ce dont… c'est: Ce qui me dérange, c'est le manque de communication. Ce dont nous avons besoin, c'est d'un calendrier réaliste. Ojo: con dont se mantiene la preposición tras c'est (c'est d'un…).",
+          "Conditionnel para atenuar: Je dirais que…, Il faudrait peut-être revoir les délais. Je me permettrais de suggérer… Serait-il possible de… ?",
+          "Faire en sorte que + subjonctif (procurar que): Faisons en sorte que tout le monde soit informé. Con el mismo sujeto, faire en sorte de + infinitivo.",
+          "Il s'agit de (se trata de, siempre impersonal: *le problème s'agit de → le problème, c'est… / il s'agit d'un problème de…) y quant à / en ce qui concerne para cambiar de tema."
+        ],
+        "vocabulario": [
+          "la négociation — la negociación",
+          "négocier — negociar",
+          "la rémunération / le salaire — la retribución / el sueldo",
+          "l'augmentation (f.) — el aumento",
+          "les avantages sociaux (m.) — los beneficios sociales",
+          "le délai — el plazo",
+          "la charge de travail — la carga de trabajo",
+          "trouver un terrain d'entente — llegar a un acuerdo",
+          "la contre-proposition — la contraoferta",
+          "le mécontentement — el descontento",
+          "se plaindre de — quejarse de",
+          "le malentendu — el malentendido",
+          "mettre les choses au clair — aclarar las cosas",
+          "servir de médiateur — mediar",
+          "céder — ceder",
+          "non négociable — innegociable"
+        ],
+        "funciones": [
+          "Plantear una petición o una reclamación con tacto.",
+          "Hacer y responder a una contraoferta.",
+          "Mediar en un conflicto y buscar un acuerdo.",
+          "Fijar por escrito lo acordado."
+        ],
+        "expresiones": [
+          "Je me permettrais de souligner que la charge de travail a beaucoup augmenté.",
+          "Ce que je propose, c'est trois jours de télétravail et deux au bureau.",
+          "En ce qui concerne le délai, il nous faudrait une semaine de plus.",
+          "Faisons en sorte que ça ne se reproduise pas.",
+          "Je crois qu'il s'agit d'un simple malentendu : mettons les choses au clair."
+        ]
+      }
+    },
+    {
+      "clave": "b2-05-prensa-y-actualidad",
+      "nivel": "B2",
+      "titulo": "Prensa y actualidad: nominalización y condicional periodístico",
+      "objetivos": [
+        "Ser capaz de entender y resumir artículos de prensa sobre temas de actualidad.",
+        "Ser capaz de transformar verbos en sustantivos y al revés para condensar o aclarar un texto.",
+        "Ser capaz de reconocer y usar el condicional para dar una información no confirmada.",
+        "Ser capaz de usar la pasiva y su alternativa se faire + infinitivo."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Nominalización: augmenter → l'augmentation, baisser → la baisse, réformer → la réforme, arrêter → l'arrestation, licencier → le licenciement: Le gouvernement a réformé les retraites → La réforme des retraites par le gouvernement.",
+          "Conditionnel journalistique para lo no confirmado: Selon nos informations, l'entreprise aurait subi une cyberattaque. Le suspect se serait enfui à l'étranger. Equivale a «al parecer».",
+          "Se faire + infinitivo para lo que le pasa a alguien (pasiva coloquial): Il s'est fait licencier. Elle s'est fait voler son portable. Pasiva con par (acción) y de (estado o sentimiento): être aimé de tous.",
+          "Le fait que + subjonctif cuando valora: Le fait que personne ne réagisse est inquiétant. Selon / d'après + fuente."
+        ],
+        "vocabulario": [
+          "le quotidien — el diario",
+          "la une — la portada",
+          "le gros titre — el titular",
+          "la source — la fuente",
+          "l'enquête (f.) — la investigación",
+          "démentir — desmentir",
+          "confirmer — confirmar",
+          "déclarer — declarar",
+          "le gouvernement — el gobierno",
+          "la grève — la huelga",
+          "la manifestation — la manifestación",
+          "la hausse / la baisse — la subida / la bajada",
+          "le chômage — el paro",
+          "les forces de l'ordre (f.) — las fuerzas de seguridad",
+          "l'infox (f.) / la fake news — el bulo",
+          "de source sûre — de fuentes fiables"
+        ],
+        "funciones": [
+          "Resumir una noticia.",
+          "Distinguir hechos confirmados de rumores.",
+          "Comentar la actualidad y dar una opinión sobre ella.",
+          "Contrastar varias fuentes."
+        ],
+        "expresiones": [
+          "Selon plusieurs sources, les données de millions d'utilisateurs auraient été volées.",
+          "L'information a été démentie par le ministère quelques heures plus tard.",
+          "La hausse des prix de l'énergie inquiète les ménages.",
+          "Il s'est fait arrêter à l'aéroport.",
+          "Avant de partager l'article, je vérifierais la source : ça ressemble à une infox."
+        ]
+      }
+    },
+    {
+      "clave": "b2-06-registro-formal-escrito",
+      "nivel": "B2",
+      "titulo": "Registro formal escrito: correos, reclamaciones y solicitudes",
+      "objetivos": [
+        "Ser capaz de redactar un correo formal de solicitud, reclamación o respuesta.",
+        "Ser capaz de usar las fórmulas de apertura, cierre y cortesía del francés administrativo y profesional.",
+        "Ser capaz de condensar información con el participio presente y el participio compuesto.",
+        "Ser capaz de usar la inversión del sujeto y otras marcas del registro cuidado."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Participio presente y compuesto (ayant / étant + participio) para la causa o la anterioridad, típicos de la escritura formal: N'ayant reçu aucune réponse, je me permets de vous relancer. Étant arrivé en retard, il n'a pas pu entrer.",
+          "Inversión del sujeto en preguntas formales: Pourriez-vous m'indiquer… ? Serait-il possible de… ? Con -t- entre vocales: A-t-il reçu le dossier ?",
+          "Fórmulas con subjonctif o infinitivo: Je vous saurais gré de bien vouloir… (le agradecería que…), Je vous prie de bien vouloir…, Veuillez trouver ci-joint…",
+          "Cierres formales completos: Je vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées. En correos más breves: Cordialement / Bien cordialement."
+        ],
+        "vocabulario": [
+          "Madame, Monsieur, — Estimados señores:",
+          "suite à — tras, a raíz de",
+          "la demande — la solicitud",
+          "la réclamation — la reclamación",
+          "la facture — la factura",
+          "le remboursement — el reembolso",
+          "ci-joint / en pièce jointe — adjunto",
+          "relancer — volver a escribir para reclamar una respuesta",
+          "le dysfonctionnement — el fallo, el mal funcionamiento",
+          "signaler — señalar, notificar",
+          "le délai de traitement — el plazo de tramitación",
+          "dans les meilleurs délais — lo antes posible",
+          "rester à votre disposition — quedar a su disposición",
+          "présenter ses excuses — presentar disculpas",
+          "le désagrément — la molestia",
+          "dûment — debidamente"
+        ],
+        "funciones": [
+          "Solicitar información o un servicio por escrito.",
+          "Presentar una reclamación y pedir una solución.",
+          "Responder formalmente y disculparse en nombre de una empresa.",
+          "Reclamar una respuesta que no llega."
+        ],
+        "expresiones": [
+          "Suite à notre entretien téléphonique du 3 mars, je me permets de vous écrire afin de…",
+          "Je souhaiterais signaler un dysfonctionnement survenu le 12 avril.",
+          "N'ayant reçu aucune réponse à ce jour, je me permets de vous relancer.",
+          "Je vous saurais gré de bien vouloir procéder au remboursement dans les meilleurs délais.",
+          "Nous vous prions de nous excuser pour ce désagrément et restons à votre disposition."
+        ]
+      }
+    },
+    {
+      "clave": "b2-07-discurso-referido-en-pasado",
+      "nivel": "B2",
+      "titulo": "Transmitir y resumir: discurso referido en pasado",
+      "objetivos": [
+        "Ser capaz de transmitir lo que alguien dijo en el pasado aplicando la concordancia de tiempos.",
+        "Ser capaz de resumir una reunión o una entrevista con verbos introductores precisos.",
+        "Ser capaz de transmitir preguntas indirectas con si, ce que y ce qui.",
+        "Ser capaz de expresar el futuro en el pasado con el conditionnel."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Concordancia con el introductor en pasado: présent → imparfait; passé composé → plus-que-parfait; futur → conditionnel présent; futur antérieur → conditionnel passé: « Je finirai demain » → Il a dit qu'il finirait le lendemain. Ojo: *il a dit qu'il finira (se oye, pero en registro cuidado se ajusta).",
+          "El imparfait, el plus-que-parfait y el conditionnel no cambian. El impératif pasa a de + infinitivo: « Rappelle le client » → Elle m'a demandé de rappeler le client.",
+          "Preguntas indirectas: qu'est-ce que → ce que; qu'est-ce qui → ce qui; sin inversión ni est-ce que: Il m'a demandé ce que je faisais / ce qui s'était passé / si j'étais disponible. Ojo: *il m'a demandé qu'est-ce que.",
+          "Verbos introductores con matiz: affirmer, prétendre, reconnaître, admettre, nier (+ infinitivo pasado: il a nié avoir menti), insister, se plaindre que, promettre, suggérer, préciser."
+        ],
+        "vocabulario": [
+          "rapporter — transmitir, contar lo que se dijo",
+          "résumer — resumir",
+          "le compte rendu — el acta, el resumen",
+          "affirmer — afirmar",
+          "prétendre — afirmar (con duda)",
+          "reconnaître — reconocer",
+          "nier — negar",
+          "insister — insistir",
+          "promettre — prometer",
+          "suggérer — sugerir",
+          "préciser — puntualizar",
+          "évoquer — mencionar",
+          "le lendemain / la veille — al día siguiente / el día anterior",
+          "la semaine suivante — la semana siguiente",
+          "mot pour mot — palabra por palabra",
+          "d'après lui / d'après elle — según él / según ella"
+        ],
+        "funciones": [
+          "Transmitir lo que se dijo en una reunión.",
+          "Resumir una conversación o una entrevista.",
+          "Transmitir encargos y peticiones.",
+          "Matizar la actitud de quien habló."
+        ],
+        "expresiones": [
+          "Le directeur a annoncé que le projet démarrerait le mois suivant.",
+          "Il a reconnu avoir sous-estimé les délais.",
+          "Elle m'a demandé si je pouvais rédiger le compte rendu.",
+          "On nous a dit de ne pas toucher à la configuration avant le lendemain.",
+          "D'après lui, le problème avait déjà été résolu."
+        ]
+      }
+    },
+    {
+      "clave": "b2-08-expresiones-idiomaticas",
+      "nivel": "B2",
+      "titulo": "Expresiones idiomáticas y registro familiar",
+      "objetivos": [
+        "Ser capaz de entender y usar expresiones idiomáticas frecuentes en la conversación.",
+        "Ser capaz de usar los verbos pronominales idiomáticos con en e y (s'en aller, s'en sortir, s'y prendre, en vouloir à).",
+        "Ser capaz de reconocer el francés familiar hablado y sus diferencias con el estándar.",
+        "Ser capaz de adaptar el registro y saber qué expresiones evitar en contextos formales."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Verbos pronominales con en / y de significado propio: s'en aller (irse), s'en sortir (salir adelante, apañárselas), s'en faire (preocuparse: Ne t'en fais pas), en vouloir à quelqu'un (guardar rencor), s'y prendre (arreglárselas para hacer algo), en avoir marre (estar harto).",
+          "Su orden y sus tiempos: Je m'en vais / Je m'en suis allé(e); Je ne lui en veux pas; Il s'y est mal pris. Ojo: en imperativo afirmativo, va-t'en, vas-y.",
+          "Francés hablado familiar: caída del ne (J'sais pas, C'est pas grave), on por nous (On y va ?), ça por cela, y vocabulario familiar (bosser = travailler, la bagnole = la voiture, le fric = l'argent, le boulot = le travail). Se entiende, pero no se escribe en un correo formal.",
+          "Muchos modismos no se traducen palabra por palabra: « coûter les yeux de la tête » = costar un ojo de la cara, pero « poser un lapin » es dar plantón y « avoir le cafard » es estar de bajón."
+        ],
+        "vocabulario": [
+          "poser un lapin — dar plantón",
+          "coûter les yeux de la tête — costar un ojo de la cara",
+          "avoir le cafard — estar de bajón",
+          "avoir du pain sur la planche — tener mucho trabajo por delante",
+          "mettre les pieds dans le plat — meter la pata, ir al grano sin tacto",
+          "faire d'une pierre deux coups — matar dos pájaros de un tiro",
+          "casser les pieds — dar la lata",
+          "avoir un coup de barre — estar de repente muy cansado",
+          "tomber dans les pommes — desmayarse",
+          "être dans la lune — estar en las nubes",
+          "ça ne me dit rien — no me apetece / no me suena",
+          "c'est pas la mer à boire — no es para tanto",
+          "il pleut des cordes — llueve a cántaros",
+          "en un clin d'œil — en un abrir y cerrar de ojos",
+          "avoir la flemme — tener pereza",
+          "mieux vaut tard que jamais — más vale tarde que nunca"
+        ],
+        "funciones": [
+          "Animar, consolar y quitar importancia con expresiones naturales.",
+          "Contar con expresividad un éxito o un fracaso.",
+          "Quejarse y expresar cansancio o hartazgo en un registro coloquial.",
+          "Reconocer el registro familiar y evitarlo cuando no toca."
+        ],
+        "expresiones": [
+          "Ne t'en fais pas, ce n'est pas la mer à boire.",
+          "Finalement, je m'en suis sorti tout seul.",
+          "Il m'a posé un lapin pour la deuxième fois !",
+          "On a du pain sur la planche avant la mise en production.",
+          "J'en ai marre de ces réunions qui ne servent à rien."
+        ]
+      }
+    },
+    {
+      "clave": "b2-09-tecnologia-y-sociedad",
+      "nivel": "B2",
+      "titulo": "Tecnología y sociedad: inteligencia artificial y futuro del trabajo",
+      "objetivos": [
+        "Ser capaz de debatir sobre el impacto de la inteligencia artificial y la automatización en la sociedad.",
+        "Ser capaz de explicar un concepto técnico a un público no especialista.",
+        "Ser capaz de usar los pronombres relativos compuestos (lequel, auquel, duquel).",
+        "Ser capaz de distinguir el participio presente del adjetivo verbal."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Relativos compuestos tras preposición, para cosas: lequel / laquelle / lesquels / lesquelles (l'outil avec lequel on travaille; les raisons pour lesquelles…). Con à y de se contraen: auquel, auxquels, duquel (le projet auquel je participe; grâce auquel; à côté duquel).",
+          "Dont frente a duquel: dont sustituye a de + complemento directo del verbo o del sustantivo (l'algorithme dont je parle); tras una locución preposicional con de se usa duquel (le bâtiment à côté duquel…).",
+          "Participio presente (invariable, verbal: des modèles convainquant les utilisateurs) frente a adjetivo verbal (concuerda: des arguments convaincants). Algunos cambian de forma: fatiguant / fatigant, convainquant / convaincant, différant / différent.",
+          "Gérondif para simultaneidad, modo o condición, con el mismo sujeto que la principal: En automatisant ces tâches, on gagne du temps. Tout en + gérondif para la oposición: Tout en reconnaissant les avantages, il reste prudent."
+        ],
+        "vocabulario": [
+          "l'intelligence artificielle (IA) — la inteligencia artificial",
+          "l'apprentissage automatique (m.) — el aprendizaje automático",
+          "l'algorithme (m.) — el algoritmo",
+          "les données d'entraînement — los datos de entrenamiento",
+          "l'automatisation (f.) — la automatización",
+          "remplacer — sustituir",
+          "la tâche — la tarea",
+          "la reconversion professionnelle — la recualificación profesional",
+          "la fracture numérique — la brecha digital",
+          "les biais algorithmiques (m.) — los sesgos algorítmicos",
+          "fiable — fiable",
+          "la transparence — la transparencia",
+          "la réglementation — la normativa",
+          "l'emploi (m.) — el empleo",
+          "l'enjeu (m.) — lo que está en juego, el reto",
+          "inéluctable — inevitable"
+        ],
+        "funciones": [
+          "Explicar de forma sencilla cómo funciona una tecnología.",
+          "Valorar ventajas y riesgos de la automatización.",
+          "Hacer previsiones sobre el futuro del trabajo.",
+          "Proponer normas o límites y justificarlos."
+        ],
+        "expresiones": [
+          "En gros, le modèle apprend à reconnaître des régularités dans les données.",
+          "En automatisant les tâches répétitives, on peut se concentrer sur le travail créatif.",
+          "Le risque, c'est que la fracture numérique se creuse.",
+          "C'est un enjeu auquel les entreprises ne sont pas encore préparées.",
+          "Tout en reconnaissant les progrès, il faut rester vigilant sur les biais."
+        ]
+      }
+    },
+    {
+      "clave": "b2-10-relatos-e-historia",
+      "nivel": "B2",
+      "titulo": "Relatos e historia: passé simple y passé antérieur",
+      "objetivos": [
+        "Ser capaz de leer y escribir un relato o una biografía en registro literario o histórico.",
+        "Ser capaz de conjugar el passé simple regular y los irregulares más frecuentes.",
+        "Ser capaz de combinar passé simple e imparfait en una narración escrita.",
+        "Ser capaz de reconocer el passé antérieur tras dès que, après que y lorsque."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Passé simple regular: -er → il parla, ils parlèrent (je parlai); -ir / -re → il finit, il répondit, ils finirent. Se usa sobre todo en tercera persona.",
+          "Irregulares frecuentes: être → il fut, ils furent; avoir → il eut; faire → il fit; dire → il dit; venir → il vint; prendre → il prit; mettre → il mit; voir → il vit; naître → il naquit; mourir → il mourut; vivre → il vécut; pouvoir → il put.",
+          "Uso: es el tiempo de la narración escrita (novela, historia, biografía); en el habla y en los correos se usa el passé composé. Como en español, el imparfait da el fondo y el passé simple hace avanzar los hechos: Il faisait nuit quand on frappa à la porte.",
+          "Passé antérieur (passé simple de avoir / être + participio) tras dès que, aussitôt que, après que, lorsque, con un passé simple en la principal: Dès qu'il eut fini son discours, il quitta la salle."
+        ],
+        "vocabulario": [
+          "le récit — el relato",
+          "la narration — la narración",
+          "le personnage — el personaje",
+          "l'intrigue (f.) — la trama",
+          "l'époque (f.) — la época",
+          "le siècle — el siglo",
+          "la Révolution française — la Revolución francesa",
+          "les Lumières (f.) — la Ilustración",
+          "la guerre — la guerra",
+          "l'après-guerre (m.) — la posguerra",
+          "les Trente Glorieuses — los treinta años de crecimiento tras la guerra",
+          "l'exil (m.) — el exilio",
+          "fonder — fundar",
+          "vaincre — vencer",
+          "s'installer — instalarse",
+          "soudain — de repente"
+        ],
+        "funciones": [
+          "Narrar una historia con un orden claro de los hechos.",
+          "Contar la biografía de un personaje histórico.",
+          "Situar hechos en su época y describir el contexto.",
+          "Resumir un capítulo de una novela."
+        ],
+        "expresiones": [
+          "Victor Hugo naquit à Besançon en 1802 et mourut à Paris en 1885.",
+          "Il pleuvait depuis des heures quand, soudain, quelqu'un frappa à la porte.",
+          "Dès qu'elle eut signé le contrat, elle partit pour le Québec.",
+          "Pendant les Trente Glorieuses, la France connut une forte croissance.",
+          "Mon grand-père s'installa à Lyon dans les années soixante et y rencontra ma grand-mère."
         ]
       }
     }

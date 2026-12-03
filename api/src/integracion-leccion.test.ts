@@ -124,7 +124,7 @@ describe("lección del día y currículo", { skip: SIN_BD }, () => {
     const esperadas = leerSemillas().idiomas.find((i) => i.codigo === "it")?.unidades ?? [];
     assert.deepEqual(c.unidades.map((u) => [u.clave, u.nivel]), esperadas.map((u) => [u.clave, u.nivel]));
     assert.deepEqual(c.unidades.map((u) => u.orden), esperadas.map((_, i) => i + 1));
-    assert.deepEqual([...new Set(c.unidades.map((u) => u.nivel))], ["A1", "A2", "B1"]);
+    assert.deepEqual([...new Set(c.unidades.map((u) => u.nivel))], ["A1", "A2", "B1", "B2"]);
     assert.equal(c.unidadActualId, c.unidades[0]?.id);
     assert.deepEqual(c.unidades.map((u) => u.estado), ["en_curso", ...Array<string>(esperadas.length - 1).fill("pendiente")]);
     assert.ok(c.unidades.every((u) => u.objetivos.length > 0));
