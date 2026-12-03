@@ -41,3 +41,33 @@ jobs:
           cache-dependency-glob: voz/uv.lock
       - name: Lint, tipos y pruebas de todas las carpetas
         run: node scripts/ci.mjs
+
+  # Pruebas de extremo a extremo en el navegador (Playwright) contra un stack desechable en Docker: construye las
+  # imágenes, levanta el proyecto ltech-e2e con IA_PROVEEDOR=falso y sin voz, y lo borra al terminar (scripts/e2e.mjs).
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: Dependencias de e2e/
+        working-directory: e2e
+        run: npm ci
+      - name: Chromium de Playwright con sus dependencias del sistema
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+      - name: Pruebas de extremo a extremo
+        run: node scripts/e2e.mjs
+      - name: Informe de Playwright
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: informe-playwright
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 14

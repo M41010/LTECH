@@ -68,15 +68,15 @@ export function MarcoApp({ children }: { children: ReactNode }) {
           </Link>
           <div className="flex min-w-0 items-center gap-0.5 sm:gap-3">
             {yo.data?.usuario.rol === "admin" && (
-              <Link href={RUTAS.admin} className={CLASES_BOTON_CABECERA} aria-label="Administración" title="Administración">
+              // El nombre accesible es el texto que se ve («Admin»): quien usa el control por voz dice lo que lee (WCAG 2.5.3).
+              <Link href={RUTAS.admin} className={CLASES_BOTON_CABECERA} title="Administración">
                 <ShieldCheck aria-hidden className="size-4" />
-                <span aria-hidden className="hidden md:inline">
-                  Admin
-                </span>
+                <span className="sr-only md:not-sr-only">Admin</span>
               </Link>
             )}
             {yo.data ? (
-              <Link href={RUTAS.cuenta} className={CLASES_BOTON_CABECERA} aria-label={`Tu cuenta (${yo.data.usuario.nombre})`} title="Tu cuenta">
+              // Sin paréntesis: el nombre visible tiene que formar parte del accesible (WCAG 2.5.3).
+              <Link href={RUTAS.cuenta} className={CLASES_BOTON_CABECERA} aria-label={`Tu cuenta: ${yo.data.usuario.nombre}`} title="Tu cuenta">
                 <UserRound aria-hidden className="size-4" />
                 <span aria-hidden className="hidden max-w-40 truncate sm:inline">
                   {yo.data.usuario.nombre}

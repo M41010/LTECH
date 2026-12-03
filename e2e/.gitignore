@@ -1,0 +1,4 @@
+# Resultados de Playwright y el estado que comparten las pruebas (correo, contraseña e ids del stack desechable)
+playwright-report/
+test-results/
+.estado/
