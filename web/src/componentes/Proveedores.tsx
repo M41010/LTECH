@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ErrorApi, esErrorDeSesion } from "@/cliente/api";
-import { esRutaPublica, rutaEntrar } from "@/cliente/navegacion";
+import { estaSaliendo, esRutaPublica, rutaEntrar } from "@/cliente/navegacion";
 
 /**
  * Reintenta solo lo que puede arreglarse solo (sin conexión, 502, 503…). Un 4xx no cambia por
@@ -72,8 +72,9 @@ export function Proveedores({ children }: { children: ReactNode }) {
 
   const irAEntrar = useCallback(() => {
     const actual = rutaActual();
-    // En «Entrar» o «Crear cuenta» un 401 es lo esperado; y si ya se está yendo, no se repite.
-    if (esRutaPublica(actual) || redirigiendo.current) return;
+    // En «Entrar» o «Crear cuenta» un 401 es lo esperado; si ya se está yendo, no se repite; y tras «Salir» ya se va a
+    // «Entrar» sin `volver`.
+    if (esRutaPublica(actual) || redirigiendo.current || estaSaliendo()) return;
     redirigiendo.current = true;
     router.replace(rutaEntrar(actual));
     // Se puede volver a necesitar en cuanto se llegue a «Entrar» y se vuelva a entrar.

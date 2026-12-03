@@ -191,8 +191,10 @@ test("el admin crea un enlace de invitación y sale", async () => {
   guardarEstado({ correo: admin.correo, contrasena: admin.contrasena, perfilIngles, perfilItaliano, sesionConversacion });
 
   await page.getByRole("button", { name: "Salir", exact: true }).click();
-  await page.waitForURL(/\/entrar(\?|$)/);
+  await page.waitForURL(/\/entrar$/);
   await expect(page.getByRole("button", { name: "Entrar", exact: true })).toBeVisible();
+  // Salir lleva a «Entrar» sin `volver`: los 401 de las consultas que quedaban en pantalla no redirigen.
+  await expect(page).toHaveURL(/\/entrar$/);
   // Sin sesión, una página de la app vuelve a «Entrar».
   await page.goto(`/perfiles/${perfilIngles}`);
   await page.waitForURL(/\/entrar\?volver=/);

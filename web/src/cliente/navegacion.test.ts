@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { destinoTrasEntrar, esRutaPublica, rutaEntrar, volverSeguro } from "./navegacion";
+import { anunciarSalida, destinoTrasEntrar, estaSaliendo, esRutaPublica, rutaEntrar, volverSeguro } from "./navegacion";
 
 describe("volverSeguro", () => {
   it("acepta rutas internas con su búsqueda", () => {
@@ -55,5 +55,15 @@ describe("esRutaPublica", () => {
     expect(esRutaPublica("/registro")).toBe(true);
     expect(esRutaPublica("/")).toBe(false);
     expect(esRutaPublica("/entrarx")).toBe(false);
+  });
+});
+
+describe("salir", () => {
+  it("tras anunciar la salida, durante unos segundos los 401 no redirigen con `volver`", () => {
+    expect(estaSaliendo(1_000)).toBe(false);
+    anunciarSalida(1_000);
+    expect(estaSaliendo(1_000)).toBe(true);
+    expect(estaSaliendo(3_999)).toBe(true);
+    expect(estaSaliendo(4_000)).toBe(false);
   });
 });

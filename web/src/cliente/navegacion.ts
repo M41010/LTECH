@@ -61,3 +61,19 @@ export function rutaEntrar(volver?: string | null): string {
 export function destinoTrasEntrar(volver: string | null | undefined): string {
   return volverSeguro(volver) ?? RUTAS.inicio;
 }
+
+/**
+ * Al salir (o borrar la cuenta) la web vacía la caché y va a «Entrar»; mientras tanto, las consultas que siguen en
+ * pantalla se vuelven a pedir y dan 401. Sin esto, ese 401 mandaba a `/entrar?volver=<la página de la que se salía>`.
+ * Durante unos segundos tras anunciar la salida, un 401 no redirige: ya se está yendo a «Entrar».
+ */
+const MS_SALIDA = 3000;
+let saliendoHasta = 0;
+
+export function anunciarSalida(ahora: number = Date.now()): void {
+  saliendoHasta = ahora + MS_SALIDA;
+}
+
+export function estaSaliendo(ahora: number = Date.now()): boolean {
+  return ahora < saliendoHasta;
+}
