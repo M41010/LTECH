@@ -10,6 +10,8 @@ import { mensajesParaIA } from "../dominio/contexto.js";
 import { dudosasDelMensaje, esquemaPalabrasDudosas } from "../dominio/voz.js";
 import { ErrorApi, validar } from "../errores.js";
 import { consumirConversacion, IAAbortada } from "../ia/proveedor.js";
+import type { Pool } from "../db.js";
+import { huellaLimite, type Liberar, reservarHueco } from "../limites.js";
 import { registrarErrorInterno } from "../registro.js";
 import {
   abrirSesion,
@@ -48,18 +50,20 @@ const errorOcupada = () =>
   new ErrorApi(409, "sesion_ocupada", "El tutor todavía está con tu mensaje anterior. Espera a que termine y vuelve a intentarlo.");
 
 /**
- * Sesiones con una llamada a la IA en marcha (un turno o la finalización): en memoria, vale mientras haya una
- * sola copia de la API. Evita dos turnos a la vez en la misma sesión o finalizarla mientras el tutor responde.
+ * Ocupa una sesión mientras tiene una llamada a la IA en marcha (un turno o la finalización), o lanza
+ * `409 sesion_ocupada`. Evita dos turnos a la vez en la misma sesión o finalizarla mientras el tutor responde. Va en
+ * la tabla `limites` (un hueco por sesión, ADR 0018): vale con varias copias de la API, y si una se cae a mitad, la
+ * sesión se libera sola en un minuto. Hay que esperar a lo que devuelve antes de responder.
  */
-class SesionesOcupadas {
-  private ocupadas = new Set<string>();
-  ocupar(id: string): void {
-    if (this.ocupadas.has(id)) throw errorOcupada();
-    this.ocupadas.add(id);
-  }
-  liberar(id: string): void {
-    this.ocupadas.delete(id);
-  }
+async function ocuparSesion(pool: Pool, sesionId: string, usuarioId: string): Promise<Liberar> {
+  const liberar = await reservarHueco(pool, {
+    grupo: `sesion:${huellaLimite("sesion", sesionId)}`,
+    maximo: 1,
+    usuarioId,
+    que: "si la sesión está libre",
+  });
+  if (!liberar) throw errorOcupada();
+  return liberar;
 }
 
 function escribirEvento(res: Response, evento: string, datos: unknown): void {
@@ -69,7 +73,6 @@ function escribirEvento(res: Response, evento: string, datos: unknown): void {
 export function crearRutasSesiones(deps: Dependencias): Router {
   const { pool, ia, limitesIA, mensajesContexto } = deps;
   const router = express.Router();
-  const ocupadas = new SesionesOcupadas();
   router.use(requiereSesion(pool));
 
   router.post("/", async (req, res) => {
@@ -91,12 +94,15 @@ export function crearRutasSesiones(deps: Dependencias): Router {
   router.post("/:id/finalizar", async (req, res) => {
     const usuario = usuarioDe(req);
     const id = idDeRuta(req.params.id, errorNoEncontrada);
-    ocupadas.ocupar(id);
+    const liberar = await ocuparSesion(pool, id, usuario.id);
+    let resultado: Awaited<ReturnType<typeof finalizarSesion>>;
     try {
-      res.json(await finalizarSesion(deps, usuario.id, id, señalDeCierre(res)));
+      resultado = await finalizarSesion(deps, usuario.id, id, señalDeCierre(res));
     } finally {
-      ocupadas.liberar(id);
+      // Antes de responder: la petición siguiente ya encuentra la sesión libre.
+      await liberar();
     }
+    res.json(resultado);
   });
 
   /**
@@ -115,9 +121,9 @@ export function crearRutasSesiones(deps: Dependencias): Router {
     res.on("close", () => {
       if (!res.writableFinished) cancelar.abort();
     });
-    ocupadas.ocupar(id);
+    const liberarSesion = await ocuparSesion(pool, id, usuario.id);
     let latido: NodeJS.Timeout | undefined;
-    let liberarIA: (() => void) | undefined;
+    let liberarIA: Liberar | undefined;
     try {
       // Hasta aquí, los errores (404, 409, 429…) son respuestas JSON normales. La cuota va antes de guardar el
       // mensaje: sin cuota, no queda un mensaje sin respuesta.
@@ -156,8 +162,9 @@ export function crearRutasSesiones(deps: Dependencias): Router {
       escribirEvento(res, "fin", fin);
     } finally {
       if (latido) clearInterval(latido);
-      liberarIA?.();
-      ocupadas.liberar(id);
+      // Antes de cerrar la respuesta: el mensaje siguiente ya encuentra libres la sesión y el hueco de la IA.
+      await liberarIA?.();
+      await liberarSesion();
       if (res.headersSent && !res.writableEnded) res.end();
     }
   });

@@ -109,12 +109,14 @@ export function crearRutasVoz({ pool, voz, limitesVoz, maxBytesAudio }: Dependen
     const audio = await leerAudio(req, res, maxBytesAudio);
 
     const liberar = await limitesVoz.reservar(usuario.id);
+    let respuesta: Awaited<ReturnType<typeof voz.transcribir>>;
     try {
-      const respuesta = await voz.transcribir(audio, tipo, idioma, señalDeCierre(res));
-      res.json(resumirTranscripcion(respuesta));
+      respuesta = await voz.transcribir(audio, tipo, idioma, señalDeCierre(res));
     } finally {
-      liberar();
+      // Antes de responder: la petición siguiente ya encuentra libre el hueco.
+      await liberar();
     }
+    res.json(resumirTranscripcion(respuesta));
   });
 
   router.post("/:id/mensajes/:mensajeId/audio", requiereSesion(pool), async (req, res) => {
@@ -136,17 +138,18 @@ export function crearRutasVoz({ pool, voz, limitesVoz, maxBytesAudio }: Dependen
     if (!voz.activado) throw errorVozDesactivada();
 
     const liberar = await limitesVoz.reservar(usuario.id);
+    let audio: Awaited<ReturnType<typeof voz.sintetizar>>;
     try {
-      const audio = await voz.sintetizar(texto, idioma, señalDeCierre(res));
-      res.set({
-        "Content-Type": "audio/ogg",
-        "X-Partes": String(partes.length),
-        "X-Recortado": recortado ? "1" : "0",
-      });
-      res.send(audio);
+      audio = await voz.sintetizar(texto, idioma, señalDeCierre(res));
     } finally {
-      liberar();
+      await liberar();
     }
+    res.set({
+      "Content-Type": "audio/ogg",
+      "X-Partes": String(partes.length),
+      "X-Recortado": recortado ? "1" : "0",
+    });
+    res.send(audio);
   });
 
   return router;

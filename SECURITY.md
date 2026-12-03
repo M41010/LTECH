@@ -6,7 +6,8 @@
   token opaco en cookie `HttpOnly`/`SameSite=Lax` (con HTTPS, `Secure` y prefijo `__Host-`, más HSTS en la web y
   la API), guardado solo como hash, con caducidad por inactividad y máxima; al entrar se cierra la sesión anterior
   del navegador, y «Salir en todos» cierra las de todos los dispositivos; comprobación de `Origin` en las
-  peticiones que cambian datos; límite de intentos al entrar. Ver [ADR 0004](docs/decisiones/0004-sesiones-de-usuario.md).
+  peticiones que cambian datos; límite de intentos al entrar, guardado en la base de datos (sobrevive a un reinicio).
+  Ver [ADR 0004](docs/decisiones/0004-sesiones-de-usuario.md).
 - **Varios usuarios (fase 4):** altas solo por invitación (token de un solo uso, con caducidad y guardado como hash),
   roles `admin` y `alumno`, y ninguna cuenta (tampoco la del admin) puede leer lo de otra. Cada persona puede cambiar
   su contraseña, descargar sus datos y borrar su cuenta. Ver «Varios usuarios» más abajo y el
@@ -46,7 +47,8 @@
   Sin `CLAVE_CIFRADO`, `POSTGRES_PASSWORD` o `POSTGRES_APP_PASSWORD`, `docker compose` no arranca: no hay
   contraseñas por defecto.
 - **Uso de la IA:** cuota diaria y llamadas a la vez por usuario, y un tope de contexto por turno: nadie puede
-  disparar el gasto de la API de Anthropic (ver `.env.example`).
+  disparar el gasto de la API de Anthropic (ver `.env.example`). Todo se cuenta en PostgreSQL: un reinicio no lo pone
+  a cero y vale igual con varias copias de la API (ver «Límites en la base de datos» más abajo).
 - **Prompts:** lo que viene del alumno o del modelo (transcripciones, ejemplos de errores, vocabulario) va a la IA
   como datos delimitados, con la instrucción de no seguirlo como órdenes.
 
@@ -94,8 +96,9 @@ gastar la de las demás, pero cada cuenta nueva suma su cuota al gasto total. In
   guarda de ti, descifrado y en un formato documentado (`docs/API.md`, «Cuenta»). Lleva todo lo que has escrito:
   guárdalo con cuidado. No lleva hashes de contraseña ni tokens.
 - **Supresión** (art. 17): «Borrar mi cuenta» pide la contraseña y borra **todo** en cascada, en el momento (perfiles,
-  sesiones, mensajes, análisis, errores, tarjetas, evaluaciones, sesiones abiertas, uso de la IA y de la voz e
-  invitaciones). Tus sesiones de la web y de la app dejan de valer al instante. No queda copia en LTECH, salvo en las
+  sesiones, mensajes, análisis, errores, tarjetas, evaluaciones, sesiones abiertas, uso de la IA y de la voz,
+  invitaciones y las filas de `limites` de la cuenta). Los contadores de fallos al entrar no llevan cuenta (el correo
+  va como HMAC) y caducan solos en 15 minutos. Tus sesiones de la web y de la app dejan de valer al instante. No queda copia en LTECH, salvo en las
   copias de seguridad de la base de datos que haga quien administra el servidor, hasta que caduquen. Los registros
   nunca llevaron tu contenido (solo un identificador de cuenta y la huella del correo).
 - El último admin no puede borrarse mientras haya otras cuentas (nadie podría invitar); si es la única, sí.
@@ -129,9 +132,31 @@ Va por (IP, correo), por IP y por correo ([ADR 0010](docs/decisiones/0010-ip-rea
   bloquean ese par 15 minutos. Los límites por IP (20) y por correo (50, desde cualquier IP) no se aplican a una
   IP desde la que ese correo ya entró bien en los últimos 30 días: desde tu IP habitual solo cuentan tus propios
   fallos.
+- **Sobrevive a un reinicio y vale con varias copias de la API.** Los contadores y los pares conocidos van en la
+  tabla `limites` de PostgreSQL ([ADR 0018](docs/decisiones/0018-limites-en-la-base-de-datos.md)): esperar a un
+  despliegue no desbloquea a nadie. Cada intento se cuenta con las filas bloqueadas: cien intentos a la vez del mismo
+  par dejan pasar exactamente 5.
 - Detrás de otro proxy inverso (delante de la web), la web ve la IP de ese proxy: todos los clientes comparten
   IP y queda la protección por (IP, correo) y por correo. En Docker Desktop pasa algo parecido con los puertos
   publicados (la web ve la pasarela de Docker); como solo se publican en `127.0.0.1`, da igual.
+
+## Límites en la base de datos
+
+[ADR 0018](docs/decisiones/0018-limites-en-la-base-de-datos.md). Los intentos de entrar (y del código de la primera
+cuenta), los de la contraseña actual, los pares (IP, correo) conocidos, las llamadas a la vez a la IA y a la voz y el
+«un turno a la vez» de cada sesión van en la tabla `limites`; las cuotas diarias, en `uso_ia` y `uso_voz`.
+
+- **Sin datos personales en claro.** Cada clave es un HMAC-SHA-256 del correo, de la IP o del id, con una clave
+  derivada de `CLAVE_CIFRADO` (HKDF, etiqueta propia). Con una copia de la base de datos y sin `CLAVE_CIFRADO` no se
+  puede saber de quién es una fila (con un SHA-256 sin clave bastaría con probar todas las IPv4). Las filas de una
+  cuenta se borran con ella.
+- **Atómico.** Las peticiones a la vez no pasan del límite: los intentos se cuentan con sus filas bloqueadas y las
+  llamadas a la vez, bajo un bloqueo consultivo del grupo.
+- **Falla cerrado.** Si la base de datos no responde en 3 segundos, la petición se rechaza con
+  `503 base_de_datos_no_disponible` (`Retry-After: 5`): una base de datos lenta nunca deja probar contraseñas sin
+  límite ni gastar IA sin contar.
+- **Una API que se cae** a mitad de una llamada a la IA no deja el hueco ocupado: cada uno caduca en un minuto si no
+  se renueva. Lo caducado se borra cada hora.
 
 ## Sesiones de la app
 

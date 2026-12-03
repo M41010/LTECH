@@ -2,8 +2,10 @@
  * Utilidades de las pruebas de integración: una base de datos real (TEST_DATABASE_URL) que se vacía antes de
  * cada bloque, y la app escuchando en un puerto libre para hablarle con fetch.
  */
+import { randomBytes } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { crearApp, type OpcionesApp } from "../app.js";
+import { LimitadorIntentos, type OpcionesLimitador } from "../auth.js";
 import { crearPool, type Pool } from "../db.js";
 import { crearProveedorFalso } from "../ia/falso.js";
 
@@ -30,9 +32,23 @@ export type Servidor = {
   cerrar: () => Promise<void>;
 };
 
-/** Sin `ia`, el proveedor falso (sin red). */
+/**
+ * Un limitador de intentos con su propio espacio en la tabla `limites`: empieza de cero aunque la base de datos ya
+ * tenga intentos de otras pruebas (como antes, cuando cada uno vivía en memoria). Para comprobar que se comparten,
+ * pasa el mismo `espacio` a dos.
+ */
+export function limitadorDePrueba(pool: Pool, opciones: OpcionesLimitador = {}): LimitadorIntentos {
+  return new LimitadorIntentos(pool, { espacio: `prueba${randomBytes(6).toString("hex")}`, ...opciones });
+}
+
+/** Sin `ia`, el proveedor falso (sin red). Sin limitadores, unos nuevos (`limitadorDePrueba`). */
 export async function levantar(opciones: Omit<OpcionesApp, "ia"> & Partial<Pick<OpcionesApp, "ia">>): Promise<Servidor> {
-  const servidor = crearApp({ ...opciones, ia: opciones.ia ?? crearProveedorFalso() }).listen(0);
+  const servidor = crearApp({
+    limitador: limitadorDePrueba(opciones.pool),
+    limitadorCuenta: limitadorDePrueba(opciones.pool),
+    ...opciones,
+    ia: opciones.ia ?? crearProveedorFalso(),
+  }).listen(0);
   await new Promise<void>((resolve) => servidor.once("listening", resolve));
   const url = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
   return {

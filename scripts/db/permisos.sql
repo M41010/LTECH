@@ -26,7 +26,8 @@ GRANT CONNECT, TEMPORARY ON DATABASE ltech TO ltech_app;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 ALTER SCHEMA public OWNER TO ltech_app;
 
--- Las migraciones de la API crean y cambian tablas: tiene que ser su dueña.
+-- Las migraciones de la API crean y cambian tablas: tiene que ser su dueña. Las que crea ella misma (también
+-- `limites`, migración 010) ya son suyas y no necesitan nada más: el bloque de abajo solo arregla las de otra cuenta.
 DO $$
 DECLARE
   objeto record;

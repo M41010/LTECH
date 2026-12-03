@@ -209,7 +209,7 @@ sesión: lo ajeno es `404`, como lo que no existe.
   exportación (`servicios/exportacion.ts`) escribe el JSON por partes, una sesión cada vez y respetando la
   contrapresión, en una transacción `REPEATABLE READ READ ONLY`. Borrar es un `DELETE FROM usuarios` en cascada (con
   la regla del último admin); las sesiones se van con él, así que los tokens dejan de valer al instante. La contraseña
-  actual tiene su propio `LimitadorIntentos` por cuenta.
+  actual tiene su propio `LimitadorIntentos` por cuenta (espacio `cuenta` de la tabla `limites`).
 - **`usuarios.ultimo_uso`** se apunta al entrar y junto con el uso de la sesión (como mucho cada minuto, en la misma
   sentencia).
 - **Web**: `/registro?invitacion=…` comprueba la invitación (`POST /api/auth/invitacion`) y quita el token de la URL;
@@ -218,6 +218,20 @@ sesión: lo ajeno es `404`, como lo que no existe.
 - **Pruebas**: `integracion-cuentas.test.ts` (roles, invitaciones, primera cuenta, migración, cuenta propia) e
   `integracion-aislamiento.test.ts` (cada endpoint con la cookie y el `Bearer` de otra cuenta, también la del admin:
   `404` y nada cambia; el mismo recorrido con el dueño responde bien, para que el `404` no sea casualidad).
+
+## Límites
+
+[ADR 0010](decisiones/0010-ip-real-y-limite-de-intentos.md) y [ADR 0018](decisiones/0018-limites-en-la-base-de-datos.md).
+Nada vive en la memoria de la API: todo va en PostgreSQL, sobrevive a un reinicio y vale con varias copias.
+
+- **Cuotas diarias** de la IA y de la voz: `uso_ia` y `uso_voz`, un upsert que no pasa del máximo (`ia/limites.ts`).
+- **Intentos** (`LimitadorIntentos`, `auth.ts`): al entrar, por par (IP, correo), IP y correo, con pares conocidos;
+  en `/api/cuenta`, por cuenta. Tabla `limites`, filas bloqueadas en orden de clave dentro de una transacción corta.
+- **Llamadas a la vez** (`reservarHueco`, `limites.ts`): a la IA y a la voz por usuario y un turno por sesión. Una
+  fila por llamada con una concesión de 60 s que se renueva; el recuento va bajo un bloqueo consultivo del grupo.
+- **Claves**: `espacio[:tipo]:HMAC-SHA-256` con una clave derivada de `CLAVE_CIFRADO`; nunca un correo ni una IP.
+- **Falla cerrado**: si la base de datos no responde en 3 s, `503 base_de_datos_no_disponible`. Lo caducado se purga
+  cada hora.
 
 ## IA
 
@@ -255,6 +269,8 @@ Una migración fusionada no se toca: los cambios van en una nueva.
 | `006_voz` | `mensajes_sesion.origen` y `palabras_dudosas` (cifradas), y `uso_voz` para la cuota de voz ([ADR 0013](decisiones/0013-integracion-de-la-voz.md)) |
 | `007_tipo_de_sesion` | Tipo de cada sesión de usuario: `web` o `movil` ([ADR 0014](decisiones/0014-sesiones-de-la-app.md)) |
 | `008_reevaluacion` | Aplazamiento de la reevaluación en el perfil, y niveles de partida y comentario de cambios (cifrado) en las evaluaciones ([ADR 0015](decisiones/0015-reevaluacion-mensual.md)) |
+| `009_varios_usuarios` | Roles, último uso de la cuenta e invitaciones ([ADR 0016](decisiones/0016-varios-usuarios.md)) |
+| `010_limites` | `limites`: intentos de entrar y de la contraseña actual, pares conocidos y llamadas en marcha a la IA, a la voz y por sesión, con claves HMAC ([ADR 0018](decisiones/0018-limites-en-la-base-de-datos.md)) |
 
 Las transcripciones se cifran en la aplicación ([ADR 0003](decisiones/0003-transcripciones-cifradas.md)): los
 mensajes, el *system prompt* de la sesión, el resumen y la tarea, el análisis, el `dicho`/`correccion` de los
@@ -315,3 +331,4 @@ las rutas y `api/src/dominio/voz.ts` la lógica pura). Sin `VOZ_URL`, la voz est
 | [0015](decisiones/0015-reevaluacion-mensual.md) | Reevaluación mensual: cuándo toca, posponerla y comparar con la anterior |
 | [0016](decisiones/0016-varios-usuarios.md) | Varios usuarios: roles, altas por invitación y la cuenta propia |
 | [0017](decisiones/0017-altas-desde-la-app.md) | Altas desde la app: `cliente: "movil"` también al registrarse |
+| [0018](decisiones/0018-limites-en-la-base-de-datos.md) | Los límites (intentos, pares conocidos, llamadas a la vez) en PostgreSQL, con claves HMAC y fallo cerrado |

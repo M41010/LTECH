@@ -208,10 +208,10 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, tokenPrimeraC
     // tiene acceso al servidor). El intento cuenta en el límite de entrar, con el código como «correo» (ADR 0010);
     // dentro de la transacción (`bloquear`) solo se repite la comparación.
     if (modo === "primera" && tokenPrimeraCuenta !== null && !invitacion) {
-      const bloqueoMs = bloquear ? 0 : limitador.empezar(CLAVE_PRIMERA_CUENTA, ip);
+      const bloqueoMs = bloquear ? 0 : await limitador.empezar(CLAVE_PRIMERA_CUENTA, ip);
       if (bloqueoMs > 0) throw errorTokenPrimeraCuenta(bloqueoMs);
       if (!datos.tokenPrimeraCuenta || !mismoTexto(datos.tokenPrimeraCuenta, tokenPrimeraCuenta)) throw errorTokenPrimeraCuenta();
-      if (!bloquear) limitador.acertar(CLAVE_PRIMERA_CUENTA, ip);
+      if (!bloquear) await limitador.acertar(CLAVE_PRIMERA_CUENTA, ip);
     }
     return { modo, invitacion };
   };
@@ -251,7 +251,7 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, tokenPrimeraC
 
     await revocarAnterior(req);
     // Quien crea la cuenta desde esta IP es su dueño: el par ya es conocido para el límite de intentos.
-    limitador.recordar(usuario.correo, ip);
+    await limitador.recordar(usuario.correo, ip, usuario.id);
     const token = await crearSesion(pool, usuario.id, datos.cliente);
     registrarSeguridad("cuenta_creada", { usuario: usuario.id, rol: usuario.rol, invitacion: invitacion?.id, cliente: datos.cliente });
     if (datos.cliente === "movil") {
@@ -277,7 +277,7 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, tokenPrimeraC
     const evento = { cuenta: huellaCorreo(email), ip };
 
     // El intento cuenta como fallo desde ya; si acierta, se devuelve.
-    const bloqueoMs = limitador.empezar(email, ip);
+    const bloqueoMs = await limitador.empezar(email, ip);
     if (bloqueoMs > 0) {
       registrarSeguridad("acceso_bloqueado", evento);
       const segundos = Math.ceil(bloqueoMs / 1000);
@@ -301,7 +301,7 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, tokenPrimeraC
       registrarSeguridad("acceso_fallido", evento);
       throw new ErrorApi(401, "credenciales_invalidas", "El correo o la contraseña no son correctos. Revísalos e inténtalo otra vez.");
     }
-    limitador.acertar(email, ip);
+    await limitador.acertar(email, ip, fila.id);
     await revocarAnterior(req);
     const token = await crearSesion(pool, fila.id, tipo);
     registrarSeguridad("acceso_correcto", { ...evento, usuario: fila.id, cliente: tipo });

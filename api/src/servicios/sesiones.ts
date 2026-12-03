@@ -468,7 +468,7 @@ export async function abrirSesion(
   }
 
   const { fila: creada, sistema, leccion } = preparada;
-  let liberar: (() => void) | undefined;
+  let liberar: (() => Promise<void>) | undefined;
   try {
     liberar = await limitesIA.reservar(usuario.id);
     let primerMensaje: { texto: string; modelo: string };
@@ -487,7 +487,7 @@ export async function abrirSesion(
     await pool.query("DELETE FROM sesiones WHERE id = $1", [creada.id]).catch(() => undefined);
     throw error;
   } finally {
-    liberar?.();
+    await liberar?.();
   }
 }
 
@@ -582,7 +582,7 @@ export async function finalizarSesion(
   try {
     return await cerrarYAnalizar(deps, usuarioId, fila, mensajes, señal);
   } finally {
-    liberar();
+    await liberar();
   }
 }
 

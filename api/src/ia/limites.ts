@@ -2,17 +2,20 @@
  * Límites de uso por usuario de lo que cuesta dinero o máquina: las llamadas a la IA (Anthropic u Ollama) y las
  * peticiones al servicio de voz (ADR 0013). Cada recurso lleva su propia cuenta y sus propios mensajes.
  *
- * - **Concurrencia:** como mucho `concurrencia` llamadas a la vez por usuario (en memoria, una sola copia de la
- *   API). Se suma al «un turno a la vez» de cada sesión: sin esto, varias sesiones o pestañas a la vez
- *   multiplicaban el gasto.
+ * - **Concurrencia:** como mucho `concurrencia` llamadas a la vez por usuario, contadas en la tabla `limites`
+ *   (huecos con concesión renovable, ADR 0018): valen con varias copias de la API y, si una se cae con una llamada
+ *   en marcha, el hueco se libera solo en un minuto. Se suma al «un turno a la vez» de cada sesión: sin esto, varias
+ *   sesiones o pestañas a la vez multiplicaban el gasto.
  * - **Cuota diaria:** como mucho `llamadasDiarias` llamadas por usuario y día (UTC), contadas en la tabla del recurso
  *   (`uso_ia`, `uso_voz`) para que sobrevivan a un reinicio. Cuenta cada llamada que se intenta, salga bien o mal.
  *
  * `reservar()` comprueba las dos cosas antes de llamar y devuelve la función que libera el hueco de concurrencia (la
- * cuota no se devuelve).
+ * cuota no se devuelve). Hay que esperarla antes de responder: si no, la petición siguiente del mismo usuario podría
+ * encontrar el hueco aún ocupado. Si la base de datos no responde, 503 (falla cerrado).
  */
 import type { Pool } from "../db.js";
 import { ErrorApi } from "../errores.js";
+import { conPlazo, huellaLimite, type Liberar, MS_PLAZO_LIMITES, reservarHueco } from "../limites.js";
 
 export type OpcionesLimitesIA = { llamadasDiarias: number; concurrencia: number };
 
@@ -28,12 +31,18 @@ export function segundosHastaMananaUtc(ahora: Date): number {
 export type RecursoLimitado = {
   /** Tabla `(usuario_id, dia, llamadas)`; un nombre fijo de esta lista, nunca de la entrada. */
   tabla: "uso_ia" | "uso_voz";
+  /** Espacio de sus huecos de concurrencia en `limites`. */
+  espacio: "ia" | "voz";
+  /** Para el 503 si la base de datos no responde. */
+  que: string;
   errorOcupado: () => ErrorApi;
   errorCuota: (maximo: number, retryAfter: string) => ErrorApi;
 };
 
 export const RECURSO_IA: RecursoLimitado = {
   tabla: "uso_ia",
+  espacio: "ia",
+  que: "el límite de uso del tutor",
   errorOcupado: () =>
     new ErrorApi(
       429,
@@ -55,6 +64,8 @@ export const RECURSO_IA: RecursoLimitado = {
 
 export const RECURSO_VOZ: RecursoLimitado = {
   tabla: "uso_voz",
+  espacio: "voz",
+  que: "el límite de uso de la voz",
   errorOcupado: () =>
     new ErrorApi(
       429,
@@ -75,33 +86,31 @@ export const RECURSO_VOZ: RecursoLimitado = {
 };
 
 export class LimitesIA {
-  private enCurso = new Map<string, number>();
-
   constructor(
-    private pool: Pick<Pool, "query">,
+    private pool: Pick<Pool, "query" | "connect">,
     private opciones: OpcionesLimitesIA = LIMITES_IA_POR_DEFECTO,
     private ahora: () => Date = () => new Date(),
     private recurso: RecursoLimitado = RECURSO_IA,
+    private msPlazo: number = MS_PLAZO_LIMITES,
   ) {}
 
-  /** Reserva una llamada para el usuario o lanza 429. Llama a lo que devuelve al terminar. */
-  async reservar(usuarioId: string): Promise<() => void> {
-    const actuales = this.enCurso.get(usuarioId) ?? 0;
-    if (actuales >= this.opciones.concurrencia) throw this.recurso.errorOcupado();
+  /** Reserva una llamada para el usuario o lanza 429. Espera a lo que devuelve al terminar, antes de responder. */
+  async reservar(usuarioId: string): Promise<Liberar> {
+    const { espacio, que } = this.recurso;
     // El hueco se ocupa ya: mientras se consulta la cuota, otra petición no puede colarse.
-    this.enCurso.set(usuarioId, actuales + 1);
-    let liberado = false;
-    const liberar = () => {
-      if (liberado) return;
-      liberado = true;
-      const quedan = (this.enCurso.get(usuarioId) ?? 1) - 1;
-      if (quedan > 0) this.enCurso.set(usuarioId, quedan);
-      else this.enCurso.delete(usuarioId);
-    };
+    const liberar = await reservarHueco(this.pool, {
+      grupo: `${espacio}:${huellaLimite(espacio, usuarioId)}`,
+      maximo: this.opciones.concurrencia,
+      usuarioId,
+      ahora: this.ahora,
+      msPlazo: this.msPlazo,
+      que,
+    });
+    if (!liberar) throw this.recurso.errorOcupado();
     try {
-      await this.consumirCuota(usuarioId);
+      await conPlazo(this.msPlazo, que, () => this.consumirCuota(usuarioId));
     } catch (error) {
-      liberar();
+      await liberar();
       throw error;
     }
     return liberar;

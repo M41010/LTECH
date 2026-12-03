@@ -45,13 +45,18 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
 - `src/cli/crear-invitacion.ts`: invitación desde la consola (esbuild lo empaqueta como `dist/crear-invitacion.js`; desde la
   raíz, `node scripts/crear-invitacion.mjs`).
 - `src/auth.ts`: scrypt, sesiones (cookie `ltech_sesion` de la web o `Authorization: Bearer` de la app, con su tipo y
-  sus plazos), límite de intentos, `requiereSesion`, `requiereAdmin` (roles, ADR 0016) y comprobación de `Origin` (ADR 0004 y 0014). `src/contrasenas.ts`: política de contraseñas nuevas con la lista de `datos/`.
+  sus plazos), límite de intentos (`LimitadorIntentos`, en la tabla `limites`), `requiereSesion`, `requiereAdmin` (roles, ADR 0016) y comprobación de `Origin` (ADR 0004 y 0014). `src/contrasenas.ts`: política de contraseñas nuevas con la lista de `datos/`.
+- `src/limites.ts`: la tabla `limites` (ADR 0018): huellas HMAC de las claves (`huellaLimite`), plazo con fallo cerrado
+  (`conPlazo`, 503), huecos de concurrencia con concesión renovable (`reservarHueco`: IA, voz y turno de cada sesión) y
+  `purgarLimites`. Ningún límite vive en memoria: quien reserva un hueco espera a liberarlo antes de responder.
 - `src/semillas.ts` carga `datos/idiomas/<codigo>.json` (idiomas, categorías de error y currículo) y
   `datos/categorias-generales.json` (ADR 0007). Ver `datos/LEEME.md`.
 - Pruebas junto al código (`*.test.ts`). Las de integración (`integracion.test.ts`, `integracion-tutor.test.ts`,
   `integracion-tarjetas.test.ts`, `integracion-leccion.test.ts`, `integracion-limites-ia.test.ts`, `integracion-voz.test.ts`,
   `integracion-progreso.test.ts`, `integracion-movil.test.ts`, `integracion-reevaluacion.test.ts`,
   `integracion-cuentas.test.ts`, `integracion-aislamiento.test.ts` (ningún endpoint da lo de otra cuenta),
+  `integracion-limites.test.ts` (límites en PostgreSQL: a la vez, tras un reinicio, fallo cerrado; `limitadorDePrueba` da
+  un limitador con su propio espacio),
   utilidades en `src/pruebas/`) vacían el esquema de `TEST_DATABASE_URL`: nunca la apuntes a una base con datos.
 - El núcleo compartido (`../web/src/lib`) se importa como `@nucleo/…` (ADR 0002).
 

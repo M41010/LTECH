@@ -70,8 +70,8 @@ export function crearApp({
   tokenPrimeraCuenta = null,
   cookieSegura = false,
   proxiesDeConfianza = [],
-  limitador = new LimitadorIntentos(),
-  limitadorCuenta = new LimitadorIntentos(),
+  limitador,
+  limitadorCuenta,
   ia,
   erroresSesionesParaSuperar = 5,
   diasReevaluacion = DIAS_REEVALUACION_POR_DEFECTO,
@@ -133,6 +133,9 @@ export function crearApp({
     }
   });
 
+  // Los límites van en la tabla `limites` (ADR 0018): cada uno en su espacio, compartidos por todas las copias.
+  limitador ??= new LimitadorIntentos(pool);
+  limitadorCuenta ??= new LimitadorIntentos(pool, { espacio: "cuenta" });
   app.use("/api/auth", crearRutasAuth({ pool, limitador, registroAbierto, tokenPrimeraCuenta, cookieSegura, origenesPermitidos }));
   app.use("/api/cuenta", crearRutasCuenta({ pool, limitador: limitadorCuenta, cookieSegura }));
   app.use("/api/admin", crearRutasAdmin(pool));
