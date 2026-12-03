@@ -39,44 +39,47 @@ function Niveles({ antes, ahora }: Pick<CambioDestreza, "antes" | "ahora">) {
  */
 export function TablaComparacion({ comparacion }: { comparacion: Pick<ComparacionEvaluacion, "destrezas" | "global"> }) {
   const filas = comparacion.destrezas.filter((d) => d.antes !== null || d.ahora !== null);
+  // En un móvil estrecho, la tabla se desplaza dentro de su caja en vez de ensanchar la página.
   return (
-    <table className="w-full border-collapse text-left">
-      <caption className="sr-only">Nivel por destreza: antes, ahora y cómo ha cambiado</caption>
-      <thead className="sr-only">
-        <tr>
-          <th scope="col">Destreza</th>
-          <th scope="col">Antes y ahora</th>
-          <th scope="col">Cambio</th>
-        </tr>
-      </thead>
-      <tbody>
-        {filas.map((d) => (
-          <tr key={d.destreza} className="border-b border-linea last:border-b-0">
-            <th scope="row" className="py-2.5 pr-4 text-sm font-normal">
-              {NOMBRES_DESTREZA[d.destreza]}
+    <div role="region" aria-label="Nivel por destreza, antes y ahora" tabIndex={0} className="overflow-x-auto rounded-lg">
+      <table className="w-full border-collapse text-left">
+        <caption className="sr-only">Nivel por destreza: antes, ahora y cómo ha cambiado</caption>
+        <thead className="sr-only">
+          <tr>
+            <th scope="col">Destreza</th>
+            <th scope="col">Antes y ahora</th>
+            <th scope="col">Cambio</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filas.map((d) => (
+            <tr key={d.destreza} className="border-b border-linea last:border-b-0">
+              <th scope="row" className="py-2.5 pr-4 text-sm font-normal">
+                {NOMBRES_DESTREZA[d.destreza]}
+              </th>
+              <td className="py-2.5 pr-4">
+                <Niveles antes={d.antes} ahora={d.ahora} />
+              </td>
+              <td className="py-2.5 text-right">
+                <Cambio cambio={d.cambio} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className="border-t-2 border-linea-fuerte">
+            <th scope="row" className="pt-3 pr-4 text-sm font-semibold">
+              Nivel global
             </th>
-            <td className="py-2.5 pr-4">
-              <Niveles antes={d.antes} ahora={d.ahora} />
+            <td className="pt-3 pr-4">
+              <Niveles antes={comparacion.global.antes} ahora={comparacion.global.ahora} />
             </td>
-            <td className="py-2.5 text-right">
-              <Cambio cambio={d.cambio} />
+            <td className="pt-3 text-right">
+              <Cambio cambio={comparacion.global.cambio} />
             </td>
           </tr>
-        ))}
-      </tbody>
-      <tfoot>
-        <tr className="border-t-2 border-linea-fuerte">
-          <th scope="row" className="pt-3 pr-4 text-sm font-semibold">
-            Nivel global
-          </th>
-          <td className="pt-3 pr-4">
-            <Niveles antes={comparacion.global.antes} ahora={comparacion.global.ahora} />
-          </td>
-          <td className="pt-3 text-right">
-            <Cambio cambio={comparacion.global.cambio} />
-          </td>
-        </tr>
-      </tfoot>
-    </table>
+        </tfoot>
+      </table>
+    </div>
   );
 }

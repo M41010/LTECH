@@ -71,3 +71,6 @@ npm run lint
 - Los mensajes de error que se muestran son los que manda la API (`error.mensaje`); si no hay, uno concreto
   en español.
 - Accesible: etiquetas en los formularios, foco visible, contraste suficiente, y funciona con teclado.
+- Móvil (360–414 px): nada desborda en horizontal (las tablas van en una caja `overflow-x-auto` con `role="region"`,
+  `aria-label` y `tabIndex={0}`), objetivos táctiles de 44 px (lo más pequeño solo con `sm:pointer-fine:`), y el borde
+  de los controles con `border-borde-control` (3:1). `src/app/paleta.test.ts` comprueba el contraste de la paleta.

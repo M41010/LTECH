@@ -66,7 +66,7 @@ function FilaTarjeta({
         type="button"
         onClick={() => alBorrar(tarjeta)}
         aria-label={`Borrar «${tarjeta.expresion}»`}
-        className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-tinta-suave transition hover:bg-peligro-suave hover:text-peligro"
+        className="-mt-2 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-tinta-suave transition hover:bg-peligro-suave hover:text-peligro"
       >
         <Trash2 aria-hidden className="size-4" />
       </button>
@@ -106,7 +106,7 @@ export function PantallaVocabulario({ perfilId }: { perfilId: string }) {
   return (
     <Pagina estrecha>
       <header className="flex flex-col gap-3">
-        <Link href={RUTAS.perfil(perfilId)} className="inline-flex items-center gap-1.5 self-start text-sm text-tinta-suave hover:text-tinta">
+        <Link href={RUTAS.perfil(perfilId)} className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-md text-sm text-tinta-suave hover:text-tinta">
           <ArrowLeft aria-hidden className="size-4" />
           {codigo ? nombreIdioma(codigo, idiomas.data) : "Tu idioma"}
         </Link>

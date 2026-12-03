@@ -209,7 +209,7 @@ function Volver({ perfilId }: { perfilId: string }) {
   const idiomas = useIdiomas();
   const codigo = detalle.data?.perfil.idioma;
   return (
-    <Link href={RUTAS.perfil(perfilId)} className="inline-flex items-center gap-1.5 self-start text-sm text-tinta-suave hover:text-tinta">
+    <Link href={RUTAS.perfil(perfilId)} className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-md text-sm text-tinta-suave hover:text-tinta">
       <ArrowLeft aria-hidden className="size-4" />
       {codigo ? nombreIdioma(codigo, idiomas.data) : "Tu idioma"}
     </Link>

@@ -32,7 +32,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// `resizes-content`: en Android, el teclado en pantalla encoge la página (no solo lo que se ve), así la caja del
+// chat, pegada abajo, queda siempre encima del teclado. En iOS ya pasa con `position: sticky` y las unidades `dvh`.
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f7f6f2" },
     { media: "(prefers-color-scheme: dark)", color: "#141517" },

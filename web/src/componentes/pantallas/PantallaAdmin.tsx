@@ -45,7 +45,7 @@ function EnlaceCreado({ enlace, correo }: { enlace: string; correo: string | nul
           readOnly
           value={enlace}
           onFocus={(e) => e.currentTarget.select()}
-          className="min-h-11 w-full rounded-lg border border-linea-fuerte bg-superficie px-3 font-mono text-sm"
+          className="min-h-11 w-full rounded-lg border border-borde-control bg-superficie px-3 font-mono text-sm"
         />
       </label>
       <div className="flex flex-wrap items-center gap-3">
@@ -110,7 +110,7 @@ function FormularioInvitacion() {
               name="dias"
               value={dias}
               onChange={(e) => setDias(Number(e.target.value))}
-              className="min-h-12 rounded-lg border border-linea-fuerte bg-superficie px-3 text-base"
+              className="min-h-12 rounded-lg border border-borde-control bg-superficie px-3 text-base"
             >
               {DIAS.map((d) => (
                 <option key={d} value={d}>
@@ -215,8 +215,10 @@ function ListaCuentas() {
   }
   if (cuentas.isError) return <ErrorCarga error={cuentas.error} reintentar={() => cuentas.refetch()} />;
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left">
+    // En móvil la tabla se desplaza dentro de su caja (no la página). La caja se puede enfocar para desplazarla con
+    // el teclado.
+    <div role="region" aria-label="Cuentas de LTECH (se desplaza en horizontal)" tabIndex={0} className="-mx-1 overflow-x-auto rounded-lg px-1">
+      <table className="w-full min-w-[34rem] text-left">
         <caption className="sr-only">Cuentas de LTECH</caption>
         <thead className="text-sm text-tinta-suave">
           <tr>
@@ -237,7 +239,7 @@ function ListaCuentas() {
                   </span>
                 )}
               </td>
-              <td className="py-3 pr-4 break-all text-tinta-suave">{u.correo}</td>
+              <td className="py-3 pr-4 break-words text-tinta-suave">{u.correo}</td>
               <td className="py-3 pr-4 whitespace-nowrap">{fechaLarga(u.creadoEn)}</td>
               <td className="py-3 whitespace-nowrap">{u.ultimoUso ? fechaRelativa(u.ultimoUso) : "Nunca"}</td>
             </tr>

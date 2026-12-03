@@ -74,7 +74,7 @@ export function BotonEscuchar({ mensajeId, estado, alPulsar }: { mensajeId: stri
       onClick={() => alPulsar(mensajeId)}
       aria-pressed={sonando || cargando}
       aria-busy={cargando || undefined}
-      className="inline-flex min-h-9 items-center gap-1.5 self-start rounded-lg px-2.5 text-sm font-semibold text-acento-tinta transition-colors hover:bg-acento-suave"
+      className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-lg px-2.5 sm:pointer-fine:min-h-9 text-sm font-semibold text-acento-tinta transition-colors hover:bg-acento-suave"
     >
       {cargando ? (
         <LoaderCircle aria-hidden className="size-4 animate-spin" />
@@ -92,7 +92,7 @@ export function BotonEscuchar({ mensajeId, estado, alPulsar }: { mensajeId: stri
 export function InterruptorLectura({ activo, alCambiar }: { activo: boolean; alCambiar: (activo: boolean) => void }) {
   const id = useId();
   return (
-    <label htmlFor={id} className="inline-flex cursor-pointer items-center gap-2 text-xs text-tinta-suave select-none">
+    <label htmlFor={id} className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs text-tinta-suave select-none sm:pointer-fine:min-h-0">
       <input
         id={id}
         type="checkbox"
@@ -103,7 +103,7 @@ export function InterruptorLectura({ activo, alCambiar }: { activo: boolean; alC
       />
       <span
         aria-hidden
-        className="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-linea-fuerte transition-colors peer-checked:bg-acento peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-acento after:absolute after:left-0.5 after:size-4 after:rounded-full after:bg-superficie after:shadow after:transition-transform peer-checked:after:translate-x-4"
+        className="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-borde-control transition-colors peer-checked:bg-acento peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-acento after:absolute after:left-0.5 after:size-4 after:rounded-full after:bg-superficie after:shadow after:transition-transform peer-checked:after:translate-x-4"
       />
       Leer respuestas en voz alta
     </label>

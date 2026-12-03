@@ -135,6 +135,10 @@ describe("PantallaProgreso", () => {
     expect(global?.querySelectorAll("svg[width] > path[fill='var(--superficie)']").length).toBe(1);
     const tablaNiveles = within(nivel).getByRole("table", { name: "Evaluaciones: nivel global y por destreza" });
     expect(within(tablaNiveles).getAllByRole("row")).toHaveLength(3);
+    // La tabla se desplaza dentro de su caja, enfocable con el teclado y con el mismo nombre que la tabla.
+    const cajaTabla = within(nivel).getByRole("region", { name: "Evaluaciones: nivel global y por destreza" });
+    expect(cajaTabla.getAttribute("tabindex")).toBe("0");
+    expect(cajaTabla.contains(tablaNiveles)).toBe(true);
 
     const errores = screen.getByRole("region", { name: "Errores" });
     expect(within(errores).getByText("Activos ahora").closest("div")?.textContent).toContain("4");
