@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, it } from "node:test";
 import { ErrorApi } from "../errores.js";
-import { levantarVozFalsa, OGG_FALSO, type ServidorVozFalso, TRANSCRIPCION_FALSA } from "../pruebas/voz.js";
+import { levantarVozFalsa, OGG_FALSO, type ServidorVozFalso, TRANSCRIPCION_FALSA, WAV_FALSO } from "../pruebas/voz.js";
 import { crearServicioVoz, errorDeServicio } from "./servicio.js";
 
 process.env.LTECH_SIN_REGISTRO = "1";
@@ -52,6 +52,12 @@ describe("cliente del servicio de voz", () => {
     const voz = crearServicioVoz(falso.url);
     assert.deepEqual(await voz.sintetizar("Hello there.", "en"), OGG_FALSO);
     assert.deepEqual(falso.peticiones[0]?.json, { texto: "Hello there.", idioma: "en", formato: "ogg" });
+  });
+
+  it("sintetiza en WAV si se pide (la app en iOS no reproduce Ogg)", async () => {
+    const voz = crearServicioVoz(falso.url);
+    assert.deepEqual(await voz.sintetizar("Hello there.", "en", undefined, "wav"), WAV_FALSO);
+    assert.deepEqual(falso.peticiones[0]?.json, { texto: "Hello there.", idioma: "en", formato: "wav" });
   });
 
   it("traduce los errores del servicio a los de la API", async () => {

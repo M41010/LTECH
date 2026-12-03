@@ -105,7 +105,7 @@ microphone on `localhost` or over HTTPS. See [ADR 0011](docs/decisiones/0011-ser
 voice and the chat stays text-only; `VOZ_URL=` (empty) in `.env` turns voice off entirely.
 
 **Mobile app** (Expo): see [movil/README.md](movil/README.md) to run it against your local stack with Expo Go or a
-development build.
+development build. With the `voz` profile running, the app shows the microphone and *Listen* too.
 
 ## Development
 
@@ -131,7 +131,9 @@ The codebase, commits and docs are in Spanish (the author's working language); t
 2. Voice (faster-whisper + Piper) and the Expo mobile app with daily reminder.
    - **Voice (done)** — a separate local service (`voz/`, ADR 0011) and its integration in the web chat (ADR 0013):
      dictation with editable transcripts and low-confidence words highlighted, cautious pronunciation notes in the
-     analysis, and *Listen* / *Read replies aloud* for the tutor's messages. The mobile app is text-only for now.
+     analysis, and *Listen* / *Read replies aloud* for the tutor's messages. The mobile app has the same voice
+     features (ADR 0018): it records M4A/AAC with `expo-audio`, asks for the microphone only after explaining why,
+     and deletes every recording and audio file from the phone as soon as it has been sent or played.
    - **Mobile app (done)** — Expo SDK 58 app (`movil/`): home with each language's level, streak, "today's
      session" and due reviews; the text session with the tutor streamed over SSE (`expo/fetch`), resend after a
      failure, end-of-session summary; big-button FSRS reviews; and a daily **local** notification at the time you

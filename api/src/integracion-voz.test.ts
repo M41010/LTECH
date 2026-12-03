@@ -12,7 +12,7 @@ import { migrar, type Pool } from "./db.js";
 import { crearProveedorFalso } from "./ia/falso.js";
 import type { PeticionEstructurada, ProveedorIA } from "./ia/proveedor.js";
 import { cookieDe, levantar, ORIGEN, poolPruebas, SIN_BD, type Servidor, vaciarBaseDatos } from "./pruebas/bd.js";
-import { levantarVozFalsa, OGG_FALSO, type ServidorVozFalso } from "./pruebas/voz.js";
+import { levantarVozFalsa, OGG_FALSO, type ServidorVozFalso, WAV_FALSO } from "./pruebas/voz.js";
 import { cargarSemillas } from "./semillas.js";
 import { crearServicioVoz } from "./voz/servicio.js";
 
@@ -66,8 +66,10 @@ describe("voz: transcripción, mensajes por voz, análisis y lectura en voz alta
       headers: { "content-type": tipo, cookie, ...(origen ? { origin: origen } : {}) },
       body: new Uint8Array(audio),
     });
-  const leer = (sesionId: string, mensajeId: string, parte?: number, cookie = lucia) =>
-    pedir(`/api/sesiones/${sesionId}/mensajes/${mensajeId}/audio${parte === undefined ? "" : `?parte=${parte}`}`, { metodo: "POST", cookie });
+  const leer = (sesionId: string, mensajeId: string, parte?: number, cookie = lucia, formato?: string) => {
+    const consulta = new URLSearchParams({ ...(parte === undefined ? {} : { parte: String(parte) }), ...(formato ? { formato } : {}) }).toString();
+    return pedir(`/api/sesiones/${sesionId}/mensajes/${mensajeId}/audio${consulta ? `?${consulta}` : ""}`, { metodo: "POST", cookie });
+  };
   const enviar = async (sesionId: string, cuerpo: Record<string, unknown>) => {
     const r = await pedir(`/api/sesiones/${sesionId}/mensajes`, { metodo: "POST", cuerpo });
     assert.equal(r.status, 200);
@@ -246,6 +248,16 @@ describe("voz: transcripción, mensajes por voz, análisis y lectura en voz alta
     assert.deepEqual(Buffer.from(await r.arrayBuffer()), OGG_FALSO);
     assert.deepEqual(falsa.peticiones.at(-1)?.json, { texto: saludo.contenido, idioma: "en", formato: "ogg" });
     assert.equal(falsa.peticiones.length, antes + 1);
+
+    // En WAV si se pide (la app en iOS no reproduce Ogg); un formato desconocido, 400.
+    const wav = await leer(sesion.id, saludo.id, 0, lucia, "wav");
+    assert.equal(wav.status, 200);
+    assert.equal(wav.headers.get("content-type"), "audio/wav");
+    assert.deepEqual(Buffer.from(await wav.arrayBuffer()), WAV_FALSO);
+    assert.deepEqual(falsa.peticiones.at(-1)?.json, { texto: saludo.contenido, idioma: "en", formato: "wav" });
+    const mp3 = await leer(sesion.id, saludo.id, 0, lucia, "mp3");
+    assert.equal(mp3.status, 400);
+    assert.equal(await codigo(mp3), "datos_invalidos");
 
     // Un mensaje largo con Markdown (como una lección): se lee sin marcas ni soluciones, en varias partes.
     const id = randomUUID();

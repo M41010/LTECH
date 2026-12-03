@@ -1,8 +1,8 @@
 /**
- * Lo que la app guarda en el teléfono: la sesión (token), la dirección del servidor, los ajustes del recordatorio y la
- * última tarea. Todo en el almacén cifrado del sistema (`expo-secure-store`: Keychain en iOS, Keystore en Android),
- * legible solo con el teléfono desbloqueado y sin pasar a otro en una copia de seguridad (en uno nuevo se vuelve a
- * entrar). En la versión web (solo para desarrollar), en `localStorage`.
+ * Lo que la app guarda en el teléfono: la sesión (token), la dirección del servidor, los ajustes del recordatorio, la
+ * última tarea y la preferencia de leer en voz alta. Todo en el almacén cifrado del sistema (`expo-secure-store`:
+ * Keychain en iOS, Keystore en Android), legible solo con el teléfono desbloqueado y sin pasar a otro en una copia de
+ * seguridad (en uno nuevo se vuelve a entrar). En la versión web (solo para desarrollar), en `localStorage`.
  */
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
@@ -16,6 +16,8 @@ export const CLAVES = {
   servidor: "ltech.servidor.v1",
   recordatorio: "ltech.recordatorio.v1",
   tarea: "ltech.tarea.v1",
+  /** «Leer respuestas en voz alta» (`1` o `0`): de este teléfono, no de la cuenta. */
+  lectura: "ltech.leerEnVozAlta.v1",
 } as const;
 
 export async function leer(clave: string): Promise<string | null> {
