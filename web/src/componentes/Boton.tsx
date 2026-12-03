@@ -14,8 +14,9 @@ const VARIANTES: Record<VarianteBoton, string> = {
   peligro: "bg-peligro text-superficie hover:opacity-90 disabled:opacity-60",
 };
 
+/** Alturas: 44 px como mínimo para el dedo. El pequeño solo baja a 36 px en pantallas anchas con ratón. */
 const TAMANOS: Record<TamanoBoton, string> = {
-  pequeno: "min-h-9 gap-1.5 rounded-lg px-3 text-sm",
+  pequeno: "min-h-11 gap-1.5 rounded-lg px-3 text-sm sm:pointer-fine:min-h-9",
   normal: "min-h-11 gap-2 rounded-lg px-4 text-base",
   grande: "min-h-13 gap-2.5 rounded-xl px-6 text-lg",
 };

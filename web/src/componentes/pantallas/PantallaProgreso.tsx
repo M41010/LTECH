@@ -82,7 +82,7 @@ function SelectorPeriodo({ periodo, alCambiar }: { periodo: Periodo; alCambiar: 
         {PERIODOS.map((p) => (
           <label
             key={p.valor}
-            className="relative inline-flex min-h-10 cursor-pointer items-center rounded-lg px-3.5 text-sm font-semibold text-tinta-suave transition-colors hover:text-tinta has-[:checked]:bg-superficie has-[:checked]:text-tinta has-[:checked]:shadow-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-acento"
+            className="relative inline-flex min-h-11 cursor-pointer items-center rounded-lg px-3.5 text-sm font-semibold text-tinta-suave transition-colors hover:text-tinta has-[:checked]:bg-superficie has-[:checked]:text-tinta has-[:checked]:shadow-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-acento"
           >
             <input type="radio" name={nombre} value={p.valor} checked={periodo === p.valor} onChange={() => alCambiar(p.valor)} className="sr-only" />
             {p.nombre}
@@ -177,7 +177,7 @@ function Errores({
                   ))}
                 </ul>
               )}
-              <Link href={RUTAS.errores(perfilId)} className="mt-auto self-start text-sm text-tinta-suave underline underline-offset-2 hover:text-tinta">
+              <Link href={RUTAS.errores(perfilId)} className="mt-auto inline-flex min-h-11 items-center self-start text-sm text-tinta-suave underline underline-offset-2 hover:text-tinta">
                 Ver todos los errores
               </Link>
             </div>
@@ -245,7 +245,7 @@ export function PantallaProgreso({ perfilId }: { perfilId: string }) {
   return (
     <Pagina>
       <header className="flex flex-col gap-3">
-        <Link href={RUTAS.perfil(perfilId)} className="inline-flex items-center gap-1.5 self-start text-sm text-tinta-suave hover:text-tinta">
+        <Link href={RUTAS.perfil(perfilId)} className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-md text-sm text-tinta-suave hover:text-tinta">
           <ArrowLeft aria-hidden className="size-4" />
           {codigo ? nombreIdioma(codigo, idiomas.data) : "Tu idioma"}
         </Link>

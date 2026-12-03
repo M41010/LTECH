@@ -20,8 +20,9 @@ export function Marca() {
   );
 }
 
+/** Botones de la cabecera: 44 × 44 px como mínimo (en móvil solo se ve el icono). */
 const CLASES_BOTON_CABECERA =
-  "inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-tinta-suave transition-colors hover:bg-hundido hover:text-tinta disabled:opacity-60";
+  "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold text-tinta-suave transition-colors hover:bg-hundido hover:text-tinta disabled:opacity-60";
 
 /**
  * Marco de las páginas con sesión: cabecera con la marca, tu cuenta (con tu nombre), «Admin» si administras LTECH,
@@ -61,11 +62,11 @@ export function MarcoApp({ children }: { children: ReactNode }) {
         Saltar al contenido
       </a>
       <header className="border-b border-linea">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href={RUTAS.inicio} className="rounded-md py-1" aria-label="LTECH, ir al inicio">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
+          <Link href={RUTAS.inicio} className="inline-flex min-h-11 shrink-0 items-center rounded-md" aria-label="LTECH, ir al inicio">
             <Marca />
           </Link>
-          <div className="flex items-center gap-1 sm:gap-3">
+          <div className="flex min-w-0 items-center gap-0.5 sm:gap-3">
             {yo.data?.usuario.rol === "admin" && (
               <Link href={RUTAS.admin} className={CLASES_BOTON_CABECERA} aria-label="Administración" title="Administración">
                 <ShieldCheck aria-hidden className="size-4" />
@@ -84,9 +85,10 @@ export function MarcoApp({ children }: { children: ReactNode }) {
             ) : yo.isPending ? (
               <Hueco className="hidden h-4 w-24 sm:block" />
             ) : null}
-            <button type="button" onClick={alSalir} disabled={salir.isPending} className={CLASES_BOTON_CABECERA}>
+            <button type="button" onClick={alSalir} disabled={salir.isPending} title="Salir" className={CLASES_BOTON_CABECERA}>
               <LogOut aria-hidden className="size-4" />
-              {salir.isPending ? "Saliendo…" : "Salir"}
+              {/* En móvil solo el icono: el texto sigue ahí para el lector de pantalla. */}
+              <span className="sr-only sm:not-sr-only">{salir.isPending ? "Saliendo…" : "Salir"}</span>
             </button>
             <button
               type="button"

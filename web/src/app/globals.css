@@ -6,6 +6,9 @@
  * oscuro del sistema; Tailwind los expone como utilidades (bg-fondo, text-tinta, border-linea…).
  * Contraste: tinta y tinta-suave sobre fondo y superficie superan 4,5:1 en los dos modos; los colores de
  * estado (exito, aviso, peligro) también, sobre su fondo suave.
+ * El borde de los controles que hay que reconocer como tales (campos, caja del chat, interruptor apagado, círculo de
+ * una opción) usa borde-control, que supera 3:1 sobre fondo, superficie y hundido (WCAG 1.4.11); linea-fuerte se
+ * queda para bordes de adorno y botones con texto.
  *
  * Además del acento, un «resalte» cálido (el de un subrayador sobre papel) solo para lo que hay que hacer:
  * la tarea para mañana.
@@ -19,6 +22,7 @@
   --tinta-suave: #55585e;
   --linea: #dedbd2;
   --linea-fuerte: #c4c0b4;
+  --borde-control: #8a8577;
   --acento: #1f6f78;
   --acento-tinta: #17565d;
   --acento-suave: #e3f0f0;
@@ -60,6 +64,7 @@
     --tinta-suave: #a7a9ad;
     --linea: #2f3236;
     --linea-fuerte: #464a50;
+    --borde-control: #70757c;
     --acento: #5fb3bb;
     --acento-tinta: #86c8ce;
     --acento-suave: #18302f;
@@ -95,6 +100,7 @@
   --color-tinta-suave: var(--tinta-suave);
   --color-linea: var(--linea);
   --color-linea-fuerte: var(--linea-fuerte);
+  --color-borde-control: var(--borde-control);
   --color-acento: var(--acento);
   --color-acento-tinta: var(--acento-tinta);
   --color-acento-suave: var(--acento-suave);
@@ -123,6 +129,8 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* Una palabra muy larga (un compuesto alemán, un enlace, un correo) se parte antes que ensanchar la página. */
+  overflow-wrap: break-word;
 }
 
 /* Títulos en la serifa, con el tamaño óptico automático. */

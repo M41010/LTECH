@@ -36,7 +36,7 @@ export function ResumenLeccion({ leccion, perfilId }: { leccion: ResultadoLeccio
             ? `Siguiente lección: repetir «${unidadSiguiente.titulo}».`
             : `Siguiente unidad: ${unidadSiguiente.titulo} (${unidadSiguiente.nivel}).`}
         {perfilId && (
-          <Link href={RUTAS.curriculo(perfilId)} className="ml-auto text-sm font-normal text-acento-tinta underline-offset-4 hover:underline">
+          <Link href={RUTAS.curriculo(perfilId)} className="ml-auto inline-flex min-h-11 items-center text-sm font-normal text-acento-tinta underline underline-offset-4">
             Ver el currículo
           </Link>
         )}

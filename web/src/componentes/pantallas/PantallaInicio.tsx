@@ -49,7 +49,7 @@ function Dato({ icono, children, href }: { icono: ReactNode; children: ReactNode
     </>
   );
   return href ? (
-    <Link href={href} className="flex items-center gap-2.5 rounded-lg px-2 py-2 -mx-2 hover:bg-hundido">
+    <Link href={href} className="-mx-2 flex min-h-11 items-center gap-2.5 rounded-lg px-2 py-2 hover:bg-hundido">
       {contenido}
     </Link>
   ) : (

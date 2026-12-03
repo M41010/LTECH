@@ -141,7 +141,7 @@ export function PantallaResumen({ sesionId }: { sesionId: string }) {
     <Pagina estrecha>
       <header className="flex flex-col gap-3">
         {perfilId ? (
-          <Link href={RUTAS.perfil(perfilId)} className="inline-flex items-center gap-1.5 self-start text-sm text-tinta-suave hover:text-tinta">
+          <Link href={RUTAS.perfil(perfilId)} className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-md text-sm text-tinta-suave hover:text-tinta">
             <ArrowLeft aria-hidden className="size-4" />
             {codigoIdioma ? nombreIdioma(codigoIdioma, idiomas.data) : "Tu idioma"}
           </Link>

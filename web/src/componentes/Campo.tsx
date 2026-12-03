@@ -41,8 +41,8 @@ export const Campo = forwardRef<HTMLInputElement, PropsCampo>(function Campo(
           aria-describedby={descripcion}
           className={[
             "min-h-12 w-full rounded-lg border bg-superficie px-3.5 text-base text-tinta transition-colors",
-            "placeholder:text-tinta-suave/70 focus-visible:outline-2",
-            error ? "border-peligro" : "border-linea-fuerte hover:border-tinta-suave",
+            "placeholder:text-tinta-suave focus-visible:outline-2",
+            error ? "border-peligro" : "border-borde-control hover:border-tinta-suave",
             contrasena ? "pr-12" : "",
           ].join(" ")}
           {...resto}
@@ -53,7 +53,7 @@ export const Campo = forwardRef<HTMLInputElement, PropsCampo>(function Campo(
             onClick={() => setVisible((v) => !v)}
             aria-pressed={visible}
             aria-label={visible ? "Ocultar la contraseña" : "Mostrar la contraseña"}
-            className="absolute inset-y-1 right-1 inline-flex w-10 items-center justify-center rounded-md text-tinta-suave hover:bg-hundido hover:text-tinta"
+            className="absolute inset-y-px right-px inline-flex w-12 items-center justify-center rounded-md text-tinta-suave hover:bg-hundido hover:text-tinta"
           >
             {visible ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
           </button>

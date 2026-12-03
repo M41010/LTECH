@@ -96,6 +96,10 @@ describe("Chat de la sesión", () => {
     expect(await within(conversacion).findByText("Sounds great!")).toBeTruthy();
     expect(within(conversacion).getByText(/Busy/).textContent).toBe("Busy\nbut fine");
     expect(caja).toHaveProperty("value", "");
+    // El lector de pantalla oye el turno entero al terminar (una región viva), no cada trozo del streaming: la lista
+    // de la conversación no es viva.
+    await waitFor(() => expect(screen.getAllByRole("status").map((s) => s.textContent)).toContain("El tutor dice: Sounds great!"));
+    expect(conversacion.getAttribute("aria-live")).toBeNull();
     expect(cuerpoDeLlamada(fetchFalso, fetchFalso.mock.calls.findIndex(([url]) => url === "/api/sesiones/s1/mensajes"))).toEqual({
       contenido: "Busy\nbut fine",
     });

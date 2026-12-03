@@ -144,13 +144,14 @@ export function TablaDatos({
   if (!filas.length) return null;
   return (
     <details className="group text-sm">
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-lg py-1 text-tinta-suave marker:hidden hover:text-tinta">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg text-tinta-suave marker:hidden hover:text-tinta sm:pointer-fine:min-h-8">
         <Table2 aria-hidden className="size-4" />
         <span className="group-open:hidden">Ver los datos en una tabla</span>
         <span className="hidden group-open:inline">Ocultar la tabla</span>
       </summary>
-      <div className="mt-2 max-h-80 overflow-auto rounded-lg border border-linea">
-        <table className="w-full border-collapse text-left tabular-nums">
+      {/* Se desplaza dentro de su caja (en los dos sentidos), nunca la página; enfocable para hacerlo con el teclado. */}
+      <div role="region" aria-label={titulo} tabIndex={0} className="mt-2 max-h-80 overflow-auto rounded-lg border border-linea">
+        <table className="w-full border-collapse text-left whitespace-nowrap tabular-nums">
           <caption className="sr-only">{titulo}</caption>
           <thead className="sticky top-0 bg-hundido">
             <tr>

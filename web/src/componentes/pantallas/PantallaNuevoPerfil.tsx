@@ -49,7 +49,7 @@ function Opcion({
       <span
         aria-hidden
         className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border ${
-          marcada ? "border-acento bg-acento text-sobre-acento" : "border-linea-fuerte"
+          marcada ? "border-acento bg-acento text-sobre-acento" : "border-borde-control"
         }`}
       >
         {marcada && <Check className="size-3.5" strokeWidth={3} />}
@@ -88,7 +88,7 @@ export function PantallaNuevoPerfil() {
   return (
     <Pagina estrecha>
       <div className="flex flex-col gap-3">
-        <Link href={RUTAS.inicio} className="inline-flex items-center gap-1.5 self-start text-sm text-tinta-suave hover:text-tinta">
+        <Link href={RUTAS.inicio} className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-md text-sm text-tinta-suave hover:text-tinta">
           <ArrowLeft aria-hidden className="size-4" />
           Inicio
         </Link>

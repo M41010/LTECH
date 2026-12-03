@@ -134,6 +134,10 @@ describe("Administración (ADR 0016)", () => {
     const tabla = await screen.findByRole("table", { name: "Cuentas de LTECH" });
     expect(within(tabla).getByText("bruno@ejemplo.com")).toBeTruthy();
     expect(within(tabla).getByText("Nunca")).toBeTruthy();
+    // En el móvil, la tabla se desplaza dentro de su caja (no la página), y la caja se enfoca para hacerlo con el teclado.
+    const caja = tabla.closest('[role="region"]');
+    expect(caja?.getAttribute("tabindex")).toBe("0");
+    expect(caja?.className).toContain("overflow-x-auto");
     expect(screen.getByText(/usada .* por Bruno/)).toBeTruthy();
     // Solo la pendiente se puede anular.
     const anular = screen.getAllByRole("button", { name: "Anular" });

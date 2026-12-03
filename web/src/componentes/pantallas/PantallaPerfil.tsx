@@ -82,7 +82,7 @@ function FilaSesion({ sesion, alBorrar }: { sesion: Sesion; alBorrar: (sesion: S
         type="button"
         onClick={() => alBorrar(sesion)}
         aria-label={`Borrar la ${NOMBRES_TIPO_SESION[sesion.tipo].toLowerCase()} del ${fechaLarga(sesion.iniciadaEn)}`}
-        className="relative z-[1] inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-tinta-suave opacity-100 transition hover:bg-peligro-suave hover:text-peligro focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+        className="relative z-[1] inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-tinta-suave opacity-100 transition hover:bg-peligro-suave hover:text-peligro focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
       >
         <Trash2 aria-hidden className="size-4" />
       </button>
@@ -284,7 +284,7 @@ export function PantallaPerfil({ perfilId }: { perfilId: string }) {
     <Pagina>
       <header className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-2">
-          <Link href={RUTAS.inicio} className="inline-flex items-center gap-1.5 self-start text-sm text-tinta-suave hover:text-tinta">
+          <Link href={RUTAS.inicio} className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-md text-sm text-tinta-suave hover:text-tinta">
             <ArrowLeft aria-hidden className="size-4" />
             Inicio
           </Link>
@@ -295,7 +295,7 @@ export function PantallaPerfil({ perfilId }: { perfilId: string }) {
           </p>
           <Link
             href={RUTAS.progreso(perfilId)}
-            className="inline-flex items-center gap-1.5 self-start rounded-lg text-sm font-semibold text-acento-tinta hover:underline hover:underline-offset-4"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-lg text-sm font-semibold text-acento-tinta hover:underline hover:underline-offset-4"
           >
             <Flame aria-hidden className="size-4" />
             {detalle.data.racha ? `${textoRachaCorto(detalle.data.racha)} · ` : ""}Ver tu progreso

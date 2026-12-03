@@ -143,17 +143,17 @@ function Chat({ datos }: { datos: DetalleSesion }) {
     <div className="flex flex-1 flex-col">
       {/* Barra de la sesión: pegada arriba al desplazarse. */}
       <div className="sticky top-0 z-10 border-b border-linea bg-fondo/95 backdrop-blur supports-[backdrop-filter]:bg-fondo/80">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 py-2 pr-4 pl-2 sm:gap-3 sm:py-3 sm:pr-6 sm:pl-4">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-2">
             <Link
               href={RUTAS.perfil(sesion.perfilId)}
               aria-label="Volver al idioma"
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-tinta-suave hover:bg-hundido hover:text-tinta"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-tinta-suave hover:bg-hundido hover:text-tinta"
             >
               <ArrowLeft aria-hidden className="size-5" />
             </Link>
             <div className="min-w-0">
-              <h1 className="titulo truncate text-xl sm:text-2xl">{titulo}</h1>
+              <h1 className="titulo truncate text-lg sm:text-2xl">{titulo}</h1>
               <p className="truncate text-xs text-tinta-suave">
                 {abierta
                   ? evaluacion
@@ -172,8 +172,10 @@ function Chat({ datos }: { datos: DetalleSesion }) {
               onClick={() => setTerminando(true)}
               disabled={respondiendo}
               icono={<Flag aria-hidden className="size-4" />}
+              className="shrink-0"
             >
-              {evaluacion ? "Terminar evaluación" : "Terminar sesión"}
+              {/* En móvil, «Terminar» a secas para que quepa el título; el nombre accesible sigue completo. */}
+              Terminar <span className="sr-only sm:not-sr-only">{evaluacion ? "evaluación" : "sesión"}</span>
             </Boton>
           )}
         </div>
@@ -223,7 +225,7 @@ function Chat({ datos }: { datos: DetalleSesion }) {
                 <button
                   type="button"
                   onClick={() => scroll.irAlFinal(true)}
-                  className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-linea-fuerte bg-superficie px-3.5 py-1.5 text-sm font-semibold shadow-md hover:bg-hundido"
+                  className="pointer-events-auto inline-flex min-h-11 items-center gap-1.5 rounded-full border border-linea-fuerte bg-superficie px-4 text-sm font-semibold shadow-md hover:bg-hundido"
                 >
                   <ArrowDown aria-hidden className="size-4" />
                   Ir al final
@@ -241,7 +243,7 @@ function Chat({ datos }: { datos: DetalleSesion }) {
                     reproductor.limpiarError();
                   }}
                   aria-label="Cerrar el aviso"
-                  className="-my-1 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-tinta-suave hover:bg-hundido hover:text-tinta"
+                  className="-my-2 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-tinta-suave hover:bg-hundido hover:text-tinta"
                 >
                   <X aria-hidden className="size-4" />
                 </button>
