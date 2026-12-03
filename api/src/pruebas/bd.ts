@@ -41,11 +41,25 @@ export function limitadorDePrueba(pool: Pool, opciones: OpcionesLimitador = {}):
   return new LimitadorIntentos(pool, { espacio: `prueba${randomBytes(6).toString("hex")}`, ...opciones });
 }
 
-/** Sin `ia`, el proveedor falso (sin red). Sin limitadores, unos nuevos (`limitadorDePrueba`). */
+/**
+ * «Adelanta el reloj» `ms` para las filas de `limites` cuya clave empieza por `prefijo` (el espacio de un limitador o
+ * un grupo de huecos): los límites usan el reloj de la base de datos (`now()`, ADR 0019), así que en vez de mover el
+ * reloj se mueven sus caducidades hacia atrás. Es lo mismo para todo lo que miran las consultas.
+ */
+export async function adelantarLimites(pool: Pool, prefijo: string, ms: number): Promise<void> {
+  await pool.query("UPDATE limites SET caduca_en = caduca_en - $2::float8 * interval '1 millisecond' WHERE starts_with(clave, $1)", [prefijo, ms]);
+}
+
+/**
+ * Sin `ia`, el proveedor falso (sin red). Sin limitadores, unos nuevos (`limitadorDePrueba`). Sin
+ * `peticionesAuthPorMinuto`, un escudo que no molesta (las pruebas entran muchas veces desde 127.0.0.1); las del
+ * escudo lo bajan.
+ */
 export async function levantar(opciones: Omit<OpcionesApp, "ia"> & Partial<Pick<OpcionesApp, "ia">>): Promise<Servidor> {
   const servidor = crearApp({
     limitador: limitadorDePrueba(opciones.pool),
     limitadorCuenta: limitadorDePrueba(opciones.pool),
+    peticionesAuthPorMinuto: 100_000,
     ...opciones,
     ia: opciones.ia ?? crearProveedorFalso(),
   }).listen(0);

@@ -10,7 +10,7 @@ import type { CuentaAdmin, Invitacion, Perfil, Sesion } from "@nucleo/tipos";
 import { hashToken, type LimitadorIntentos } from "./auth.js";
 import { iniciarCifrado } from "./cifrado.js";
 import { migrar, MIGRATIONS, type Pool } from "./db.js";
-import { cookieDe, levantar, limitadorDePrueba, ORIGEN, poolPruebas, SIN_BD, type Servidor, vaciarBaseDatos } from "./pruebas/bd.js";
+import { adelantarLimites, cookieDe, levantar, limitadorDePrueba, ORIGEN, poolPruebas, SIN_BD, type Servidor, vaciarBaseDatos } from "./pruebas/bd.js";
 import { cargarSemillas } from "./semillas.js";
 
 process.env.LTECH_SIN_REGISTRO = "1";
@@ -315,7 +315,6 @@ describe("cuenta propia: nombre, contraseña, exportar y borrar (ADR 0016)", { s
   let ana = "";
   let bruno = "";
   let limitadorCuenta: LimitadorIntentos;
-  let ahora = Date.now();
 
   /** Entra desde la app: token para `Authorization: Bearer`. */
   const entrarApp = async (cuenta: { correo: string; contrasena: string }) => {
@@ -357,7 +356,7 @@ describe("cuenta propia: nombre, contraseña, exportar y borrar (ADR 0016)", { s
     await vaciarBaseDatos(pool);
     await migrar(pool);
     await cargarSemillas(pool);
-    limitadorCuenta = limitadorDePrueba(pool, { ahora: () => ahora });
+    limitadorCuenta = limitadorDePrueba(pool);
     api = await levantar({ pool, origenesPermitidos: [ORIGEN], registroAbierto: true, limitadorCuenta });
     ana = cookieDe(await api.pedir("/api/auth/registro", { metodo: "POST", cuerpo: ANA }));
     bruno = cookieDe(await api.pedir("/api/auth/registro", { metodo: "POST", cuerpo: BRUNO }));
@@ -417,7 +416,7 @@ describe("cuenta propia: nombre, contraseña, exportar y borrar (ADR 0016)", { s
     // Otra cuenta no se ve afectada.
     const deAna = await api.pedir("/api/cuenta/contrasena", { metodo: "PUT", cuerpo: { actual: "mala-mala-mala", nueva: "otra-frase-nueva-y-larga" }, cookie: ana });
     assert.equal(deAna.status, 403);
-    ahora += 15 * 60 * 1000 + 1;
+    await adelantarLimites(pool, `${limitadorCuenta.espacio}:`, 15 * 60 * 1000 + 1);
     const r = await api.pedir("/api/cuenta/contrasena", { metodo: "PUT", cuerpo: { actual: "sigue-mal-xxxxxxx", nueva: "otra-frase-nueva-y-larga" }, cookie: bruno });
     assert.equal(r.status, 403, "pasado el bloqueo, vuelve a comprobarse");
   });

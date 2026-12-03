@@ -102,7 +102,6 @@ export class LimitesIA {
       grupo: `${espacio}:${huellaLimite(espacio, usuarioId)}`,
       maximo: this.opciones.concurrencia,
       usuarioId,
-      ahora: this.ahora,
       msPlazo: this.msPlazo,
       que,
     });

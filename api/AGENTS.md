@@ -48,7 +48,9 @@ npm run build      # esbuild → dist/server.js (empaqueta el núcleo @nucleo/�
   sus plazos), límite de intentos (`LimitadorIntentos`, en la tabla `limites`), `requiereSesion`, `requiereAdmin` (roles, ADR 0016) y comprobación de `Origin` (ADR 0004 y 0014). `src/contrasenas.ts`: política de contraseñas nuevas con la lista de `datos/`.
 - `src/limites.ts`: la tabla `limites` (ADR 0019): huellas HMAC de las claves (`huellaLimite`), plazo con fallo cerrado
   (`conPlazo`, 503), huecos de concurrencia con concesión renovable (`reservarHueco`: IA, voz y turno de cada sesión) y
-  `purgarLimites`. Ningún límite vive en memoria: quien reserva un hueco espera a liberarlo antes de responder.
+  `purgarLimites`. Todo con el reloj de PostgreSQL (`now()`); las pruebas mueven el tiempo con `adelantarLimites`. Ningún
+  límite que mande vive en memoria: quien reserva un hueco espera a liberarlo antes de responder. `src/escudo.ts`: solo una
+  barrera previa en memoria (30 `POST` por minuto e IP a `/api/auth`, `429 demasiadas_peticiones`).
 - `src/semillas.ts` carga `datos/idiomas/<codigo>.json` (idiomas, categorías de error y currículo) y
   `datos/categorias-generales.json` (ADR 0007). Ver `datos/LEEME.md`.
 - Pruebas junto al código (`*.test.ts`). Las de integración (`integracion.test.ts`, `integracion-tutor.test.ts`,

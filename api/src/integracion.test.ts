@@ -8,7 +8,7 @@ import { after, before, describe, it } from "node:test";
 import { hashToken, LIMITES_INTENTOS, type LimitadorIntentos } from "./auth.js";
 import { iniciarCifrado } from "./cifrado.js";
 import { type Migracion, migrar, MIGRATIONS, type Pool } from "./db.js";
-import { cookieDe, levantar, limitadorDePrueba, poolPruebas, SIN_BD, type Servidor, vaciarBaseDatos } from "./pruebas/bd.js";
+import { adelantarLimites, cookieDe, levantar, limitadorDePrueba, poolPruebas, SIN_BD, type Servidor, vaciarBaseDatos } from "./pruebas/bd.js";
 import { cargarSemillas, leerSemillas } from "./semillas.js";
 
 process.env.LTECH_SIN_REGISTRO = "1";
@@ -143,7 +143,6 @@ describe("API: autenticación, idiomas y errores", { skip: SIN_BD }, () => {
   let api: Servidor;
   let abierta: Servidor;
   let limitador: LimitadorIntentos;
-  let ahora = Date.now();
 
   before(async () => {
     iniciarCifrado(randomBytes(32));
@@ -151,7 +150,7 @@ describe("API: autenticación, idiomas y errores", { skip: SIN_BD }, () => {
     await vaciarBaseDatos(pool);
     await migrar(pool);
     await cargarSemillas(pool);
-    limitador = limitadorDePrueba(pool, { ahora: () => ahora });
+    limitador = limitadorDePrueba(pool);
     api = await levantar({ pool, origenesPermitidos: ORIGENES, registroAbierto: false, limitador });
     abierta = await levantar({ pool, origenesPermitidos: ORIGENES, registroAbierto: true });
   });
@@ -280,7 +279,7 @@ describe("API: autenticación, idiomas y errores", { skip: SIN_BD }, () => {
     // Otra cuenta desde la misma IP sigue pudiendo entrar.
     assert.equal((await entrar(CUENTA.correo, CUENTA.contrasena)).status, 200);
 
-    ahora += 15 * 60 * 1000 + 1;
+    await adelantarLimites(pool, `${limitador.espacio}:`, 15 * 60 * 1000 + 1);
     assert.equal((await entrar(correo, "verde-tren-lluvia-sol")).status, 200);
   });
 

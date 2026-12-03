@@ -136,6 +136,10 @@ Va por (IP, correo), por IP y por correo ([ADR 0010](docs/decisiones/0010-ip-rea
   tabla `limites` de PostgreSQL ([ADR 0019](docs/decisiones/0019-limites-en-la-base-de-datos.md)): esperar a un
   despliegue no desbloquea a nadie. Cada intento se cuenta con las filas bloqueadas: cien intentos a la vez del mismo
   par dejan pasar exactamente 5.
+- **Una avalancha no deja fuera al dueño.** Un intento ya bloqueado se rechaza con una sola consulta, sin transacción
+  ni esperar a las filas que bloquean los demás: cien intentos a la vez contra un correo bloqueado no ocupan las
+  conexiones de la base de datos, y el dueño entra desde su IP de siempre. Delante, un escudo en memoria corta a 30
+  peticiones por minuto (`POST /api/auth/*`) desde una misma IP (`429 demasiadas_peticiones`), sin tocar la base de datos.
 - Detrás de otro proxy inverso (delante de la web), la web ve la IP de ese proxy: todos los clientes comparten
   IP y queda la protección por (IP, correo) y por correo. En Docker Desktop pasa algo parecido con los puertos
   publicados (la web ve la pasarela de Docker); como solo se publican en `127.0.0.1`, da igual.
@@ -157,6 +161,12 @@ cuenta), los de la contraseña actual, los pares (IP, correo) conocidos, las lla
   límite ni gastar IA sin contar.
 - **Una API que se cae** a mitad de una llamada a la IA no deja el hueco ocupado: cada uno caduca en un minuto si no
   se renueva. Lo caducado se borra cada hora.
+- **Nada se reserva para nadie.** Si se agota el plazo de 3 s (también esperando una conexión: el pool no espera más),
+  lo que siguiera en marcha se deshace: una petición que ya recibió su `503` no deja un hueco ocupado.
+- **Un solo reloj**, el de PostgreSQL (`now()`): con varias copias de la API, una con el reloj adelantado no da por
+  caducados (ni borra) los huecos vivos de otra.
+- **Lo ajeno no existe.** El turno de una sesión se comprueba después de ver que la sesión es tuya: con el id de una
+  sesión ajena, `404` aunque esté ocupada (antes, `409` decía que existía) y sin ocuparla.
 
 ## Sesiones de la app
 
