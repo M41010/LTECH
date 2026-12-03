@@ -11,7 +11,7 @@ import {
   LONGITUD_MINIMA_CONTRASENA,
   type ErroresFormulario,
 } from "@/cliente/formularios";
-import { RUTAS } from "@/cliente/navegacion";
+import { anunciarSalida, RUTAS } from "@/cliente/navegacion";
 import type { Usuario } from "@/lib/tipos";
 import { Boton, clasesBoton } from "../Boton";
 import { Campo } from "../Campo";
@@ -204,7 +204,10 @@ function BorrarCuenta() {
       return;
     }
     borrar.mutate(contrasena, {
-      onSuccess: () => router.replace(RUTAS.entrar),
+      onSuccess: () => {
+        anunciarSalida();
+        router.replace(RUTAS.entrar);
+      },
       onError: (error) => setErrores(erroresDeFormulario(error, ["contrasena"] as const)),
     });
   };

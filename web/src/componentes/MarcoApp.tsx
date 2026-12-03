@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { useSalir, useSalirDeTodo, useYo } from "@/cliente/consultas";
-import { RUTAS } from "@/cliente/navegacion";
+import { anunciarSalida, RUTAS } from "@/cliente/navegacion";
 import { Boton } from "./Boton";
 import { AccionesDialogo, Dialogo } from "./Dialogo";
 import { Hueco, mensajeDeError } from "./Estados";
@@ -38,6 +38,7 @@ export function MarcoApp({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   const irAEntrar = () => {
+    anunciarSalida();
     cliente.clear();
     router.replace(RUTAS.entrar);
   };
