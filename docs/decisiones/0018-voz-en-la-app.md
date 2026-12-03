@@ -30,6 +30,14 @@ La app era solo de texto. La voz ya existe en la API (transcripción y lectura e
   falla o se sale del chat. Cada parte del audio del tutor se escribe en `cache/voz/`, suena y se borra al terminar
   (o al cortarla). La carpeta entera se vacía al abrir y cerrar el chat y al cerrar la sesión de la app, por si un
   cierre inesperado dejó algo.
+
+  _Nota (PR `movil-limpieza-temporales`)_: el grabador de `expo-audio` no deja elegir la carpeta (solo `cache` o
+  `document` y el nombre): escribe en `<caché>/Audio/` (Android) o `<caché>/ExpoAudio/` (iOS), fuera de `cache/voz/`.
+  Si la app moría a mitad de una grabación, el M4A se quedaba ahí. Ahora cada grabación se llama `ltech-voz-…` y el
+  barrido borra también, en esa carpeta, los `.m4a` con ese prefijo (o con el `recording-` por defecto de versiones
+  anteriores). El barrido se hace además al arrancar la app. La exportación de los datos (JSON en claro, en
+  `cache/exportacion/`) se borra igual al arrancar y al entrar y salir de «Tu cuenta»; no justo al volver
+  `shareAsync`, porque en Android la app de destino puede seguir leyendo el archivo.
 - **Permiso del micrófono**: no se pide al abrir el chat, sino al pulsar el micrófono, y antes de la pregunta del
   sistema la app explica para qué es (en la pantalla, con «Permitir el micrófono» y «Ahora no»). Si el sistema ya no
   deja preguntar, la app lo dice y ofrece «Abrir los ajustes». El texto de iOS (`NSMicrophoneUsageDescription`) va en

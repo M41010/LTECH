@@ -3,8 +3,12 @@
  * carpeta propia de la caché de la app (`expo-file-system`) y se abre la hoja de compartir del sistema
  * (`expo-sharing`), desde la que se guarda en Archivos, en Drive o donde se quiera. En la versión web, se descarga.
  *
- * El archivo lleva todo lo que la persona ha escrito, en claro: la copia de la caché se borra en la siguiente
- * exportación y al cerrar la sesión (`borrarExportaciones`).
+ * El archivo lleva todo lo que la persona ha escrito, en claro: la copia de la caché se borra (`borrarExportaciones`)
+ * al arrancar la app, al entrar en «Tu cuenta» y al salir de ella, en la siguiente exportación y al cerrar la sesión.
+ *
+ * No se borra en cuanto se resuelve `shareAsync`: en Android, la promesa se resuelve al elegir destino (o incluso
+ * antes), mientras la otra app (Drive, Archivos…) puede seguir leyendo el archivo; borrarlo ahí rompería la copia. Por
+ * eso se espera a que la persona salga de la pantalla, que ya ha vuelto de compartir.
  */
 import { Directory, File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
@@ -54,5 +58,6 @@ export async function guardarYCompartir(exportacion: Exportacion): Promise<void>
   } catch {
     throw new Error("No se ha podido guardar el archivo en el teléfono. Comprueba que queda espacio libre e inténtalo otra vez.");
   }
+  // Sin borrar al terminar: ver arriba (en Android, la app de destino puede seguir leyéndolo).
   await Sharing.shareAsync(archivo.uri, { mimeType: "application/json", UTI: "public.json", dialogTitle: "Guardar tus datos de LTECH" });
 }

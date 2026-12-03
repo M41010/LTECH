@@ -4,9 +4,12 @@
  *
  * - **Grabar** (`useGrabadora`): pulsar para empezar y pulsar para parar, como máximo 60 s. Antes de pedir el permiso
  *   del micrófono, la pantalla explica para qué es. La grabación es un M4A en la caché de la app: se lee, se manda a la
- *   API y **se borra** al momento (también si falla o se sale de la pantalla).
+ *   API y **se borra** al momento (también si falla o se sale de la pantalla). `expo-audio` no deja grabar en
+ *   `cache/voz/` (escribe en su propia carpeta de la caché), así que cada grabación lleva el prefijo `ltech-voz-`
+ *   (`logica/temporales.ts`) para poder barrerla si la app se cierra a medias.
  * - **Escuchar** (`useReproductor`): cada parte del audio del tutor se escribe en `cache/voz/`, suena y **se borra**.
- *   La carpeta entera se vacía al abrir y cerrar el chat y al cerrar la sesión.
+ * - **Barrido** (`borrarAudiosTemporales`): vacía `cache/voz/` y borra las grabaciones de la app que queden en la
+ *   carpeta del grabador. Al arrancar la app, al abrir y cerrar el chat y al cerrar la sesión.
  * - **Leer respuestas en voz alta** (`usePreferenciaLectura`): una preferencia de este teléfono.
  *
  * En la versión web de la app (solo para desarrollar) no hay voz: se usa la web de LTECH.
@@ -52,13 +55,14 @@ import {
   transcribirGrabacion,
   valorPreferenciaLectura,
 } from "./logica/voz";
+import { carpetaDelGrabador, esGrabacionPropia, EXTENSION_GRABACION, nombreGrabacion } from "./logica/temporales";
 
 /** La voz solo existe en Android e iOS. */
 export const VOZ_EN_ESTE_SISTEMA = Platform.OS === "android" || Platform.OS === "ios";
 
 /** M4A con AAC, mono, 64 kbit/s: lo acepta la API como `audio/mp4` (`logica/voz.ts`). */
 const OPCIONES_GRABACION: RecordingOptions = {
-  extension: ".m4a",
+  extension: EXTENSION_GRABACION,
   sampleRate: 44_100,
   numberOfChannels: 1,
   bitRate: BITS_POR_SEGUNDO_GRABACION,
@@ -82,7 +86,29 @@ function borrarArchivo(uri: string | null | undefined): void {
   }
 }
 
-/** Vacía `cache/voz/` (por si quedó algo de un cierre inesperado de la app). */
+/**
+ * Borra las grabaciones de la app que queden en la carpeta de `expo-audio` (`<caché>/Audio/` o `<caché>/ExpoAudio/`).
+ * Solo las suyas (`logica/temporales.ts`): la carpeta no se vacía entera.
+ */
+function borrarGrabacionesSueltas(): void {
+  const subcarpeta = carpetaDelGrabador(Platform.OS);
+  if (!subcarpeta) return;
+  try {
+    const carpeta = new Directory(Paths.cache, subcarpeta);
+    if (!carpeta.exists) return;
+    for (const entrada of carpeta.list()) {
+      if (entrada instanceof File && esGrabacionPropia(entrada.name)) borrarArchivo(entrada.uri);
+    }
+  } catch {
+    // Igual que arriba.
+  }
+}
+
+/**
+ * Vacía `cache/voz/` y borra las grabaciones sueltas, por si un cierre inesperado de la app (o un fallo a mitad de una
+ * grabación) dejó algo: al arrancar la app, al abrir y cerrar el chat y al cerrar la sesión. Al cerrar el chat puede
+ * coincidir con la grabadora parándose; da igual, esa grabación se descarta igualmente (`useGrabadora`).
+ */
 export function borrarAudiosTemporales(): void {
   if (!VOZ_EN_ESTE_SISTEMA) return;
   try {
@@ -91,9 +117,11 @@ export function borrarAudiosTemporales(): void {
   } catch {
     // Igual que arriba.
   }
+  borrarGrabacionesSueltas();
 }
 
 let contadorArchivos = 0;
+let contadorGrabaciones = 0;
 
 async function crearArchivoTemporal(parte: ParteAudio): Promise<string> {
   const carpeta = carpetaVoz();
@@ -143,7 +171,10 @@ export function useGrabadora(api: ClienteApi, sesionId: string, alTranscribir: (
     try {
       // En iOS, grabar exige activarlo en la sesión de audio (y suena por el altavoz al volver a desactivarlo).
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
-      await grabador.prepareToRecordAsync();
+      // Las mismas opciones del grabador, con un nombre propio para poder barrerla (`borrarAudiosTemporales`). Las
+      // opciones que se pasan aquí sustituyen a las del grabador, no se mezclan: por eso van todas.
+      contadorGrabaciones += 1;
+      await grabador.prepareToRecordAsync({ ...OPCIONES_GRABACION, fileName: nombreGrabacion(Date.now(), contadorGrabaciones) });
       if (!montada.current || fase.current !== "pidiendo") return;
       grabador.record();
       inicio.current = Date.now();
