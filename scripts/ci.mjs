@@ -7,7 +7,8 @@
 //   node scripts/ci.mjs --api-db       además, las pruebas de la API con PostgreSQL real (compose.test.yaml)
 //
 // Las pruebas de la API que necesitan base de datos solo corren si TEST_DATABASE_URL está definida (en la CI
-// lo está, y `npm test` de api ya las incluye); si no, se saltan. --api-db las lanza en Docker.
+// lo está, y `npm test` de api ya las incluye); si no, se saltan. --api-db las lanza en Docker, en el proyecto de
+// Compose `ltech-test`; para correr dos a la vez sin pisarse, cambia el nombre con COMPOSE_PROJECT_NAME.
 //
 // Cada carpeta de Node tiene en su package.json los scripts `lint`, `tipos` y `test` (y web, `nucleo`).
 // Una carpeta sin package.json se salta. Si no tiene node_modules, se instala con `npm ci`.

@@ -7,7 +7,8 @@ import { DIAS_REEVALUACION_POR_DEFECTO } from "@nucleo/reevaluacion";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
 import { comprobarOrigen, LimitadorIntentos, nombreCookieSesion } from "./auth.js";
-import type { Pool } from "./db.js";
+import { esEsperaDeConexionAgotada, type Pool } from "./db.js";
+import { crearEscudoPorIp, PETICIONES_AUTH_POR_MINUTO } from "./escudo.js";
 import { camposDeZod, cuerpoError, ErrorApi } from "./errores.js";
 import { registrarErrorInterno, registrarPeticion } from "./registro.js";
 import { crearRutasAdmin } from "./rutas/admin.js";
@@ -38,6 +39,8 @@ export type OpcionesApp = {
   limitador?: LimitadorIntentos;
   /** Límite de intentos de la contraseña actual en `/api/cuenta` (cambiarla, borrar la cuenta), por cuenta. */
   limitadorCuenta?: LimitadorIntentos;
+  /** Escudo en memoria delante de `/api/auth`: peticiones por minuto y por IP (ADR 0019, «Revisión de seguridad»). */
+  peticionesAuthPorMinuto?: number;
   /** Proveedor de IA del tutor (ADR 0001). */
   ia: ProveedorIA;
   /** Sesiones analizadas seguidas sin aparecer para dar un error por superado (ADR 0005). */
@@ -72,6 +75,7 @@ export function crearApp({
   proxiesDeConfianza = [],
   limitador,
   limitadorCuenta,
+  peticionesAuthPorMinuto = PETICIONES_AUTH_POR_MINUTO,
   ia,
   erroresSesionesParaSuperar = 5,
   diasReevaluacion = DIAS_REEVALUACION_POR_DEFECTO,
@@ -136,6 +140,8 @@ export function crearApp({
   // Los límites van en la tabla `limites` (ADR 0019): cada uno en su espacio, compartidos por todas las copias.
   limitador ??= new LimitadorIntentos(pool);
   limitadorCuenta ??= new LimitadorIntentos(pool, { espacio: "cuenta" });
+  // Antes que el límite de intentos: una sola IP no puede mandar cientos de intentos por segundo a la base de datos.
+  app.use("/api/auth", crearEscudoPorIp({ porMinuto: peticionesAuthPorMinuto }));
   app.use("/api/auth", crearRutasAuth({ pool, limitador, registroAbierto, tokenPrimeraCuenta, cookieSegura, origenesPermitidos }));
   app.use("/api/cuenta", crearRutasCuenta({ pool, limitador: limitadorCuenta, cookieSegura }));
   app.use("/api/admin", crearRutasAdmin(pool));
@@ -173,7 +179,7 @@ export function crearApp({
   // Respuesta con la forma de docs/API.md. Los detalles internos solo van al registro.
   app.use((error: unknown, req: Request, res: Response, _next: NextFunction) => {
     const respuesta = aRespuesta(error);
-    if (!respuesta) {
+    if (!respuesta || esEsperaDeConexionAgotada(error)) {
       registrarErrorInterno(error, { metodo: req.method, ruta: rutaSinQuery(req) });
     }
     const { estado, cuerpo, cabeceras } = respuesta ?? {
@@ -195,6 +201,14 @@ type Respuesta = { estado: number; cuerpo: ReturnType<typeof cuerpoError>; cabec
 function aRespuesta(error: unknown): Respuesta | undefined {
   if (error instanceof ErrorApi) {
     return { estado: error.estado, cuerpo: cuerpoError(error.codigo, error.message, error.campos), cabeceras: error.cabeceras };
+  }
+  // El pool no ha dado una conexión en MS_ESPERA_CONEXION: la base de datos está saturada o no responde.
+  if (esEsperaDeConexionAgotada(error)) {
+    return {
+      estado: 503,
+      cuerpo: cuerpoError("base_de_datos_no_disponible", "La base de datos está saturada o no responde. Espera unos segundos y vuelve a intentarlo."),
+      cabeceras: { "Retry-After": "5" },
+    };
   }
   if (error instanceof z.ZodError) {
     return {

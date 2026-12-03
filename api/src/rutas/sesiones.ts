@@ -54,12 +54,22 @@ const errorOcupada = () =>
  * `409 sesion_ocupada`. Evita dos turnos a la vez en la misma sesión o finalizarla mientras el tutor responde. Va en
  * la tabla `limites` (un hueco por sesión, ADR 0019): vale con varias copias de la API, y si una se cae a mitad, la
  * sesión se libera sola en un minuto. Hay que esperar a lo que devuelve antes de responder.
+ *
+ * Primero, en la misma transacción, comprueba que la sesión es de quien la pide: con el id de una sesión ajena (o que
+ * no existe) responde `404` sin ocuparla, así que nadie puede tener «ocupada» la sesión de otro.
  */
 async function ocuparSesion(pool: Pool, sesionId: string, usuarioId: string): Promise<Liberar> {
   const liberar = await reservarHueco(pool, {
     grupo: `sesion:${huellaLimite("sesion", sesionId)}`,
     maximo: 1,
     usuarioId,
+    comprobar: async (cliente) => {
+      const { rowCount } = await cliente.query(
+        "SELECT 1 FROM sesiones s JOIN perfiles_idioma p ON p.id = s.perfil_id WHERE s.id = $1 AND p.usuario_id = $2",
+        [sesionId, usuarioId],
+      );
+      if (!rowCount) throw errorNoEncontrada();
+    },
     que: "si la sesión está libre",
   });
   if (!liberar) throw errorOcupada();

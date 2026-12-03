@@ -8,11 +8,12 @@ import { randomBytes } from "node:crypto";
 import { after, before, describe, it } from "node:test";
 import { DIAS_PAR_CONOCIDO, LIMITES_INTENTOS, LimitadorIntentos, MINUTOS_BLOQUEO } from "./auth.js";
 import { iniciarCifrado } from "./cifrado.js";
-import { migrar, type Pool } from "./db.js";
+import { migrar, MS_ESPERA_CONEXION, type Pool } from "./db.js";
 import { ErrorApi } from "./errores.js";
 import { LimitesIA } from "./ia/limites.js";
-import { MS_CONCESION_HUECO, purgarLimites, reservarHueco } from "./limites.js";
-import { levantar, limitadorDePrueba, ORIGEN, poolPruebas, SIN_BD, vaciarBaseDatos } from "./pruebas/bd.js";
+import { huellaLimite, MS_CONCESION_HUECO, purgarLimites, reservarHueco } from "./limites.js";
+import { adelantarLimites, cookieDe, levantar, limitadorDePrueba, ORIGEN, poolPruebas, SIN_BD, vaciarBaseDatos } from "./pruebas/bd.js";
+import { cargarSemillas } from "./semillas.js";
 
 process.env.LTECH_SIN_REGISTRO = "1";
 
@@ -30,6 +31,15 @@ async function entrar(l: LimitadorIntentos, correo: string, ip: string): Promise
   return true;
 }
 
+const MS_BLOQUEO = MINUTOS_BLOQUEO * 60_000;
+/** «Adelanta el reloj» de las filas de un limitador (los límites usan el reloj de la base de datos). */
+const adelantar = (pool: Pool, l: LimitadorIntentos, ms: number) => adelantarLimites(pool, `${l.espacio}:`, ms);
+/** Lo que queda de un bloqueo recién puesto: 15 minutos menos lo que tarden las consultas. */
+function casiQuinceMinutos(ms: number): void {
+  assert.ok(ms > MS_BLOQUEO - 10_000 && ms <= MS_BLOQUEO, `quedan ${ms} ms`);
+}
+const esperar = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 const codigoDe = async (r: Response) => ((await r.json()) as { error: { codigo: string } }).error.codigo;
 
 describe("límites en PostgreSQL", { skip: SIN_BD }, () => {
@@ -40,37 +50,40 @@ describe("límites en PostgreSQL", { skip: SIN_BD }, () => {
     pool = poolPruebas();
     await vaciarBaseDatos(pool);
     await migrar(pool);
+    await cargarSemillas(pool);
   });
   after(() => pool.end());
 
   describe("límite de intentos al entrar (ADR 0010)", () => {
     it("el par (IP, correo) se bloquea a los 5 fallos, también si es conocido", async () => {
-      const l = limitadorDePrueba(pool, { ahora: () => 0 });
+      const l = limitadorDePrueba(pool);
       assert.ok(await entrar(l, DUENO, SU_IP));
       for (let i = 0; i < LIMITES_INTENTOS.par; i++) assert.equal(await fallar(l, DUENO, SU_IP), 0);
-      assert.equal(await l.restante(DUENO, SU_IP), MINUTOS_BLOQUEO * 60_000);
-      assert.equal(await fallar(l, DUENO, SU_IP), MINUTOS_BLOQUEO * 60_000, "bloqueado: no cuenta ni alarga el bloqueo");
+      const restante = await l.restante(DUENO, SU_IP);
+      casiQuinceMinutos(restante);
+      const otraVez = await fallar(l, DUENO, SU_IP);
+      casiQuinceMinutos(otraVez);
+      assert.ok(otraVez <= restante, "bloqueado: no cuenta ni alarga el bloqueo");
       // Desde otra IP, el dueño no está bloqueado por ese par.
       assert.equal(await l.restante(DUENO, OTRA_IP), 0);
     });
 
     it("20 fallos con correos inventados bloquean la IP para correos desconocidos, pero no al dueño si ya entró desde ella", async () => {
-      let ahora = 0;
-      const l = limitadorDePrueba(pool, { ahora: () => ahora });
+      const l = limitadorDePrueba(pool);
       assert.ok(await entrar(l, DUENO, SU_IP));
       for (let i = 0; i < LIMITES_INTENTOS.ip; i++) await fallar(l, `inventado${i}@x.test`, SU_IP);
       assert.ok((await l.restante("otro@x.test", SU_IP)) > 0, "la IP está bloqueada para quien prueba cuentas");
       assert.ok(await entrar(l, DUENO, SU_IP), "el dueño entra desde su IP de siempre");
       // Y el atacante no puede tenerle fuera repitiendo cada 15 minutos.
       for (let ronda = 0; ronda < 3; ronda++) {
-        ahora += MINUTOS_BLOQUEO * 60_000 + 1;
+        await adelantar(pool, l, MS_BLOQUEO + 1);
         for (let i = 0; i < LIMITES_INTENTOS.ip; i++) await fallar(l, `ronda${ronda}-${i}@x.test`, SU_IP);
         assert.ok(await entrar(l, DUENO, SU_IP), `ronda ${ronda}`);
       }
     });
 
     it("50 fallos repartidos entre IP bloquean el correo desde IP nuevas, pero no desde una conocida", async () => {
-      const l = limitadorDePrueba(pool, { ahora: () => 0 });
+      const l = limitadorDePrueba(pool);
       assert.ok(await entrar(l, DUENO, SU_IP));
       for (let i = 0; i < LIMITES_INTENTOS.correo; i++) await fallar(l, DUENO, `10.0.${Math.floor(i / 4)}.${i % 4}`);
       assert.ok((await l.restante(DUENO, OTRA_IP)) > 0, "desde una IP nueva, bloqueado");
@@ -78,8 +91,7 @@ describe("límites en PostgreSQL", { skip: SIN_BD }, () => {
     });
 
     it("un par conocido se olvida a los 30 días", async () => {
-      let ahora = 0;
-      const l = limitadorDePrueba(pool, { ahora: () => ahora });
+      const l = limitadorDePrueba(pool);
       assert.ok(await entrar(l, DUENO, SU_IP));
       assert.equal(await l.esConocido(DUENO, SU_IP), true);
       assert.equal(await l.esConocido(DUENO, OTRA_IP), false);
@@ -87,12 +99,12 @@ describe("límites en PostgreSQL", { skip: SIN_BD }, () => {
       // Crear la cuenta desde una IP también la hace conocida (la ruta de registro llama a recordar).
       await l.recordar("nueva@x.test", SU_IP);
       assert.equal(await l.esConocido("nueva@x.test", SU_IP), true);
-      ahora += DIAS_PAR_CONOCIDO * 86_400_000 + 1;
+      await adelantar(pool, l, DIAS_PAR_CONOCIDO * 86_400_000 + 1);
       assert.equal(await l.esConocido(DUENO, SU_IP), false);
     });
 
     it("acertar no vacía el contador de la IP: con una cuenta propia no se pueden probar correos ajenos sin fin", async () => {
-      const l = limitadorDePrueba(pool, { ahora: () => 0 });
+      const l = limitadorDePrueba(pool);
       for (let i = 0; i < LIMITES_INTENTOS.ip - 1; i++) await fallar(l, `ajeno${i}@x.test`, OTRA_IP);
       assert.ok(await entrar(l, "propia@x.test", OTRA_IP));
       await fallar(l, "ajeno-final@x.test", OTRA_IP);
@@ -100,10 +112,9 @@ describe("límites en PostgreSQL", { skip: SIN_BD }, () => {
     });
 
     it("el fallo 15 minutos después del último empieza de cero", async () => {
-      let ahora = 0;
-      const l = limitadorDePrueba(pool, { ahora: () => ahora });
+      const l = limitadorDePrueba(pool);
       for (let i = 0; i < LIMITES_INTENTOS.par - 1; i++) await fallar(l, DUENO, SU_IP);
-      ahora += MINUTOS_BLOQUEO * 60_000 + 1;
+      await adelantar(pool, l, MS_BLOQUEO + 1);
       for (let i = 0; i < LIMITES_INTENTOS.par - 1; i++) assert.equal(await fallar(l, DUENO, SU_IP), 0);
       assert.equal(await l.restante(DUENO, SU_IP), 0);
     });
@@ -174,14 +185,13 @@ describe("límites en PostgreSQL", { skip: SIN_BD }, () => {
     });
 
     it("el hueco de una API que se cae a mitad de una llamada se libera solo al caducar la concesión", async () => {
-      let ahora = Date.now();
       const grupo = `ia:${"a".repeat(64)}`;
-      const reservar = () => reservarHueco(pool, { grupo, maximo: 1, ahora: () => new Date(ahora), que: "la prueba" });
+      const reservar = () => reservarHueco(pool, { grupo, maximo: 1, que: "la prueba" });
       const primero = await reservar();
       assert.ok(primero, "primer hueco");
       assert.equal(await reservar(), null, "ocupado");
       // La API «se cae»: nadie libera ni renueva el hueco. Pasada la concesión, se puede volver a reservar.
-      ahora += MS_CONCESION_HUECO + 1;
+      await adelantarLimites(pool, `${grupo}/`, MS_CONCESION_HUECO + 1);
       const tras = await reservar();
       assert.ok(tras, "libre tras la concesión");
       await tras();
@@ -236,11 +246,16 @@ describe("límites en PostgreSQL", { skip: SIN_BD }, () => {
     });
 
     it("purgarLimites borra solo lo caducado", async () => {
-      const l = limitadorDePrueba(pool, { ahora: () => 0 });
-      await fallar(l, "viejo@x.test", SU_IP);
+      const viejo = limitadorDePrueba(pool);
+      await fallar(viejo, "viejo@x.test", SU_IP);
+      await adelantar(pool, viejo, MS_BLOQUEO + 1);
+      const reciente = limitadorDePrueba(pool);
+      await fallar(reciente, "reciente@x.test", SU_IP);
       const borradas = await purgarLimites(pool);
-      assert.ok(borradas >= 3, "los fallos de 1970 ya han caducado");
+      assert.ok(borradas >= 3, "los fallos de hace más de 15 minutos ya han caducado");
       assert.equal((await pool.query("SELECT 1 FROM limites WHERE caduca_en <= now()")).rowCount, 0);
+      assert.equal((await pool.query("SELECT 1 FROM limites WHERE starts_with(clave, $1)", [`${viejo.espacio}:`])).rowCount, 0);
+      assert.equal((await pool.query("SELECT 1 FROM limites WHERE starts_with(clave, $1)", [`${reciente.espacio}:`])).rowCount, 3, "lo vigente se queda");
     });
   });
 
@@ -273,6 +288,187 @@ describe("límites en PostgreSQL", { skip: SIN_BD }, () => {
     it("la IA y la voz también fallan cerradas", async () => {
       const limites = new LimitesIA(colgado, { llamadasDiarias: 10, concurrencia: 2 }, undefined, undefined, 100);
       await assert.rejects(limites.reservar("00000000-0000-0000-0000-000000000000"), (e: unknown) => e instanceof ErrorApi && e.estado === 503);
+    });
+  });
+
+  describe("revisión de seguridad (ADR 0019)", () => {
+    const es503 = (e: unknown) => e instanceof ErrorApi && e.estado === 503 && e.codigo === "base_de_datos_no_disponible";
+
+    /** El pool de pruebas contando lo que se le pide: cada `connect` de un límite es una transacción. */
+    function contado(base: Pool): { pool: Pool; cuenta: { conexiones: number; consultas: number } } {
+      const cuenta = { conexiones: 0, consultas: 0 };
+      const envoltorio = {
+        connect: () => {
+          cuenta.conexiones++;
+          return base.connect();
+        },
+        query: (...args: Parameters<Pool["query"]>) => {
+          cuenta.consultas++;
+          return (base.query as (...a: unknown[]) => unknown)(...args);
+        },
+      };
+      return { pool: envoltorio as unknown as Pool, cuenta };
+    }
+
+    it("avalancha contra un correo bloqueado: se rechaza sin transacciones y la dueña entra desde su IP", async () => {
+      const { pool: limitesContados, cuenta } = contado(pool);
+      const l = limitadorDePrueba(limitesContados);
+      const api = await levantar({ pool, origenesPermitidos: [ORIGEN], registroAbierto: true, proxiesDeConfianza: ["loopback"], limitador: l });
+      const desde = (ip: string, ruta: string, cuerpo: unknown) =>
+        fetch(`${api.url}${ruta}`, {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: ORIGEN, "x-forwarded-for": ip },
+          body: JSON.stringify(cuerpo),
+        });
+      const correo = "avalancha@x.test";
+      try {
+        assert.equal((await desde(SU_IP, "/api/auth/registro", { correo, nombre: "Ava", contrasena: CUENTA.contrasena })).status, 201);
+        // 50 fallos repartidos entre IP: el correo queda bloqueado para cualquier IP que no sea conocida.
+        for (let i = 0; i < LIMITES_INTENTOS.correo; i++) await l.empezar(correo, `10.1.${Math.floor(i / 4)}.${i % 4}`);
+
+        const antes = cuenta.conexiones;
+        const ataque = Array.from({ length: 100 }, (_, i) =>
+          desde(`10.2.0.${i}`, "/api/auth/entrar", { correo, contrasena: "mala-mala-mala-1" }),
+        );
+        const dueña = desde(SU_IP, "/api/auth/entrar", { correo, contrasena: CUENTA.contrasena });
+        const respuestas = await Promise.all(ataque);
+        assert.deepEqual([...new Set(respuestas.map((r) => r.status))], [429]);
+        await Promise.all(respuestas.map((r) => r.text()));
+        const suya = await dueña;
+        assert.equal(suya.status, 200, "la dueña entra desde su IP de siempre");
+        await suya.text();
+        assert.equal(cuenta.conexiones - antes, 1, "solo el intento de la dueña abre una transacción");
+      } finally {
+        await api.cerrar();
+      }
+    });
+
+    it("el escudo por IP corta una ráfaga a /api/auth antes de la base de datos, sin tocar los GET", async () => {
+      const { pool: limitesContados, cuenta } = contado(pool);
+      const api = await levantar({ pool, origenesPermitidos: [ORIGEN], peticionesAuthPorMinuto: 3, limitador: limitadorDePrueba(limitesContados) });
+      const intento = () => api.pedir("/api/auth/entrar", { metodo: "POST", cuerpo: { correo: "escudo@x.test", contrasena: "mala-mala-mala-1" } });
+      try {
+        for (let i = 0; i < 3; i++) {
+          const r = await intento();
+          assert.equal(r.status, 401);
+          await r.text();
+        }
+        const consultas = cuenta.consultas + cuenta.conexiones;
+        for (let i = 0; i < 2; i++) {
+          const r = await intento();
+          assert.equal(r.status, 429);
+          assert.equal(await codigoDe(r), "demasiadas_peticiones");
+          assert.ok(Number(r.headers.get("retry-after")) > 0);
+        }
+        assert.equal(cuenta.consultas + cuenta.conexiones, consultas, "lo que para el escudo no llega a la base de datos");
+        assert.equal((await api.pedir("/api/auth/estado-registro")).status, 200);
+      } finally {
+        await api.cerrar();
+      }
+    });
+
+    it("una conexión que llega tras el plazo no deja un hueco ocupado ni cuenta un intento", async () => {
+      const lento = {
+        connect: async () => {
+          await esperar(300);
+          return pool.connect();
+        },
+        query: pool.query.bind(pool),
+      } as unknown as Pool;
+      const grupo = `ia:${"c".repeat(64)}`;
+      await assert.rejects(reservarHueco(lento, { grupo, maximo: 1, msPlazo: 100, que: "la prueba" }), es503);
+      const l = limitadorDePrueba(lento, { msPlazo: 100 });
+      await assert.rejects(l.empezar(DUENO, SU_IP), es503);
+      await esperar(700);
+      assert.equal((await pool.query("SELECT 1 FROM limites WHERE starts_with(clave, $1)", [`${grupo}/`])).rowCount, 0, "ningún hueco huérfano");
+      assert.equal((await pool.query("SELECT 1 FROM limites WHERE starts_with(clave, $1) AND contador > 0", [`${l.espacio}:`])).rowCount, 0);
+      // Y el usuario puede reservar en cuanto la base de datos responde.
+      const liberar = await reservarHueco(pool, { grupo, maximo: 1, que: "la prueba" });
+      assert.ok(liberar);
+      await liberar();
+    });
+
+    it("un hueco confirmado justo después del plazo se borra", async () => {
+      // El COMMIT sale tarde: quien pidió el hueco ya tiene su 503 cuando la transacción se confirma.
+      const commitTardio = {
+        connect: async () => {
+          const cliente = await pool.connect();
+          return {
+            query: async (texto: string, valores?: unknown[]) => {
+              if (texto === "COMMIT") await esperar(300);
+              return cliente.query(texto, valores);
+            },
+            release: () => cliente.release(),
+          };
+        },
+        query: pool.query.bind(pool),
+      } as unknown as Pool;
+      const grupo = `voz:${"e".repeat(64)}`;
+      await assert.rejects(reservarHueco(commitTardio, { grupo, maximo: 1, msPlazo: 100, que: "la prueba" }), es503);
+      await esperar(700);
+      assert.equal((await pool.query("SELECT 1 FROM limites WHERE starts_with(clave, $1)", [`${grupo}/`])).rowCount, 0);
+    });
+
+    it("el id de una sesión ajena da 404 (no 409) aunque esté ocupada, y no la ocupa", async () => {
+      const api = await levantar({ pool, origenesPermitidos: [ORIGEN], registroAbierto: true });
+      const registrar = async (correo: string) =>
+        cookieDe(await api.pedir("/api/auth/registro", { metodo: "POST", cuerpo: { correo, nombre: "X", contrasena: CUENTA.contrasena } }));
+      try {
+        const ana = await registrar("ana-sesion@x.test");
+        const intrusa = await registrar("intrusa-sesion@x.test");
+        const creado = await api.pedir("/api/perfiles", { metodo: "POST", cuerpo: { idioma: "en" }, cookie: ana });
+        assert.equal(creado.status, 201);
+        const { sesion } = (await creado.json()) as { sesion: { id: string } };
+        const grupo = `sesion:${huellaLimite("sesion", sesion.id)}`;
+
+        // Ana tiene un turno en marcha: para la intrusa, la sesión sigue sin existir (antes, 409 la delataba).
+        const turnoDeAna = await reservarHueco(pool, { grupo, maximo: 1, que: "la prueba" });
+        assert.ok(turnoDeAna);
+        for (const [ruta, cuerpo] of [["mensajes", { contenido: "Hello" }], ["finalizar", undefined]] as const) {
+          const ajena = await api.pedir(`/api/sesiones/${sesion.id}/${ruta}`, { metodo: "POST", cuerpo, cookie: intrusa });
+          assert.equal(ajena.status, 404, ruta);
+          assert.equal(await codigoDe(ajena), "no_encontrado");
+        }
+        await turnoDeAna();
+
+        // Libre: las peticiones de la intrusa no han dejado nada y Ana sigue con su sesión.
+        assert.equal((await pool.query("SELECT 1 FROM limites WHERE starts_with(clave, $1)", [`${grupo}/`])).rowCount, 0);
+        const ajena = await api.pedir(`/api/sesiones/${sesion.id}/mensajes`, { metodo: "POST", cuerpo: { contenido: "Hello" }, cookie: intrusa });
+        assert.equal(ajena.status, 404);
+        await ajena.text();
+        const suya = await api.pedir(`/api/sesiones/${sesion.id}/mensajes`, { metodo: "POST", cuerpo: { contenido: "Hello, how are you?" }, cookie: ana });
+        assert.equal(suya.status, 200);
+        assert.match(await suya.text(), /event: fin/);
+      } finally {
+        await api.cerrar();
+      }
+    });
+
+    it("las concesiones salen del reloj de la base de datos", async () => {
+      const grupo = `voz:${"f".repeat(64)}`;
+      const liberar = await reservarHueco(pool, { grupo, maximo: 1, que: "la prueba" });
+      assert.ok(liberar);
+      const { rows } = await pool.query<{ s: number }>(
+        "SELECT extract(epoch FROM caduca_en - now())::float8 AS s FROM limites WHERE starts_with(clave, $1)",
+        [`${grupo}/`],
+      );
+      const s = rows[0]?.s ?? 0;
+      assert.ok(s > MS_CONCESION_HUECO / 1000 - 5 && s <= MS_CONCESION_HUECO / 1000, `quedan ${s} s`);
+      await liberar();
+    });
+
+    it("si el pool no da una conexión a tiempo: 503 base_de_datos_no_disponible, no 500", async () => {
+      assert.equal((pool as unknown as { options: { connectionTimeoutMillis: number } }).options.connectionTimeoutMillis, MS_ESPERA_CONEXION);
+      const agotado = () => Promise.reject(new Error("timeout exceeded when trying to connect"));
+      const api = await levantar({ pool: { query: agotado, connect: agotado } as unknown as Pool, origenesPermitidos: [ORIGEN] });
+      try {
+        const r = await api.pedir("/api/auth/yo", { cookie: `ltech_sesion=${"a".repeat(43)}` });
+        assert.equal(r.status, 503);
+        assert.equal(r.headers.get("retry-after"), "5");
+        assert.equal(await codigoDe(r), "base_de_datos_no_disponible");
+      } finally {
+        await api.cerrar();
+      }
     });
   });
 });

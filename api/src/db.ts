@@ -9,8 +9,20 @@ import pg from "pg";
 export type Pool = pg.Pool;
 export type Cliente = pg.PoolClient;
 
+/**
+ * Cuánto se espera como mucho a que el pool dé una conexión (`connectionTimeoutMillis`). Es el plazo de los límites
+ * (`MS_PLAZO_LIMITES`, ADR 0019): con el pool lleno, una petición recibe `503 base_de_datos_no_disponible` en vez de
+ * esperar sin fin, y lo que ya no espera nadie no se queda en la cola ocupando una conexión al llegar su turno.
+ */
+export const MS_ESPERA_CONEXION = 3000;
+
+/** El error de `pg` cuando se agota `MS_ESPERA_CONEXION` esperando una conexión del pool. */
+export function esEsperaDeConexionAgotada(error: unknown): boolean {
+  return error instanceof Error && /timeout exceeded when trying to connect/i.test(error.message);
+}
+
 export function crearPool(urlBaseDatos: string): Pool {
-  return new pg.Pool({ connectionString: urlBaseDatos, max: 10 });
+  return new pg.Pool({ connectionString: urlBaseDatos, max: 10, connectionTimeoutMillis: MS_ESPERA_CONEXION });
 }
 
 /** Clave del bloqueo consultivo de las migraciones: si arrancan dos copias de la API, una espera a la otra. */
