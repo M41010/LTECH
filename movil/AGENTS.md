@@ -29,10 +29,13 @@ npx expo-doctor
   `fetch` inyectado, errores tipados), `sse.ts` (analizador SSE incremental y eventos del tutor, con y sin streaming),
   `chat.ts` y `repaso.ts` (reducers), `recordatorio.ts` (ajustes, texto y permiso), `url.ts` (dirección del servidor),
   `inicio.ts` (sesión de hoy, racha, textos), `cuenta.ts` (alta con invitación, contraseña, exportación y borrado) y
-  `voz.ts` (grabación, permiso, transcripción, palabras dudosas, preferencia de lectura y reproductor por partes).
+  `voz.ts` (grabación, permiso, transcripción, palabras dudosas, preferencia de lectura y reproductor por partes) y
+  `temporales.ts` (nombres de las grabaciones y cuáles se barren de la carpeta de `expo-audio`).
 - `src/voz.ts`: lo nativo de la voz (ADR 0018): grabar con `expo-audio`, archivos temporales en `cache/voz/` que se
-  borran siempre, reproductor y preferencia «Leer respuestas en voz alta».
-- `src/exportar.ts`: guardar la exportación en la caché (`expo-file-system`) y compartirla (`expo-sharing`).
+  borran siempre (y las grabaciones `ltech-voz-*.m4a` de la carpeta del grabador), reproductor y preferencia «Leer
+  respuestas en voz alta».
+- `src/exportar.ts`: guardar la exportación en la caché (`expo-file-system`) y compartirla (`expo-sharing`). La copia
+  se borra al arrancar, al entrar y salir de «Tu cuenta» y al cerrar la sesión.
 - `src/sesion.tsx`: servidor, token (en SecureStore) y cliente de la API para toda la app. `src/consultas.ts`: hooks de
   TanStack Query. `src/recordatorio.ts`: `expo-notifications`. `src/almacen.ts`: SecureStore (web: `localStorage`).
 - `src/ui/`: piezas comunes (`basicos.tsx`) y `TextoRico.tsx` (Markdown seguro y énfasis del núcleo).
@@ -47,4 +50,5 @@ npx expo-doctor
 - Accesible: `accessibilityRole` y `accessibilityLabel` en todo lo que se pulsa, áreas táctiles de 48 o más, errores
   con `accessibilityRole="alert"`. Confirmaciones dentro de la pantalla (no `Alert.alert`, que no existe en la web).
 - Lo que se pueda probar sin teléfono va en `src/logica/` con su `*.test.ts`.
-- Ningún audio se queda en el teléfono: cada grabación y cada parte leída se borran en cuanto se han usado.
+- Ningún audio se queda en el teléfono: cada grabación y cada parte leída se borran en cuanto se han usado, y al
+  arrancar se barre lo que un cierre inesperado haya dejado. Lo mismo con la exportación (JSON en claro).

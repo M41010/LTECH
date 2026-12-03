@@ -1,9 +1,9 @@
 import type { Usuario } from "@nucleo/tipos";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Download, KeyRound, LogOut, Trash2, UserRound } from "lucide-react-native";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, View } from "react-native";
-import { guardarYCompartir } from "@/exportar";
+import { borrarExportaciones, guardarYCompartir } from "@/exportar";
 import { ErrorApi, mensajeDeError } from "@/logica/api";
 import {
   confirmaBorrado,
@@ -113,6 +113,12 @@ function ExportarDatos() {
   const api = useApi();
   const { color } = useTema();
   const exportar = useMutation({ mutationFn: async () => guardarYCompartir(await descargarExportacion(api)) });
+  // La copia en claro de la caché se borra al entrar y al salir de la pantalla, no al terminar de compartir: en
+  // Android, la app de destino puede seguir leyéndola cuando `shareAsync` ya ha vuelto (`exportar.ts`).
+  useEffect(() => {
+    borrarExportaciones();
+    return () => borrarExportaciones();
+  }, []);
   return (
     <>
       <Texto suave>

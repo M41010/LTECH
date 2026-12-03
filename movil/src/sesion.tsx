@@ -46,6 +46,9 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   const consultas = useQueryClient();
 
   useEffect(() => {
+    // Al arrancar: fuera lo que un cierre inesperado haya dejado en la caché (audios, grabaciones y exportaciones).
+    borrarExportaciones();
+    borrarAudiosTemporales();
     Promise.all([leer(CLAVES.servidor), leer(CLAVES.sesion)])
       .then(([guardado, sesionGuardada]) => {
         const elegido = guardado ?? SERVIDOR_POR_DEFECTO;
