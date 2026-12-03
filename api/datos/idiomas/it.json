@@ -82,6 +82,11 @@
       "clave": "concordancia-de-tiempos",
       "nombre": "Concordancia de tiempos",
       "descripcion": "No ajustar el tiempo del congiuntivo o del discurso indirecto al verbo principal en pasado o en condicional. Ej.: *pensavo che sia vero → pensavo che fosse vero; *vorrei che vieni → vorrei che venissi; *ha detto che verrà domani → ha detto che sarebbe venuto il giorno dopo."
+    },
+    {
+      "clave": "colocaciones",
+      "nombre": "Colocaciones",
+      "descripcion": "Calcar del español el verbo de una combinación fija de verbo y sustantivo. Ej.: *approvare un esame → superare un esame; *tirare una foto → scattare una foto; *mettere attenzione → fare attenzione; *dare una passeggiata → fare una passeggiata."
     }
   ],
   "unidades": [
@@ -2128,6 +2133,506 @@
           "Dopo che ebbe firmato il contratto, partì per l'America.",
           "Nel dopoguerra milioni di italiani emigrarono al nord e all'estero.",
           "Mio nonno si trasferì a Torino negli anni Sessanta e lì conobbe mia nonna."
+        ]
+      }
+    },
+    {
+      "clave": "c1-01-matizar-y-atenuar",
+      "nivel": "C1",
+      "titulo": "Matizar, atenuar y expresar reservas",
+      "objetivos": [
+        "Ser capaz de presentar una opinión con cautela y graduar la seguridad de lo que se afirma.",
+        "Ser capaz de usar el condicional, el congiuntivo y las construcciones impersonales para atenuar.",
+        "Ser capaz de expresar reservas y desacuerdo sin resultar tajante, también por escrito.",
+        "Ser capaz de distinguir en un texto los hechos de las suposiciones y de las opiniones."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Condicional de cautela: direi che, si potrebbe obiettare che, sembrerebbe che + congiuntivo: Direi che i risultati sono incoraggianti. Sembrerebbe che il problema dipenda dalla configurazione. Non escluderei che + congiuntivo: Non escluderei che ci sia un errore nei dati. Ojo: *non escludo che ha ragione → non escludo che abbia ragione.",
+          "Opinión atenuada con congiuntivo: mi pare che, ho l'impressione che, non sono sicuro che, è possibile che: Ho l'impressione che manchi qualcosa. Con «secondo me» y «a mio avviso» va indicativo, porque no hay verbo de opinión: A mio avviso, il piano è troppo ambizioso.",
+          "Impersonales para no comprometerse: pare che, si ritiene che, si direbbe che + congiuntivo (Si ritiene che l'attacco sia partito dall'estero); para un dato comprobado, indicativo: Dall'analisi è emerso che il server era già compromesso.",
+          "Atenuadores léxicos: piuttosto, alquanto (formal), per certi versi, in un certo senso, tutto sommato, non del tutto; litote: non è male, non è da escludere, non è un'impresa da poco. Ojo: «alquanto» significa «bastante», no «algo de»: È alquanto discutibile."
+        ],
+        "vocabulario": [
+          "la cautela — la cautela, la prudencia",
+          "la riserva — la reserva",
+          "avere delle perplessità — tener dudas",
+          "sfumare — matizar, suavizar",
+          "la sfumatura — el matiz",
+          "tutto sommato — bien mirado, en definitiva",
+          "per certi versi — en ciertos aspectos",
+          "in un certo senso — en cierto sentido",
+          "non del tutto — no del todo",
+          "discutibile — discutible",
+          "plausibile — verosímil, plausible",
+          "presumibilmente — presumiblemente",
+          "a quanto mi risulta — que yo sepa",
+          "salvo errori — salvo error",
+          "azzardare un'ipotesi — aventurar una hipótesis",
+          "da prendere con le pinze — para tomar con pinzas"
+        ],
+        "funciones": [
+          "Dar una opinión con prudencia.",
+          "Expresar dudas y reservas sobre una propuesta.",
+          "Discrepar con tacto en una reunión o en un correo.",
+          "Distinguir en un texto lo comprobado de lo supuesto."
+        ],
+        "expresiones": [
+          "Direi che, tutto sommato, il bilancio è positivo.",
+          "Non vorrei sbagliarmi, ma mi pare che manchi un passaggio.",
+          "Ho qualche perplessità sulla tempistica.",
+          "Sono dati da prendere con le pinze: il campione è piuttosto ridotto.",
+          "A quanto mi risulta, la decisione non è ancora definitiva."
+        ]
+      }
+    },
+    {
+      "clave": "c1-02-subordinacion-compleja",
+      "nivel": "C1",
+      "titulo": "Subordinación compleja: formas implícitas con gerundio, participio e infinitivo",
+      "objetivos": [
+        "Ser capaz de condensar frases con el gerundio, el participio pasado y el infinitivo compuesto.",
+        "Ser capaz de construir periodos largos y claros con varias subordinadas.",
+        "Ser capaz de elegir entre la forma explícita y la implícita según el registro.",
+        "Ser capaz de usar los conectores de causa, condición y consecuencia del registro culto."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Gerundio simple y compuesto con valor causal, temporal o modal: Avendo finito il rapporto, l'ho inviato al cliente. Essendo arrivati tardi, abbiamo perso l'introduzione. Ojo: el sujeto del gerundio es el de la principal: *Uscendo dall'ufficio, mi ha chiamato Marco → Mentre uscivo dall'ufficio, mi ha chiamato Marco.",
+          "Participio pasado absoluto para la anterioridad, concordado con su sustantivo: Terminata la riunione, siamo andati a pranzo. Una volta firmato il contratto, si comincia. Ricevuta la conferma, abbiamo proceduto con l'ordine.",
+          "Infinitivo compuesto para la anterioridad con el mismo sujeto: Dopo aver letto il documento, ho cambiato idea. La ringrazio per avermi ricevuto. Senza averlo verificato, non posso confermare. Ojo: «dopo» exige infinitivo compuesto: *dopo leggere → dopo aver letto (después de leer).",
+          "Conectores cultos: giacché, dal momento che (causa), sicché (consecuencia), qualora + congiuntivo (en caso de que), laddove (mientras que), fermo restando che (sin perjuicio de que): Qualora il problema dovesse ripresentarsi, contattateci. Ojo: *qualora si ripresenta → qualora si ripresenti."
+        ],
+        "vocabulario": [
+          "qualora — en caso de que",
+          "laddove — mientras que; allí donde",
+          "giacché — ya que",
+          "dal momento che — dado que",
+          "sicché — así que, de modo que",
+          "ciononostante — no obstante",
+          "pertanto — por tanto",
+          "nella misura in cui — en la medida en que",
+          "fermo restando che — sin perjuicio de que",
+          "a prescindere da — independientemente de",
+          "in quanto — puesto que, en cuanto",
+          "onde evitare — con el fin de evitar (formal)",
+          "al fine di — con el fin de",
+          "in seguito a — a raíz de, tras",
+          "previo / previa — previo / previa",
+          "il periodo — la oración compuesta, el periodo"
+        ],
+        "funciones": [
+          "Condensar información en frases densas sin perder claridad.",
+          "Relacionar causas, condiciones y consecuencias en un texto.",
+          "Reescribir un texto coloquial en registro culto.",
+          "Entender textos administrativos y contractuales."
+        ],
+        "expresiones": [
+          "Terminata l'analisi, passeremo alla fase di test.",
+          "Dopo aver valutato le alternative, abbiamo optato per una soluzione ibrida.",
+          "Qualora dovessero emergere anomalie, vi preghiamo di segnalarcele.",
+          "Fermo restando che il budget non cambia, possiamo rivedere le priorità.",
+          "Non avendo ricevuto risposta, mi permetto di sollecitarLa."
+        ]
+      }
+    },
+    {
+      "clave": "c1-03-enfasis-y-recursos-retoricos",
+      "nivel": "C1",
+      "titulo": "Énfasis y recursos retóricos: dislocación, frases escindidas y preguntas retóricas",
+      "objetivos": [
+        "Ser capaz de poner de relieve una parte de la frase con la dislocación y las frases escindidas.",
+        "Ser capaz de reconocer y usar recursos retóricos (pregunta retórica, anáfora, antítesis, litote, ironía).",
+        "Ser capaz de dar fuerza a un argumento sin exagerar.",
+        "Ser capaz de analizar cómo intenta persuadir un texto o un discurso."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Dislocación a la izquierda con pronombre de retoma, mucho más frecuente que en español: Il report l'ho già mandato. Le password non le salvate nel browser. Di sicurezza ne parliamo domani. Ojo: con el complemento directo antepuesto, el pronombre es obligatorio: *il report ho già mandato → il report l'ho già mandato.",
+          "Dislocación a la derecha para el tema ya conocido (L'hai letta, la mail?) y frase escindida con «è … che» o «è … a + infinitivo»: È stato Luca a trovare il bug. È per questo che abbiamo cambiato fornitore. Con el sujeto se prefiere «a + infinitivo».",
+          "Pseudoescindidas y focalizadores: Quello che non capisco è perché nessuno abbia reagito. Ciò che conta è il risultato. Persino, perfino, proprio; mica para negar con énfasis (coloquial): Non è mica facile.",
+          "Recursos retóricos: pregunta retórica (Chi non ha mai cliccato su un link sospetto?), anáfora (Serve formazione, serve tempo, serve volontà), gradación, antítesis, litote (non è un'impresa da poco), ironía y eufemismo. Ojo: en un correo profesional, abusar de ellos suena teatral."
+        ],
+        "vocabulario": [
+          "mettere in risalto — poner de relieve",
+          "sottolineare — subrayar",
+          "enfatizzare — enfatizar",
+          "la domanda retorica — la pregunta retórica",
+          "la metafora — la metáfora",
+          "l'iperbole (f.) — la hipérbole",
+          "l'ironia — la ironía",
+          "l'anafora — la anáfora",
+          "l'antitesi (f.) — la antítesis",
+          "la litote — la lítote",
+          "l'eufemismo — el eufemismo",
+          "persuadere — persuadir",
+          "il discorso — el discurso",
+          "l'oratore / l'oratrice — el orador / la oradora",
+          "incisivo — incisivo, contundente",
+          "il tono — el tono"
+        ],
+        "funciones": [
+          "Destacar la información más importante en una exposición.",
+          "Corregir a alguien poniendo el foco en el dato correcto.",
+          "Escribir un discurso o una entrada de blog persuasiva.",
+          "Analizar los recursos de un discurso político o publicitario."
+        ],
+        "expresiones": [
+          "Non è stato il firewall a cedere, è stata la configurazione.",
+          "Quello che mi preoccupa non è il costo, ma i tempi.",
+          "Le password, le avete cambiate tutte?",
+          "Chi di noi non ha mai rimandato un aggiornamento?",
+          "Non è mica una questione di soldi: è una questione di fiducia."
+        ]
+      }
+    },
+    {
+      "clave": "c1-04-resumir-y-mediar",
+      "nivel": "C1",
+      "titulo": "Resumir, reformular y mediar entre personas y textos",
+      "objetivos": [
+        "Ser capaz de resumir por escrito un texto largo o una reunión conservando las ideas clave.",
+        "Ser capaz de transmitir lo que afirma un autor con verbos introductorios precisos.",
+        "Ser capaz de reformular y simplificar un contenido para otro público.",
+        "Ser capaz de mediar entre dos personas con posturas o idiomas diferentes."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Verbos introductorios con matiz: sostenere, affermare, ribadire, ammettere, negare, mettere in guardia, lasciare intendere, osservare: L'autore sostiene che la sicurezza sia soprattutto un problema culturale. Con «negare» y «dubitare», congiuntivo: Nega che l'azienda sia responsabile.",
+          "Nominalización para resumir: «hanno deciso di rinviare il lancio» → la decisione di rinviare il lancio; il rifiuto di, la necessità di, l'introduzione di. Fuentes: secondo, stando a, come ricorda X: Stando al rapporto, i costi sono aumentati.",
+          "Reformular: cioè, ossia, vale a dire, in altre parole, detto altrimenti, in sintesi, insomma, per farla breve (coloquial). Ojo: «ovvero» hoy equivale casi siempre a «cioè», pero en textos jurídicos antiguos puede significar «o».",
+          "Resumir en presente y con perspectiva de narrador: Nel primo capitolo l'autore analizza…, poi passa a…, infine conclude che… Deícticos al transmitir: «domani» → il giorno dopo, «ieri» → il giorno prima, «qui» → lì."
+        ],
+        "vocabulario": [
+          "il riassunto — el resumen",
+          "la sintesi — la síntesis",
+          "sintetizzare — sintetizar",
+          "il verbale — el acta",
+          "i punti salienti — los puntos clave",
+          "ribadire — reiterar",
+          "mettere in guardia — advertir",
+          "lasciare intendere — dar a entender",
+          "fare da tramite — hacer de intermediario",
+          "il malinteso — el malentendido",
+          "la parafrasi — la paráfrasis",
+          "citare — citar",
+          "la fonte — la fuente",
+          "per sommi capi — a grandes rasgos",
+          "insomma — en resumen, en fin",
+          "il nocciolo della questione — el meollo de la cuestión"
+        ],
+        "funciones": [
+          "Resumir un artículo, un informe o una reunión.",
+          "Redactar el acta de una reunión.",
+          "Explicar a un compañero lo que dice un documento en otro idioma.",
+          "Aclarar malentendidos entre dos partes."
+        ],
+        "expresiones": [
+          "In sintesi, l'articolo sostiene che la formazione conti più della tecnologia.",
+          "Per sommi capi, le proposte erano tre.",
+          "Se ho capito bene, Lei intende dire che il problema è organizzativo, giusto?",
+          "Il cliente ha ribadito che la scadenza non è negoziabile.",
+          "Provo a riformulare: in altre parole, il team chiede più tempo per i test."
+        ]
+      }
+    },
+    {
+      "clave": "c1-05-escritura-academica-y-profesional",
+      "nivel": "C1",
+      "titulo": "Escritura académica y profesional: informes, ensayos y propuestas",
+      "objetivos": [
+        "Ser capaz de escribir un informe o un ensayo bien estructurado, con introducción, desarrollo y conclusión.",
+        "Ser capaz de usar el registro impersonal y el si passivante en textos formales.",
+        "Ser capaz de introducir datos y fuentes y de argumentar con rigor.",
+        "Ser capaz de revisar un texto propio para mejorar la cohesión y eliminar repeticiones."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Impersonalidad con si passivante, que concuerda con el sustantivo: Si analizzano tre casi. Si riportano di seguito i risultati. Si è deciso di rinviare il progetto. Ojo: *si analizza i dati → si analizzano i dati.",
+          "Obligación y conveniencia impersonales: occorre + infinitivo, è opportuno che + congiuntivo, si ritiene opportuno + infinitivo; primera persona del plural en ensayos: In questo lavoro analizziamo…",
+          "Cohesión: anáforas con sinónimos y pronombres (quest'ultimo, il suddetto, tale, il fenomeno) y conectores del texto: in primo luogo, a tal proposito, a tal fine, ne consegue che, alla luce di quanto detto, in conclusione. Ojo: «tale» sin artículo equivale a «dicho»: tale soluzione (dicha solución).",
+          "Datos y fuentes: secondo i dati di…, come evidenziato da…, dai dati si evince che (se desprende que), si stima che + congiuntivo; porcentajes con artículo: il 30% degli utenti; un aumento del 12%; pari a (equivalente a)."
+        ],
+        "vocabulario": [
+          "la relazione — el informe",
+          "il saggio — el ensayo",
+          "la tesi di laurea — el trabajo de fin de grado",
+          "la bibliografia — la bibliografía",
+          "la nota a piè di pagina — la nota a pie de página",
+          "l'abstract (m.) — el resumen de un artículo",
+          "l'ipotesi (f.) — la hipótesis",
+          "la metodologia — la metodología",
+          "il campione — la muestra",
+          "evidenziare — poner de manifiesto",
+          "si evince che — se desprende que",
+          "il suddetto / la suddetta — el citado / la citada",
+          "quest'ultimo / quest'ultima — este último / esta última",
+          "a tal fine — con este fin",
+          "la stesura — la redacción (de un texto)",
+          "la bozza — el borrador"
+        ],
+        "funciones": [
+          "Planificar y estructurar un texto largo.",
+          "Presentar datos e interpretarlos.",
+          "Redactar una propuesta de proyecto o un informe técnico.",
+          "Corregir y pulir el estilo de un borrador."
+        ],
+        "expresiones": [
+          "Nella presente relazione si analizzano le cause dell'interruzione del servizio.",
+          "Dai dati raccolti si evince che il 40% degli incidenti è dovuto a errori umani.",
+          "Alla luce di quanto detto, si ritiene opportuno rivedere la procedura.",
+          "Tale approccio presenta tuttavia alcuni limiti.",
+          "In conclusione, i risultati confermano l'ipotesi iniziale."
+        ]
+      }
+    },
+    {
+      "clave": "c1-06-entrevistas-de-trabajo",
+      "nivel": "C1",
+      "titulo": "Entrevistas de trabajo y negociación de una oferta",
+      "objetivos": [
+        "Ser capaz de presentar la propia trayectoria profesional con seguridad y precisión.",
+        "Ser capaz de responder a preguntas de comportamiento con ejemplos concretos (situación, acción, resultado).",
+        "Ser capaz de hablar de puntos débiles y de errores con naturalidad.",
+        "Ser capaz de negociar el salario y las condiciones con tacto."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Contar logros con verbos de acción precisos: Ho guidato un progetto di migrazione che ha ridotto i costi del 20%. Mi sono occupato della sicurezza della rete. Ero responsabile di un team di cinque persone. Ojo: «occuparsi di», no *occuparsi in; «ridurre del 20%», no *ridurre in un 20%.",
+          "Preguntas situacionales con el periodo ipotetico della possibilità: Cosa farebbe se un collega non rispettasse le scadenze? — Innanzitutto gli parlerei in privato. Y del pasado: Col senno di poi, avrei coinvolto prima il cliente.",
+          "Hablar de uno mismo sin arrogancia: credo di, mi ritengo, tendo a + infinitivo. Con el mismo sujeto, di + infinitivo: Credo di avere le competenze giuste. Ojo: *credo che io abbia le competenze → credo di avere le competenze.",
+          "Negociar con condicional y congiuntivo: Sarei disposto a…, purché…; Mi aspetterei una retribuzione in linea con il mercato. Sarebbe possibile valutare due giorni di smart working? Vorrei che chiarissimo il periodo di prova."
+        ],
+        "vocabulario": [
+          "il colloquio di lavoro — la entrevista de trabajo",
+          "il selezionatore / la selezionatrice — el reclutador / la reclutadora",
+          "la candidatura — la candidatura",
+          "il percorso professionale — la trayectoria profesional",
+          "le competenze trasversali — las competencias transversales",
+          "il punto di forza — el punto fuerte",
+          "il punto debole — el punto débil",
+          "la RAL (retribuzione annua lorda) — el salario bruto anual",
+          "il periodo di prova — el periodo de prueba",
+          "il contratto a tempo indeterminato — el contrato indefinido",
+          "lo smart working — el teletrabajo",
+          "i benefit — los beneficios sociales",
+          "il preavviso — el preaviso",
+          "l'inserimento — la incorporación",
+          "mettersi in gioco — ponerse a prueba",
+          "col senno di poi — visto ahora, a toro pasado"
+        ],
+        "funciones": [
+          "Presentarse y resumir la trayectoria en dos minutos.",
+          "Responder a preguntas difíciles o inesperadas.",
+          "Preguntar por el puesto, el equipo y la empresa.",
+          "Negociar salario, teletrabajo y fecha de incorporación."
+        ],
+        "expresiones": [
+          "Negli ultimi tre anni mi sono occupato della sicurezza dell'infrastruttura cloud.",
+          "Un mio punto debole? Tendo a voler controllare tutto, ma sto imparando a delegare.",
+          "In quella situazione ho proposto di automatizzare i controlli, e gli errori si sono dimezzati.",
+          "Sarei disposto a trasferirmi, purché ci sia flessibilità sullo smart working.",
+          "Mi potrebbe dire com'è composto il team?"
+        ]
+      }
+    },
+    {
+      "clave": "c1-07-ciberseguridad-e-incidentes",
+      "nivel": "C1",
+      "titulo": "Ciberseguridad: informar de un incidente y gestionar una crisis",
+      "objetivos": [
+        "Ser capaz de redactar un informe de incidente claro y cronológico.",
+        "Ser capaz de explicar un ataque y sus consecuencias a la dirección y a personas no técnicas.",
+        "Ser capaz de reconstruir los hechos con la pasiva, el condicional de la información y los tiempos compuestos.",
+        "Ser capaz de proponer y justificar medidas de mitigación."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Reconstruir los hechos: trapassato prossimo para lo anterior y futuro anteriore para suponer: L'attaccante era entrato tramite una VPN non aggiornata. Avranno usato credenziali rubate (supongo que usaron credenciales robadas). Ojo: este futuro anteriore no habla del futuro, sino de una suposición sobre el pasado.",
+          "Pasiva con venire (proceso) y con andare (necesidad): I log vengono conservati per 90 giorni. Le credenziali vanno cambiate subito. En tiempos compuestos, solo essere: Il server è stato isolato alle 3:15. Ojo: *è venuto isolato → è stato isolato.",
+          "Condicional de la información para lo no confirmado: Secondo le prime analisi, i dati sottratti riguarderebbero circa 2.000 clienti. Gli aggressori avrebbero sfruttato una vulnerabilità nota.",
+          "Temporales y causales del informe: non appena, dopo che (indicativo), prima che + congiuntivo, a seguito di, a causa di, per via di: Prima che il malware si diffondesse, il sistema è stato isolato."
+        ],
+        "vocabulario": [
+          "l'attacco informatico — el ciberataque",
+          "la violazione dei dati — la brecha de datos",
+          "la vulnerabilità — la vulnerabilidad",
+          "sfruttare una vulnerabilità — explotar una vulnerabilidad",
+          "il phishing — el phishing",
+          "il ransomware — el ransomware",
+          "le credenziali — las credenciales",
+          "l'autenticazione a più fattori — la autenticación multifactor",
+          "la patch / l'aggiornamento di sicurezza — el parche de seguridad",
+          "isolare — aislar",
+          "il ripristino — la recuperación, la restauración",
+          "il backup — la copia de seguridad",
+          "i log — los registros",
+          "la mitigazione — la mitigación",
+          "il Garante della privacy — la autoridad italiana de protección de datos",
+          "la notifica — la notificación"
+        ],
+        "funciones": [
+          "Reconstruir la cronología de un incidente.",
+          "Explicar la causa y el alcance de un ataque.",
+          "Distinguir los hechos confirmados de las suposiciones.",
+          "Proponer medidas y priorizarlas."
+        ],
+        "expresiones": [
+          "Alle 2:40 è stato rilevato un traffico anomalo verso un indirizzo esterno.",
+          "L'accesso sarebbe avvenuto tramite credenziali sottratte con una campagna di phishing.",
+          "Il server compromesso è stato isolato e i backup sono stati verificati.",
+          "Tutte le password amministrative vanno cambiate entro oggi.",
+          "Per evitare che si ripeta, proponiamo di introdurre l'autenticazione a più fattori."
+        ]
+      }
+    },
+    {
+      "clave": "c1-08-programacion-y-automatizacion",
+      "nivel": "C1",
+      "titulo": "Programación y automatización: explicar decisiones técnicas",
+      "objetivos": [
+        "Ser capaz de explicar la arquitectura de un sistema y justificar decisiones técnicas.",
+        "Ser capaz de dar y recibir comentarios en una revisión de código con tacto.",
+        "Ser capaz de comparar alternativas con sus ventajas, costes y riesgos.",
+        "Ser capaz de describir un proceso automatizado paso a paso."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Comparar alternativas: rispetto a, a differenza di, mentre; comparativo con «di quanto» + congiuntivo o indicativo: È più complesso di quanto pensassimo. Ojo: *più complesso che pensavamo → più complesso di quanto pensassimo (de lo que pensábamos).",
+          "Finalidad y modo: in modo da + infinitivo, in modo che + congiuntivo, così da + infinitivo; gerundio de modo: Abbiamo aggiunto una cache in modo da ridurre i tempi di risposta. Automatizzando i test, abbiamo ridotto le regressioni.",
+          "Sugerencias con tacto en una revisión de código: Potresti spiegare perché…? Forse converrebbe…; varrebbe la pena di + infinitivo; non sarebbe meglio + infinitivo?: Varrebbe la pena di aggiungere un test per questo caso.",
+          "Anglicismos de la jerga: se usan mucho, en masculino y sin plural (il bug → i bug, il commit → i commit; la pull request); verbos adaptados y coloquiales: committare, deployare, debuggare. En un texto formal: rilascio, correzione, modifica."
+        ],
+        "vocabulario": [
+          "lo sviluppo software — el desarrollo de software",
+          "il codice sorgente — el código fuente",
+          "il linguaggio di programmazione — el lenguaje de programación",
+          "la revisione del codice — la revisión de código",
+          "il rilascio — la publicación de una versión, el despliegue",
+          "i test — las pruebas",
+          "la regressione — la regresión",
+          "il debito tecnico — la deuda técnica",
+          "l'automazione (f.) — la automatización",
+          "lo script — el script",
+          "l'integrazione continua — la integración continua",
+          "scalabile — escalable",
+          "la manutenibilità — la mantenibilidad",
+          "il compromesso — la solución de compromiso",
+          "il refactoring — la refactorización",
+          "il requisito — el requisito"
+        ],
+        "funciones": [
+          "Explicar cómo funciona un sistema y por qué se diseñó así.",
+          "Comentar el código de otra persona de forma constructiva.",
+          "Defender una solución técnica frente a otra.",
+          "Documentar un proceso automatizado."
+        ],
+        "expresiones": [
+          "Abbiamo scelto questa architettura perché è più facile da scalare.",
+          "Ottimo lavoro! Forse converrebbe estrarre questa funzione in un modulo a parte.",
+          "Il refactoring è stato più complesso di quanto pensassimo.",
+          "Lo script parte ogni notte, analizza i log e invia un report, in modo che il team possa intervenire subito.",
+          "Rispetto alla soluzione precedente, guadagniamo in velocità ma perdiamo un po' di flessibilità."
+        ]
+      }
+    },
+    {
+      "clave": "c1-09-lenguaje-figurado-y-refranes",
+      "nivel": "C1",
+      "titulo": "Lenguaje figurado: metáforas, modismos y refranes",
+      "objetivos": [
+        "Ser capaz de entender y usar modismos y metáforas frecuentes en la prensa y en la conversación.",
+        "Ser capaz de reconocer las expresiones que no se traducen palabra por palabra al español.",
+        "Ser capaz de usar refranes y expresiones fijas en el contexto adecuado.",
+        "Ser capaz de interpretar el sentido figurado y el tono irónico de un texto."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Verbos con pronombres fijos: farcela (conseguirlo), cavarsela (arreglárselas), prendersela (ofenderse), metterci (tardar), avercela con qualcuno (tenerle manía a alguien): Ce l'ho fatta! Se la cava bene. Ci ho messo due ore. Ojo: en tiempos compuestos el participio concuerda con «la»: ce l'ho fatta, se l'è presa.",
+          "Metáforas de la lengua general y de la prensa: la fuga dei cervelli, la guerra dei prezzi, il motore dell'economia, un fiume di parole. Muchas coinciden con el español, otras no: essere al verde (estar sin blanca), costare un occhio della testa (costar un ojo de la cara).",
+          "Expresiones engañosas para un hispanohablante: «prendere in giro» es tomar el pelo; «fare le ore piccole» es trasnochar; «essere in alto mare» es estar lejos de terminar; a «in bocca al lupo» se responde «crepi!».",
+          "Refranes: Chi va piano va sano e va lontano. Non tutte le ciambelle riescono col buco (no siempre sale todo bien). Tra il dire e il fare c'è di mezzo il mare. Chi la fa l'aspetti. Ojo: en un texto formal se introducen: come dice il proverbio…"
+        ],
+        "vocabulario": [
+          "essere al verde — estar sin blanca",
+          "costare un occhio della testa — costar un ojo de la cara",
+          "prendere in giro — tomar el pelo",
+          "fare le ore piccole — trasnochar",
+          "avere le mani in pasta — estar metido en el ajo",
+          "non avere peli sulla lingua — no tener pelos en la lengua",
+          "tagliare la testa al toro — zanjar la cuestión",
+          "essere in alto mare — estar aún lejos de terminar",
+          "fare un buco nell'acqua — no conseguir nada",
+          "avere la coda di paglia — tener la conciencia intranquila",
+          "mettere il carro davanti ai buoi — empezar la casa por el tejado",
+          "cadere dalle nuvole — quedarse de piedra, no saber nada",
+          "rompere il ghiaccio — romper el hielo",
+          "il gioco non vale la candela — no merece la pena",
+          "acqua in bocca! — ¡ni una palabra!",
+          "a occhio e croce — a ojo, más o menos"
+        ],
+        "funciones": [
+          "Entender el sentido figurado en artículos y conversaciones.",
+          "Contar una situación con expresividad.",
+          "Reaccionar con la expresión adecuada ante la suerte, la sorpresa o la resignación.",
+          "Reconocer el registro de cada expresión."
+        ],
+        "expresiones": [
+          "Il progetto è ancora in alto mare e la scadenza è venerdì.",
+          "Per tagliare la testa al toro, decidiamo oggi e non se ne parla più.",
+          "Quando mi hanno detto della riorganizzazione, sono caduto dalle nuvole.",
+          "Domani ho il colloquio. — In bocca al lupo! — Crepi!",
+          "Non è stato facile, ma alla fine ce l'abbiamo fatta."
+        ]
+      }
+    },
+    {
+      "clave": "c1-10-variedades-del-italiano",
+      "nivel": "C1",
+      "titulo": "Variedades del italiano: italiano regional, dialectos y registros",
+      "objetivos": [
+        "Ser capaz de reconocer rasgos frecuentes del italiano regional del norte, del centro y del sur.",
+        "Ser capaz de distinguir entre italiano estándar, italiano regional y dialecto.",
+        "Ser capaz de entender variantes léxicas regionales frecuentes.",
+        "Ser capaz de adaptar el registro (formal, neutro, coloquial, juvenil) a la situación."
+      ],
+      "contenido": {
+        "gramatica": [
+          "El pasado según la zona: en el norte se usa casi solo el passato prossimo (Ieri sono andato al mare); en parte del sur se oye el passato remoto incluso para hechos recientes (Ieri andai al mare). En el estándar escrito, el passato remoto se reserva para hechos lejanos o la narración.",
+          "Rasgos regionales: en el norte, artículo ante nombres propios (la Giulia, il Marco); en el sur, «tenere» por «avere» (tengo fame) y complemento directo de persona con «a» (ho visto a Maria). Ojo: estos últimos se parecen al español, pero no son estándar: ho fame, ho visto Maria.",
+          "Dialecto e italiano regional: los dialectos (napoletano, veneto, siciliano, milanese…) son sistemas lingüísticos propios, no «italiano mal hablado»; el italiano regional es el estándar con el acento, la entonación y parte del léxico de una zona. En la escritura formal, solo el estándar.",
+          "Registros: Lei en el trato formal (en el sur aún se oye «voi» a una sola persona por respeto); coloquial y juvenil: tipo (en plan), cioè como muletilla, figo (guay), boh (ni idea), dai (venga), un casino (un lío; un montón). Ojo: «un casino» es coloquial y no va en un correo de trabajo."
+        ],
+        "vocabulario": [
+          "il dialetto — el dialecto",
+          "l'italiano regionale — el italiano regional",
+          "la cadenza — el acento, el deje",
+          "la parlata — el habla",
+          "il Settentrione / il Mezzogiorno — el norte / el sur de Italia",
+          "l'anguria / il cocomero — la sandía (norte / centro y sur)",
+          "la michetta / la rosetta — el panecillo (Milán / Roma)",
+          "marinare la scuola / bigiare / fare sega — hacer novillos (estándar / Lombardía / Roma)",
+          "il bocia (veneto) / il guaglione (napoletano) — el chaval",
+          "figo — guay (coloquial)",
+          "un casino — un lío; un montón (coloquial)",
+          "tipo — en plan (juvenil)",
+          "boh — ni idea",
+          "dai! — ¡venga!, ¡anda!",
+          "magari — ojalá; a lo mejor",
+          "mica — (negación enfática) para nada"
+        ],
+        "funciones": [
+          "Reconocer de qué zona es un hablante por algunos rasgos.",
+          "Entender conversaciones informales con rasgos regionales.",
+          "Preguntar por el significado de palabras regionales o dialectales.",
+          "Elegir el registro adecuado en cada situación."
+        ],
+        "expresiones": [
+          "Da dove vieni? Dalla cadenza direi che sei del Sud.",
+          "A Milano si dice michetta, a Roma rosetta: è lo stesso panino.",
+          "Scusa, che cosa vuol dire questa parola? È dialetto?",
+          "Mio nonno parla quasi solo in veneto, ma lo capisco abbastanza.",
+          "Boh, non saprei: magari ne parliamo domani."
         ]
       }
     }

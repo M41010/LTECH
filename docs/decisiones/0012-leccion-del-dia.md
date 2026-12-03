@@ -27,7 +27,7 @@ Las sesiones `leccion` ya existían en el esquema, sin uso.
   - Con los objetivos cumplidos, la unidad de la lección pasa a `completada`. Si era la actual, la siguiente pasa a
     `en_curso` y a ser la actual: la primera sin completar desde el nivel global del perfil y, si en su nivel o por
     encima no queda ninguna, la primera sin completar de cualquier nivel (`unidadTrasCompletar`, núcleo). Lo segundo
-    importa porque los currículos de italiano, francés y alemán tienen de A1 a B2 (al escribir este ADR solo
+    importa porque los currículos de italiano, francés y alemán tienen de A1 a C1 (al escribir este ADR solo
     tenían A1) y la evaluación puede dar más; inglés tiene B2 y C1.
   - Si el alumno cambió de unidad durante la lección, se completa la de la lección pero la actual no se mueve.
   - Al terminar la **evaluación inicial**, si el perfil no ha completado ninguna unidad, la actual pasa a la primera

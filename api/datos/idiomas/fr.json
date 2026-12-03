@@ -82,6 +82,11 @@
       "clave": "concordancia-de-tiempos",
       "nombre": "Concordancia de tiempos",
       "descripcion": "No ajustar los tiempos del discurso referido cuando el verbo introductor va en pasado, o usar condicional o futuro donde no corresponde. Ej.: *il a dit qu'il viendra → qu'il viendrait; *elle m'a dit qu'elle a fini → qu'elle avait fini; *il m'a demandé que je fais → il m'a demandé ce que je faisais."
+    },
+    {
+      "clave": "colocaciones",
+      "nombre": "Colocaciones",
+      "descripcion": "Calcar del español el verbo de una combinación fija de verbo y sustantivo. Ej.: *faire une question → poser une question; *approuver un examen → réussir un examen; *mettre attention → faire attention; *donner un coup d'œil → jeter un coup d'œil."
     }
   ],
   "unidades": [
@@ -2127,6 +2132,506 @@
           "Dès qu'elle eut signé le contrat, elle partit pour le Québec.",
           "Pendant les Trente Glorieuses, la France connut une forte croissance.",
           "Mon grand-père s'installa à Lyon dans les années soixante et y rencontra ma grand-mère."
+        ]
+      }
+    },
+    {
+      "clave": "c1-01-matizar-y-atenuar",
+      "nivel": "C1",
+      "titulo": "Matizar, atenuar y expresar reservas",
+      "objetivos": [
+        "Ser capaz de presentar una opinión con cautela y graduar la seguridad de lo que se afirma.",
+        "Ser capaz de usar el conditionnel, el subjonctif y las construcciones impersonales para atenuar.",
+        "Ser capaz de expresar reservas y desacuerdo sin resultar tajante, también por escrito.",
+        "Ser capaz de distanciarse de una fuente y distinguir en un texto los hechos de las suposiciones."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Conditionnel de prudencia: J'aurais tendance à penser que…, On pourrait objecter que…, Il se pourrait que + subjonctif, Il semblerait que + subjonctif: Il semblerait que le problème vienne de la configuration. Ojo: «il semble que» lleva subjonctif, pero «il me semble que», indicativo: Il me semble que c'est trop tôt.",
+          "Verbos de opinión en negativo o en pregunta con inversión llevan subjonctif: Je ne pense pas que ce soit la meilleure solution. Pensez-vous que ce soit utile ? En afirmativo, indicativo: Je pense que c'est utile. Ojo: *je ne crois pas que c'est → je ne crois pas que ce soit.",
+          "Atenuadores léxicos: plutôt, quelque peu (formal), en quelque sorte, dans une certaine mesure, à certains égards, somme toute, a priori (en principio); litote: ce n'est pas faux, ce n'est pas négligeable, je ne suis pas contre.",
+          "Distanciarse de una fuente: selon, d'après, à en croire + fuente, il paraît que (coloquial, indicativo), soi-disant; conditionnel journalistique: Le projet serait abandonné. Le PDG aurait démissionné."
+        ],
+        "vocabulario": [
+          "la nuance — el matiz",
+          "nuancer — matizar",
+          "émettre des réserves — expresar reservas",
+          "avoir des doutes sur — tener dudas sobre",
+          "somme toute — bien mirado, en definitiva",
+          "à certains égards — en ciertos aspectos",
+          "dans une certaine mesure — en cierta medida",
+          "discutable — discutible",
+          "plausible — verosímil, plausible",
+          "vraisemblablement — probablemente",
+          "sauf erreur de ma part — salvo error por mi parte",
+          "à ma connaissance — que yo sepa",
+          "avancer une hypothèse — aventurar una hipótesis",
+          "à prendre avec des pincettes — para tomar con pinzas",
+          "il n'est pas exclu que — no se descarta que",
+          "a priori — en principio"
+        ],
+        "funciones": [
+          "Dar una opinión con prudencia.",
+          "Expresar dudas y reservas sobre una propuesta.",
+          "Discrepar con tacto en una reunión o en un correo.",
+          "Distinguir en un texto lo comprobado de lo supuesto."
+        ],
+        "expresiones": [
+          "Somme toute, le bilan me semble plutôt positif.",
+          "Je ne voudrais pas me tromper, mais il me semble qu'il manque une étape.",
+          "J'émettrais quelques réserves sur le calendrier.",
+          "Ces chiffres sont à prendre avec des pincettes : l'échantillon est assez réduit.",
+          "Sauf erreur de ma part, la décision n'est pas encore définitive."
+        ]
+      }
+    },
+    {
+      "clave": "c1-02-subordinacion-compleja",
+      "nivel": "C1",
+      "titulo": "Subordinación compleja: participio, gérondif e infinitivo pasado",
+      "objetivos": [
+        "Ser capaz de condensar frases con el participe présent, la proposition participiale y el infinitivo pasado.",
+        "Ser capaz de construir periodos largos y claros con varias subordinadas.",
+        "Ser capaz de elegir entre la forma explícita y la implícita según el registro.",
+        "Ser capaz de usar los conectores de causa, condición y consecuencia del registro culto con el modo correcto."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Participe présent y compuesto, sobre todo por escrito, para la causa o la anterioridad: Ayant terminé le rapport, je l'ai envoyé au client. Étant arrivés en retard, nous avons manqué l'introduction. Ojo: su sujeto es el de la principal: *Ayant fini, le chef m'a appelé → Lorsque j'ai terminé, le chef m'a appelé.",
+          "Proposition participiale con sujeto propio y participio absoluto: Le délai étant dépassé, la demande a été refusée. Une fois le contrat signé, on commence. Infinitivo pasado tras «après»: Après avoir lu le document, j'ai changé d'avis. Ojo: *après lire → après avoir lu (después de leer).",
+          "Conectores cultos: étant donné que, dans la mesure où, d'autant plus que, si bien que (consecuencia, indicativo), de sorte que (indicativo si es consecuencia; subjonctif si es finalidad), pour peu que + subjonctif (basta con que): Pour peu qu'on l'encourage, il progresse vite.",
+          "Condición y suposición: au cas où + conditionnel, à condition que + subjonctif, en admettant que + subjonctif, quand bien même + conditionnel (aun cuando): Au cas où le problème se reproduirait, contactez-nous. Ojo: *au cas où il se reproduit → au cas où il se reproduirait."
+        ],
+        "vocabulario": [
+          "étant donné que — dado que",
+          "dans la mesure où — en la medida en que",
+          "d'autant plus que — tanto más cuanto que",
+          "si bien que — de modo que",
+          "pour peu que — basta con que, por poco que",
+          "quand bien même — aun cuando",
+          "au cas où — en caso de que",
+          "en admettant que — suponiendo que",
+          "sous réserve de — a reserva de",
+          "indépendamment de — independientemente de",
+          "à la suite de — a raíz de, tras",
+          "afin de / afin que — con el fin de / con el fin de que",
+          "néanmoins — no obstante",
+          "par conséquent — por consiguiente",
+          "en vue de — con vistas a",
+          "préalable — previo"
+        ],
+        "funciones": [
+          "Condensar información en frases densas sin perder claridad.",
+          "Relacionar causas, condiciones y consecuencias en un texto.",
+          "Reescribir un texto coloquial en registro culto.",
+          "Entender textos administrativos y contractuales."
+        ],
+        "expresiones": [
+          "Une fois l'analyse terminée, nous passerons à la phase de test.",
+          "Après avoir évalué les différentes options, nous avons opté pour une solution hybride.",
+          "Au cas où des anomalies apparaîtraient, merci de nous les signaler.",
+          "N'ayant pas reçu de réponse, je me permets de vous relancer.",
+          "Le budget reste inchangé, si bien que nous devons revoir nos priorités."
+        ]
+      }
+    },
+    {
+      "clave": "c1-03-enfasis-y-recursos-retoricos",
+      "nivel": "C1",
+      "titulo": "Énfasis y recursos retóricos: mise en relief, inversión y preguntas retóricas",
+      "objetivos": [
+        "Ser capaz de poner de relieve una parte de la frase con c'est … qui / que y ce qui … c'est.",
+        "Ser capaz de reconocer y usar recursos retóricos (pregunta retórica, anáfora, antítesis, litote, preterición).",
+        "Ser capaz de usar la inversión estilística del registro escrito.",
+        "Ser capaz de analizar cómo intenta persuadir un texto o un discurso."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Mise en relief con c'est … qui / c'est … que: C'est Luc qui a trouvé le bug. C'est pour cette raison que nous avons changé de prestataire. Ojo: el verbo tras «qui» concuerda con el antecedente: C'est moi qui ai raison (no *qui a raison); C'est nous qui l'avons fait.",
+          "Ce qui / ce que / ce dont … c'est: Ce qui m'inquiète, c'est le délai. Ce que je ne comprends pas, c'est pourquoi personne n'a réagi. Ce dont nous avons besoin, c'est de temps. En el oral, dislocación con pronombre: Le rapport, je l'ai déjà envoyé. Je l'ai lu, ton mail.",
+          "Inversión estilística por escrito tras ciertos adverbios en cabeza: Peut-être faudrait-il revoir le plan. Sans doute est-ce la meilleure option. À peine était-il arrivé que le téléphone a sonné. Ojo: sin inversión, «peut-être que»: Peut-être qu'il viendra.",
+          "Recursos retóricos: question rhétorique (Qui n'a jamais cliqué sur un lien douteux ?), anaphore (Il faut du temps, il faut des moyens, il faut de la volonté), gradation, antithèse, litote (Va, je ne te hais point, de Corneille), prétérition (Je ne parlerai pas de…), euphémisme."
+        ],
+        "vocabulario": [
+          "mettre en relief / en valeur — poner de relieve",
+          "souligner — subrayar",
+          "insister sur — insistir en",
+          "la question rhétorique — la pregunta retórica",
+          "la métaphore — la metáfora",
+          "l'hyperbole (f.) — la hipérbole",
+          "l'ironie (f.) — la ironía",
+          "l'anaphore (f.) — la anáfora",
+          "l'antithèse (f.) — la antítesis",
+          "la litote — la lítote",
+          "la prétérition — la preterición",
+          "l'euphémisme (m.) — el eufemismo",
+          "convaincre / persuader — convencer / persuadir",
+          "l'orateur / l'oratrice — el orador / la oradora",
+          "percutant — contundente, impactante",
+          "le ton — el tono"
+        ],
+        "funciones": [
+          "Destacar la información más importante en una exposición.",
+          "Corregir a alguien poniendo el foco en el dato correcto.",
+          "Escribir un discurso o una entrada de blog persuasiva.",
+          "Analizar los recursos de un discurso político o publicitario."
+        ],
+        "expresiones": [
+          "Ce n'est pas le pare-feu qui a cédé, c'est la configuration.",
+          "Ce qui m'inquiète, ce n'est pas le coût, mais les délais.",
+          "Les mots de passe, vous les avez tous changés ?",
+          "Qui parmi nous n'a jamais repoussé une mise à jour ?",
+          "Sans doute est-ce la solution la plus simple, mais est-ce la plus sûre ?"
+        ]
+      }
+    },
+    {
+      "clave": "c1-04-resumir-y-mediar",
+      "nivel": "C1",
+      "titulo": "Resumir, reformular y mediar entre personas y textos",
+      "objetivos": [
+        "Ser capaz de resumir por escrito un texto largo o una reunión conservando las ideas clave.",
+        "Ser capaz de transmitir lo que afirma un autor con verbos introductorios precisos.",
+        "Ser capaz de reformular y simplificar un contenido para otro público.",
+        "Ser capaz de mediar entre dos personas con posturas o idiomas diferentes."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Verbos introductorios con matiz: affirmer, soutenir, réaffirmer, admettre, reconnaître, nier, mettre en garde contre, laisser entendre, faire remarquer: L'auteur soutient que la sécurité est avant tout une question de culture. Ojo: «nier que» y «douter que» llevan subjonctif: Il nie que l'entreprise soit responsable.",
+          "Nominalización para resumir: «ils ont décidé de reporter le lancement» → la décision de reporter le lancement; le refus de, la mise en place de, la nécessité de. Fuentes: selon, d'après, aux dires de, comme le rappelle X.",
+          "Reformular: c'est-à-dire, autrement dit, en d'autres termes, à savoir (para concretar), bref, en somme, pour résumer. Ojo: «assumer» no es «suponer», sino hacerse cargo de algo: J'assume mes responsabilités. Para suponer: supposer.",
+          "Resumir en presente: Dans le premier chapitre, l'auteur analyse…, puis il aborde…, enfin il conclut que… Deícticos al transmitir: «demain» → le lendemain, «hier» → la veille, «ici» → là."
+        ],
+        "vocabulario": [
+          "le résumé — el resumen",
+          "la synthèse — la síntesis",
+          "synthétiser — sintetizar",
+          "le compte rendu — el acta, el informe de una reunión",
+          "les points clés (m.) — los puntos clave",
+          "réaffirmer — reiterar",
+          "mettre en garde — advertir",
+          "laisser entendre — dar a entender",
+          "servir d'intermédiaire — hacer de intermediario",
+          "le malentendu — el malentendido",
+          "la paraphrase — la paráfrasis",
+          "citer — citar",
+          "la source — la fuente",
+          "dans les grandes lignes — a grandes rasgos",
+          "en somme — en suma",
+          "le fond du problème — el fondo del asunto"
+        ],
+        "funciones": [
+          "Resumir un artículo, un informe o una reunión.",
+          "Redactar el acta de una reunión.",
+          "Explicar a un compañero lo que dice un documento en otro idioma.",
+          "Aclarar malentendidos entre dos partes."
+        ],
+        "expresiones": [
+          "En somme, l'article soutient que la formation compte plus que la technologie.",
+          "Dans les grandes lignes, il y avait trois propositions.",
+          "Si je vous comprends bien, le problème serait plutôt organisationnel, c'est bien ça ?",
+          "Le client a réaffirmé que le délai n'était pas négociable.",
+          "Autrement dit, ce que l'équipe demande, c'est plus de temps pour les tests."
+        ]
+      }
+    },
+    {
+      "clave": "c1-05-escritura-academica-y-profesional",
+      "nivel": "C1",
+      "titulo": "Escritura académica y profesional: informes, ensayos y la dissertation",
+      "objetivos": [
+        "Ser capaz de escribir un informe o una dissertation con introducción, desarrollo y conclusión.",
+        "Ser capaz de usar el registro impersonal y las construcciones fijas de los textos formales.",
+        "Ser capaz de introducir datos y fuentes y de argumentar con rigor.",
+        "Ser capaz de revisar un texto propio para mejorar la cohesión y eliminar repeticiones."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Impersonalidad: on, la pasiva y las construcciones impersonales: il convient de + infinitivo, il importe que + subjonctif, il est à noter que, il ressort de … que + indicativo (se desprende de): Il ressort de l'analyse que la plupart des incidents sont dus à des erreurs humaines.",
+          "Plan de la dissertation: introduction (accroche, problématique, annonce du plan), développement en dos o tres partes y conclusion (bilan y ouverture). «Nous» de modestia en trabajos académicos: Nous montrerons que… Dans un premier temps, nous analyserons…",
+          "Cohesión: anáforas (ce dernier / cette dernière, ledit / ladite, cette approche, le phénomène) y conectores: tout d'abord, en outre, par ailleurs, à cet égard, dès lors, il en découle que, compte tenu de, en définitive. Ojo: «ledit» va en una palabra y se contrae: dudit, auxdites.",
+          "Datos y cifras: selon les données de…, comme le montre…, on estime que…; 40 % des incidents sont dus à… (verbo en plural con complemento plural). Ojo: coma decimal (2,5 millions) y espacio antes de % y de : ; ! ? en la tipografía francesa."
+        ],
+        "vocabulario": [
+          "le rapport — el informe",
+          "la dissertation — el ensayo argumentativo (escolar y universitario)",
+          "le mémoire — el trabajo de fin de grado o de máster",
+          "la problématique — el planteamiento del problema",
+          "la bibliographie — la bibliografía",
+          "la note de bas de page — la nota a pie de página",
+          "l'échantillon (m.) — la muestra",
+          "la méthodologie — la metodología",
+          "l'hypothèse (f.) — la hipótesis",
+          "mettre en évidence — poner de manifiesto",
+          "il ressort de … que — se desprende de … que",
+          "ce dernier / cette dernière — este último / esta última",
+          "à cet égard — a este respecto",
+          "dès lors — por consiguiente; desde ese momento",
+          "la rédaction — la redacción",
+          "le brouillon — el borrador"
+        ],
+        "funciones": [
+          "Planificar y estructurar un texto largo.",
+          "Presentar datos e interpretarlos.",
+          "Redactar una propuesta de proyecto o un informe técnico.",
+          "Corregir y pulir el estilo de un borrador."
+        ],
+        "expresiones": [
+          "Le présent rapport analyse les causes de l'interruption du service.",
+          "Il ressort des données recueillies que 40 % des incidents sont dus à des erreurs humaines.",
+          "Compte tenu de ce qui précède, il convient de revoir la procédure.",
+          "Cette approche présente toutefois certaines limites.",
+          "En définitive, les résultats confirment l'hypothèse de départ."
+        ]
+      }
+    },
+    {
+      "clave": "c1-06-entrevistas-de-trabajo",
+      "nivel": "C1",
+      "titulo": "Entrevistas de trabajo y negociación de una oferta",
+      "objetivos": [
+        "Ser capaz de presentar la propia trayectoria profesional con seguridad y precisión.",
+        "Ser capaz de responder a preguntas de comportamiento con ejemplos concretos (situación, acción, resultado).",
+        "Ser capaz de hablar de puntos débiles y de errores con naturalidad.",
+        "Ser capaz de negociar el salario y las condiciones con tacto."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Contar logros con verbos de acción precisos: J'ai piloté un projet de migration qui a permis de réduire les coûts de 20 %. J'ai été chargé de la sécurité du réseau. J'encadrais une équipe de cinq personnes. Ojo: «réduire de 20 %» (en una cantidad), no *réduire en 20 %.",
+          "Preguntas situacionales con hipótesis: Que feriez-vous si un collègue ne respectait pas les délais ? — Je commencerais par lui en parler en privé. Y del pasado: Avec le recul, j'aurais impliqué le client plus tôt.",
+          "Hablar de uno mismo con mesura: Je dirais que mon principal atout est…, J'ai tendance à…; infinitivo con el mismo sujeto, más elegante: Je pense avoir les compétences requises (= je pense que j'ai…). Je me sens capable de…",
+          "Negociar con conditionnel y subjonctif: Je serais prêt à…, à condition que…; Serait-il possible d'envisager deux jours de télétravail ? J'aimerais que nous parlions de la rémunération. Mes prétentions salariales se situent autour de…"
+        ],
+        "vocabulario": [
+          "l'entretien d'embauche (m.) — la entrevista de trabajo",
+          "le recruteur / la recruteuse — el reclutador / la reclutadora",
+          "la candidature — la candidatura",
+          "le parcours professionnel — la trayectoria profesional",
+          "les compétences comportementales (f.) — las competencias transversales",
+          "l'atout (m.) — el punto fuerte, la baza",
+          "le point faible — el punto débil",
+          "les prétentions salariales (f.) — las pretensiones salariales",
+          "le salaire brut annuel — el salario bruto anual",
+          "la période d'essai — el periodo de prueba",
+          "le CDI (contrat à durée indéterminée) — el contrato indefinido",
+          "le télétravail — el teletrabajo",
+          "la lettre de motivation — la carta de presentación",
+          "le préavis — el preaviso",
+          "la prise de poste — la incorporación",
+          "avec le recul — visto con perspectiva"
+        ],
+        "funciones": [
+          "Presentarse y resumir la trayectoria en dos minutos.",
+          "Responder a preguntas difíciles o inesperadas.",
+          "Preguntar por el puesto, el equipo y la empresa.",
+          "Negociar salario, teletrabajo y fecha de incorporación."
+        ],
+        "expresiones": [
+          "Ces trois dernières années, j'ai été chargé de la sécurité de l'infrastructure cloud.",
+          "Mon point faible ? J'ai tendance à vouloir tout contrôler, mais j'apprends à déléguer.",
+          "Dans cette situation, j'ai proposé d'automatiser les contrôles, et les erreurs ont diminué de moitié.",
+          "Je serais prêt à déménager, à condition que le télétravail soit possible deux jours par semaine.",
+          "Pourriez-vous me parler de la composition de l'équipe ?"
+        ]
+      }
+    },
+    {
+      "clave": "c1-07-ciberseguridad-e-incidentes",
+      "nivel": "C1",
+      "titulo": "Ciberseguridad: informar de un incidente y gestionar una crisis",
+      "objetivos": [
+        "Ser capaz de redactar un informe de incidente claro y cronológico.",
+        "Ser capaz de explicar un ataque y sus consecuencias a la dirección y a personas no técnicas.",
+        "Ser capaz de reconstruir los hechos con la pasiva, el conditionnel de l'information y los tiempos compuestos.",
+        "Ser capaz de proponer y justificar medidas de mitigación."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Reconstruir los hechos con el plus-que-parfait y el futur antérieur de suposición: L'attaquant s'était introduit par un VPN non mis à jour. Ils auront utilisé des identifiants volés (supongo que usaron credenciales robadas). Ojo: este futur antérieur no habla del futuro, sino de una suposición sobre el pasado.",
+          "Pasiva y «se faire» + infinitivo: Le serveur a été isolé à 3 h 15. Les journaux sont conservés 90 jours. L'entreprise s'est fait voler des données. Ojo: «fait» no concuerda ante un infinitivo: elle s'est fait pirater (no *faite).",
+          "Conditionnel de l'information para lo no confirmado: Selon les premières analyses, les données dérobées concerneraient environ 2 000 clients. Les attaquants auraient exploité une faille connue.",
+          "Temporales: dès que, aussitôt que (indicativo), avant que + subjonctif (con «ne» expletivo opcional), après que + indicativo en la norma: Avant que le logiciel malveillant ne se propage, le système a été isolé. Ojo: la norma pide «après qu'il est parti», aunque se oye mucho «après qu'il soit parti»."
+        ],
+        "vocabulario": [
+          "la cyberattaque — el ciberataque",
+          "la fuite de données — la fuga de datos",
+          "la faille de sécurité — la vulnerabilidad",
+          "exploiter une faille — explotar una vulnerabilidad",
+          "l'hameçonnage (m.) — el phishing",
+          "le rançongiciel — el ransomware",
+          "les identifiants (m.) — las credenciales",
+          "l'authentification multifacteur (f.) — la autenticación multifactor",
+          "le correctif — el parche",
+          "isoler — aislar",
+          "la restauration — la restauración",
+          "la sauvegarde — la copia de seguridad",
+          "les journaux (m.) — los registros, los logs",
+          "la remédiation — la corrección, la remediación",
+          "la CNIL — la autoridad francesa de protección de datos",
+          "notifier — notificar"
+        ],
+        "funciones": [
+          "Reconstruir la cronología de un incidente.",
+          "Explicar la causa y el alcance de un ataque.",
+          "Distinguir los hechos confirmados de las suposiciones.",
+          "Proponer medidas y priorizarlas."
+        ],
+        "expresiones": [
+          "À 2 h 40, un trafic anormal vers une adresse externe a été détecté.",
+          "L'accès aurait été obtenu grâce à des identifiants dérobés lors d'une campagne d'hameçonnage.",
+          "Le serveur compromis a été isolé et les sauvegardes ont été vérifiées.",
+          "Tous les mots de passe administrateur doivent être changés d'ici ce soir.",
+          "Pour éviter que cela ne se reproduise, nous proposons de généraliser l'authentification multifacteur."
+        ]
+      }
+    },
+    {
+      "clave": "c1-08-programacion-y-automatizacion",
+      "nivel": "C1",
+      "titulo": "Programación y automatización: explicar decisiones técnicas",
+      "objetivos": [
+        "Ser capaz de explicar la arquitectura de un sistema y justificar decisiones técnicas.",
+        "Ser capaz de dar y recibir comentarios en una revisión de código con tacto.",
+        "Ser capaz de comparar alternativas con sus ventajas, costes y riesgos.",
+        "Ser capaz de describir un proceso automatizado paso a paso."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Comparar alternativas: par rapport à, contrairement à, alors que, tandis que; comparativo con «que prévu» o con «ne» expletivo: C'est plus complexe que prévu. C'était plus long que nous ne le pensions. Ojo: *plus complexe de ce que nous pensions → plus complexe que nous ne le pensions.",
+          "Finalidad y modo: de façon à + infinitivo, pour que / de sorte que + subjonctif, en + gérondif: Nous avons ajouté un cache de façon à réduire le temps de réponse. En automatisant les tests, nous avons réduit les régressions.",
+          "Sugerencias con tacto en una revisión de código: Pourrais-tu expliquer pourquoi… ? Il vaudrait peut-être mieux…; Ne serait-il pas préférable de + infinitivo ?; ça vaudrait le coup de + infinitivo (coloquial): Ça vaudrait le coup d'ajouter un test pour ce cas.",
+          "Anglicismos y términos recomendados: en Francia la terminología oficial propone logiciel, mise en production (deploy), correctif (patch), demande de fusion (merge request), courriel; en la oficina se oyen commit, push, build. Género: un bug (o un bogue), une API, un framework."
+        ],
+        "vocabulario": [
+          "le développement logiciel — el desarrollo de software",
+          "le code source — el código fuente",
+          "le langage de programmation — el lenguaje de programación",
+          "la revue de code — la revisión de código",
+          "la mise en production — el despliegue a producción",
+          "les tests (m.) — las pruebas",
+          "la régression — la regresión",
+          "la dette technique — la deuda técnica",
+          "l'automatisation (f.) — la automatización",
+          "le script — el script",
+          "l'intégration continue (f.) — la integración continua",
+          "évolutif — escalable, que puede crecer",
+          "la maintenabilité — la mantenibilidad",
+          "le compromis — la solución de compromiso",
+          "la refactorisation — la refactorización",
+          "le cahier des charges — el pliego de condiciones, los requisitos"
+        ],
+        "funciones": [
+          "Explicar cómo funciona un sistema y por qué se diseñó así.",
+          "Comentar el código de otra persona de forma constructiva.",
+          "Defender una solución técnica frente a otra.",
+          "Documentar un proceso automatizado."
+        ],
+        "expresiones": [
+          "Nous avons choisi cette architecture parce qu'elle est plus facile à faire évoluer.",
+          "Beau travail ! Il vaudrait peut-être mieux extraire cette fonction dans un module à part.",
+          "La refactorisation a été plus complexe que nous ne le pensions.",
+          "Le script se lance chaque nuit, analyse les journaux et envoie un rapport, de sorte que l'équipe puisse intervenir rapidement.",
+          "Par rapport à l'ancienne solution, on gagne en rapidité mais on perd un peu en souplesse."
+        ]
+      }
+    },
+    {
+      "clave": "c1-09-lenguaje-figurado-y-proverbios",
+      "nivel": "C1",
+      "titulo": "Lenguaje figurado: metáforas, expresiones idiomáticas y proverbios",
+      "objetivos": [
+        "Ser capaz de entender y usar expresiones idiomáticas y metáforas frecuentes en la prensa y en la conversación.",
+        "Ser capaz de reconocer las expresiones que no se traducen palabra por palabra al español.",
+        "Ser capaz de usar proverbios y expresiones fijas en el contexto adecuado.",
+        "Ser capaz de interpretar el sentido figurado y el tono irónico de un texto."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Verbos con pronombres fijos: s'en sortir (arreglárselas), en vouloir à quelqu'un (estar resentido con alguien), s'y prendre (hacerlo de cierta manera), en avoir marre (estar harto, coloquial): Je ne t'en veux pas. Il s'y est mal pris. Ojo: en el passé composé los pronombres van antes del auxiliar: Je m'en suis sorti.",
+          "Metáforas de la lengua general y de la prensa: la fuite des cerveaux, la guerre des prix, le moteur de l'économie, une avalanche de critiques. Muchas coinciden con el español, otras no: coûter les yeux de la tête (costar un ojo de la cara), avoir du pain sur la planche (tener mucho trabajo por delante).",
+          "Expresiones engañosas para un hispanohablante: «tomber dans les pommes» es desmayarse; «poser un lapin» es dar plantón; «avoir le cafard» es estar de bajón; «casser les pieds» es dar la lata; «mettre son grain de sel» es meter baza.",
+          "Proverbios: Petit à petit, l'oiseau fait son nid. Qui ne tente rien n'a rien. L'habit ne fait pas le moine. Il ne faut pas vendre la peau de l'ours avant de l'avoir tué. Ojo: en un texto formal se introducen: comme dit le proverbe…"
+        ],
+        "vocabulario": [
+          "coûter les yeux de la tête — costar un ojo de la cara",
+          "poser un lapin — dar plantón",
+          "tomber dans les pommes — desmayarse",
+          "avoir le cafard — estar de bajón",
+          "casser les pieds — dar la lata",
+          "mettre son grain de sel — meter baza",
+          "avoir du pain sur la planche — tener mucho trabajo por delante",
+          "ne pas y aller par quatre chemins — no andarse con rodeos",
+          "mettre la charrue avant les bœufs — empezar la casa por el tejado",
+          "tomber des nues — quedarse de piedra",
+          "briser la glace — romper el hielo",
+          "le jeu n'en vaut pas la chandelle — no merece la pena",
+          "avoir un poil dans la main — ser un vago",
+          "appeler un chat un chat — llamar al pan pan y al vino vino",
+          "faire d'une pierre deux coups — matar dos pájaros de un tiro",
+          "se serrer les coudes — apoyarse mutuamente"
+        ],
+        "funciones": [
+          "Entender el sentido figurado en artículos y conversaciones.",
+          "Contar una situación con expresividad.",
+          "Reaccionar con la expresión adecuada ante la suerte, la sorpresa o la resignación.",
+          "Reconocer el registro de cada expresión."
+        ],
+        "expresiones": [
+          "On a du pain sur la planche : la mise en production est prévue vendredi.",
+          "Je ne vais pas y aller par quatre chemins : le projet est en retard.",
+          "Quand j'ai appris la réorganisation, je suis tombé des nues.",
+          "Il m'a posé un lapin pour la deuxième fois cette semaine.",
+          "Ce n'était pas facile, mais on s'est serré les coudes et on s'en est sortis."
+        ]
+      }
+    },
+    {
+      "clave": "c1-10-variedades-del-frances",
+      "nivel": "C1",
+      "titulo": "La francofonía: variedades del francés y registros",
+      "objetivos": [
+        "Ser capaz de reconocer rasgos frecuentes del francés de Bélgica, de Suiza y de Quebec.",
+        "Ser capaz de entender variantes léxicas de la francofonía que difieren del francés de Francia.",
+        "Ser capaz de distinguir los registros soutenu, courant y familier, y de reconocer el verlan.",
+        "Ser capaz de adaptar el registro a la situación, por escrito y oralmente."
+      ],
+      "contenido": {
+        "gramatica": [
+          "Números: septante (70) y nonante (90) en Bélgica y en Suiza; huitante (80) en algunos cantones suizos (Vaud, Valais, Friburgo). En Francia, soixante-dix, quatre-vingts y quatre-vingt-dix. Ojo: «quatre-vingts» lleva -s solo si no le sigue otra cifra: quatre-vingts euros, quatre-vingt-trois euros.",
+          "Quebec: léxico propio y rechazo de muchos anglicismos (courriel, clavarder: chatear, magasiner: ir de compras, la fin de semaine: el fin de semana) y partícula interrogativa «-tu» en el habla (C'est-tu correct ? = ¿está bien?). Comidas: déjeuner (desayuno), dîner (comida), souper (cena), también en Bélgica y Suiza.",
+          "Registros en Francia: soutenu (Je ne saurais vous dire), courant (Je ne sais pas), familier (J'sais pas) y argot con verlan (meuf = femme, relou = lourd, chelou = louche, ouf = fou). Ojo: en el familier desaparece el «ne» (c'est pas grave); por escrito y en registro formal, siempre «ne … pas».",
+          "Pronunciación: en el sur de Francia se pronuncia más la e muda y la entonación es más cantarina; en Bélgica, en Suiza y en el sur se distingue «brin» de «brun», que en el habla de París suenan igual. Lo importante es reconocer estas variantes, no imitarlas."
+        ],
+        "vocabulario": [
+          "la francophonie — la francofonía",
+          "septante / nonante — setenta / noventa (Bélgica, Suiza)",
+          "huitante — ochenta (parte de Suiza)",
+          "le courriel — el correo electrónico (Quebec y uso oficial)",
+          "magasiner — ir de compras (Quebec)",
+          "la fin de semaine — el fin de semana (Quebec)",
+          "le char — el coche (Quebec, coloquial)",
+          "le chum / la blonde — el novio / la novia (Quebec)",
+          "le dîner / le souper — la comida / la cena (Bélgica, Suiza, Quebec)",
+          "la drache — el chaparrón (Bélgica)",
+          "le natel — el móvil (Suiza, coloquial)",
+          "le verlan — el argot que invierte las sílabas",
+          "une meuf — una chica, una mujer (verlan de femme)",
+          "relou — pesado (verlan de lourd)",
+          "chelou — raro (verlan de louche)",
+          "l'accent (m.) — el acento"
+        ],
+        "funciones": [
+          "Reconocer de dónde es un hablante por algunos rasgos.",
+          "Entender conversaciones informales con rasgos regionales o argot.",
+          "Preguntar por el significado de palabras regionales.",
+          "Elegir el registro adecuado en cada situación."
+        ],
+        "expresiones": [
+          "En Belgique, on dit septante et nonante : c'est bien plus simple !",
+          "Au Québec, on m'a invité à dîner à midi et à souper le soir.",
+          "Excusez-moi, ce mot, c'est une expression régionale ?",
+          "Dans un courriel professionnel, j'évite le langage familier.",
+          "J'ai encore du mal à suivre quand ils parlent verlan entre eux."
         ]
       }
     }

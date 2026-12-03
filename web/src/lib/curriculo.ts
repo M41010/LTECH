@@ -47,8 +47,8 @@ export function siguienteUnidad<T extends Unidad>(unidades: readonly T[], progre
 
 /**
  * La unidad que pasa a estar en curso cuando se completa una: la siguiente desde el nivel del perfil y, si en su
- * nivel o por encima ya no queda ninguna (los currículos de italiano, francés y alemán llegan hasta B2 y la
- * evaluación puede dar C1, por ejemplo), la primera que quede sin hacer de cualquier nivel. Así no se queda sin
+ * nivel o por encima ya no queda ninguna (los currículos de italiano, francés y alemán llegan hasta C1 y la
+ * evaluación puede dar C2, por ejemplo), la primera que quede sin hacer de cualquier nivel. Así no se queda sin
  * unidad mientras quede alguna pendiente.
  */
 export function unidadTrasCompletar<T extends Unidad>(unidades: readonly T[], progreso: ProgresoCurriculo): T | null {

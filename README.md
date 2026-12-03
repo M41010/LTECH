@@ -8,7 +8,7 @@ Built for a native Spanish speaker living in Ireland:
 
 - **English** in *refinement* mode — near-native fluency, sounding natural, professional and technical English
   (cybersecurity, automation, programming, job interviews).
-- **Italian, French and German** *from scratch* — a CEFR-guided curriculum (A1 → A2 → B1 → B2), with explanations in
+- **Italian, French and German** *from scratch* — a CEFR-guided curriculum (A1 → A2 → B1 → B2 → C1), with explanations in
   Spanish at first and progressively more in the target language as the level rises.
 
 Adding a language is data, not code: one JSON file with its error categories and curriculum.
@@ -142,10 +142,12 @@ The codebase, commits and docs are in Spanish (the author's working language); t
      typed per client and exempt from the `Origin` check only when no cookie is present (no ambient credentials, no
      CSRF) — see ADR 0014.
 3. Full IT/FR/DE curriculum and progress dashboard.
-   - **IT/FR/DE curriculum A1–B2 (done)** — ten units per level for each language, each with its objectives; at
+   - **IT/FR/DE curriculum A1–C1 (done)** — ten units per level for each language, each with its objectives; at
      B2, congiuntivo and periodo ipotetico, subjonctif and concordance des temps, Konjunktiv I and II, passive and
-     nominal style, plus arguing, negotiating, the news, formal writing and idioms. English has B2 and C1
-     registers. C1 and above for Italian, French and German are still to come.
+     nominal style, plus arguing, negotiating, the news, formal writing and idioms; at C1, nuance and hedging,
+     complex subordination, emphasis and rhetoric, summarising and mediating, academic and professional writing,
+     job interviews, incident reports, explaining technical decisions, figurative language and regional varieties.
+     English has B2 and C1 registers. C2 for Italian, French and German is still to come.
    - **Progress dashboard (done)** — day streak (current and best, counted in your own time zone), a 90-day
      activity calendar, level per skill over time on a CEFR A1–C2 step axis, active vs overcome mistakes per week,
      the most frequent mistake categories, and flashcards by FSRS state with the review success rate. Hand-made SVG
