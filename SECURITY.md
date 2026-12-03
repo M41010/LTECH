@@ -133,7 +133,7 @@ Va por (IP, correo), por IP y por correo ([ADR 0010](docs/decisiones/0010-ip-rea
   IP desde la que ese correo ya entró bien en los últimos 30 días: desde tu IP habitual solo cuentan tus propios
   fallos.
 - **Sobrevive a un reinicio y vale con varias copias de la API.** Los contadores y los pares conocidos van en la
-  tabla `limites` de PostgreSQL ([ADR 0018](docs/decisiones/0018-limites-en-la-base-de-datos.md)): esperar a un
+  tabla `limites` de PostgreSQL ([ADR 0019](docs/decisiones/0019-limites-en-la-base-de-datos.md)): esperar a un
   despliegue no desbloquea a nadie. Cada intento se cuenta con las filas bloqueadas: cien intentos a la vez del mismo
   par dejan pasar exactamente 5.
 - Detrás de otro proxy inverso (delante de la web), la web ve la IP de ese proxy: todos los clientes comparten
@@ -142,7 +142,7 @@ Va por (IP, correo), por IP y por correo ([ADR 0010](docs/decisiones/0010-ip-rea
 
 ## Límites en la base de datos
 
-[ADR 0018](docs/decisiones/0018-limites-en-la-base-de-datos.md). Los intentos de entrar (y del código de la primera
+[ADR 0019](docs/decisiones/0019-limites-en-la-base-de-datos.md). Los intentos de entrar (y del código de la primera
 cuenta), los de la contraseña actual, los pares (IP, correo) conocidos, las llamadas a la vez a la IA y a la voz y el
 «un turno a la vez» de cada sesión van en la tabla `limites`; las cuotas diarias, en `uso_ia` y `uso_voz`.
 

@@ -186,8 +186,14 @@ con pruebas.
   defecto 19:00). El permiso se pide después de explicar para qué. El texto lleva la tarea para mañana de la última
   sesión si es de ayer o de hoy; se reprograma al terminar una sesión y al abrir el inicio. Sin push: nada sale del
   teléfono.
+- **Voz** ([ADR 0018](decisiones/0018-voz-en-la-app.md)), si `GET /api/capacidades` la ofrece: micrófono con
+  `expo-audio` (M4A/AAC mono, máx. 60 s; el permiso se pide al pulsarlo, tras explicar para qué) que manda la
+  grabación a la misma transcripción que la web y la borra del teléfono; el texto queda editable en la caja con las
+  palabras dudosas enumeradas debajo y se envía con `origen: "voz"`. «Escuchar» en cada mensaje del tutor y «Leer
+  respuestas en voz alta» (preferencia del teléfono): cada parte se pide en Ogg (Android) o WAV (iOS), se escribe en
+  `cache/voz/`, suena y se borra.
 - **Lógica sin React** en `src/logica/` (cliente HTTP con `fetch` inyectado, SSE, reducers del chat y del repaso,
-  recordatorio, dirección del servidor, textos del inicio), probada con Vitest. Las pantallas solo la usan.
+  recordatorio, dirección del servidor, textos del inicio, voz), probada con Vitest. Las pantallas solo la usan.
 
 ## Varios usuarios
 
@@ -221,7 +227,7 @@ sesión: lo ajeno es `404`, como lo que no existe.
 
 ## Límites
 
-[ADR 0010](decisiones/0010-ip-real-y-limite-de-intentos.md) y [ADR 0018](decisiones/0018-limites-en-la-base-de-datos.md).
+[ADR 0010](decisiones/0010-ip-real-y-limite-de-intentos.md) y [ADR 0019](decisiones/0019-limites-en-la-base-de-datos.md).
 Nada vive en la memoria de la API: todo va en PostgreSQL, sobrevive a un reinicio y vale con varias copias.
 
 - **Cuotas diarias** de la IA y de la voz: `uso_ia` y `uso_voz`, un upsert que no pasa del máximo (`ia/limites.ts`).
@@ -270,7 +276,7 @@ Una migración fusionada no se toca: los cambios van en una nueva.
 | `007_tipo_de_sesion` | Tipo de cada sesión de usuario: `web` o `movil` ([ADR 0014](decisiones/0014-sesiones-de-la-app.md)) |
 | `008_reevaluacion` | Aplazamiento de la reevaluación en el perfil, y niveles de partida y comentario de cambios (cifrado) en las evaluaciones ([ADR 0015](decisiones/0015-reevaluacion-mensual.md)) |
 | `009_varios_usuarios` | Roles, último uso de la cuenta e invitaciones ([ADR 0016](decisiones/0016-varios-usuarios.md)) |
-| `010_limites` | `limites`: intentos de entrar y de la contraseña actual, pares conocidos y llamadas en marcha a la IA, a la voz y por sesión, con claves HMAC ([ADR 0018](decisiones/0018-limites-en-la-base-de-datos.md)) |
+| `010_limites` | `limites`: intentos de entrar y de la contraseña actual, pares conocidos y llamadas en marcha a la IA, a la voz y por sesión, con claves HMAC ([ADR 0019](decisiones/0019-limites-en-la-base-de-datos.md)) |
 
 Las transcripciones se cifran en la aplicación ([ADR 0003](decisiones/0003-transcripciones-cifradas.md)): los
 mensajes, el *system prompt* de la sesión, el resumen y la tarea, el análisis, el `dicho`/`correccion` de los
@@ -305,7 +311,8 @@ las rutas y `api/src/dominio/voz.ts` la lógica pura). Sin `VOZ_URL`, la voz est
 4. **Analizar:** `analisis/v3`, `analisis-leccion/v2` y `evaluacion/vN.resultado` (desde `v2`) reciben las intervenciones por voz
    marcadas y las dudosas en `<pronunciacion_dudosa>`: notas prudentes de pronunciación (`Analisis.pronunciacion`) y
    `expresion_oral` solo si hubo voz.
-5. **Escuchar:** `POST /api/sesiones/:id/mensajes/:mensajeId/audio?parte=N` lee un mensaje del tutor por partes
+5. **Escuchar:** `POST /api/sesiones/:id/mensajes/:mensajeId/audio?parte=N` (Ogg; con `&formato=wav`, WAV, para la
+   app en iOS, ADR 0018) lee un mensaje del tutor por partes
    (`lib/lectura.ts`, núcleo: sin Markdown ni soluciones plegadas, ≤ 800 caracteres por parte). El reproductor de la
    web (`ReproductorVoz`) lee uno a la vez y pide la parte siguiente mientras suena; con «Leer respuestas en voz alta»
    (preferencia en `localStorage`), cada respuesta nueva suena al terminar el streaming.
@@ -331,4 +338,5 @@ las rutas y `api/src/dominio/voz.ts` la lógica pura). Sin `VOZ_URL`, la voz est
 | [0015](decisiones/0015-reevaluacion-mensual.md) | Reevaluación mensual: cuándo toca, posponerla y comparar con la anterior |
 | [0016](decisiones/0016-varios-usuarios.md) | Varios usuarios: roles, altas por invitación y la cuenta propia |
 | [0017](decisiones/0017-altas-desde-la-app.md) | Altas desde la app: `cliente: "movil"` también al registrarse |
-| [0018](decisiones/0018-limites-en-la-base-de-datos.md) | Los límites (intentos, pares conocidos, llamadas a la vez) en PostgreSQL, con claves HMAC y fallo cerrado |
+| [0018](decisiones/0018-voz-en-la-app.md) | Voz en la app: M4A al grabar, WAV para iOS al escuchar y archivos temporales que se borran |
+| [0019](decisiones/0019-limites-en-la-base-de-datos.md) | Los límites (intentos, pares conocidos, llamadas a la vez) en PostgreSQL, con claves HMAC y fallo cerrado |

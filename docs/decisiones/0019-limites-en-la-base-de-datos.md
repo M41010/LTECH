@@ -1,4 +1,4 @@
-# 0018. Los límites, en la base de datos
+# 0019. Los límites, en la base de datos
 
 - **Fecha:** 2026-12-03
 - **Estado:** aceptada (PR `limites-en-bd`). Sustituye «en memoria» en el [ADR 0010](0010-ip-real-y-limite-de-intentos.md)

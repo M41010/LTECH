@@ -133,7 +133,7 @@ export function crearApp({
     }
   });
 
-  // Los límites van en la tabla `limites` (ADR 0018): cada uno en su espacio, compartidos por todas las copias.
+  // Los límites van en la tabla `limites` (ADR 0019): cada uno en su espacio, compartidos por todas las copias.
   limitador ??= new LimitadorIntentos(pool);
   limitadorCuenta ??= new LimitadorIntentos(pool, { espacio: "cuenta" });
   app.use("/api/auth", crearRutasAuth({ pool, limitador, registroAbierto, tokenPrimeraCuenta, cookieSegura, origenesPermitidos }));

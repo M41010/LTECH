@@ -6,7 +6,7 @@
  *   `ltech_sesion` y la app en `Authorization: Bearer` (ADR 0014). Cada sesión guarda su tipo (`web` o `movil`) y
  *   solo vale por su vía. Caduca tras 30 días sin uso y, siempre, a los 90 días de entrar (`PLAZOS_SESION`, por
  *   tipo). El uso se apunta como mucho cada minuto.
- * - Límite de intentos al entrar, en PostgreSQL, por (IP, correo), por IP y por correo (ADR 0010 y 0018).
+ * - Límite de intentos al entrar, en PostgreSQL, por (IP, correo), por IP y por correo (ADR 0010 y 0019).
  * - Las peticiones que cambian datos exigen un `Origin` permitido, salvo las de la app: con `Bearer` y sin
  *   cookies no hay credenciales que el navegador mande solo, así que no hay CSRF (ADR 0014).
  * - Roles (`admin` o `alumno`, ADR 0016): el de la cuenta viaja con la sesión y `requiereAdmin` lo exige.
@@ -98,14 +98,14 @@ export type OpcionesLimitador = {
   /** Separa limitadores que no comparten cuenta: `entrar` (por defecto) y `cuenta` (contraseña actual). */
   espacio?: string;
   ahora?: () => number;
-  /** Cuánto se espera a la base de datos antes de rechazar el intento (falla cerrado, ADR 0018). */
+  /** Cuánto se espera a la base de datos antes de rechazar el intento (falla cerrado, ADR 0019). */
   msPlazo?: number;
 };
 
 const QUE_INTENTOS = "el límite de intentos";
 
 /**
- * Bloqueo temporal tras varios fallos, en PostgreSQL (tabla `limites`, ADR 0010 y 0018): sobrevive a un reinicio y
+ * Bloqueo temporal tras varios fallos, en PostgreSQL (tabla `limites`, ADR 0010 y 0019): sobrevive a un reinicio y
  * vale con varias copias de la API.
  *
  * - El par (IP, correo) se bloquea siempre a los 5 fallos: quien prueba contraseñas desde una IP solo se bloquea a

@@ -12,6 +12,7 @@ import { borrarExportaciones } from "./exportar";
 import { type ClienteApi, crearClienteApi, type ErrorApi } from "./logica/api";
 import { cuerpoRegistro, type DatosRegistro } from "./logica/cuenta";
 import { actualizarRecordatorio } from "./recordatorio";
+import { borrarAudiosTemporales } from "./voz";
 
 type SesionGuardada = { token: string; usuario: Usuario; servidor: string };
 
@@ -66,6 +67,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       // La tarea es tuya: fuera del recordatorio al cerrar la sesión. Y fuera la copia de tus datos, si quedaba.
       await actualizarRecordatorio(null);
       borrarExportaciones();
+      borrarAudiosTemporales();
     },
     [consultas],
   );

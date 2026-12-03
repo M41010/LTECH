@@ -1,5 +1,5 @@
 /**
- * Almacén de los límites en PostgreSQL (tabla `limites`, ADR 0018): lo que antes vivía en la memoria de la API (los
+ * Almacén de los límites en PostgreSQL (tabla `limites`, ADR 0019): lo que antes vivía en la memoria de la API (los
  * intentos de entrar, los pares conocidos, las llamadas a la vez a la IA y a la voz, y el «un turno a la vez» de
  * cada sesión). Así sobrevive a un reinicio (un atacante no gana nada esperando a un despliegue) y vale igual con
  * varias copias de la API.
@@ -35,7 +35,7 @@ export function huellaLimite(tipo: string, ...partes: string[]): string {
   return createHmac("sha256", derivarClave(ETIQUETA_LIMITES)).update([tipo, ...partes].join("\n")).digest("hex");
 }
 
-/** El 503 de cuando no se puede comprobar un límite: mejor rechazar que dejar pasar sin contar (ADR 0018). */
+/** El 503 de cuando no se puede comprobar un límite: mejor rechazar que dejar pasar sin contar (ADR 0019). */
 export function errorLimiteNoDisponible(que: string): ErrorApi {
   return new ErrorApi(
     503,

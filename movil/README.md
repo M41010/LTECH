@@ -1,7 +1,7 @@
 # movil/
 
-App móvil de LTECH (Expo SDK 58): la sesión de hoy con el tutor (texto, en streaming), el resumen, el repaso de
-tarjetas y un recordatorio diario. Usa la misma cuenta y los mismos datos que la web. Guía para agentes y estructura:
+App móvil de LTECH (Expo SDK 58): la sesión de hoy con el tutor (texto en streaming y, si la instalación tiene voz,
+dictado y lectura en voz alta), el resumen, el repaso de tarjetas y un recordatorio diario. Usa la misma cuenta y los mismos datos que la web. Guía para agentes y estructura:
 `AGENTS.md`. Cómo se autentica: [ADR 0014](../docs/decisiones/0014-sesiones-de-la-app.md).
 
 ## Arrancarla contra el stack local
@@ -35,6 +35,22 @@ La versión web (`npm run web`) sirve para desarrollar, pero el navegador no dej
 (`localhost:8081`) mande `Authorization` a la web de LTECH (la API no tiene CORS a propósito): hace falta servir las
 dos desde el mismo origen, por ejemplo con un proxy que mande `/api/*` a la API y el resto a Metro. En la versión web
 no hay recordatorio y el token va en `localStorage`: no es para usarla de verdad.
+
+## Voz
+
+Si LTECH corre con el perfil `voz` (`docker compose --profile voz up -d --build`, ver el README de la raíz) y
+`GET /api/capacidades` dice `voz: true`, el chat enseña el micrófono, «Escuchar» en cada mensaje del tutor y el
+interruptor «Leer respuestas en voz alta» ([ADR 0018](../docs/decisiones/0018-voz-en-la-app.md)):
+
+- **Dictar**: pulsa el micrófono para empezar y otra vez para terminar (como mucho 60 s). La primera vez, la app explica
+  para qué lo quiere antes de que el sistema pregunte; si lo deniegas y el sistema ya no deja preguntar, ofrece abrir
+  los ajustes. La grabación (M4A/AAC) se manda a la transcripción de la API y **se borra del teléfono** al momento. El
+  texto queda en la caja para revisarlo, con las palabras dudosas enumeradas debajo, y se envía como mensaje por voz.
+- **Escuchar**: el audio de cada parte se pide en Ogg (Android) o WAV (iOS, que no reproduce Ogg), se escribe en la
+  caché, suena y se borra.
+- Funciona en **Expo Go** (que ya trae `expo-audio`) y en un build de desarrollo. En un build propio, el plugin de
+  `expo-audio` de `app.json` pone el texto del permiso de iOS y el permiso `RECORD_AUDIO` de Android. En la versión
+  web de la app no hay voz.
 
 ## Una build para publicar
 

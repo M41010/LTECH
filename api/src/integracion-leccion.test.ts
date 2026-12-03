@@ -16,13 +16,18 @@ import { cargarSemillas, leerSemillas } from "./semillas.js";
 
 process.env.LTECH_SIN_REGISTRO = "1";
 
-/** Primera unidad B1 de italiano: la que sigue a la primera lección de un perfil que el falso evalúa como B1. */
-const PRIMERA_B1 = leerSemillas().idiomas.find((i) => i.codigo === "it")?.unidades.find((u) => u.nivel === "B1")?.clave ?? "";
+/** Las unidades de un idioma en las semillas, en orden. */
+const unidadesDe = (idioma: string) => leerSemillas().idiomas.find((i) => i.codigo === idioma)?.unidades ?? [];
+/** Segunda unidad A1 de italiano: la que sigue a la primera lección de un perfil evaluado en A1. */
+const SEGUNDA_A1 = unidadesDe("it").filter((u) => u.nivel === "A1")[1]?.clave ?? "";
 
-/** El falso, con un interruptor para que el análisis de la lección diga que no se cumplieron los objetivos. */
+/**
+ * El falso, con un interruptor para que el análisis de la lección diga que no se cumplieron los objetivos y otro para
+ * fijar el nivel que da la evaluación (`null`: el del falso, B1).
+ */
 function proveedorDePrueba() {
   const falso = crearProveedorFalso();
-  const estado = { noCumple: false };
+  const estado: { noCumple: boolean; nivel: string | null } = { noCumple: false, nivel: "A1" };
   const ia: ProveedorIA = {
     nombre: "prueba",
     conversar: (peticion) => falso.conversar(peticion),
@@ -31,6 +36,12 @@ function proveedorDePrueba() {
       const datos = resultado.datos as Record<string, unknown>;
       if (estado.noCumple && "objetivosCumplidos" in datos) {
         return { ...resultado, datos: { ...datos, objetivosCumplidos: false, porQue: "Apenas ha practicado." } as typeof resultado.datos };
+      }
+      if (estado.nivel !== null && "niveles" in datos && "justificacion" in datos) {
+        const niveles = Object.fromEntries(
+          Object.entries(datos.niveles as Record<string, string | null>).map(([destreza, n]) => [destreza, n === null ? null : estado.nivel]),
+        );
+        return { ...resultado, datos: { ...datos, niveles } as typeof resultado.datos };
       }
       return resultado;
     },
@@ -121,7 +132,7 @@ describe("lección del día y currículo", { skip: SIN_BD }, () => {
 
   it("GET /api/perfiles/:id/curriculo: todas las unidades en orden, con su estado y objetivos", async () => {
     const c = await curriculo(italiano.id);
-    const esperadas = leerSemillas().idiomas.find((i) => i.codigo === "it")?.unidades ?? [];
+    const esperadas = unidadesDe("it");
     assert.deepEqual(c.unidades.map((u) => [u.clave, u.nivel]), esperadas.map((u) => [u.clave, u.nivel]));
     assert.deepEqual(c.unidades.map((u) => u.orden), esperadas.map((_, i) => i + 1));
     assert.deepEqual([...new Set(c.unidades.map((u) => u.nivel))], ["A1", "A2", "B1", "B2"]);
@@ -176,14 +187,13 @@ describe("lección del día y currículo", { skip: SIN_BD }, () => {
     assert.equal(r.leccion?.objetivosCumplidos, true);
     assert.match(r.leccion?.porQue ?? "", /ejercicios/);
     assert.equal(r.leccion?.unidad?.clave, "a1-01-saludos-y-presentaciones");
-    // El perfil es B1 según el falso: las unidades A1 y A2 se dan por sabidas y sigue la primera de B1 (ADR 0012).
-    assert.equal(r.leccion?.unidadSiguiente?.clave, PRIMERA_B1);
+    assert.equal(r.leccion?.unidadSiguiente?.clave, SEGUNDA_A1);
 
     const { perfil } = await detalle(italiano.id);
-    assert.equal(perfil.unidadActual?.clave, PRIMERA_B1);
+    assert.equal(perfil.unidadActual?.clave, SEGUNDA_A1);
     assert.equal(perfil.unidadActual?.estado, "en_curso");
     assert.equal(perfil.sesionRecomendada.tipo, "leccion");
-    assert.equal(perfil.sesionRecomendada.unidad?.clave, PRIMERA_B1);
+    assert.equal(perfil.sesionRecomendada.unidad?.clave, SEGUNDA_A1);
     const c = await curriculo(italiano.id);
     assert.equal(unidad(c, "a1-01-saludos-y-presentaciones").estado, "completada");
     assert.equal(c.unidades.filter((u) => u.estado === "en_curso").length, 1);
@@ -202,7 +212,7 @@ describe("lección del día y currículo", { skip: SIN_BD }, () => {
   it("GET /api/sesiones/:id y un segundo finalizar devuelven el mismo resultado de la lección", async () => {
     const d = await json<{ analisis: Analisis | null; leccion: ResultadoLeccion | null }>(await pedir(`/api/sesiones/${primeraLeccion.id}`));
     assert.ok(d.analisis);
-    assert.equal(d.leccion?.unidadSiguiente?.clave, PRIMERA_B1);
+    assert.equal(d.leccion?.unidadSiguiente?.clave, SEGUNDA_A1);
     const otraVez = await json<Finalizada>(await finalizar(primeraLeccion.id));
     assert.deepEqual(otraVez.leccion, d.leccion);
     // Una conversación o una evaluación no traen `leccion`.
@@ -219,8 +229,8 @@ describe("lección del día y currículo", { skip: SIN_BD }, () => {
       const r = await json<Finalizada>(await finalizar(sesion.id));
       assert.equal(r.leccion?.objetivosCumplidos, false);
       assert.equal(r.leccion?.porQue, "Apenas ha practicado.");
-      assert.equal(r.leccion?.unidad?.clave, PRIMERA_B1);
-      assert.equal(r.leccion?.unidadSiguiente?.clave, PRIMERA_B1, "la misma");
+      assert.equal(r.leccion?.unidad?.clave, SEGUNDA_A1);
+      assert.equal(r.leccion?.unidadSiguiente?.clave, SEGUNDA_A1, "la misma");
     } finally {
       prueba.estado.noCumple = false;
     }
@@ -237,7 +247,7 @@ describe("lección del día y currículo", { skip: SIN_BD }, () => {
     assert.equal(r.perfil.sesionRecomendada.unidad?.clave, quinta.clave);
     const despues = await curriculo(italiano.id);
     assert.equal(despues.unidadActualId, quinta.id);
-    assert.equal(unidad(despues, PRIMERA_B1).estado, "pendiente", "la anterior vuelve a pendiente");
+    assert.equal(unidad(despues, SEGUNDA_A1).estado, "pendiente", "la anterior vuelve a pendiente");
     assert.deepEqual(despues.unidades.filter((u) => u.estado === "en_curso").map((u) => u.clave), [quinta.clave]);
 
     // Volver a una completada para repasarla no borra el progreso; la sesión de hoy pasa a ser una conversación.
@@ -312,6 +322,31 @@ describe("lección del día y currículo", { skip: SIN_BD }, () => {
     assert.equal(perfil.unidadActual?.estado, "completada", "la actual se queda, completada");
     assert.equal(perfil.sesionRecomendada.tipo, "conversacion");
     assert.ok((await curriculo(frances.id)).unidades.every((u) => u.estado === "completada"));
+  });
+
+  it("evaluado en B1, la unidad actual pasa a la primera de B1 sin dar antes la de A1 (ADR 0012)", async () => {
+    prueba.estado.nivel = null;
+    try {
+      const aleman = await perfilEvaluado("de");
+      const primeraB1 = unidadesDe("de").find((u) => u.nivel === "B1")?.clave;
+      const { perfil } = await detalle(aleman.id);
+      assert.equal(perfil.unidadActual?.clave, primeraB1);
+      assert.equal(perfil.unidadActual?.estado, "en_curso");
+      assert.equal(perfil.sesionRecomendada.unidad?.clave, primeraB1);
+      const c = await curriculo(aleman.id);
+      assert.deepEqual(c.unidades.filter((u) => u.estado === "en_curso").map((u) => u.clave), [primeraB1], "una sola en curso");
+      assert.equal(c.unidades[0]?.estado, "pendiente", "la primera de A1 vuelve a pendiente, sin completarse");
+
+      // Una reevaluación no mueve la unidad actual: el avance lo deciden las lecciones.
+      await pool.query("UPDATE perfiles_idioma SET fecha_ultima_evaluacion = now() - interval '60 days' WHERE id = $1", [aleman.id]);
+      const { sesion } = await json<{ sesion: Sesion }>(await abrir(aleman.id, "evaluacion"), 201);
+      prueba.estado.nivel = "C1";
+      await contestar(sesion.id, "Ich arbeite seit Jahren in der IT-Sicherheit.");
+      await json(await finalizar(sesion.id));
+      assert.equal((await detalle(aleman.id)).perfil.unidadActual?.clave, primeraB1);
+    } finally {
+      prueba.estado.nivel = "A1";
+    }
   });
 
   it("borrar una lección borra su análisis pero no deshace el progreso del currículo", async () => {

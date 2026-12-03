@@ -36,6 +36,10 @@ export const esquemaRespuestaTranscribir = z.object({
 });
 export type RespuestaTranscribir = z.infer<typeof esquemaRespuestaTranscribir>;
 
+/** Formatos en los que el servicio devuelve la voz sintetizada, con su `Content-Type`. */
+export const FORMATOS_AUDIO_VOZ = { ogg: "audio/ogg", wav: "audio/wav" } as const;
+export type FormatoAudioVoz = keyof typeof FORMATOS_AUDIO_VOZ;
+
 export interface ServicioVoz {
   /** Hay `VOZ_URL` (aunque el servicio pueda no estar respondiendo). */
   readonly activado: boolean;
@@ -43,8 +47,11 @@ export interface ServicioVoz {
   disponible(): Promise<boolean>;
   /** Transcribe el audio (tal cual, con su tipo base, p. ej. `audio/webm`) en el idioma dado. */
   transcribir(audio: Buffer, tipo: string, idioma: string, señal?: AbortSignal): Promise<RespuestaTranscribir>;
-  /** Lee el texto con la voz por defecto del idioma. Devuelve Ogg/Opus. */
-  sintetizar(texto: string, idioma: string, señal?: AbortSignal): Promise<Buffer>;
+  /**
+   * Lee el texto con la voz por defecto del idioma. Devuelve Ogg/Opus o, con `formato: "wav"`, WAV (la app en iOS,
+   * que no reproduce Ogg; ADR 0018).
+   */
+  sintetizar(texto: string, idioma: string, señal?: AbortSignal, formato?: FormatoAudioVoz): Promise<Buffer>;
 }
 
 export const MENSAJES_VOZ = {
@@ -207,15 +214,15 @@ export function crearServicioVoz(url: string | null | undefined, opciones: Opcio
       return resultado.data;
     },
 
-    async sintetizar(texto, idioma, señal) {
+    async sintetizar(texto, idioma, señal, formato = "ogg") {
       const ruta = "/sintetizar";
       const respuesta = await llamar(
         ruta,
-        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto, idioma, formato: "ogg" }) },
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto, idioma, formato }) },
         o.msSintetizar,
         señal,
       );
-      if (!(respuesta.headers.get("content-type") ?? "").startsWith("audio/ogg")) {
+      if (!(respuesta.headers.get("content-type") ?? "").startsWith(FORMATOS_AUDIO_VOZ[formato])) {
         registrarFalloVoz({ motivo: "respuesta_invalida", ruta });
         throw errorVozNoDisponible();
       }

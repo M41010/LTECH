@@ -52,7 +52,7 @@ const errorOcupada = () =>
 /**
  * Ocupa una sesión mientras tiene una llamada a la IA en marcha (un turno o la finalización), o lanza
  * `409 sesion_ocupada`. Evita dos turnos a la vez en la misma sesión o finalizarla mientras el tutor responde. Va en
- * la tabla `limites` (un hueco por sesión, ADR 0018): vale con varias copias de la API, y si una se cae a mitad, la
+ * la tabla `limites` (un hueco por sesión, ADR 0019): vale con varias copias de la API, y si una se cae a mitad, la
  * sesión se libera sola en un minuto. Hay que esperar a lo que devuelve antes de responder.
  */
 async function ocuparSesion(pool: Pool, sesionId: string, usuarioId: string): Promise<Liberar> {

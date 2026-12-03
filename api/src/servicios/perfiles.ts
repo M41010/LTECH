@@ -304,6 +304,26 @@ export async function aplicarLeccion(db: Consultor, perfil: FilaPerfil, unidadId
   return siguiente.id;
 }
 
+/**
+ * Tras la evaluación inicial, coloca la unidad actual en el nivel medido: la primera sin completar desde el nivel
+ * global (`unidadTrasCompletar`). Solo si el perfil aún no ha completado ninguna unidad; si ya avanzó por el
+ * currículo, no se toca. Sin esto, alguien evaluado en B1 empezaría por la primera lección de A1 (ADR 0012).
+ * Dentro de la transacción que guarda la evaluación.
+ */
+export async function alinearUnidadConNivel(db: Consultor, perfilId: string, idioma: string, niveles: Niveles): Promise<void> {
+  const { rows } = await db.query<FilaUnidad & { estado: EstadoUnidad }>(
+    `SELECT u.id, u.clave, u.nivel, u.orden, u.titulo, COALESCE(pc.estado, 'pendiente') AS estado
+     FROM unidades_curriculo u
+     LEFT JOIN progreso_curriculo pc ON pc.perfil_id = $1 AND pc.unidad_id = u.id
+     WHERE u.idioma_codigo = $2`,
+    [perfilId, idioma],
+  );
+  if (rows.some((u) => u.estado === "completada")) return;
+  const destino = unidadTrasCompletar(rows, { completadas: [], nivel: nivelGlobal(niveles) });
+  if (!destino || destino.estado === "en_curso") return;
+  await ponerEnCurso(db, perfilId, destino.id);
+}
+
 /** Nombre y nivel de unas unidades por su id (las que ya no existen no aparecen). */
 export async function unidadesPorId(db: Consultor, ids: readonly (string | null)[]): Promise<Map<string, UnidadResumen>> {
   const validos = [...new Set(ids.filter((id): id is string => id !== null))];

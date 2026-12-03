@@ -1,5 +1,5 @@
 /**
- * Límites en PostgreSQL (tabla `limites`, ADR 0010 y 0018): las reglas del límite de intentos, que no se pasan con
+ * Límites en PostgreSQL (tabla `limites`, ADR 0010 y 0019): las reglas del límite de intentos, que no se pasan con
  * peticiones a la vez, que sobreviven a un reinicio de la API, que las claves no llevan datos personales, que fallan
  * cerrado si la base de datos no responde y los huecos de concurrencia. Solo corren si TEST_DATABASE_URL está definida.
  */
@@ -244,7 +244,7 @@ describe("límites en PostgreSQL", { skip: SIN_BD }, () => {
     });
   });
 
-  describe("falla cerrado si la base de datos no responde (ADR 0018)", () => {
+  describe("falla cerrado si la base de datos no responde (ADR 0019)", () => {
     // Un pool que nunca contesta: ni conexiones ni consultas.
     const colgado = {
       connect: () => new Promise<never>(() => undefined),

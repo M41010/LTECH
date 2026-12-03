@@ -3,7 +3,7 @@
  * peticiones al servicio de voz (ADR 0013). Cada recurso lleva su propia cuenta y sus propios mensajes.
  *
  * - **Concurrencia:** como mucho `concurrencia` llamadas a la vez por usuario, contadas en la tabla `limites`
- *   (huecos con concesión renovable, ADR 0018): valen con varias copias de la API y, si una se cae con una llamada
+ *   (huecos con concesión renovable, ADR 0019): valen con varias copias de la API y, si una se cae con una llamada
  *   en marcha, el hueco se libera solo en un minuto. Se suma al «un turno a la vez» de cada sesión: sin esto, varias
  *   sesiones o pestañas a la vez multiplicaban el gasto.
  * - **Cuota diaria:** como mucho `llamadasDiarias` llamadas por usuario y día (UTC), contadas en la tabla del recurso

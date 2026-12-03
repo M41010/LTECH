@@ -3,7 +3,7 @@
  * `["sesion", id]`: tras terminar una sesión o repasar se invalida el perfil.
  */
 import type { PerfilConRacha, Racha } from "@nucleo/progreso";
-import type { Analisis, ErrorRegistrado, Evaluacion, Idioma, Mensaje, Perfil, ResultadoLeccion, Sesion, TarjetaVocabulario, TipoSesion } from "@nucleo/tipos";
+import type { Analisis, Capacidades, ErrorRegistrado, Evaluacion, Idioma, Mensaje, Perfil, ResultadoLeccion, Sesion, TarjetaVocabulario, TipoSesion } from "@nucleo/tipos";
 import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ClienteApi } from "./logica/api";
 import { zonaHoraria } from "./logica/inicio";
@@ -38,6 +38,7 @@ export const claves = {
   perfil: (id: string) => ["perfil", id] as const,
   pendientes: (id: string) => ["perfil", id, "pendientes"] as const,
   sesion: (id: string) => ["sesion", id] as const,
+  capacidades: ["capacidades"] as const,
 };
 
 export function usePerfiles() {
@@ -69,6 +70,15 @@ export function useTarjetasPendientes(perfilId: string) {
     // La tanda en curso se copia al empezar; volver a pedirla en segundo plano no aporta nada.
     refetchOnWindowFocus: false,
   });
+}
+
+/**
+ * Lo que ofrece la instalación (`GET /api/capacidades`): con `voz`, el chat enseña el micrófono y «Escuchar». Si la
+ * consulta falla, se trata como sin voz: el chat sigue funcionando por escrito.
+ */
+export function useCapacidades() {
+  const api = useApi();
+  return useQuery({ queryKey: claves.capacidades, queryFn: ({ signal }) => api.get<Capacidades>("/capacidades", signal), staleTime: 60_000, retry: false });
 }
 
 export function useDetalleSesion(id: string) {

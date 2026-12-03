@@ -1,7 +1,7 @@
 /**
  * Voz (ADR 0013, `docs/API.md`): qué ofrece la instalación (`GET /api/capacidades`), transcribir lo que dice el alumno
  * (`POST /api/sesiones/:id/transcripcion`) y leer en voz alta un mensaje del tutor
- * (`POST /api/sesiones/:id/mensajes/:mensajeId/audio?parte=N`).
+ * (`POST /api/sesiones/:id/mensajes/:mensajeId/audio?parte=N`, en Ogg/Opus o, con `&formato=wav`, en WAV).
  *
  * La API hace de intermediaria con el servicio `voz` (red interna): comprueba sesión, `Origin` (global), dueño,
  * tipo y tamaño del audio y los límites de voz del usuario, y no guarda nada: ni el audio ni el texto tocan el disco
@@ -17,7 +17,7 @@ import { resumirTranscripcion } from "../dominio/voz.js";
 import { ErrorApi, validar } from "../errores.js";
 import type { LimitesIA } from "../ia/limites.js";
 import { errorMensajeNoEncontrado, errorSesionNoEncontrada, idiomaDeSesionAbierta, mensajeDelTutor } from "../servicios/voz.js";
-import { errorAudioDemasiadoGrande, errorAudioInvalido, errorVozDesactivada, type ServicioVoz } from "../voz/servicio.js";
+import { errorAudioDemasiadoGrande, errorAudioInvalido, errorVozDesactivada, FORMATOS_AUDIO_VOZ, type ServicioVoz } from "../voz/servicio.js";
 import { idDeRuta, señalDeCierre } from "./comun.js";
 
 /** Tipos de audio que se aceptan (los mismos que el servicio, salvo `application/octet-stream`). */
@@ -78,6 +78,8 @@ async function leerAudio(req: Request, res: Response, maxBytes: number): Promise
 
 const esquemaParte = z.object({
   parte: z.coerce.number({ error: "La parte debe ser un número." }).int("La parte debe ser un número entero.").min(0, "La parte empieza en 0.").default(0),
+  /** `ogg` (Opus, por defecto) o `wav` (la app en iOS, que no reproduce Ogg; ADR 0018). */
+  formato: z.enum(["ogg", "wav"], { error: "El formato debe ser «ogg» o «wav»." }).default("ogg"),
 });
 
 /** `GET /api/capacidades`: si la voz está activada y el servicio responde (con caché corta). */
@@ -123,7 +125,7 @@ export function crearRutasVoz({ pool, voz, limitesVoz, maxBytesAudio }: Dependen
     const usuario = usuarioDe(req);
     const id = idDeRuta(req.params.id, errorSesionNoEncontrada);
     const mensajeId = idDeRuta(req.params.mensajeId, errorMensajeNoEncontrado);
-    const { parte } = validar(esquemaParte, req.query);
+    const { parte, formato } = validar(esquemaParte, req.query);
     const { contenido, idioma } = await mensajeDelTutor(pool, usuario.id, id, mensajeId);
     const { partes, recortado } = partesParaLeer(contenido);
     if (partes.length === 0) {
@@ -140,12 +142,12 @@ export function crearRutasVoz({ pool, voz, limitesVoz, maxBytesAudio }: Dependen
     const liberar = await limitesVoz.reservar(usuario.id);
     let audio: Awaited<ReturnType<typeof voz.sintetizar>>;
     try {
-      audio = await voz.sintetizar(texto, idioma, señalDeCierre(res));
+      audio = await voz.sintetizar(texto, idioma, señalDeCierre(res), formato);
     } finally {
       await liberar();
     }
     res.set({
-      "Content-Type": "audio/ogg",
+      "Content-Type": FORMATOS_AUDIO_VOZ[formato],
       "X-Partes": String(partes.length),
       "X-Recortado": recortado ? "1" : "0",
     });

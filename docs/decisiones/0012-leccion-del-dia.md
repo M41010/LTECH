@@ -30,6 +30,10 @@ Las sesiones `leccion` ya existían en el esquema, sin uso.
     importa porque los currículos de italiano, francés y alemán tienen de A1 a B2 (al escribir este ADR solo
     tenían A1) y la evaluación puede dar más; inglés tiene B2 y C1.
   - Si el alumno cambió de unidad durante la lección, se completa la de la lección pero la actual no se mueve.
+  - Al terminar la **evaluación inicial**, si el perfil no ha completado ninguna unidad, la actual pasa a la primera
+    sin completar desde el nivel medido (`alinearUnidadConNivel`): alguien evaluado en B1 empieza por la primera
+    unidad de B1, no por la de A1 con la que se creó el perfil. Una reevaluación no mueve la unidad actual: el avance
+    lo deciden las lecciones (y la elección a mano).
   - Como mucho una unidad `en_curso` por perfil (índice único parcial): la actual. Elegir otra a mano devuelve la
     anterior a `pendiente`. Elegir una `completada` (para repasarla) no la reabre: sigue `completada`.
 - **La sesión de hoy** (`recomendarSesion`, núcleo; `Perfil.sesionRecomendada`): la evaluación si falta; en

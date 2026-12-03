@@ -42,7 +42,7 @@ describe("cliente de la API de la app", () => {
     expect(peticion.headers["Content-Type"]).toBe("application/json");
     expect(Object.keys(peticion.headers).map((k) => k.toLowerCase())).not.toContain("cookie");
     expect(Object.keys(peticion.headers).map((k) => k.toLowerCase())).not.toContain("origin");
-    expect(JSON.parse(peticion.body ?? "")).toEqual({ perfilId: "p", tipo: "conversacion" });
+    expect(JSON.parse(String(peticion.body ?? ""))).toEqual({ perfilId: "p", tipo: "conversacion" });
   });
 
   it("sin token no manda Authorization (para entrar)", async () => {

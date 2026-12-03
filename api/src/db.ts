@@ -335,7 +335,7 @@ export const MIGRATIONS: readonly Migracion[] = [
   {
     id: "010_limites",
     sql: `
-      -- Límites que antes vivían en la memoria de la API (ADR 0018): intentos de entrar y de la contraseña actual,
+      -- Límites que antes vivían en la memoria de la API (ADR 0019): intentos de entrar y de la contraseña actual,
       -- pares (IP, correo) conocidos, llamadas a la vez a la IA y a la voz y el «un turno a la vez» de cada sesión.
       -- Sobreviven a un reinicio y valen con varias copias de la API. Ver src/limites.ts.
       -- La clave es «espacio[:tipo]:HMAC-SHA-256» (y «/id» en los huecos de concurrencia): nunca un correo ni una IP
