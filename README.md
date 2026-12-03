@@ -15,6 +15,26 @@ Adding a language is data, not code: one JSON file with its error categories and
 
 > Versión en español: [README.es.md](README.es.md).
 
+## Screenshots
+
+The interface is in Spanish (the author's language). Demo data for a fictional account, with the deterministic fake
+AI provider.
+
+<p>
+  <img src="docs/capturas/conversacion.png" width="49%" alt="Chat session in English: the tutor's replies streamed in, one of them pointing out a recurring mistake">
+  <img src="docs/capturas/leccion-oscuro.png" width="49%" alt="Daily Italian lesson in dark mode: title, objective, explanation and examples">
+</p>
+<p>
+  <img src="docs/capturas/resumen.png" width="49%" alt="Session summary: what went well, mistakes with their corrections and new expressions added as flashcards">
+  <img src="docs/capturas/progreso.png" width="49%" alt="Progress dashboard: day streak, 90-day activity calendar and CEFR level per skill over time">
+</p>
+<p>
+  <img src="docs/capturas/repaso-movil.png" width="24%" alt="Flashcard review on a phone: the expression, its translation and the four FSRS grade buttons with their intervals">
+  <img src="docs/capturas/inicio-movil-oscuro.png" width="24%" alt="Home on a phone in dark mode: English profile with its level and today's session">
+</p>
+
+More in [`docs/capturas/`](docs/capturas/) (home and admin pages); `node scripts/capturas.mjs` regenerates them all.
+
 ## How a session works
 
 1. **Before** — the API builds the tutor's context: current level, the most frequent active mistakes,
@@ -129,12 +149,17 @@ node scripts/ci.mjs                 # lint, types and tests of every folder
 node scripts/ci.mjs --api-db        # plus API tests against a throwaway PostgreSQL
 node scripts/prueba-humo.mjs URL    # end-to-end smoke test (assessment, chat, lesson, review, progress) against a disposable stack
 node scripts/e2e.mjs                # browser tests (Playwright): full user journey, 375 px layout and axe, on a disposable stack
+node scripts/capturas.mjs           # README screenshots (docs/capturas/) with demo data, on another disposable stack
 ```
 
 `node scripts/e2e.mjs` needs Docker: it builds and starts its own stack (Compose project `ltech-e2e`, web on port
 3303, `IA_PROVEEDOR=falso`, no voice, random secrets in a temporary env file), runs the tests in [`e2e/`](e2e/) and
 always tears everything down (containers, volumes and images). It takes a few minutes, so it is not part of
 `ci.mjs`; on GitHub Actions it runs as a separate `e2e` job that uploads the Playwright report on failure.
+`node scripts/capturas.mjs` reuses the same disposable-stack code (project `ltech-capturas`, port 3304): it seeds a
+fictional account through the API (an English profile with assessments, conversations about cybersecurity work,
+mistakes and reviewed flashcards; an Italian profile with lessons), spreads the dates over the last five weeks in
+that throwaway database so the charts have history, and saves the screenshots.
 
 The codebase, commits and docs are in Spanish (the author's working language); this README is the exception.
 
