@@ -3,7 +3,7 @@ import type { Idioma } from "@nucleo/tipos";
 import { useQueries } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { tituloAvisoReevaluacion } from "@nucleo/reevaluacion";
-import { ArrowRight, BellRing, BookOpen, ClipboardCheck, Flame, Layers, MessageCircle } from "lucide-react-native";
+import { ArrowRight, BellRing, BookOpen, ClipboardCheck, Flame, Layers, MessageCircle, UserRound } from "lucide-react-native";
 import { useEffect } from "react";
 import { View } from "react-native";
 import {
@@ -172,6 +172,7 @@ function useSincronizarRecordatorio(perfiles: PerfilConRacha[] | undefined) {
 
 export default function Inicio() {
   const { usuario } = useSesion();
+  const { color } = useTema();
   const perfiles = usePerfiles();
   const idiomas = useIdiomas();
   useSincronizarRecordatorio(perfiles.data?.perfiles);
@@ -180,12 +181,22 @@ export default function Inicio() {
 
   return (
     <Pantalla bordes={["top"]} alActualizar={() => void perfiles.refetch()} actualizando={perfiles.isRefetching}>
-      <View style={{ gap: esp.xs }}>
-        <Texto suave>{fecha.charAt(0).toUpperCase() + fecha.slice(1)}</Texto>
-        <Titulo>
-          {saludo(ahora.getHours())}
-          {usuario ? `, ${usuario.nombre}` : ""}.
-        </Titulo>
+      <View style={{ flexDirection: "row", alignItems: "flex-start", gap: esp.m }}>
+        <View style={{ gap: esp.xs, flex: 1 }}>
+          <Texto suave>{fecha.charAt(0).toUpperCase() + fecha.slice(1)}</Texto>
+          <Titulo>
+            {saludo(ahora.getHours())}
+            {usuario ? `, ${usuario.nombre}` : ""}.
+          </Titulo>
+        </View>
+        <Boton
+          variante="secundario"
+          etiqueta="Tu cuenta"
+          pista="Contraseña, descargar tus datos, salir o borrar la cuenta"
+          alPulsar={() => router.push("/cuenta")}
+          icono={<UserRound color={color.tinta} size={22} />}
+          estilo={{ minWidth: 48, paddingHorizontal: esp.m }}
+        />
       </View>
 
       {perfiles.isPending ? (

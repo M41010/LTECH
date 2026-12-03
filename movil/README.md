@@ -28,7 +28,8 @@ tarjetas y un recordatorio diario. Usa la misma cuenta y los mismos datos que la
    - **Build de desarrollo**: `npx expo run:android` (o `run:ios` en un Mac), o `npx eas-cli@latest build --profile
      development`. Con un build de desarrollo, `http://` a la IP local funciona en Android (el manifiesto de depuración
      lo permite) y en iOS (`NSAllowsLocalNetworking`).
-5. Entra con tu correo y tu contraseña de la web.
+5. Entra con tu correo y tu contraseña de la web. Si te han invitado y aún no tienes cuenta, «Crear cuenta» la crea
+   desde la app con el código (o el enlace entero) de la invitación.
 
 La versión web (`npm run web`) sirve para desarrollar, pero el navegador no deja que una página de otro origen
 (`localhost:8081`) mande `Authorization` a la web de LTECH (la API no tiene CORS a propósito): hace falta servir las

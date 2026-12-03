@@ -22,12 +22,14 @@ npx expo-doctor
 
 ## Estructura
 
-- `src/app/`: rutas. `_layout.tsx` (fuentes, TanStack Query, sesión y `Stack.Protected`), `entrar.tsx`, `servidor.tsx`,
-  `(app)/` (pestañas «Hoy» y «Ajustes»), `sesion/[id].tsx` (chat), `resumen/[id].tsx` y `repaso/[perfilId].tsx`.
+- `src/app/`: rutas. `_layout.tsx` (fuentes, TanStack Query, sesión y `Stack.Protected`), `entrar.tsx`, `registro.tsx`
+  (crear cuenta con invitación), `servidor.tsx`, `(app)/` (pestañas «Hoy» y «Ajustes»), `cuenta.tsx` (contraseña,
+  exportar, salir y borrar), `sesion/[id].tsx` (chat), `resumen/[id].tsx` y `repaso/[perfilId].tsx`.
 - `src/logica/`: **todo lo que no es React**, con pruebas de Vitest: `api.ts` (cliente con `Authorization: Bearer` y
   `fetch` inyectado, errores tipados), `sse.ts` (analizador SSE incremental y eventos del tutor, con y sin streaming),
-  `chat.ts` y `repaso.ts` (reducers), `recordatorio.ts` (ajustes, texto y permiso), `url.ts` (dirección del servidor)
-  e `inicio.ts` (sesión de hoy, racha, textos).
+  `chat.ts` y `repaso.ts` (reducers), `recordatorio.ts` (ajustes, texto y permiso), `url.ts` (dirección del servidor),
+  `inicio.ts` (sesión de hoy, racha, textos) y `cuenta.ts` (alta con invitación, contraseña, exportación y borrado).
+- `src/exportar.ts`: guardar la exportación en la caché (`expo-file-system`) y compartirla (`expo-sharing`).
 - `src/sesion.tsx`: servidor, token (en SecureStore) y cliente de la API para toda la app. `src/consultas.ts`: hooks de
   TanStack Query. `src/recordatorio.ts`: `expo-notifications`. `src/almacen.ts`: SecureStore (web: `localStorage`).
 - `src/ui/`: piezas comunes (`basicos.tsx`) y `TextoRico.tsx` (Markdown seguro y énfasis del núcleo).

@@ -70,6 +70,13 @@ export default function Entrar() {
           Entrar
         </Boton>
 
+        <View style={{ flexDirection: "row", alignItems: "center", gap: esp.s, flexWrap: "wrap" }}>
+          <Texto suave>¿Te han invitado a LTECH?</Texto>
+          <Link href="/registro" accessibilityRole="link" accessibilityLabel="Crear una cuenta con tu invitación" style={{ minHeight: PULSABLE, textAlignVertical: "center", paddingVertical: esp.m }}>
+            <Text style={{ color: color.acentoTinta, fontFamily: letra.negrita, fontSize: tam.cuerpo, textDecorationLine: "underline" }}>Crear cuenta</Text>
+          </Link>
+        </View>
+
         <View style={{ gap: esp.xs }}>
           <Texto suave tamano={tam.etiqueta}>Servidor</Texto>
           <View style={{ flexDirection: "row", alignItems: "center", gap: esp.m, flexWrap: "wrap" }}>

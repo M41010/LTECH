@@ -8,7 +8,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { CLAVES, guardar, leer } from "./almacen";
 import { fetchApi, SERVIDOR_POR_DEFECTO } from "./config";
+import { borrarExportaciones } from "./exportar";
 import { type ClienteApi, crearClienteApi, type ErrorApi } from "./logica/api";
+import { cuerpoRegistro, type DatosRegistro } from "./logica/cuenta";
 import { actualizarRecordatorio } from "./recordatorio";
 
 type SesionGuardada = { token: string; usuario: Usuario; servidor: string };
@@ -24,6 +26,10 @@ type Estado = {
   /** Cliente de la API con el token de la sesión (sin token si no hay). */
   api: ClienteApi | null;
   entrar: (correo: string, contrasena: string) => Promise<void>;
+  /** Crea la cuenta (con invitación si hace falta, ADR 0016 y 0017) y entra con ella. */
+  registrar: (datos: DatosRegistro) => Promise<void>;
+  /** Borra la cuenta en el servidor y, si sale bien, la olvida aquí y vuelve a «Entrar». */
+  borrarCuenta: (contrasena: string) => Promise<void>;
   salir: () => Promise<void>;
   salirDeTodo: () => Promise<void>;
   cambiarServidor: (url: string) => Promise<void>;
@@ -57,8 +63,9 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       setSesion(null);
       consultas.clear();
       await guardar(CLAVES.sesion, null);
-      // La tarea es tuya: fuera del recordatorio al cerrar la sesión.
+      // La tarea es tuya: fuera del recordatorio al cerrar la sesión. Y fuera la copia de tus datos, si quedaba.
       await actualizarRecordatorio(null);
+      borrarExportaciones();
     },
     [consultas],
   );
@@ -71,17 +78,35 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     [servidor, sesion?.token, olvidar],
   );
 
-  const entrar = useCallback(
-    async (correo: string, contrasena: string) => {
-      if (!servidor) throw new Error("Falta la dirección del servidor.");
+  /** Pide un token sin sesión (entrar o crear la cuenta) y lo guarda. */
+  const abrirSesion = useCallback(
+    async (ruta: string, cuerpo: unknown) => {
+      if (!servidor) throw new Error("Falta la dirección del servidor. Escríbela en «Cambiar», debajo.");
       const anonimo = crearClienteApi({ base: servidor, fetch: fetchApi });
-      const r = await anonimo.post<{ usuario: Usuario; token: string }>("/auth/entrar", { correo: correo.trim(), contrasena, cliente: "movil" });
+      const r = await anonimo.post<{ usuario: Usuario; token: string }>(ruta, cuerpo);
       const nueva: SesionGuardada = { token: r.token, usuario: r.usuario, servidor };
       await guardar(CLAVES.sesion, JSON.stringify(nueva));
       setAviso(null);
       setSesion(nueva);
     },
     [servidor],
+  );
+
+  const entrar = useCallback(
+    (correo: string, contrasena: string) => abrirSesion("/auth/entrar", { correo: correo.trim(), contrasena, cliente: "movil" }),
+    [abrirSesion],
+  );
+
+  const registrar = useCallback((datos: DatosRegistro) => abrirSesion("/auth/registro", cuerpoRegistro(datos)), [abrirSesion]);
+
+  const borrarCuenta = useCallback(
+    async (contrasena: string) => {
+      // Primero en el servidor: si falla (contraseña incorrecta, último admin…), la cuenta sigue aquí.
+      if (!api) throw new Error("Falta la dirección del servidor.");
+      await api.pedir("/cuenta", { metodo: "DELETE", cuerpo: { contrasena } });
+      await olvidar("Tu cuenta y todos tus datos se han borrado de LTECH.");
+    },
+    [api, olvidar],
   );
 
   const salir = useCallback(async () => {
@@ -107,8 +132,8 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   );
 
   const valor = useMemo<Estado>(
-    () => ({ servidor, usuario: sesion?.usuario ?? null, cargando, aviso, api, entrar, salir, salirDeTodo, cambiarServidor }),
-    [servidor, sesion, cargando, aviso, api, entrar, salir, salirDeTodo, cambiarServidor],
+    () => ({ servidor, usuario: sesion?.usuario ?? null, cargando, aviso, api, entrar, registrar, borrarCuenta, salir, salirDeTodo, cambiarServidor }),
+    [servidor, sesion, cargando, aviso, api, entrar, registrar, borrarCuenta, salir, salirDeTodo, cambiarServidor],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

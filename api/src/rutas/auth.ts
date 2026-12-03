@@ -68,6 +68,8 @@ const esquemaRegistro = z.object({
   invitacion: textoOpcional(100, "La invitación no es válida: copia el enlace entero."),
   /** TOKEN_PRIMERA_CUENTA, solo para la primera cuenta si está configurado. */
   tokenPrimeraCuenta: textoOpcional(200, "El código no es válido."),
+  /** `"movil"` (la app): el token va en el cuerpo y no hay cookie, como al entrar (ADR 0014 y 0017). */
+  cliente: z.enum(["web", "movil"], { error: "El cliente debe ser «web» o «movil»." }).default("web"),
 });
 
 const esquemaComprobarInvitacion = z.object({
@@ -215,8 +217,10 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, tokenPrimeraC
   };
 
   router.post("/registro", async (req, res) => {
-    // Primero, sin gastar un scrypt ni validar nada: con el registro cerrado y sin invitación no se hace ningún trabajo.
-    const cuerpo = (req.body ?? {}) as { invitacion?: unknown };
+    const cuerpo = (req.body ?? {}) as { invitacion?: unknown; cliente?: unknown };
+    // Como al entrar: la web (o cualquier petición con cookies) necesita el `Origin`; la app no (ADR 0017).
+    if (cuerpo.cliente !== "movil" || req.headers.cookie !== undefined) exigirOrigen(req, permitidos);
+    // Después, sin gastar un scrypt ni validar nada: con el registro cerrado y sin invitación no se hace ningún trabajo.
     if (!cuerpo.invitacion && (await modoRegistro()) === "invitacion") throw errorRegistroCerrado();
     const datos = validar(esquemaRegistro, req.body);
     const ip = ipDe(req);
@@ -248,8 +252,13 @@ export function crearRutasAuth({ pool, limitador, registroAbierto, tokenPrimeraC
     await revocarAnterior(req);
     // Quien crea la cuenta desde esta IP es su dueño: el par ya es conocido para el límite de intentos.
     limitador.recordar(usuario.correo, ip);
-    const token = await crearSesion(pool, usuario.id);
-    registrarSeguridad("cuenta_creada", { usuario: usuario.id, rol: usuario.rol, invitacion: invitacion?.id });
+    const token = await crearSesion(pool, usuario.id, datos.cliente);
+    registrarSeguridad("cuenta_creada", { usuario: usuario.id, rol: usuario.rol, invitacion: invitacion?.id, cliente: datos.cliente });
+    if (datos.cliente === "movil") {
+      // Como al entrar desde la app: el token va en el cuerpo, sin cookie.
+      res.status(201).json({ usuario, token });
+      return;
+    }
     ponerCookie(res, token);
     res.status(201).json({ usuario });
   });
