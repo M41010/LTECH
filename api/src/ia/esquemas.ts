@@ -116,18 +116,39 @@ const _nivelesEncajan: ResultadoEvaluacion["niveles"] extends Niveles ? true : f
 void _analisisCoincide;
 void _nivelesEncajan;
 
-/** Palabras clave de JSON Schema que la salida estructurada de Anthropic no admite (se validan con zod). */
-const NO_ADMITIDAS = new Set(["minLength", "maxLength", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "maxItems", "pattern", "$schema"]);
+/**
+ * Palabras clave de JSON Schema que la salida estructurada de Anthropic no admite (documentación, «JSON Schema
+ * limitations»: un 400 si se envían). Se validan con zod. `pattern` sí se admite con expresiones simples, pero las
+ * de zod (uuid, email…) no lo son.
+ */
+const NO_ADMITIDAS = new Set(["minLength", "maxLength", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "maxItems", "pattern", "uniqueItems"]);
+/** Tampoco se admiten y no hay forma de expresarlos: si aparecen, el esquema zod está mal pensado para un modelo. */
+const PROHIBIDAS = ["oneOf", "not", "if", "then", "else", "patternProperties", "propertyNames", "dependentSchemas"];
 
 function limpiar(nodo: unknown): unknown {
   if (Array.isArray(nodo)) return nodo.map(limpiar);
   if (!nodo || typeof nodo !== "object") return nodo;
   const limpio: Record<string, unknown> = {};
+  const quitadas: string[] = [];
   for (const [clave, valor] of Object.entries(nodo)) {
-    if (NO_ADMITIDAS.has(clave)) continue;
+    if (clave === "$schema") continue;
+    if (PROHIBIDAS.includes(clave)) throw new Error(`esquemaJson: «${clave}» no se admite en la salida estructurada`);
     // minItems solo se admite con 0 o 1.
-    if (clave === "minItems" && typeof valor === "number" && valor > 1) continue;
-    limpio[clave] = limpiar(valor);
+    if (NO_ADMITIDAS.has(clave) || (clave === "minItems" && typeof valor === "number" && valor > 1)) {
+      quitadas.push(`${clave}: ${JSON.stringify(valor)}`);
+      continue;
+    }
+    // Dentro de `properties` y `$defs` las claves son nombres de campos, no palabras clave.
+    limpio[clave] =
+      (clave === "properties" || clave === "$defs" || clave === "definitions") && valor && typeof valor === "object"
+        ? Object.fromEntries(Object.entries(valor as Record<string, unknown>).map(([nombre, sub]) => [nombre, limpiar(sub)]))
+        : limpiar(valor);
+  }
+  // Lo quitado se cuenta en la descripción, como hacen los ayudantes del SDK: el modelo lo ve aunque no lo imponga
+  // la gramática (p. ej. que una lección tenga al menos 3 ejercicios).
+  if (quitadas.length > 0) {
+    const previa = typeof limpio.description === "string" ? `${limpio.description}\n\n` : "";
+    limpio.description = `${previa}{${quitadas.join(", ")}}`;
   }
   // Todo objeto debe cerrar sus propiedades.
   if (limpio.type === "object") limpio.additionalProperties = false;
@@ -136,8 +157,8 @@ function limpiar(nodo: unknown): unknown {
 
 /**
  * JSON Schema de un esquema zod, listo para `output_config.format` (Anthropic) o `format` (Ollama): sin las
- * restricciones que no se admiten (longitudes, máximos…) y con `additionalProperties: false` en cada objeto.
- * Lo quitado se sigue comprobando al validar con zod.
+ * restricciones que no se admiten (longitudes, máximos…, anotadas en `description`) y con
+ * `additionalProperties: false` en cada objeto. Lo quitado se sigue comprobando al validar con zod.
  */
 export function esquemaJson(esquema: z.ZodType): Record<string, unknown> {
   return limpiar(z.toJSONSchema(esquema, { target: "draft-7" })) as Record<string, unknown>;

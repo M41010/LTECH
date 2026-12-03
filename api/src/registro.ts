@@ -73,10 +73,22 @@ export function registrarPeticion(datos: { metodo: string; ruta: string; estado:
 }
 
 /**
- * Un fallo al llamar a la IA: proveedor, motivo y, si los hay, estado HTTP, tipo de error y categoría de un
- * rechazo. Nunca el mensaje del proveedor ni nada de la conversación.
+ * Un fallo (o un *fallback*) al llamar a la IA: proveedor, motivo y, si los hay, estado HTTP, tipo y código de error,
+ * categoría de un rechazo e id de la petición. Nunca el mensaje del proveedor ni nada de la conversación.
  */
-export function registrarFalloIA(datos: { proveedor: string; motivo: string; estado?: number; tipo?: string; categoria?: string }): void {
+export function registrarFalloIA(datos: {
+  proveedor: string;
+  motivo: string;
+  estado?: number;
+  tipo?: string;
+  categoria?: string;
+  /** `request-id` de Anthropic: con él, el soporte encuentra la petición. No identifica al usuario. */
+  peticion?: string;
+  /** `error.details.error_code` de Anthropic (p. ej. `enforced_spend_limit_reached`). */
+  codigo?: string;
+  /** Modelo que respondió (p. ej. el de un *fallback*). */
+  modelo?: string;
+}): void {
   if (!silencio()) console.error(lineaRegistro("fallo_ia", datos));
 }
 

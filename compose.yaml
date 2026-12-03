@@ -79,6 +79,7 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
       OLLAMA_MODELO: ${OLLAMA_MODELO:-}
+      OLLAMA_CONTEXTO: ${OLLAMA_CONTEXTO:-16384}
       REGISTRO_ABIERTO: ${REGISTRO_ABIERTO:-0}
       # Si está, la primera cuenta (la del admin) solo se crea con este código (ADR 0016).
       TOKEN_PRIMERA_CUENTA: ${TOKEN_PRIMERA_CUENTA:-}

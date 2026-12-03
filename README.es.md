@@ -34,6 +34,20 @@ ANTHROPIC_API_KEY=sk-ant-...
 y vuelve a ejecutar `docker compose up -d`. Con un modelo local: `IA_PROVEEDOR=ollama`, `OLLAMA_MODELO=<modelo>`,
 `docker compose --profile ollama up -d` y `docker compose exec ollama ollama pull <modelo>`.
 
+**Comprueba el proveedor de IA real en un minuto** antes de la primera sesión: una llamada de conversación en
+streaming y una salida estructurada (el esquema real de la evaluación) por el mismo adaptador de la API, con el modelo
+que respondió, la latencia y los tokens. Con Anthropic cuesta céntimos (dos respuestas cortas con esfuerzo `low`); si
+falla, enseña el error tal cual lo devolvió el proveedor.
+
+```powershell
+node scripts/probar-ia.mjs                       # en este equipo (antes, npm ci en api/); lee el entorno y .env
+node scripts/probar-ia.mjs --docker              # dentro del contenedor api en marcha, con su misma configuración
+node scripts/probar-ia.mjs --todos-los-esquemas  # además, los otros cuatro esquemas (una llamada por esquema)
+```
+
+Elige Ollama con `IA_PROVEEDOR=ollama` (fuera de Docker, `OLLAMA_URL=http://localhost:11434`); si no, Anthropic si
+está `ANTHROPIC_API_KEY`.
+
 **Voz** (dictado con faster-whisper y lectura en voz alta con Piper, todo en local y sin internet):
 
 ```powershell

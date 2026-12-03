@@ -94,6 +94,8 @@ const esquemaEntorno = z
       .default("http://ollama:11434")
       .pipe(z.url({ protocol: /^https?$/, error: "debe ser una URL http(s), por ejemplo http://ollama:11434" })),
     OLLAMA_MODELO: z.string().trim().optional(),
+    // Contexto (options.num_ctx) en tokens: el de Ollama por defecto es corto y recorta el prompt sin avisar.
+    OLLAMA_CONTEXTO: entero(2048, 262_144).default(16_384),
     // ---- Límites de uso de la IA (src/ia/limites.ts) ----
     IA_LLAMADAS_DIARIAS: entero(1, 100_000).default(300),
     IA_CONCURRENCIA_POR_USUARIO: entero(1, 10).default(2),
@@ -134,7 +136,7 @@ const esquemaEntorno = z
 
 export type ConfigIA =
   | { proveedor: "anthropic"; modelo: string; claveApi: string }
-  | { proveedor: "ollama"; url: string; modelo: string }
+  | { proveedor: "ollama"; url: string; modelo: string; contexto: number }
   | { proveedor: "falso" };
 
 export type Config = {
@@ -206,7 +208,7 @@ function configIA(e: z.infer<typeof esquemaEntorno>): ConfigIA {
     case "anthropic":
       return { proveedor: "anthropic", modelo: e.IA_MODELO, claveApi: e.ANTHROPIC_API_KEY ?? "" };
     case "ollama":
-      return { proveedor: "ollama", url: e.OLLAMA_URL.replace(/\/+$/, ""), modelo: e.OLLAMA_MODELO ?? "" };
+      return { proveedor: "ollama", url: e.OLLAMA_URL.replace(/\/+$/, ""), modelo: e.OLLAMA_MODELO ?? "", contexto: e.OLLAMA_CONTEXTO };
     case "falso":
       return { proveedor: "falso" };
   }

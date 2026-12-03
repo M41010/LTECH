@@ -62,6 +62,8 @@ export const MENSAJES_IA = {
   limite: "El servicio de IA ha alcanzado su límite de uso. Espera un par de minutos y vuelve a intentarlo.",
   credenciales:
     "La API no puede usar el servicio de IA: la clave o el modelo configurados no son válidos. Revisa ANTHROPIC_API_KEY e IA_MODELO en .env.",
+  saldo:
+    "El servicio de IA ha rechazado la llamada por la facturación de la cuenta (sin saldo o con el límite de gasto alcanzado). Revisa Plans & Billing en la consola de Anthropic.",
   rechazo:
     "El modelo se ha negado a responder a esto. Reformula el mensaje o cambia de tema y vuelve a intentarlo.",
   truncada: "La respuesta de la IA ha quedado cortada por ser demasiado larga. Vuelve a intentarlo.",

@@ -29,7 +29,15 @@ describe("configuración de la IA", () => {
       proveedor: "ollama",
       url: "http://localhost:11434",
       modelo: "qwen3:14b",
+      contexto: 16_384,
     });
+    assert.deepEqual(cargarConfig({ ...BASE, IA_PROVEEDOR: "ollama", OLLAMA_MODELO: "m", OLLAMA_CONTEXTO: "32768" }).ia, {
+      proveedor: "ollama",
+      url: "http://ollama:11434",
+      modelo: "m",
+      contexto: 32_768,
+    });
+    assert.throws(() => cargarConfig({ ...BASE, IA_PROVEEDOR: "ollama", OLLAMA_MODELO: "m", OLLAMA_CONTEXTO: "100" }), /OLLAMA_CONTEXTO/);
   });
 
   it("rechaza un proveedor desconocido y una K fuera de rango", () => {

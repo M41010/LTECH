@@ -17,7 +17,7 @@ export function crearProveedorIA(config: ConfigIA): ProveedorIA {
       return crearProveedorAnthropic({ claveApi: config.claveApi, modelo: config.modelo });
     case "ollama":
       if (!config.modelo) throw new Error("Falta OLLAMA_MODELO: IA_PROVEEDOR=ollama lo necesita.");
-      return crearProveedorOllama({ url: config.url, modelo: config.modelo });
+      return crearProveedorOllama({ url: config.url, modelo: config.modelo, contexto: config.contexto });
     case "falso":
       // Una pausa corta entre palabras: en la web se ve el streaming como con un modelo de verdad.
       return crearProveedorFalso({ retardoMs: 30 });

@@ -18,7 +18,7 @@ movil (Expo) ──Authorization: Bearer──► web (/api/*) ─────�
 | `web/src/lib/` | **Núcleo**: tipos, MCER, FSRS, currículo. Sin DOM, Node ni red (`tsconfig.nucleo.json`). | Vitest |
 | `movil/` | Expo SDK 58 + Expo Router. Importa el núcleo como `@nucleo/…` (`metro.config.js`). | Vitest (lógica pura) |
 | `voz/` | Python 3.12 + uv, faster-whisper y Piper (fase 2). Solo lo llama la API. | pytest |
-| `scripts/` | `ci.mjs` (lint, tipos y pruebas de todo, también `voz/` con uv), `preparar-env.mjs` (`.env` con secretos aleatorios), `prueba-humo.mjs` (de principio a fin contra un stack desechable), `crear-invitacion.mjs` (invitación desde la consola, ADR 0016) y `db/permisos.sql` (la cuenta `ltech_app`). | — |
+| `scripts/` | `ci.mjs` (lint, tipos y pruebas de todo, también `voz/` con uv), `preparar-env.mjs` (`.env` con secretos aleatorios), `prueba-humo.mjs` (de principio a fin contra un stack desechable), `crear-invitacion.mjs` (invitación desde la consola, ADR 0016), `probar-ia.mjs` (una llamada de prueba al proveedor de IA real, ADR 0020) y `db/permisos.sql` (la cuenta `ltech_app`). | — |
 
 ## El núcleo compartido
 
@@ -248,10 +248,15 @@ guarda qué versión usó ([ADR 0001](decisiones/0001-proveedor-de-ia-intercambi
 
 - **Anthropic**: SDK oficial, `IA_MODELO` (por defecto `claude-opus-5-5`), esfuerzo `low` en la conversación y
   `high` en el análisis y la evaluación, salida estructurada con `output_config.format`, caché del *system prompt*
-  y *fallbacks* del servidor ante un rechazo (`fallbacks: "default"`).
-- **Ollama**: `/api/chat` con streaming NDJSON y `format` con el JSON Schema.
+  y *fallbacks* del servidor ante un rechazo (`fallbacks: "default"`; si la cuenta no admite la beta, se repite sin
+  ella). Los tokens suman todos los intentos de `usage.iterations` ([ADR 0020](decisiones/0020-verificacion-del-proveedor-real.md)).
+- **Ollama**: `/api/chat` con streaming NDJSON, `format` con el JSON Schema (también en el prompt, `temperature: 0`),
+  `think: false` en la conversación, `options.num_ctx` (`OLLAMA_CONTEXTO`) y `keep_alive` de 30 minutos.
+- `api/src/ia/proveedores-contrato.test.ts` fija, contra un servidor HTTP local, la petición exacta de cada adaptador
+  y la lectura de respuestas con la forma documentada. `node scripts/probar-ia.mjs` prueba el proveedor real
+  (`src/cli/probar-ia.ts`, `dist/probar-ia.js`): una conversación y una salida estructurada.
 - Toda salida estructurada se valida con zod (`ia/esquemas.ts`). Los fallos se traducen a `502 ia_no_disponible`,
-  `ia_respuesta_invalida` o `ia_rechazo`; en los registros solo queda el proveedor, el motivo y el estado HTTP.
+  `ia_respuesta_invalida` o `ia_rechazo`; en los registros solo queda el proveedor, el motivo, el estado HTTP y, de Anthropic, el tipo, el código y el id de la petición.
 - Los prompts se cargan al arrancar (si falta uno o tiene una variable mal escrita, la API no arranca). La imagen
   de producción los copia a `src/ia/prompts/`, donde los busca `dist/server.js`.
 
